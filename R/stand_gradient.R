@@ -18,7 +18,11 @@ census_backend <- function(solver) {
        trait_gradient = function(x, metrics) census_trait_gradient(x, model, metrics),
        trait_gradient_forward = function(x, columns, metrics)
          census_trait_gradient_forward(x, model, columns, metrics),
-       control = function(x) census_gradient_control(x, model))
+       control = function(x) census_gradient_control(x, model),
+       node_rows = function(x) node_census_rows(x, model),
+       node_jacobian = function(x, columns)
+         node_census_jacobian_forward(x, model, columns),
+       node_seeded = function(x, seed) node_census_seeded_sweep(x, model, seed))
 }
 
 # The models the forward route walks. TF24 and its subclasses solve the leaf
@@ -362,30 +366,7 @@ stand_gradient <- function(x, metrics = NULL, traits = NULL,
   if (length(unknown) > 0L) {
     stop("Unknown metric: ", paste(unknown, collapse = ", "))
   }
-  unknown <- setdiff(traits, all_traits)
-  if (length(unknown) > 0L) {
-    # A parameter the model carries but cannot differentiate is not unknown, and
-    # saying so sends readers looking for a spelling mistake. The model states why
-    # it has no gradient; that sentence is the refusal.
-    why <- b$undifferentiable()
-    named <- trait_without_species(unknown)
-    cannot <- named %in% names(why)
-    if (any(cannot)) {
-      stop("No gradient exists for ",
-           paste(sprintf("%s (%s)", unknown[cannot], why[named[cannot]]),
-                 collapse = "; "),
-           ". Ask for other traits.")
-    }
-    # A bare parameter name is the shape of the defect the prefix exists to
-    # prevent, so say what the columns are called rather than only refusing.
-    hint <- if (any(named %in% trait_without_species(all_traits))) {
-      paste0(". Columns carry their species index, as \"",
-             all_traits[[1]], "\"")
-    } else {
-      ""
-    }
-    stop("Unknown trait: ", paste(unknown, collapse = ", "), hint)
-  }
+  check_trait_columns(b, traits, all_traits)
 
   value <- stats::setNames(b$census(x), all_metrics)[metrics]
   # Only the metrics asked for are swept. Named, not positioned: C++ resolves
@@ -410,11 +391,45 @@ stand_gradient <- function(x, metrics = NULL, traits = NULL,
        control = gradient_control(x))
 }
 
+# Refuses a trait column that is not one of `all_traits`, saying why: the model
+# states it cannot differentiate the parameter, or the name lacks its species
+# prefix, or it is unknown.
+check_trait_columns <- function(b, traits, all_traits) {
+  unknown <- setdiff(traits, all_traits)
+  if (length(unknown) > 0L) {
+    # A parameter the model carries but cannot differentiate is not unknown, and
+    # saying so sends readers looking for a spelling mistake. The model states why
+    # it has no gradient; that sentence is the refusal.
+    why <- b$undifferentiable()
+    named <- trait_without_species(unknown)
+    cannot <- named %in% names(why)
+    if (any(cannot)) {
+      stop("No gradient exists for ",
+           paste(sprintf("%s (%s)", unknown[cannot], why[named[cannot]]),
+                 collapse = "; "),
+           ". Ask for other traits.")
+    }
+    # A bare parameter name is the shape of the defect the prefix exists to
+    # prevent, so say what the columns are called rather than only refusing.
+    hint <- if (any(named %in% trait_without_species(all_traits))) {
+      paste0(". Columns carry their species index, as \"",
+             all_traits[[1]], "\"")
+    } else {
+      ""
+    }
+    stop("Unknown trait: ", paste(unknown, collapse = ", "), hint)
+  }
+}
+
 # The chain rule through a hyperparameter function: a trait's total is its partial
 # plus G[, derived] %*% d(derived)/d(trait), with the derived partials from the
 # sweep or the forward walk.
+#
+# `partial(columns, mode)`, where given, computes the partials instead of
+# stand_gradient(): a list whose `gradient` has one row per output and one
+# column per name in `columns`. It is how the node census takes the same chain.
 stand_gradient_through <- function(solver, metrics, traits, hyperpar,
-                                   mode = "auto") {
+                                   mode = "auto", partial = NULL) {
   if (!is.function(hyperpar)) {
     stop("`hyperpar` must be a trade-off function f(m, s, filter = TRUE), as ",
          "param_hyperpar(p) or default_hyperpar(\"TF24\") give, or NULL for ",
@@ -464,8 +479,11 @@ stand_gradient_through <- function(solver, metrics, traits, hyperpar,
     mode <- "reverse"
     wanted <- union(traits, read)
   }
-  partial <- stand_gradient(solver, metrics, wanted, hyperpar = NULL,
-                            mode = mode)
+  partial <- if (is.null(partial)) {
+    stand_gradient(solver, metrics, wanted, hyperpar = NULL, mode = mode)
+  } else {
+    partial(wanted, mode)
+  }
   # The chain is applied once per distinct trait, then copied to every place
   # the trait was asked for: assigning by name reaches only a name's first
   # column, so the sum runs over columns whose names are unique.
