@@ -455,7 +455,6 @@ public:
   // species recorded during a walk, or a derivative that is not finite (the
   // forward form of an adjoint that overflowed), costs every metric. Only the
   // columns asked for are checked, where the sweep's overflow can be in any.
-  // Refused also with the absorbing top layer on; see the definition.
   census_gradient
   census_trait_gradient_forward(const std::vector<size_t>& columns,
                                 const std::vector<std::string>& which_metrics = {});
