@@ -460,6 +460,60 @@ public:
   census_trait_gradient_forward(const std::vector<size_t>& columns,
                                 const std::vector<std::string>& which_metrics = {});
 
+  // The node census: the terms a census sums, before they are summed. One row
+  // per column of each species' size distribution (Species::node_census), the
+  // species in order, and in each row the column's density, then each census
+  // metric, then each node metric the strategy declares, as
+  // node_quantity_names() lists them. A summary of the size distribution that
+  // no census metric expresses -- a count of stems in a diameter class -- is
+  // a function of these, so its derivative is theirs carried through it.
+  std::vector<std::string> node_quantity_names() const;
+
+  // The node census at whatever scalar `P` carries, flattened row by row.
+  // Templated on the patch so the value, the forward tangent and the seeded
+  // recording read one function at three scalars.
+  template <class P>
+  static std::vector<typename P::value_type> node_outputs(const P& p) {
+    std::vector<typename P::value_type> out;
+    const auto& census = metrics_of<P>();
+    for (size_t i = 0; i < p.size(); ++i) {
+      if constexpr (DeclaresNodeMetrics<typename P::strategy_type>) {
+        p.at_species(i).node_census(out, census,
+                                    P::strategy_type::node_metrics());
+      } else {
+        p.at_species(i).node_census(out, census);
+      }
+    }
+    return out;
+  }
+
+  // The node census at the current state, flattened as node_outputs flattens it.
+  std::vector<double> node_census() const {
+    std::vector<double> ret;
+    for (const auto& v : node_outputs(patch)) {
+      ret.push_back(odelia::util::to_passive(v));
+    }
+    return ret;
+  }
+
+  // d(node census)/d(trait) by forward tangents of the recorded run: one row per
+  // entry of node_census(), one column per entry of `columns` (positions in the
+  // census gradient's column order). The cost is the forward route's, a walk per
+  // forward_lanes_max columns, and does not depend on the number of rows, which
+  // is why the node census is differentiated this way and not by the sweep,
+  // whose cost is a walk back per row. Requirements and refusals are
+  // census_trait_gradient_forward's.
+  census_gradient
+  node_trait_gradient_forward(const std::vector<size_t>& columns);
+
+  // The trait gradient of sum_r seed[r] * node_census()[r], by one reverse
+  // sweep: what a caller with a scalar summary of the node census -- a
+  // calibration loss -- needs, holding that summary's derivative with respect
+  // to each row, at the cost of one census metric whatever the number of rows.
+  // One row of the census gradient's columns. Requirements and refusals are
+  // census_trait_gradient's.
+  census_gradient seeded_trait_gradient(const std::vector<double>& seed);
+
   // The four references the ladder checks census_trait_gradient against.
 
   // The same quantity differenced, by moving the prepared strategy exactly where
@@ -744,12 +798,30 @@ private:
                                   const char* entry) const;
 
   // One forward walk over the recording, carrying columns[first] onwards, one
-  // per lane and at most W, and writing each one's derivative of each metric in
-  // `rows` into out[m][first + k]. Lanes past the last column carry nothing.
-  template <std::size_t W>
+  // per lane and at most W, and writing each one's derivative of each output
+  // `read` returns from the patch the walk reached into out[m][first + k]. Lanes
+  // past the last column carry nothing.
+  template <std::size_t W, class Read>
   void forward_pass(recording rec, const std::vector<size_t>& columns,
-                    size_t first, const std::vector<size_t>& rows,
+                    size_t first, Read& read,
                     std::vector<std::vector<double>>& out);
+
+  // Every forward walk `columns` needs, of the `n_out` outputs `read` returns,
+  // refused as a whole on a refusal any walk recorded or a derivative that is
+  // not finite. The caller has checked the requirements, naming `entry`.
+  template <class Read>
+  census_gradient forward_columns(const char* entry,
+                                  const std::vector<size_t>& columns,
+                                  size_t n_out, Read read);
+
+  // The reverse sweep from the end of the recorded run, of the `n_rows` output
+  // adjoints `start` returns: one row each of state adjoints and of the
+  // trait adjoints the sweep starts from. The caller has checked the
+  // requirements and stored the recording.
+  template <class Start>
+  census_gradient sweep_from_end(size_t n_rows,
+                                 const std::vector<size_t>& extra_stops,
+                                 Start start);
 
   // The environment's tallies: its own, where it keeps one, and its light
   // field's, which every model's has.
@@ -1573,6 +1645,20 @@ std::vector<double> DeterministicPatchRunner<T, E>::census() const {
   return ret;
 }
 
+template <typename T, typename E>
+std::vector<std::string> DeterministicPatchRunner<T, E>::node_quantity_names() const {
+  std::vector<std::string> ret{"density"};
+  for (const auto& metric : metrics_of<patch_type>()) {
+    ret.push_back(metric.name);
+  }
+  if constexpr (DeclaresNodeMetrics<T>) {
+    for (const auto& metric : T::node_metrics()) {
+      ret.push_back(metric.name);
+    }
+  }
+  return ret;
+}
+
 // The census differentiated with respect to the state AND the traits, from ONE
 // recording of one metric algebra, so the seam between the halves is the solver's
 // own rather than a second one written here.
@@ -1739,7 +1825,60 @@ DeterministicPatchRunner<T, E>::census_trait_gradient(const std::vector<size_t>&
   // this is asked before a recording that may repeat the whole run.
   require_transposable_events("census_trait_gradient");
   store_recording();
+  return sweep_from_end(rows.size(), extra_stops, [&]() -> census_rows {
+    census_rows both = census_state_and_trait_rows();
+    return census_rows{both.state.select(rows), both.trait.select(rows)};
+  });
+}
 
+// One output, the seed's weighting of the node census, recorded as the census's
+// metrics are (census_state_and_trait_rows): the traits placed first, the state
+// loaded with its boundary node after, every row written into the outputs, and
+// the seed the one output adjoint that picks out their weighted sum.
+template <typename T, typename E>
+census_gradient
+DeterministicPatchRunner<T, E>::seeded_trait_gradient(const std::vector<double>& seed) {
+  const char* entry = "seeded_trait_gradient";
+  require_birth_date_coordinate(entry);
+  require_differentiable_rates(entry);
+  require_transposable_events(entry);
+  // Checked before a run that kept no states is repeated: the length is the
+  // node census's at the end of the run, which the repeat does not change.
+  const size_t n_out = node_outputs(patch).size();
+  if (seed.size() != n_out) {
+    util::stop(std::string(entry) + ": the seed has " +
+               util::to_string(static_cast<int>(seed.size())) +
+               " entries and the node census " +
+               util::to_string(static_cast<int>(n_out)) +
+               " (rows times quantities, as node_census() returns it)");
+  }
+  store_recording();
+  return sweep_from_end(1, {}, [&]() -> census_rows {
+    using scalar = odelia::ode::adjoint_scalar<double>;
+    std::vector<double> state(patch.ode_size());
+    patch.ode_state(state.begin());
+    census_rows ret;
+    ret.trait.assign(1, patch.trait_adjoint_size());
+    auto reduce = [&](auto& active, typename std::vector<scalar>::const_iterator x,
+                      std::vector<scalar>& y) -> void {
+      active.set_state_and_boundary(x, time());
+      const std::vector<scalar> v = node_outputs(active);
+      util::check_length(v.size(), y.size());
+      std::copy(v.begin(), v.end(), y.begin());
+    };
+    odelia::ode::state_and_parameter_adjoints(
+        patch, state, odelia::ode::adjoint_batch::one(seed), reduce, ret.state,
+        ret.trait);
+    return ret;
+  });
+}
+
+template <typename T, typename E>
+template <class Start>
+census_gradient
+DeterministicPatchRunner<T, E>::sweep_from_end(size_t n_rows,
+                                               const std::vector<size_t>& extra_stops,
+                                               Start start) {
   patch_type& live = solver.get_system_ref();
 
   // Cleared here so that a previous call's degeneracy cannot refuse this one.
@@ -1749,17 +1888,17 @@ DeterministicPatchRunner<T, E>::census_trait_gradient(const std::vector<size_t>&
   // shape of the answer is known from what the caller asked for and the patch's
   // trait width either way -- so a refusal before the sweep costs the sweep and
   // nothing else.
-  census_rows both = census_state_and_trait_rows();
+  census_rows both = start();
   const size_t width = live.trait_adjoint_size();
   refusal why = recorded_refusal(live);
   odelia::ode::adjoint_batch trait_adjoint;
   census_gradient ret;
   if (!why.happened()) {
-    // Every metric's sweep visits the same trajectory and differs only in its
+    // Every row's sweep visits the same trajectory and differs only in its
     // adjoint, so they are carried TOGETHER: a block is recorded once and swept once
-    // per metric. The recording is a model evaluation and a sweep is arithmetic,
-    // so each metric after the first costs almost nothing.
-    odelia::ode::adjoint_batch lambda = both.state.select(rows);
+    // per row. The recording is a model evaluation and a sweep is arithmetic,
+    // so each row after the first costs almost nothing.
+    odelia::ode::adjoint_batch lambda = std::move(both.state);
 
     // The accumulator the sweep adds into, owned here for the length of the sweep
     // rather than kept on the patch between calls. Every writer reaches it through
@@ -1770,7 +1909,8 @@ DeterministicPatchRunner<T, E>::census_trait_gradient(const std::vector<size_t>&
     // reading plus the sum over the trajectory. Started there rather than added at the end
     // because a term added last is a term that can be left out, and a gradient
     // missing it is a plausible number rather than an error.
-    trait_adjoint = both.trait.select(rows);
+    trait_adjoint = std::move(both.trait);
+    util::check_length(lambda.size(), n_rows);
     util::check_length(trait_adjoint.width(), width);
 
     // One segment per width, highest first, narrowing across each introduction and
@@ -1813,9 +1953,9 @@ DeterministicPatchRunner<T, E>::census_trait_gradient(const std::vector<size_t>&
   // row that could not be supplied is an intermediate of a recording spanning six
   // stages and every cohort in them, so no adjoint carries a component to attribute
   // it to.
-  ret.gradient.reserve(rows.size());
-  ret.why.reserve(rows.size());
-  for (size_t m = 0; m < rows.size(); ++m) {
+  ret.gradient.reserve(n_rows);
+  ret.why.reserve(n_rows);
+  for (size_t m = 0; m < n_rows; ++m) {
     if (why.happened()) {
       // A sum has no defined value with an undefined term, so the whole metric
       // goes -- not the cohort's column and not the parameter's entry. The
@@ -1926,6 +2066,37 @@ DeterministicPatchRunner<T, E>::census_trait_gradient_forward(
   require_differentiable_rates(entry);
   const std::vector<size_t> rows = metric_rows(which_metrics, entry);
   require_transposable_events(entry);
+  const std::vector<stand_metric> metrics = stand_metrics();
+  auto read = [&](const auto& reached) {
+    std::vector<typename std::decay_t<decltype(reached)>::value_type> v;
+    v.reserve(rows.size());
+    for (size_t m : rows) {
+      v.push_back(metric_value(reached, metrics[m]));
+    }
+    return v;
+  };
+  return forward_columns(entry, columns, rows.size(), read);
+}
+
+template <typename T, typename E>
+census_gradient DeterministicPatchRunner<T, E>::node_trait_gradient_forward(
+    const std::vector<size_t>& columns) {
+  static_assert(walks_forward,
+                "the forward route walks a model whose strategy keeps no inner "
+                "solve's choices");
+  const char* entry = "node_trait_gradient_forward";
+  require_birth_date_coordinate(entry);
+  require_differentiable_rates(entry);
+  require_transposable_events(entry);
+  auto read = [](const auto& reached) { return node_outputs(reached); };
+  return forward_columns(entry, columns, node_outputs(patch).size(), read);
+}
+
+template <typename T, typename E>
+template <class Read>
+census_gradient DeterministicPatchRunner<T, E>::forward_columns(
+    const char* entry, const std::vector<size_t>& columns, size_t n_out,
+    Read read) {
   const recording rec = store_recording();
 
   patch_type& live = solver.get_system_ref();
@@ -1938,7 +2109,7 @@ DeterministicPatchRunner<T, E>::census_trait_gradient_forward(
   }
 
   clear_recorded_refusal(live);
-  std::vector<std::vector<double>> out(rows.size(),
+  std::vector<std::vector<double>> out(n_out,
                                        std::vector<double>(columns.size(), 0.0));
   refusal why;
   try {
@@ -1947,13 +2118,13 @@ DeterministicPatchRunner<T, E>::census_trait_gradient_forward(
       // The lane counts compiled are powers of two, and a pass carries the
       // smallest that holds its columns.
       if (n == 1) {
-        forward_pass<1>(rec, columns, first, rows, out);
+        forward_pass<1>(rec, columns, first, read, out);
       } else if (n == 2) {
-        forward_pass<2>(rec, columns, first, rows, out);
+        forward_pass<2>(rec, columns, first, read, out);
       } else if (n <= 4) {
-        forward_pass<4>(rec, columns, first, rows, out);
+        forward_pass<4>(rec, columns, first, read, out);
       } else {
-        forward_pass<forward_lanes_max>(rec, columns, first, rows, out);
+        forward_pass<forward_lanes_max>(rec, columns, first, read, out);
       }
       // Polled after every pass, which is where a walk raises one; a pass
       // after a refusal would only be thrown away.
@@ -1982,9 +2153,9 @@ DeterministicPatchRunner<T, E>::census_trait_gradient_forward(
   }
 
   census_gradient ret;
-  ret.gradient.reserve(rows.size());
-  ret.why.reserve(rows.size());
-  for (size_t m = 0; m < rows.size(); ++m) {
+  ret.gradient.reserve(n_out);
+  ret.why.reserve(n_out);
+  for (size_t m = 0; m < n_out; ++m) {
     if (why.happened()) {
       ret.gradient.push_back(std::vector<double>(
           columns.size(), std::numeric_limits<double>::quiet_NaN()));
@@ -1999,10 +2170,10 @@ DeterministicPatchRunner<T, E>::census_trait_gradient_forward(
 
 // Stepped at the recorded sizes, for the reason census_trait_tangent gives.
 template <typename T, typename E>
-template <std::size_t W>
+template <std::size_t W, class Read>
 void DeterministicPatchRunner<T, E>::forward_pass(
     recording rec, const std::vector<size_t>& columns, size_t first,
-    const std::vector<size_t>& rows, std::vector<std::vector<double>>& out) {
+    Read& read, std::vector<std::vector<double>>& out) {
   using lanes = odelia::ode::tangent_lanes<W>;
   const size_t n = std::min(W, columns.size() - first);
   patch_type& live = solver.get_system_ref();
@@ -2028,12 +2199,11 @@ void DeterministicPatchRunner<T, E>::forward_pass(
   forward.advance_schedule(odelia::ode::schedule_from(
       rec, 0, {forward.time(), std::numeric_limits<double>::quiet_NaN()}));
 
-  const auto& reached = forward.get_system_ref();
-  const std::vector<stand_metric> metrics = stand_metrics();
-  for (size_t m = 0; m < rows.size(); ++m) {
-    const lanes v = metric_value(reached, metrics[rows[m]]);
+  const std::vector<lanes> v = read(forward.get_system_ref());
+  util::check_length(v.size(), out.size());
+  for (size_t m = 0; m < v.size(); ++m) {
     for (size_t k = 0; k < n; ++k) {
-      out[m][first + k] = derivative_along(v, k);
+      out[m][first + k] = derivative_along(v[m], k);
     }
   }
 }
