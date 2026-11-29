@@ -1,5 +1,6 @@
 #include <plant/parallel.h>
 #include <atomic>
+#include <cfenv>
 #include <condition_variable>
 #include <mutex>
 #include <vector>
@@ -14,6 +15,58 @@
 // (.claude/measurements.md). It is not built otherwise: starting threads at
 // every rate evaluation costs more than a pool that keeps them.
 
+namespace plant {
+namespace parallel {
+namespace {
+
+// A thread's floating-point settings: how it rounds, and on x86 the precision
+// its x87 unit keeps. x86-64 reads and writes its two control registers
+// themselves, because the standard's environment is not bound to carry the
+// x87 unit's precision.
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+struct float_settings {
+  unsigned short x87 = 0;
+  unsigned int sse = 0;
+  void read() {
+    __asm__ __volatile__("fnstcw %0" : "=m"(x87));
+    __asm__ __volatile__("stmxcsr %0" : "=m"(sse));
+  }
+  void write() const {
+    __asm__ __volatile__("fldcw %0" : : "m"(x87));
+    __asm__ __volatile__("ldmxcsr %0" : : "m"(sse));
+  }
+};
+#else
+struct float_settings {
+  std::fenv_t env;
+  void read() { std::fegetenv(&env); }
+  void write() const { std::fesetenv(&env); }
+};
+#endif
+
+// Holds this thread at the caller's settings for one piece of work, and puts
+// its own back after: the threads are a pool's, and other packages use it.
+//
+// A thread does not start with the settings of the one that hands it work, so
+// without this a cohort is rated to different last digits on a worker than on
+// the caller, and a run's result depends on its thread count.
+struct at_float_settings {
+  explicit at_float_settings(const float_settings& callers) {
+    own_.read();
+    callers.write();
+  }
+  ~at_float_settings() { own_.write(); }
+  at_float_settings(const at_float_settings&) = delete;
+  at_float_settings& operator=(const at_float_settings&) = delete;
+
+private:
+  float_settings own_;
+};
+
+}  // namespace
+}  // namespace parallel
+}  // namespace plant
+
 #ifdef PLANT_PARALLEL_STD_THREADS
 
 #include <thread>
@@ -27,7 +80,10 @@ bool run_on_threads(std::size_t n, int workers, std::size_t grain,
                     const range_body& body) {
   std::atomic<std::size_t> next{0};
   std::atomic<bool> failed{false};
+  float_settings callers;
+  callers.read();
   auto work = [&](std::size_t slot) {
+    const at_float_settings held(callers);
     for (;;) {
       const std::size_t first = next.fetch_add(grain);
       if (first >= n || failed.load()) {
@@ -80,7 +136,9 @@ namespace {
 // count and starts a thread for every core; the wait is what holds it to the
 // workers asked for.
 struct ranges : public RcppParallel::Worker {
+  // Made on the thread that asks for the work, whose settings the ranges run at.
   ranges(const range_body& body, int workers) : body_(body) {
+    callers_.read();
     for (int slot = workers; slot-- > 0;) {
       free_.push_back(static_cast<std::size_t>(slot));
     }
@@ -98,6 +156,7 @@ struct ranges : public RcppParallel::Worker {
       free_.pop_back();
     }
     try {
+      const at_float_settings held(callers_);
       body_(first, last, slot);
     } catch (...) {
       failed_.store(true, std::memory_order_relaxed);
@@ -113,6 +172,7 @@ struct ranges : public RcppParallel::Worker {
 
 private:
   const range_body& body_;
+  float_settings callers_;
   std::mutex slots_;
   std::condition_variable slot_freed_;
   std::vector<std::size_t> free_;

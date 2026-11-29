@@ -279,6 +279,23 @@ test_that("stop() on a worker raises an exception a thread may throw", {
       stop_afterwards = "Rcpp::exception"))
 })
 
+test_that("a worker thread computes at the calling thread's floating-point settings", {
+  # A thread does not start with the settings of the one that hands it work.
+  # With the caller rounding upwards, work handed to another thread has to
+  # round upwards too. Where a thread started plainly also differs from the
+  # caller as it stands, say so: there every cohort rated on a worker would
+  # show it.
+  got <- test_worker_arithmetic()
+  expect_false(identical(got$caller, got$plain))
+  expect_gt(got$off_caller, 0)
+  expect_identical(got$off_caller_same, got$off_caller)
+  if (!identical(got$fresh, got$plain)) {
+    cat(sprintf("  a thread started plainly computes %s where the caller computes %s\n",
+                paste(sprintf("%.17g", got$fresh), collapse = " "),
+                paste(sprintf("%.17g", got$plain), collapse = " ")))
+  }
+})
+
 
 for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
   test_that(paste(model, "rated on two threads is the run on one"), {
