@@ -25,7 +25,7 @@ bool run_on_threads(std::size_t n, int workers, std::size_t grain,
 // sharing is this header's business and nobody else's.
 //
 // `body(first, last, slot)` is called for consecutive ranges [first, last) that
-// together cover [0, n), each at most `grain` long. `slot`, in [0, |workers|),
+// together cover [0, n), about `grain` long. `slot`, in [0, |workers|),
 // names a worker: no two calls with one slot run at once, so a caller keeps
 // one set of working copies per slot.
 //
@@ -50,8 +50,8 @@ bool for_each_range(std::size_t n, int workers, std::size_t grain, Body&& body) 
     return run_on_threads(n, workers, grain, range_body(std::ref(body)));
   }
   const std::size_t ranges = (n + grain - 1) / grain;
-  const std::size_t slots =
-      static_cast<std::size_t>(workers < 0 ? -workers : workers);
+  const std::size_t slots = std::max<std::size_t>(
+      1, static_cast<std::size_t>(workers < 0 ? -workers : workers));
   for (std::size_t r = ranges; r-- > 0;) {
     const std::size_t first = r * grain;
     const std::size_t last = std::min(n, first + grain);

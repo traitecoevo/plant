@@ -1,5 +1,6 @@
 #include <plant/parallel.h>
 #include <atomic>
+#include <condition_variable>
 #include <mutex>
 #include <vector>
 
@@ -68,9 +69,16 @@ bool threads_available() {
 
 namespace {
 
-// One call of the body for each range TBB hands out, on a slot nothing else
-// is using, with whatever the body throws caught here: an exception must not
-// leave a worker thread.
+// One call of the body for each range parallelFor hands out, on a slot nothing
+// else is using, with whatever the body throws caught here: an exception must
+// not leave a worker thread.
+//
+// A range waits for a slot where none is free. TBB runs no more ranges at once
+// than the thread count it was given, so under it nothing waits. RcppParallel's
+// other backend (tinythread, chosen by RCPP_PARALLEL_BACKEND, and its default
+// where a package is built without RCPP_PARALLEL_USE_TBB) takes no thread
+// count and starts a thread for every core; the wait is what holds it to the
+// workers asked for.
 struct ranges : public RcppParallel::Worker {
   ranges(const range_body& body, int workers) : body_(body) {
     for (int slot = workers; slot-- > 0;) {
@@ -84,13 +92,8 @@ struct ranges : public RcppParallel::Worker {
     }
     std::size_t slot = 0;
     {
-      const std::lock_guard<std::mutex> lock(slots_);
-      if (free_.empty()) {
-        // More ranges at once than workers asked for, which parallelFor's
-        // thread count rules out; refuse rather than share a slot.
-        failed_.store(true, std::memory_order_relaxed);
-        return;
-      }
+      std::unique_lock<std::mutex> lock(slots_);
+      slot_freed_.wait(lock, [this]() { return !free_.empty(); });
       slot = free_.back();
       free_.pop_back();
     }
@@ -99,8 +102,11 @@ struct ranges : public RcppParallel::Worker {
     } catch (...) {
       failed_.store(true, std::memory_order_relaxed);
     }
-    const std::lock_guard<std::mutex> lock(slots_);
-    free_.push_back(slot);
+    {
+      const std::lock_guard<std::mutex> lock(slots_);
+      free_.push_back(slot);
+    }
+    slot_freed_.notify_one();
   }
 
   bool failed() const { return failed_.load(); }
@@ -108,6 +114,7 @@ struct ranges : public RcppParallel::Worker {
 private:
   const range_body& body_;
   std::mutex slots_;
+  std::condition_variable slot_freed_;
   std::vector<std::size_t> free_;
   std::atomic<bool> failed_{false};
 };

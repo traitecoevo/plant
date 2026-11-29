@@ -10,7 +10,7 @@ CXX_STD = CXX20
 ## XAD reaches its active tape through a __thread variable defined in odelia and
 ## read from here; because R dlopens odelia that resolves through a call on every
 ## active value's construction and destruction. Nothing with an active value
-## runs on more than one thread: plant's only threads rate cohorts at double
+## runs on more than one thread. plant's only threads rate cohorts at double
 ## (Patch::rate_cohorts_on_workers), where no tape is read. XAD_USE_STRONG_INLINE is client-side by design and forces the AReal
 ## constructors inline, which they are not by default. Both must match odelia's
 ## Makevars exactly: a mismatch on the first is a storage-class conflict on a

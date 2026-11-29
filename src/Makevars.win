@@ -20,7 +20,11 @@ CXX_STD = CXX20
 ## passes load, and corrupts every recorded derivative. Change one file and you
 ## must change all four. One assignment rather than two: appending to a variable
 ## in a second line is a GNU make extension R CMD check warns on.
-PKG_CPPFLAGS = -isystem../inst/include/ -DXAD_NO_THREADLOCAL -DXAD_USE_STRONG_INLINE
+##
+## RCPP_PARALLEL_USE_TBB is RcppParallel's switch for its TBB backend, which is
+## off on Windows unless a package asks. Without it parallelFor takes no thread
+## count and starts a thread for every core (src/parallel.cpp).
+PKG_CPPFLAGS = -isystem../inst/include/ -DXAD_NO_THREADLOCAL -DXAD_USE_STRONG_INLINE -DRCPP_PARALLEL_USE_TBB=1
 
 ## odelia's compiled DLL lives under its installed, arch-specific libs dir
 ## (.../odelia/libs/x64). Resolve the base libs dir in R, then append R's

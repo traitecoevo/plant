@@ -1704,7 +1704,10 @@ void Patch<T,E>::compute_rates() {
 //     fills are put back, and the caller's own loop rates every node from the
 //     first. That loop raises the error where and as it always did -- an
 //     infeasible leaf for the stepper to reject the step on, or a stop -- and
-//     leaves the tallies a run that stopped there leaves.
+//     leaves the tallies a run that stopped there leaves. (One exception, on
+//     a build whose leaf copies cannot count alone, where cohorts are only
+//     ever dealt on one thread: the clamps the attempt's leaves counted went
+//     straight into the strategy's leaf and stay there.)
 template <typename T, typename E>
 const std::vector<size_t>*
 Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
@@ -1739,7 +1742,9 @@ Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
       const size_t k = species[i].last_rated_node();
       last[i] = k < species[i].size() ? k : 0;
       for (size_t n = 0; n < last[i]; ++n) {
-        cohorts.push_back({i, n});
+        if (species[i].node_at(n).is_rated()) {
+          cohorts.push_back({i, n});
+        }
       }
     }
     // Too few to be worth sharing out. Dealt, one is enough: the tests want
@@ -1765,6 +1770,16 @@ Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
     }
 
     const environment_type& env = environment;
+    // A cohort that is not rated has its rates set to zero and nothing else, so
+    // those are done here and only rate evaluations go to workers.
+    for (size_t i = 0; i < size(); ++i) {
+      for (size_t n = 0; n < last[i]; ++n) {
+        node_type& node = species[i].node_at(n);
+        if (!node.is_rated()) {
+          node.compute_rates(env, pr_patch_survival);
+        }
+      }
+    }
     const auto fills = env.begin_shared_reads();
 
     auto rate = [&](size_t first, size_t end, size_t slot) -> void {
@@ -1778,11 +1793,6 @@ Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
       for (size_t j = first; j < end; ++j) {
         const cohort_place at = cohorts[j];
         node_type& node = species[at.species].node_at(at.node);
-        if (!node.is_rated()) {
-          // Zeroes its rates and touches no strategy.
-          node.compute_rates(env, pr_patch_survival);
-          continue;
-        }
         strategy_type_ptr& copy = w.strategy[at.species];
         if (!w.refreshed[at.species]) {
           T::refresh_worker(*copy, *primary[at.species]);

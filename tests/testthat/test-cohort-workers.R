@@ -62,6 +62,14 @@ worker_outputs <- function(solver) {
   out
 }
 
+# Threads are built only against a phylloptim whose leaf copies can each count
+# their clamps alone. Where they are, tests use two, never more: R CMD check
+# allows a test two cores.
+skip_without_threads <- function() {
+  skip_if_not(test_cohort_threads_built(),
+              "built against a phylloptim whose leaf copies share one clamp tally")
+}
+
 # `p` run plainly and dealt over three worker copies: the two runs' outputs,
 # having checked that the second used workers and the first did not.
 worker_pair <- function(p, ...) {
@@ -82,11 +90,51 @@ for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
   })
 }
 
-test_that("the tallies the plain run leaves are not all zero", {
-  # Or the comparisons above of clamp and operating-point counts compare
-  # nothing.
+test_that("the operating-point tally the plain run leaves is not all zero", {
+  # Or the comparisons above of it compare nothing.
   runs <- worker_pair(worker_stand("TF24"))
   expect_gt(sum(runs$plain$kinds[[1]]), 0)
+})
+
+# The stands above clamp nothing, so their clamp counts compare zeros. These
+# two clamp: a soil dry enough to reach the potential's ceiling, which the
+# environment counts, and a leaf cooled to its dew point in humid air, which
+# the leaf counts.
+dry_environment <- function() {
+  env <- Environment("TF24")
+  env$set_soil_water_state(rep(0.12 * 0.428, env$get_soil_number_of_depths()))
+  env$extrinsic_drivers_set_constant("rainfall", 0)
+  env
+}
+humid_stand <- function() {
+  p <- worker_stand("TF24")
+  p$strategies[[1]]$pars$use_energy_balance <- 1
+  p
+}
+humid_environment <- function() {
+  env <- worker_environment("TF24")
+  env$extrinsic_drivers_set_constant("atm_vpd", 0.05)
+  env
+}
+
+test_that("the environment's clamp counts on worker copies are the plain run's", {
+  runs <- worker_pair(worker_stand("TF24"), env = dry_environment())
+  expect_gt(runs$plain$clamps[1, "soil_potential_ceiling"], 0)
+  expect_identical(runs$dealt, runs$plain)
+})
+
+test_that("the leaf's clamp counts on worker copies are the plain run's", {
+  runs <- worker_pair(humid_stand(), env = humid_environment())
+  expect_gt(runs$plain$clamps[1, "vpd_leaf_floor"], 0)
+  expect_identical(runs$dealt, runs$plain)
+})
+
+test_that("worker copies on the height coordinate are the plain run", {
+  # The density's rate there takes a second rate evaluation at a displaced
+  # height, on a copy of the individual that holds the borrowed strategy.
+  control <- Control(ode_tol_rel = 1e-6, ode_tol_abs = 1e-6)
+  runs <- worker_pair(worker_stand("TF24"), control = control)
+  expect_identical(runs$dealt, runs$plain)
 })
 
 test_that("worker copies with the leaf's energy balance on are the plain run", {
@@ -197,6 +245,35 @@ test_that("a cohort that cannot be rated fails on a worker as it does plainly", 
   # nothing.
   expect_identical(dealt$cohorts_rated_on_workers - before,
                    length(plain$patch$species[[1]]$heights) - 1)
+
+  # And on two threads, where the error is raised on a thread that is not R's.
+  skip_without_threads()
+  two <- worker_solver(p, 2L)
+  two$run()
+  expect_identical(refused(two), expected)
+})
+
+test_that("a run with refused stages leaves the plain run's tallies", {
+  # The leaf's root-find is held to too few iterations to converge everywhere,
+  # so stages are refused, each attempt by the workers is dropped and the
+  # stage is rated again. The counts the dropped attempts made must not stay.
+  # Where a leaf copy cannot count alone, a dropped attempt's leaf clamps do
+  # stay (see rate_cohorts_on_workers), so this needs the leaf that can.
+  skip_without_threads()
+  control <- worker_control(ci_niter = 20)
+  for (threads in c(-3L, 2L)) {
+    outputs <- lapply(c(1L, threads), function(n) {
+      solver <- worker_solver(humid_stand(), n, env = humid_environment(),
+                              control = control)
+      error <- tryCatch({
+        solver$run()
+        NULL
+      }, error = conditionMessage)
+      c(worker_outputs(solver), list(error = error))
+    })
+    expect_gt(outputs[[1]]$clamps[1, "vpd_leaf_floor"], 0)
+    expect_identical(outputs[[2]], outputs[[1]])
+  }
 })
 
 test_that("stop() on a worker raises an exception a thread may throw", {
@@ -210,11 +287,6 @@ test_that("stop() on a worker raises an exception a thread may throw", {
       stop_afterwards = "Rcpp::exception"))
 })
 
-# Two threads, never more: R CMD check allows a test two cores.
-skip_without_threads <- function() {
-  skip_if_not(test_cohort_threads_built(),
-              "built against a phylloptim whose leaf copies share one clamp tally")
-}
 
 for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
   test_that(paste(model, "rated on two threads is the run on one"), {
@@ -228,6 +300,27 @@ for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
     expect_identical(worker_outputs(two), worker_outputs(one))
   })
 }
+
+test_that("two threads count the clamps one thread counts", {
+  skip_without_threads()
+  for (case in list(list(p = worker_stand("TF24"), env = dry_environment()),
+                    list(p = humid_stand(), env = humid_environment()))) {
+    one <- worker_solver(case$p, 1L, env = case$env)
+    one$run()
+    two <- worker_solver(case$p, 2L, env = case$env)
+    two$run()
+    expect_gt(two$cohorts_rated_on_workers, 0)
+    expect_gt(sum(worker_outputs(one)$clamps), 0)
+    expect_identical(worker_outputs(two), worker_outputs(one))
+  }
+})
+
+test_that("a build without threads rates on one, whatever it is asked", {
+  skip_if(test_cohort_threads_built(), "this build has threads")
+  solver <- worker_solver(worker_stand("TF24"), 2L)
+  solver$run()
+  expect_identical(solver$cohorts_rated_on_workers, 0)
+})
 
 test_that("two threads record the leaf points one thread records", {
   skip_without_threads()
@@ -251,6 +344,7 @@ test_that("run() takes threads, and the result does not depend on them", {
   expect_error(run(p, env, worker_control(), threads = 0), "whole number")
   expect_error(run(p, env, worker_control(), threads = 1.5), "whole number")
   expect_error(run(p, env, worker_control(), threads = c(1, 2)), "whole number")
+  expect_error(run(p, env, worker_control(), threads = 1e10), "whole number")
 
   skip_without_threads()
   two <- run(p, env, worker_control(), threads = 2)

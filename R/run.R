@@ -161,10 +161,14 @@ print.plant_scenario <- function(x, ...) {
 ##'   variants, whose time goes on one leaf solve for each cohort at each
 ##'   stage of each step; a few times faster on four to six threads is
 ##'   typical. FF16 and K93 rate their cohorts on one thread whatever is
-##'   asked, as do the stochastic solver, a single plant, a gradient's sweep,
-##'   a patch with too few cohorts to share out, and a process forked from
-##'   another (\code{parallel::mclapply}, \code{future}'s multicore plan).
-##'   Leave it at 1 when many runs already fill the machine's cores.
+##'   asked, as do the stochastic solver, a gradient's sweep, a patch with
+##'   too few cohorts to share out, a process forked from another
+##'   (\code{parallel::mclapply}, \code{future}'s multicore plan), and a
+##'   plant built against a phylloptim before 0.42.3. A scenario, a
+##'   \code{Parameters} object and a landscape take it; a run that is
+##'   continued keeps the count it was started with, and a single plant's run
+##'   has no cohorts to share. Leave it at 1 when many runs already fill the
+##'   machine's cores.
 ##' @param env,control,events For a \code{Parameters} object, as
 ##'   \code{\link{scenario}} takes them. For an \code{Individual}, \code{env} is
 ##'   the \code{Environment} it grows in, or a recipe of one, by default its
@@ -338,7 +342,8 @@ warn_unsplittable_nodes <- function(times) {
 ## `threads` as the one whole number, at least 1, a runner takes.
 check_threads <- function(threads) {
   if (!is.numeric(threads) || length(threads) != 1L || is.na(threads) ||
-      threads < 1 || threads != round(threads)) {
+      threads < 1 || threads != round(threads) ||
+      threads > .Machine$integer.max) {
     stop("`threads` must be a whole number, 1 or more", call. = FALSE)
   }
   as.integer(threads)
