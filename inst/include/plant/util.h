@@ -3,12 +3,15 @@
 #define PLANT_PLANT_UTIL_H_
 
 #include <stddef.h> // size_t
+#include <atomic> // shared_flag
+#include <mutex> // fill_lock
 #include <RcppCommon.h> // as/wrap/SEXP
 #include <R_ext/Arith.h> // NA_REAL etc. (kept; widely relied on transitively)
 #include <cmath> // std::isfinite
 #include <concepts> // std::integral, std::floating_point
 #include <iterator> // std::iterator_traits
 #include <type_traits> // std::is_arithmetic_v
+#include <vector> // worker_context
 #include <odelia/ode_util.hpp> // to_passive
 
 namespace plant {
@@ -114,6 +117,61 @@ bool is_decreasing(ForwardIterator first, ForwardIterator last) {
 [[noreturn]] void stop(const std::string&);
 
 void warning(const std::string &);
+
+// A flag one thread may set, holding a lock, while others test it without one:
+// what guards a value that is filled on first read, where the readers are the
+// workers rating cohorts. It copies as the bool it holds.
+class shared_flag {
+public:
+  shared_flag() = default;
+  shared_flag(bool value) : value_(value) {}
+  shared_flag(const shared_flag& other) : value_(other.get()) {}
+  shared_flag& operator=(const shared_flag& other) {
+    set(other.get());
+    return *this;
+  }
+  shared_flag& operator=(bool value) {
+    set(value);
+    return *this;
+  }
+  operator bool() const { return get(); }
+
+private:
+  bool get() const { return value_.load(std::memory_order_acquire); }
+  void set(bool value) { value_.store(value, std::memory_order_release); }
+  std::atomic<bool> value_{false};
+};
+
+// The lock such a fill holds. A copy of its owner gets a lock of its own, so
+// the owner stays copyable.
+struct fill_lock {
+  fill_lock() = default;
+  fill_lock(const fill_lock&) {}
+  fill_lock& operator=(const fill_lock&) { return *this; }
+  std::mutex mutex;
+};
+
+// What a thread holds while it rates cohorts as one worker among several
+// (Patch::compute_rates). Two things differ for it.
+//
+// A clamp that the shared environment or its light field notes is counted
+// here: their own tallies are plain integers, which every worker would be
+// writing at once. The patch adds these counts to them when the workers are
+// done.
+//
+// And stop() and check_length() throw a plain std::runtime_error. Rcpp::stop's
+// exception records a stack trace through state that belongs to R's thread, so
+// it cannot be raised on another. The patch drops a worker's error and runs
+// that evaluation again on one thread, which raises it as a run on one thread
+// would.
+struct worker_context {
+  std::vector<std::size_t> environment_clamps;
+  std::vector<std::size_t> light_clamps;
+};
+// Null on a thread that is not such a worker, which is every thread of a run
+// that was not asked for more than one.
+worker_context* current_worker();
+void set_current_worker(worker_context* context);
 
 // What the destination iterator holds decides what a serialiser writes: an
 // R-facing double takes the rebind value, an active buffer takes the value

@@ -13,6 +13,7 @@
 #include <plant/models/stem_hydraulics.h>
 #include <odelia/implicit_node.hpp>
 #include <plant/numerics/with_slope.h>
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <string_view>
@@ -100,6 +101,13 @@ public:
     }
   }
 
+  // Which handle is open. Patch::compute_rates asks before it rates cohorts on
+  // worker copies: a record being stored is gathered per worker and put in
+  // cohort order afterwards, and a record being loaded is read in order, so
+  // that evaluation stays on one thread.
+  bool is_storing() const { return storing != nullptr; }
+  bool is_loading() const { return loading != nullptr; }
+
 private:
   // The list this evaluation stores into, and the one it loads from. At most one is
   // ever open.
@@ -108,6 +116,28 @@ private:
   size_t solved = 0;
   size_t placed = 0;
 };
+
+// A leaf whose copies can each count their clamps alone and have the counts
+// added back (phylloptim 0.42.3). Asked of the leaf's type through a template,
+// because plant is built against whichever phylloptim it is pinned to and the
+// answer has to be a value rather than a compile error under an older one.
+template <class L>
+concept CountsClampsAlone = requires(L& leaf, const L& other) {
+  leaf.detach_clamp_counts();
+  leaf.add_clamp_counts(other);
+};
+template <class L>
+void detach_leaf_clamp_counts(L& leaf) {
+  if constexpr (CountsClampsAlone<L>) {
+    leaf.detach_clamp_counts();
+  }
+}
+template <class L>
+void add_leaf_clamp_counts(L& leaf, const L& other) {
+  if constexpr (CountsClampsAlone<L>) {
+    leaf.add_clamp_counts(other);
+  }
+}
 
 // Selects TF24_Model's constructor from another strategy, which rebind() uses.
 struct tf24_strategy_from_t {};
@@ -1339,6 +1369,102 @@ public:
   void load_solved(const solved_values& from) { leaf_points->load_from(from); }
   void end_solved() { leaf_points->end(); }
   size_t leaf_placements() const { return leaf_points->placements(); }
+
+  // --- Rating cohorts on worker copies (Patch::compute_rates) -------------------
+  //
+  // A species' cohorts share this strategy, its leaf and its scratch, so cohorts
+  // rated at once are each rated on a copy: a worker's. What a copy would still
+  // share with this one is given to the worker to keep alone, and comes back
+  // through fold_worker() and merge_worker_records() once the workers are done,
+  // so that this strategy holds what a run on one thread leaves on it.
+  static constexpr bool rates_cohorts_on_workers = true;
+  // Whether a copied leaf can count its clamps alone. Where it cannot, worker
+  // copies count into this strategy's leaf as they go, which only one thread
+  // may do.
+  static constexpr bool worker_leaf_counts_alone = CountsClampsAlone<Leaf>;
+
+  // What a worker copy keeps across the evaluations it is used for: its own
+  // record of solved points, and the points of the evaluation in hand with
+  // where each cohort's begin.
+  struct worker_record {
+    std::shared_ptr<leaf_solved_points> points =
+        std::make_shared<leaf_solved_points>();
+    leaf_solved_points::points found;
+    // (the cohort's place in its species, the index in `found` of its first)
+    std::vector<std::pair<std::size_t, std::size_t>> cohorts;
+  };
+  std::shared_ptr<worker_record> worker_;
+
+  // Make `worker` this evaluation's copy of `primary`. Assigned whole on every
+  // evaluation rather than kept: trait differences write parameters into the
+  // live strategy between evaluations, and a kept copy would go on rating
+  // cohorts at the old ones. Templated on the model's own type so that a
+  // subclass's members are assigned with the rest.
+  template <class Model>
+  static void refresh_worker(Model& worker, const Model& primary) {
+    std::shared_ptr<worker_record> own = std::move(worker.worker_);
+    worker = primary;
+    if (!own) {
+      own = std::make_shared<worker_record>();
+    }
+    own->found.clear();
+    own->cohorts.clear();
+    worker.leaf_points = own->points;
+    if (primary.leaf_points->is_storing()) {
+      worker.leaf_points->store_into(own->found);
+    } else {
+      worker.leaf_points->end();
+    }
+    worker.worker_ = std::move(own);
+    worker.clamps.forward.assign(worker.clamps.forward.size(), 0);
+    worker.operating_point_counts.assign(worker.operating_point_counts.size(),
+                                         0);
+    detach_leaf_clamp_counts(worker.leaf);
+  }
+  // Called on a worker copy before it rates the cohort at `place` in its
+  // species, so its solved points can be put in cohort order afterwards.
+  void worker_begin_cohort(std::size_t place) {
+    worker_->cohorts.emplace_back(place, worker_->found.size());
+  }
+  // What a worker copy counted, added to this strategy's tallies.
+  void fold_worker(const TF24_Model& worker) {
+    for (std::size_t i = 0; i < clamps.forward.size(); ++i) {
+      clamps.forward[i] += worker.clamps.forward[i];
+    }
+    for (std::size_t i = 0; i < operating_point_counts.size(); ++i) {
+      operating_point_counts[i] += worker.operating_point_counts[i];
+    }
+    add_leaf_clamp_counts(leaf, worker.leaf);
+  }
+  // The points the worker copies solved, stored into this strategy's record in
+  // cohort order: the order a run on one thread stores them in.
+  template <class Model>
+  void merge_worker_records(const std::vector<const Model*>& workers) {
+    if (!leaf_points->is_storing()) {
+      return;
+    }
+    struct span {
+      std::size_t place;
+      const leaf_solved_points::points* found;
+      std::size_t begin, end;
+    };
+    std::vector<span> spans;
+    for (const Model* w : workers) {
+      const worker_record& r = *w->worker_;
+      for (std::size_t k = 0; k < r.cohorts.size(); ++k) {
+        const std::size_t end =
+            k + 1 < r.cohorts.size() ? r.cohorts[k + 1].second : r.found.size();
+        spans.push_back({r.cohorts[k].first, &r.found, r.cohorts[k].second, end});
+      }
+    }
+    std::sort(spans.begin(), spans.end(),
+              [](const span& a, const span& b) { return a.place < b.place; });
+    for (const span& sp : spans) {
+      for (std::size_t k = sp.begin; k < sp.end; ++k) {
+        leaf_points->store((*sp.found)[k]);
+      }
+    }
+  }
 
 
   // The leaf's two outputs on the active chain, carrying its supplied Jacobian.

@@ -368,6 +368,26 @@ public:
   }
   const Control &control() const { return strategy->control; }
 
+  // This individual rated on another copy of its strategy for as long as the
+  // guard lives: Patch::compute_rates lends a worker's copy to each cohort it
+  // rates beside others, because a species' cohorts share one strategy and its
+  // scratch. The pointers are swapped, so no reference count moves, and the
+  // lender holds this individual's own strategy meanwhile.
+  class borrowed_strategy {
+  public:
+    borrowed_strategy(Individual& individual, strategy_type_ptr& lender)
+        : individual_(individual), lender_(lender) {
+      individual_.strategy.swap(lender_);
+    }
+    ~borrowed_strategy() { individual_.strategy.swap(lender_); }
+    borrowed_strategy(const borrowed_strategy&) = delete;
+    borrowed_strategy& operator=(const borrowed_strategy&) = delete;
+
+  private:
+    Individual& individual_;
+    strategy_type_ptr& lender_;
+  };
+
 private:
   strategy_type_ptr strategy;
   Internals<value_type> vars;

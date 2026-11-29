@@ -381,7 +381,22 @@ public:
       }
     }
   }
-  void compute_rates(const environment_type& environment, double pr_patch_survival, const value_type& birth_rate);
+  // The nodes from `first_node` on, then the boundary node and the top layer.
+  // `first_node` is zero unless the patch has already rated the nodes before it
+  // on worker copies of the strategy (Patch::compute_rates).
+  void compute_rates(const environment_type& environment, double pr_patch_survival, const value_type& birth_rate, size_t first_node = 0);
+  // The last node whose rates are a rate evaluation and not zeros: one past it
+  // is where the nodes that leave nothing on the strategy begin. size() where
+  // there is none.
+  size_t last_rated_node() const {
+    for (size_t k = nodes.size(); k-- > 0;) {
+      if (nodes[k].is_rated()) {
+        return k;
+      }
+    }
+    return nodes.size();
+  }
+  node_type& node_at(size_t k) { return nodes[k]; }
   void compute_top_rates(const environment_type& environment, double pr_patch_survival);
 
   std::vector<double> net_reproduction_ratio_by_node() const;
@@ -1252,9 +1267,9 @@ Species<T,E>::close_competition_and_slope(const competition_split& c,
 }
 
 template <typename T, typename E>
-void Species<T,E>::compute_rates(const E& environment, double pr_patch_survival, const value_type& birth_rate) {
-  for (auto& c : nodes) {
-    c.compute_rates(environment, pr_patch_survival);
+void Species<T,E>::compute_rates(const E& environment, double pr_patch_survival, const value_type& birth_rate, size_t first_node) {
+  for (size_t k = first_node; k < nodes.size(); ++k) {
+    nodes[k].compute_rates(environment, pr_patch_survival);
   }
   // The boundary condition, evaluated in the field the nodes above were just
   // rated in. This is not the evaluation the field itself reads -- that one is in

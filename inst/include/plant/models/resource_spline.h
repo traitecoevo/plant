@@ -140,10 +140,18 @@ public:
   // model's field is read through, so it keeps its own tally of it. Mutable
   // because a read is const and a tally is not state. The differentiated half is
   // shared by an environment's rebind, for the reason the strategy's is.
+  //
+  // A thread rating cohorts as one worker among several counts in its own
+  // context instead (util::worker_context), since every worker reads this one
+  // field.
   mutable clamp_counter clamps;
   void note_clamp(int site) const {
     if constexpr (std::is_same_v<S, double>) {
-      ++clamps.forward[site];
+      if (util::worker_context* worker = util::current_worker()) {
+        ++worker->light_clamps[site];
+      } else {
+        ++clamps.forward[site];
+      }
     } else {
       ++(*clamps.differentiated)[site];
     }

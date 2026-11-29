@@ -188,6 +188,16 @@ public:
   // run has no use for it.
   bool keep_states = false;
 
+  // How many workers rate the patch's cohorts (Patch::set_cohort_workers): 1
+  // rates them one after another. Set before run(). It changes how long a run
+  // takes and nothing it computes, which is why it is here and not in Control.
+  int threads = 1;
+  // How many cohort rate evaluations the run's workers made; zero for a run
+  // that rated every cohort in the plain loop, whatever it was asked.
+  size_t r_cohorts_rated_on_workers() {
+    return solver.get_system_ref().cohorts_rated_on_workers();
+  }
+
   // Adaptively refine the node-introduction schedule entirely in C++:
   // repeatedly run, flag nodes whose combined error exceeds schedule_eps,
   // and bisect the interval below each flagged node (upwind scheme), up to
@@ -978,6 +988,7 @@ template <typename T, typename E> void DeterministicPatchRunner<T, E>::begin() {
   // kept too.
   solver.set_keep_states(keep_states);
   patch.set_keep_field(keep_states);
+  patch.set_cohort_workers(threads);
   reset();
   entry_fields.clear();
   if (keep_states) {

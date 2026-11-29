@@ -73,3 +73,34 @@ Rcpp::List test_light_field_floor(std::vector<double> state,
       Rcpp::_["forward_at_tangent"] =
           static_cast<double>(active.clamps.forward[site]));
 }
+
+// Which exception stop() and check_length() raise on a thread that is rating
+// cohorts as a worker, and on one that is not.
+// [[Rcpp::export]]
+Rcpp::CharacterVector test_stop_as_worker() {
+  auto raised = [](auto&& raise) -> std::string {
+    try {
+      raise();
+    } catch (const Rcpp::exception&) {
+      return "Rcpp::exception";
+    } catch (const std::runtime_error&) {
+      return "std::runtime_error";
+    } catch (...) {
+      return "another exception";
+    }
+    return "nothing";
+  };
+  auto stop = []() { plant::util::stop("a stop"); };
+  plant::util::worker_context context;
+  const std::string plain = raised(stop);
+  plant::util::set_current_worker(&context);
+  const std::string as_worker = raised(stop);
+  const std::string length_as_worker =
+    raised([]() { plant::util::check_length(1, 2); });
+  plant::util::set_current_worker(nullptr);
+  return Rcpp::CharacterVector::create(
+    Rcpp::Named("stop") = plain,
+    Rcpp::Named("stop_as_worker") = as_worker,
+    Rcpp::Named("check_length_as_worker") = length_as_worker,
+    Rcpp::Named("stop_afterwards") = raised(stop));
+}

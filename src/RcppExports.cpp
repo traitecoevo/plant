@@ -10272,6 +10272,39 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// DeterministicPatchRunner___FF16__FF16_Env__threads__get
+int DeterministicPatchRunner___FF16__FF16_Env__threads__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___FF16__FF16_Env__threads__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___FF16__FF16_Env__threads__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___FF16__FF16_Env__threads__set
+void DeterministicPatchRunner___FF16__FF16_Env__threads__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, int value);
+RcppExport SEXP _plant_DeterministicPatchRunner___FF16__FF16_Env__threads__set(SEXP obj_SEXP, SEXP valueSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< int >::type value(valueSEXP);
+    DeterministicPatchRunner___FF16__FF16_Env__threads__set(obj_, value);
+    return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get
+size_t DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get
 std::vector<std::vector<double> > DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
 RcppExport SEXP _plant_DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get(SEXP obj_SEXP) {
@@ -10633,6 +10666,39 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type value(valueSEXP);
     DeterministicPatchRunner___TF24__TF24_Env__keep_states__set(obj_, value);
     return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24__TF24_Env__threads__get
+int DeterministicPatchRunner___TF24__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24__TF24_Env__threads__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24__TF24_Env__threads__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24__TF24_Env__threads__set
+void DeterministicPatchRunner___TF24__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, int value);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24__TF24_Env__threads__set(SEXP obj_SEXP, SEXP valueSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< int >::type value(valueSEXP);
+    DeterministicPatchRunner___TF24__TF24_Env__threads__set(obj_, value);
+    return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get
+size_t DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get(obj_));
+    return rcpp_result_gen;
 END_RCPP
 }
 // DeterministicPatchRunner___TF24__TF24_Env__unsplittable_node_times__get
@@ -10998,6 +11064,39 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// DeterministicPatchRunner___TF24f__TF24_Env__threads__get
+int DeterministicPatchRunner___TF24f__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24f__TF24_Env__threads__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24f__TF24_Env__threads__set
+void DeterministicPatchRunner___TF24f__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, int value);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__set(SEXP obj_SEXP, SEXP valueSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< int >::type value(valueSEXP);
+    DeterministicPatchRunner___TF24f__TF24_Env__threads__set(obj_, value);
+    return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get
+size_t DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get
 std::vector<std::vector<double> > DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get(SEXP obj_SEXP) {
@@ -11359,6 +11458,39 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type value(valueSEXP);
     DeterministicPatchRunner___TF24t__TF24_Env__keep_states__set(obj_, value);
     return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24t__TF24_Env__threads__get
+int DeterministicPatchRunner___TF24t__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24t__TF24_Env__threads__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24t__TF24_Env__threads__set
+void DeterministicPatchRunner___TF24t__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, int value);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__set(SEXP obj_SEXP, SEXP valueSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< int >::type value(valueSEXP);
+    DeterministicPatchRunner___TF24t__TF24_Env__threads__set(obj_, value);
+    return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get
+size_t DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get(obj_));
+    return rcpp_result_gen;
 END_RCPP
 }
 // DeterministicPatchRunner___TF24t__TF24_Env__unsplittable_node_times__get
@@ -11724,6 +11856,39 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// DeterministicPatchRunner___TF24w__TF24_Env__threads__get
+int DeterministicPatchRunner___TF24w__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24w__TF24_Env__threads__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24w__TF24_Env__threads__set
+void DeterministicPatchRunner___TF24w__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, int value);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__set(SEXP obj_SEXP, SEXP valueSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< int >::type value(valueSEXP);
+    DeterministicPatchRunner___TF24w__TF24_Env__threads__set(obj_, value);
+    return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get
+size_t DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get
 std::vector<std::vector<double> > DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get(SEXP obj_SEXP) {
@@ -12085,6 +12250,39 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type value(valueSEXP);
     DeterministicPatchRunner___K93__K93_Env__keep_states__set(obj_, value);
     return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___K93__K93_Env__threads__get
+int DeterministicPatchRunner___K93__K93_Env__threads__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___K93__K93_Env__threads__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___K93__K93_Env__threads__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___K93__K93_Env__threads__set
+void DeterministicPatchRunner___K93__K93_Env__threads__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, int value);
+RcppExport SEXP _plant_DeterministicPatchRunner___K93__K93_Env__threads__set(SEXP obj_SEXP, SEXP valueSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< int >::type value(valueSEXP);
+    DeterministicPatchRunner___K93__K93_Env__threads__set(obj_, value);
+    return R_NilValue;
+END_RCPP
+}
+// DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get
+size_t DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get(obj_));
+    return rcpp_result_gen;
 END_RCPP
 }
 // DeterministicPatchRunner___K93__K93_Env__unsplittable_node_times__get
@@ -18009,6 +18207,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// test_stop_as_worker
+Rcpp::CharacterVector test_stop_as_worker();
+RcppExport SEXP _plant_test_stop_as_worker() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(test_stop_as_worker());
+    return rcpp_result_gen;
+END_RCPP
+}
 // test_stem_effective_path_length_dbeta
 double test_stem_effective_path_length_dbeta(double L_top, double L_tip, double beta);
 RcppExport SEXP _plant_test_stem_effective_path_length_dbeta(SEXP L_topSEXP, SEXP L_tipSEXP, SEXP betaSEXP) {
@@ -19007,6 +19215,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__collect_refinement_errors__set", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__collect_refinement_errors__set, 2},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__keep_states__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__keep_states__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__keep_states__set", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__keep_states__set, 2},
+    {"_plant_DeterministicPatchRunner___FF16__FF16_Env__threads__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__threads__get, 1},
+    {"_plant_DeterministicPatchRunner___FF16__FF16_Env__threads__set", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__threads__set, 2},
+    {"_plant_DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__complete__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__complete__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__snapshot_interval__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__snapshot_interval__get, 1},
@@ -19040,6 +19251,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__collect_refinement_errors__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__collect_refinement_errors__set, 2},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__keep_states__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__keep_states__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__keep_states__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__keep_states__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24__TF24_Env__threads__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__threads__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24__TF24_Env__threads__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__threads__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__unsplittable_node_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__unsplittable_node_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__complete__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__complete__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__snapshot_interval__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__snapshot_interval__get, 1},
@@ -19073,6 +19287,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__collect_refinement_errors__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__collect_refinement_errors__set, 2},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__keep_states__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__keep_states__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__keep_states__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__keep_states__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__complete__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__complete__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__snapshot_interval__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__snapshot_interval__get, 1},
@@ -19106,6 +19323,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__collect_refinement_errors__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__collect_refinement_errors__set, 2},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__keep_states__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__keep_states__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__keep_states__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__keep_states__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__unsplittable_node_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__unsplittable_node_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__complete__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__complete__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__snapshot_interval__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__snapshot_interval__get, 1},
@@ -19139,6 +19359,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__collect_refinement_errors__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__collect_refinement_errors__set, 2},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__keep_states__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__keep_states__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__keep_states__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__keep_states__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__set", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__set, 2},
+    {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__complete__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__complete__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__snapshot_interval__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__snapshot_interval__get, 1},
@@ -19172,6 +19395,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___K93__K93_Env__collect_refinement_errors__set", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__collect_refinement_errors__set, 2},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__keep_states__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__keep_states__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__keep_states__set", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__keep_states__set, 2},
+    {"_plant_DeterministicPatchRunner___K93__K93_Env__threads__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__threads__get, 1},
+    {"_plant_DeterministicPatchRunner___K93__K93_Env__threads__set", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__threads__set, 2},
+    {"_plant_DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__unsplittable_node_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__unsplittable_node_times__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__complete__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__complete__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__snapshot_interval__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__snapshot_interval__get, 1},
@@ -19699,6 +19925,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_test_stem_effective_path_length", (DL_FUNC) &_plant_test_stem_effective_path_length, 3},
     {"_plant_test_uniroot", (DL_FUNC) &_plant_test_uniroot, 3},
     {"_plant_test_light_field_floor", (DL_FUNC) &_plant_test_light_field_floor, 2},
+    {"_plant_test_stop_as_worker", (DL_FUNC) &_plant_test_stop_as_worker, 0},
     {"_plant_test_stem_effective_path_length_dbeta", (DL_FUNC) &_plant_test_stem_effective_path_length_dbeta, 3},
     {"_plant_test_tf24_stem_profile", (DL_FUNC) &_plant_test_tf24_stem_profile, 3},
     {"_plant_trapezium", (DL_FUNC) &_plant_trapezium, 2},

@@ -961,6 +961,9 @@ DeterministicPatchRunner:
     collect: {type: bool, access: field}
     collect_refinement_errors: {type: bool, access: field}
     keep_states: {type: bool, access: field}
+    # How many workers rate the patch's cohorts; 1 rates them one after another.
+    threads: {type: int, access: field}
+    cohorts_rated_on_workers: {type: size_t, access: member, name_cpp: r_cohorts_rated_on_workers}
     # Of the last refine_schedule() call, per species: the nodes it flagged
     # but could not bisect below, their interval's ends being adjacent doubles.
     unsplittable_node_times: {type: "std::vector<std::vector<double> >", access: field, readonly: true}
