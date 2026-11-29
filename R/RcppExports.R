@@ -6508,6 +6508,10 @@ test_stop_as_worker <- function() {
     .Call('_plant_test_stop_as_worker', PACKAGE = 'plant')
 }
 
+test_cohort_threads_built <- function() {
+    .Call('_plant_test_cohort_threads_built', PACKAGE = 'plant')
+}
+
 test_stem_effective_path_length_dbeta <- function(L_top, L_tip, beta) {
     .Call('_plant_test_stem_effective_path_length_dbeta', PACKAGE = 'plant', L_top, L_tip, beta)
 }

@@ -19,7 +19,7 @@ Depends:
     R (>= 4.5.0)
 Encoding: UTF-8
 License: AGPL (>= 3)
-LinkingTo: Rcpp, BH, odelia (== 0.12.7), phylloptim (== 0.42.0)
+LinkingTo: Rcpp, BH, RcppParallel, odelia (== 0.12.7), phylloptim (== 0.42.0)
 Imports:
     Rcpp,
     R6,
@@ -32,6 +32,7 @@ Imports:
     tidyr,
     purrr,
     odelia (>= 0.12.7),
+    RcppParallel (>= 6.1.0),
     yaml
 Suggests:
     phylloptim,

@@ -210,6 +210,78 @@ test_that("stop() on a worker raises an exception a thread may throw", {
       stop_afterwards = "Rcpp::exception"))
 })
 
+# Two threads, never more: R CMD check allows a test two cores.
+skip_without_threads <- function() {
+  skip_if_not(test_cohort_threads_built(),
+              "built against a phylloptim whose leaf copies share one clamp tally")
+}
+
+for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
+  test_that(paste(model, "rated on two threads is the run on one"), {
+    skip_without_threads()
+    p <- worker_stand(model)
+    one <- worker_solver(p, 1L)
+    one$run()
+    two <- worker_solver(p, 2L)
+    two$run()
+    expect_gt(two$cohorts_rated_on_workers, 0)
+    expect_identical(worker_outputs(two), worker_outputs(one))
+  })
+}
+
+test_that("two threads record the leaf points one thread records", {
+  skip_without_threads()
+  p <- tf24_fitness_stand_parameters()
+  one <- worker_solver(p, 1L, env = tf24_half_wet_environment(),
+                       keep_states = TRUE)
+  one$run()
+  two <- worker_solver(p, 2L, env = tf24_half_wet_environment(),
+                       keep_states = TRUE)
+  two$run()
+  expect_gt(two$cohorts_rated_on_workers, 0)
+  expect_identical(stand_gradient(two, hyperpar = NULL),
+                   stand_gradient(one, hyperpar = NULL))
+})
+
+test_that("run() takes threads, and the result does not depend on them", {
+  p <- worker_stand("TF24")
+  env <- worker_environment("TF24")
+  one <- run(p, env, worker_control())
+  expect_identical(one$solver$threads, 1L)
+  expect_error(run(p, env, worker_control(), threads = 0), "whole number")
+  expect_error(run(p, env, worker_control(), threads = 1.5), "whole number")
+  expect_error(run(p, env, worker_control(), threads = c(1, 2)), "whole number")
+
+  skip_without_threads()
+  two <- run(p, env, worker_control(), threads = 2)
+  expect_gt(two$solver$cohorts_rated_on_workers, 0)
+  expect_identical(worker_outputs(two$solver), worker_outputs(one$solver))
+  expect_identical(two$offspring_production, one$offspring_production)
+
+  # The option is the default.
+  withr::local_options(plant.threads = 2L)
+  by_option <- run(p, env, worker_control())
+  expect_identical(by_option$solver$threads, 2L)
+  expect_identical(worker_outputs(by_option$solver), worker_outputs(one$solver))
+})
+
+test_that("a process forked from this one rates its cohorts on one thread", {
+  skip_without_threads()
+  skip_on_os("windows")
+  p <- worker_stand("TF24")
+  # mcparallel() always forks; mclapply() on one core does not.
+  forked <- parallel::mccollect(parallel::mcparallel({
+    solver <- worker_solver(p, 2L)
+    solver$run()
+    list(on_workers = solver$cohorts_rated_on_workers,
+         outputs = worker_outputs(solver))
+  }))[[1]]
+  here <- worker_solver(p, 1L)
+  here$run()
+  expect_identical(forked$on_workers, 0)
+  expect_identical(forked$outputs, worker_outputs(here))
+})
+
 test_that("one worker, and a model that does not rate on workers, use none", {
   solver <- worker_solver(worker_stand("TF24"), 1L)
   solver$run()

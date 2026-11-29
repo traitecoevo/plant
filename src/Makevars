@@ -9,8 +9,9 @@ CXX_STD = CXX20
 ##
 ## XAD reaches its active tape through a __thread variable defined in odelia and
 ## read from here; because R dlopens odelia that resolves through a call on every
-## active value's construction and destruction. Neither package contains a
-## thread. XAD_USE_STRONG_INLINE is client-side by design and forces the AReal
+## active value's construction and destruction. Nothing with an active value
+## runs on more than one thread: plant's only threads rate cohorts at double
+## (Patch::rate_cohorts_on_workers), where no tape is read. XAD_USE_STRONG_INLINE is client-side by design and forces the AReal
 ## constructors inline, which they are not by default. Both must match odelia's
 ## Makevars exactly: a mismatch on the first is a storage-class conflict on a
 ## symbol whose mangled name does not change.
@@ -24,6 +25,11 @@ PKG_CPPFLAGS = -isystem../inst/include/ -DXAD_NO_THREADLOCAL -DXAD_USE_STRONG_IN
 ## macOS/clang, which adds no hardening of its own -- so the one platform it
 ## reaches is the one platform it leaves unprotected.
 
+## What the threads in src/parallel.cpp link against: TBB's libraries on macOS,
+## and nothing on Linux, where plant's shared object finds them in
+## RcppParallel's as it loads. In backticks, which every make runs through the
+## shell; $(shell ...) is a GNU make extension R CMD check warns about.
+PKG_LIBS = `"$(R_HOME)/bin/Rscript" -e "RcppParallel::RcppParallelLibs()"`
+
 ## Link to gperftools profiler
-## Uncomment next line if you want to use the profiler.
-## PKG_LIBS = -lprofiler
+## To use the profiler, add -lprofiler to PKG_LIBS above.

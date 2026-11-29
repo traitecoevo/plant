@@ -9,3 +9,9 @@
 ## `@importFrom Rcpp evalCpp` idiom (imported to load the namespace, not called).
 ##' @importFrom odelia odelia_load_dll
 NULL
+
+## The threads a run can rate its cohorts on are RcppParallel's (src/parallel.cpp).
+## Its namespace loads its own library and TBB's where plant's shared object can
+## resolve them, so it too is imported to be loaded first, not called.
+##' @importFrom RcppParallel RcppParallelLibs
+NULL

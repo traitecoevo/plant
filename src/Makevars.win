@@ -27,7 +27,10 @@ PKG_CPPFLAGS = -isystem../inst/include/ -DXAD_NO_THREADLOCAL -DXAD_USE_STRONG_IN
 ## $(R_ARCH) make-variable (e.g. /x64) here -- doing the arch in make avoids the
 ## shell expanding `$r_arch` out of the Rscript expression.
 ODELIA_LIBDIR = $(shell "${R_HOME}/bin/Rscript" -e "cat(system.file('libs', package='odelia'))")
-PKG_LIBS = "$(ODELIA_LIBDIR)$(R_ARCH)/odelia.dll"
+## RcppParallel's link line: its own DLL and TBB's, for the threads in
+## src/parallel.cpp.
+PARALLEL_LIBS = $(shell "${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" -e "RcppParallel::RcppParallelLibs()")
+PKG_LIBS = "$(ODELIA_LIBDIR)$(R_ARCH)/odelia.dll" $(PARALLEL_LIBS)
 
 ## Link to gperftools profiler
 ## Uncomment next line if you want to use the profiler.

@@ -1686,11 +1686,15 @@ void Patch<T,E>::compute_rates() {
 //     at the traits it was copied at, and a trait difference writes new ones
 //     into the live strategy in between.
 //   - Each species' last rated node is left to the species' own loop, on the
-//     strategy itself. What comes after the nodes -- the boundary node, the
-//     top layer -- reads what the last rate evaluation left on the strategy
-//     (TF24f's position in its interval, TF24t's damage states on the leaf),
-//     and that node is the one a loop over nodes leaves there. This rests on
-//     a node's evaluation leaving on a strategy nothing of the nodes before it.
+//     strategy itself, so the strategy is left as a loop over nodes leaves
+//     it for what follows: the boundary node seats its newborn and solves
+//     its establishment before it takes rates of its own, and a solve
+//     outside a rate evaluation reads what the last one left (TF24f's
+//     position in its interval, the damage states on TF24t's leaf). No stand
+//     tried gave another number with that node on a worker too, so this is
+//     what makes the strategy's state the loop's by construction rather
+//     than by an audit of what reads it. It rests on a node's evaluation
+//     leaving on a strategy nothing of the nodes before it.
 //   - What the copies counted is added to the strategy (fold_worker), and the
 //     points they solved are stored in cohort order (merge_worker_records).
 //   - The environment is one, and read by every worker. Its two values filled
@@ -1709,7 +1713,8 @@ Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
   } else {
     // Workers that run at once need a leaf that counts its clamps alone.
     const bool dealt = cohort_workers_ < -1;
-    if (!dealt && (cohort_workers_ < 2 || !T::worker_leaf_counts_alone)) {
+    if (!dealt && (cohort_workers_ < 2 || !T::worker_leaf_counts_alone ||
+                   !parallel::threads_available())) {
       return nullptr;
     }
     const size_t n_workers =
