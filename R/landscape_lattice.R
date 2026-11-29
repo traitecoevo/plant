@@ -10,24 +10,29 @@
 ##' as any other, and can be set beside a graph of another shape.
 ##'
 ##' A patch's neighbours are the four patches beside it (\code{neighbours =
-##' 4}), or those and the four on its diagonals (\code{8}).
+##' 4}), or those and the four on its diagonals (\code{8}). Each is one
+##' direction a flow can leave by.
 ##'
 ##' \code{boundary} says what lies beyond the lattice's edges.
 ##' \code{"periodic"} joins each edge to the one opposite, so that every patch
 ##' has a full set of neighbours and the lattice has no edge. Otherwise a
-##' patch on an edge has fewer neighbours: under \code{"reflecting"} what it
-##' passes to its neighbours goes to those it has, and under
-##' \code{"absorbing"} the share that would have gone off the lattice leaves
-##' the landscape.
+##' patch on an edge has fewer neighbours. For offspring flows, under
+##' \code{"reflecting"} what a patch passes to its neighbours goes to those
+##' it has, and under \code{"absorbing"} the share that would have gone off
+##' the lattice leaves the landscape. For resource flows the two are the
+##' same (see below).
+##'
+##' On a periodic lattice only one or two rows (or columns) wide, a patch
+##' meets the same patch in two directions, or itself: above and below are
+##' one patch. A share is given to each direction, and the shares of a pair
+##' of patches are summed into one flow.
 ##'
 ##' @section Offspring flows:
 ##'   The share \code{stay} of a patch's seed lands in it, and the rest is
 ##'   split evenly among its neighbours, diagonal or not. Under
 ##'   \code{"absorbing"} a patch on an edge gives each neighbour it has the
 ##'   share a patch away from the edges gives each of its own, and the shares
-##'   of the neighbours it lacks are lost. On a periodic lattice with only one or two rows (or columns), a patch's
-##'   neighbours on either side are the same patch, or the patch itself, and
-##'   its shares are summed.
+##'   of the neighbours it lacks are lost.
 ##'
 ##' @section Resource flows:
 ##'   A resource runs downhill. What a patch sheds is routed to its neighbours
@@ -35,7 +40,7 @@
 ##'   resource flows leads one way, as a landscape's run needs. Under
 ##'   \code{routing = "steepest"} all of it goes to the neighbour the slope to
 ##'   which is steepest (the D8 scheme, with 8 neighbours), split evenly among
-##'   neighbours tied for steepest; under \code{"slope"} it is split among all
+##'   neighbours tied for steepest within rounding; under \code{"slope"} it is split among all
 ##'   the lower neighbours in proportion to the slope to each. A slope is the
 ##'   drop in elevation over the distance between the patches' centres, one
 ##'   cell beside and \eqn{\sqrt{2}}{sqrt(2)} cells on the diagonal, so only
@@ -117,6 +122,9 @@ lattice_flows <- function(patches, type, neighbours = 8,
          "patches on its diagonals", call. = FALSE)
   }
   boundary <- match.arg(boundary)
+  if (!is_index(out_of) || !is_index(into)) {
+    stop("`out_of` and `into` are indices, counted from 1", call. = FALSE)
+  }
 
   ## Each argument of one kind is refused by the other, so a value given for
   ## the wrong kind is not silently ignored.
@@ -220,7 +228,7 @@ lattice_resource <- function(links, patches, elevation, routing, weight) {
   links <- links[links$slope > 0, , drop = FALSE]
   if (routing == "steepest") {
     steepest <- stats::ave(links$slope, links$from, FUN = max)
-    links <- links[links$slope == steepest, , drop = FALSE]
+    links <- links[links$slope >= steepest * (1 - 1e-12), , drop = FALSE]
     links$slope <- rep(1, nrow(links))
   }
   total <- stats::ave(links$slope, links$from, FUN = sum)

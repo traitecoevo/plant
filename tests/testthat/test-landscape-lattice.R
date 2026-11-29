@@ -115,6 +115,56 @@ test_that("a resource runs downhill, down the steepest slope or split by slope",
   expect_true(all(f$out_of == 1L & f$into == 2L))
 })
 
+test_that("rows and columns lie as the matrix of names lays them out", {
+  oblong <- matrix(letters[1:6], 2, 3)   # a c e / b d f
+  s <- seed_shares(lattice_flows(oblong, "offspring", neighbours = 4), oblong)
+  expect_equal(s[c("d", "e"), "f"], c(d = 0.5, e = 0.5))
+  expect_equal(s[c("a", "d", "e"), "c"], rep(1 / 3, 3), ignore_attr = TRUE)
+  expect_equal(unname(colSums(s)), rep(1, 6))
+})
+
+test_that("steepest descent reads a diagonal's slope over its length", {
+  corner <- function(diagonal) {
+    e <- matrix(0, 3, 3)
+    e[1, 1] <- 1
+    e[2, 1] <- e[1, 2] <- 0.9
+    e[2, 2] <- diagonal
+    f <- lattice_flows(cells, "resource", elevation = e)
+    f[f$from == "r1c1", c("to", "weight")]
+  }
+  ## A drop of 0.15 on the diagonal is steeper than 0.1 beside; 0.12 is not.
+  expect_equal(corner(0.85)$to, "r2c2")
+  expect_equal(corner(0.88)$to, c("r2c1", "r1c2"))
+  expect_equal(corner(0.88)$weight, c(0.5, 0.5))
+  ## A tie that rounding splits is still a tie.
+  expect_equal(corner(1 - 0.1 * sqrt(2))$weight, rep(1 / 3, 3))
+
+  ## An edge passes no resource off the lattice, so absorbing and
+  ## reflecting edges route alike.
+  e <- col(cells) * -0.1 + row(cells) * -0.01
+  for (routing in c("steepest", "slope")) {
+    expect_identical(
+      lattice_flows(cells, "resource", elevation = e, routing = routing,
+                    boundary = "absorbing"),
+      lattice_flows(cells, "resource", elevation = e, routing = routing))
+  }
+
+  ## A pit takes in what its neighbours shed.
+  pit <- matrix(c(1, 1, 1, 1, 0, 1, 1, 1, 1), 3, 3)
+  expect_setequal(lattice_flows(cells, "resource", elevation = pit)$to,
+                  "r2c2")
+
+  ## On a torus two rows high, above and below are one patch: it takes the
+  ## shares of both directions.
+  pm <- matrix(paste0("p", 1:6), 2, 3)
+  e <- matrix(0, 2, 3)
+  e[1, 1] <- 1
+  f <- lattice_flows(pm, "resource", neighbours = 4, boundary = "periodic",
+                     elevation = e)
+  expect_equal(f$to, c("p2", "p3", "p5"))
+  expect_equal(f$weight, c(0.5, 0.25, 0.25))
+})
+
 test_that("a lattice refuses what it cannot lay out", {
   elevation <- matrix(0, 3, 3)
   expect_error(lattice_flows(as.vector(cells), "offspring"), "character matrix")
@@ -135,6 +185,10 @@ test_that("a lattice refuses what it cannot lay out", {
                              stay = 0.1),
                "takes no `stay`")
   expect_error(lattice_flows(cells, "resource"), "needs `elevation`")
+  ## Refused whether or not any flow would be written.
+  expect_error(lattice_flows(cells, "resource", elevation = elevation,
+                             out_of = -1),
+               "indices, counted from 1")
   expect_error(lattice_flows(cells, "resource", elevation = elevation[1:2, ]),
                "the shape of `patches`")
   expect_error(lattice_flows(cells, "resource", elevation = elevation,
