@@ -99,6 +99,7 @@ Key headers to know:
 | Stochastic solver | [stochastic_patch_runner.h](inst/include/plant/solvers/stochastic_patch_runner.h), `stochastic_patch.h`, `stochastic_species.h` |
 | What the two solvers share | [species_base.h](inst/include/plant/community/species_base.h), [patch_system.h](inst/include/plant/community/patch_system.h) (the ODE system's layout), [patch_runner.h](inst/include/plant/solvers/patch_runner.h); a change to one solver's ODE interface, competition or schedule handling belongs here, so the other cannot miss it |
 | Config | [parameters.h](inst/include/plant/parameters.h), [control.h](inst/include/plant/control.h) |
+| Threads for the cohort loop | [parallel.h](inst/include/plant/parallel.h), with the threads themselves in `src/parallel.cpp` (§12) |
 | Disturbance | [disturbances/weibull_disturbance.h](inst/include/plant/disturbances/weibull_disturbance.h), `no_disturbance.h` |
 | Leaf-level physiology | [leaf_model.h](inst/include/plant/models/leaf_model.h) (photosynthesis + hydraulics; used by TF24) |
 | Numerics | [qag.h](inst/include/plant/numerics/qag.h)/[qk.h](inst/include/plant/numerics/qk.h) (adaptive quadrature), [gradient.h](inst/include/plant/numerics/gradient.h); the ODE solver, interpolators, splines and bracketed root-finding come from `odelia` (`LinkingTo`) |
