@@ -86,7 +86,7 @@ test_that("a resource runs downhill, down the steepest slope or split by slope",
   slopes <- c(r2c1 = 0.01, r1c2 = 0.1, r2c2 = 0.11 / sqrt(2))
   expect_equal(from_corner$to, names(slopes))
   expect_equal(from_corner$weight, unname(0.9 * slopes / sum(slopes)))
-  expect_equal(unname(tapply(s$weight, s$from, sum)), rep(0.9, 8))
+  expect_equal(as.vector(tapply(s$weight, s$from, sum)), rep(0.9, 8))
   expect_silent(landscape_order(as.vector(cells), s))
 
   ## Neighbours tied for steepest share evenly; level ground passes nothing.
