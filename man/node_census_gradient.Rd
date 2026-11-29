@@ -4,13 +4,21 @@
 \alias{node_census_gradient}
 \title{Gradient of the size distribution with respect to traits.}
 \usage{
-node_census_gradient(x, traits = NULL, hyperpar = param_hyperpar(x$parameters))
+node_census_gradient(
+  x,
+  times = NULL,
+  traits = NULL,
+  hyperpar = param_hyperpar(x$parameters)
+)
 }
 \arguments{
 \item{x}{A run \code{DeterministicPatchRunner} object, or a
 \code{plant_run}, for the FF16, TF24 or TF24f model, on the birth-date
 coordinate (TF24's default; \code{control(node_density_coordinate =
 "birth_date")} for FF16).}
+
+\item{times}{Stand ages to take the census at, increasing; \code{NULL} for
+the state the run ended at.}
 
 \item{traits}{Column names to differentiate with respect to; defaults to
 every differentiable trait every species declares, named as
@@ -40,5 +48,6 @@ reverse sweep whatever the summary.
 \details{
 The derivative is the run's, at the steps it took, as for
 \code{\link{stand_gradient}}; the birth dates are the schedule's and do not
-move with the traits.
+move with the traits. At several stand ages, one walk reads every age on its
+way, so they cost what the last does.
 }

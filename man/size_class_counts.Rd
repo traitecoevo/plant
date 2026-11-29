@@ -4,7 +4,13 @@
 \alias{size_class_counts}
 \title{Counts of stems by size, with their derivatives.}
 \usage{
-size_class_counts(census, breaks, by = "diameter_stem", species = NULL)
+size_class_counts(
+  census,
+  breaks,
+  by = "diameter_stem",
+  species = NULL,
+  time = NULL
+)
 }
 \arguments{
 \item{census}{A node census, as \code{\link{node_census}} gives.}
@@ -15,12 +21,17 @@ size_class_counts(census, breaks, by = "diameter_stem", species = NULL)
 \item{by}{The quantity the classes are of, a column of \code{census}.}
 
 \item{species}{Species indices to count; all by default.}
+
+\item{time}{The stand age to count at, one of \code{census$time}; may be
+left out when the census holds one age.}
 }
 \value{
 A list with \code{value}, the count in each class, named for the
   class; and \code{seed}, a list of matrices, one per class, each with one
-  row per row of \code{census} and the columns \code{density} and
-  \code{by}: the count's derivative with respect to each.
+  row per row of \code{census} (zero at other ages) and the columns
+  \code{density} and \code{by}: the count's derivative with respect to
+  each. Seeds of counts at several ages add, so a loss over all of them
+  takes one sweep.
 }
 \description{
 The number of stems per unit ground area in each size class, from a node

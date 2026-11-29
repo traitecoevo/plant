@@ -769,7 +769,7 @@ A summary of the size distribution that reads several cohorts together (stems in
 - `node_census_gradient()`: the whole table's Jacobian by the forward walk, whose cost does not depend on the number of rows. FF16 only, as the forward route is.
 - `node_census_seeded_gradient()`: one reverse sweep started from the summary's derivative with respect to the rows (`DeterministicPatchRunner::seeded_trait_gradient`), at the cost of one census metric, for every census model.
 
-The two must agree for any seed, and `test-node-census.R` holds them together and referees a class count by a pinned-step difference. A quantity a summary needs per cohort goes in `node_metrics()`, under the census metric's rules, rather than being derived in R, so its derivative is the model's.
+At several stand ages the table is read off the recording at each age's arrival row (`DeterministicPatchRunner::arrival_row`), so the run must land there: it does at every introduction, event and its end, and a `census()` event, which does nothing else, makes it land anywhere else. The forward walk stops at each age on its way, and the seeded sweep runs back from the last age and adds each earlier age's share of the seed to its adjoint as it reaches that row; the sweep is linear in its adjoint, so that one sweep is the sum of a sweep per age. The two must agree for any seed, and `test-node-census.R` holds them together and referees class counts, at one age and as a loss over several, by pinned-step differences. A quantity a summary needs per cohort goes in `node_metrics()`, under the census metric's rules, rather than being derived in R, so its derivative is the model's.
 
 ---
 

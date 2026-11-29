@@ -7,6 +7,7 @@
 node_census_seeded_gradient(
   x,
   seed,
+  times = NULL,
   traits = NULL,
   hyperpar = param_hyperpar(x$parameters)
 )
@@ -17,10 +18,14 @@ node_census_seeded_gradient(
 coordinate (TF24's default; \code{control(node_density_coordinate =
 "birth_date")} for FF16).}
 
-\item{seed}{A numeric matrix with one row per row of \code{node_census(x)}
+\item{seed}{A numeric matrix with one row per row of
+\code{node_census(x, times)}
 and a column for each quantity the summary reads, named as
 \code{node_census} names them; a quantity it does not read may be left
 out, and counts as zero.}
+
+\item{times}{Stand ages to take the census at, increasing; \code{NULL} for
+the state the run ended at.}
 
 \item{traits}{Column names to differentiate with respect to; defaults to
 every differentiable trait every species declares, named as
@@ -46,4 +51,9 @@ cost of one census metric in \code{\link{stand_gradient}}, whatever the
 number of cohorts and whatever the summary, and for every model
 \code{stand_gradient} differentiates. \code{\link{size_class_counts}} gives
 the seed for counts of stems by size.
+}
+\details{
+At several stand ages the sweep runs back from the last and takes each
+earlier age's share of the seed on as it passes, so a summary over every
+age, such as a loss summed over inventories, costs one sweep too.
 }

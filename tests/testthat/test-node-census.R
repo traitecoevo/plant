@@ -51,7 +51,7 @@ test_that("the node census sums to the census", {
   for (solver in list(ff16_stand_run(), layer, tf24)) {
     census <- node_census(solver)
     expect_identical(names(census),
-                     c("species", "kind", "birth_date", "density",
+                     c("time", "species", "kind", "birth_date", "density",
                        census_metric_names_ff16, "height", "diameter_stem"))
     expect_identical(sum(census$kind == "boundary"),
                      length(solver$parameters$strategies))
@@ -189,6 +189,118 @@ test_that("TF24 differentiates a size-class count by its seed", {
                "node_census_seeded_gradient")
 })
 
+# The reproducing stand with censuses at three and five and a half years, which
+# fall between its introductions.
+census_ages <- c(3, 5.5)
+aged_stand <- function(p = ff16_stand_parameters()) {
+  run(p, NULL, ff16_referee_control(), events = events(census(census_ages)),
+      record = "states")$solver
+}
+
+test_that("a census at a stand age is the stand the run reached there", {
+  solver <- aged_stand()
+  ages <- c(census_ages, solver$time)
+  census <- node_census(solver, ages)
+  expect_identical(unique(census$time), ages)
+  expect_identical(as.vector(table(census$time[census$kind == "boundary"])),
+                   rep(1L, 3))
+  # Each age is the state a run stopped there holds, to the bit; the last is
+  # the census of the run's end.
+  for (age in census_ages) {
+    stopped <- run(solver$parameters, NULL, ff16_referee_control(),
+                   events = events(census(census_ages)), until = age)$solver
+    expect_identical(node_census(stopped), census[census$time == age, ],
+                     ignore_attr = TRUE)
+  }
+  expect_identical(node_census(solver), census[census$time == solver$time, ],
+                   ignore_attr = TRUE)
+  # An age the run did not land on has no state to read.
+  expect_error(node_census(solver, 4.25), "census\\(4.25\\)")
+  expect_error(node_census(solver, rev(census_ages)), "increase strictly")
+})
+
+test_that("a census event changes nothing but where the run stops", {
+  p <- ff16_stand_parameters(lifetime = 3)
+  plain <- run(p, NULL, ff16_referee_control())
+  # At an introduction the run stops already, so a census there moves nothing.
+  at <- p$node_schedule_times[[1]][5]
+  same <- run(p, NULL, ff16_referee_control(), events = events(census(at)))
+  expect_identical(same$solver$ode_times, plain$solver$ode_times)
+  expect_identical(stand_census(same), stand_census(plain))
+  expect_identical(same$offspring_production, plain$offspring_production)
+  # The stochastic runner lands there and does nothing either.
+  q <- ff16_stand_parameters(lifetime = 0.5)
+  expect_no_error(run(q, NULL, control(stochastic_patch_area = 1),
+                      events = events(census(0.25)), method = "stochastic"))
+})
+
+test_that("one walk and one sweep serve every stand age", {
+  solver <- aged_stand()
+  ages <- c(census_ages, solver$time)
+  traits <- c("1.lma", "1.hmat", "1.a_f1")
+  g <- node_census_gradient(solver, ages, traits = traits, hyperpar = NULL)
+  # One walk reading every age is a walk to each.
+  for (age in ages) {
+    alone <- node_census_gradient(solver, age, traits = traits, hyperpar = NULL)
+    expect_identical(alone$gradient,
+                     g$gradient[g$value$time == age, , , drop = FALSE])
+  }
+  quantities <- node_census_quantities(g$value)
+  set.seed(2)
+  seed <- matrix(stats::rnorm(nrow(g$value) * length(quantities)),
+                 ncol = length(quantities), dimnames = list(NULL, quantities))
+  swept <- node_census_seeded_gradient(solver, seed, ages, traits = traits,
+                                       hyperpar = NULL)
+  expect_equal(swept$gradient, node_census_chain_rule(g, seed),
+               tolerance = 1e-12)
+  # A seed that is zero but at one age is that age's sweep alone.
+  first <- g$value$time == census_ages[1]
+  expect_equal(node_census_seeded_gradient(solver, seed[first, ], census_ages[1],
+                                           traits = traits,
+                                           hyperpar = NULL)$gradient,
+               node_census_chain_rule(g, seed * first), tolerance = 1e-12)
+})
+
+test_that("a loss over class counts at two ages is refereed for TF24", {
+  # Calibration's shape: squared misfits of class counts at two inventories,
+  # one sweep, against a pinned-step central difference of the same loss.
+  p <- tf24_fitness_stand_parameters()
+  ev <- events(census(c(2.5, 4.5)))
+  ctrl <- Control(node_density_coordinate = "birth_date", ode_tol_rel = 1e-6,
+                  ode_tol_abs = 1e-6)
+  run_tf24 <- function(q, record = character(0)) {
+    run(q, tf24_half_wet_environment(), ctrl, events = ev, record = record)$solver
+  }
+  solver <- run_tf24(p, "states")
+  ages <- c(2.5, 4.5, solver$time)
+  breaks <- c(0, 0.005, 0.015, Inf)
+  observed <- c(3, 1, 0.1)
+  loss <- function(census) {
+    sum(vapply(ages, function(a) {
+      sum((size_class_counts(census, breaks, time = a)$value - observed)^2)
+    }, numeric(1)))
+  }
+  census <- node_census(solver, ages)
+  seed <- 0
+  for (a in ages) {
+    sc <- size_class_counts(census, breaks, time = a)
+    for (k in seq_along(sc$value)) {
+      seed <- seed + 2 * (sc$value[[k]] - observed[[k]]) * sc$seed[[k]]
+    }
+  }
+  traits <- c("1.lma", "1.hmat", "1.vcmax_25")
+  swept <- node_census_seeded_gradient(solver, seed, ages, traits = traits,
+                                       hyperpar = NULL)
+  expect_null(swept$refusal)
+  q <- pin_steps(solver)
+  fd <- vapply(c("lma", "hmat", "vcmax_25"), function(name) {
+    central_difference(q, 1, name, NULL,
+                       function(r) loss(node_census(run_tf24(r, "states"), ages)),
+                       rel = 1e-5)
+  }, numeric(1))
+  expect_lt(max(abs(fd - swept$gradient) / abs(swept$gradient)), 1e-5)
+})
+
 test_that("node census entry points refuse what they cannot answer", {
   solver <- ff16_stand_run(ff16_stand_parameters(lifetime = 3))
   census <- node_census(solver)
@@ -207,6 +319,14 @@ test_that("node census entry points refuse what they cannot answer", {
   expect_error(size_class_counts(census, c(0.01, 0)), "increasing")
   expect_error(size_class_counts(census, c(0, 1), by = "birth_date"),
                "one quantity")
+  expect_error(size_class_counts(census, c(0, 1), time = 99), "stand ages")
+  # An introduction is a time the run lands on without a census event.
+  introduced <- solver$parameters$node_schedule_times[[1]][10]
+  two <- node_census(solver, c(introduced, solver$time))
+  expect_error(size_class_counts(two, c(0, 1)), "name one with `time`")
+  expect_error(node_census_seeded_gradient(solver, good,
+                                           times = c(introduced, solver$time)),
+               "rows")
   height <- ff16_stand_run(ff16_stand_parameters(lifetime = 2), ctrl = Control())
   expect_error(node_census(height), "birth-date")
 })

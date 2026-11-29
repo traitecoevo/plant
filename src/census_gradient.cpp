@@ -303,37 +303,29 @@ SEXP census_trait_gradient_forward(SEXP x, std::string model,
   });
 }
 
-// The node census at the current state, on the birth-date coordinate: each
-// row's species (1-based) and abscissa, the quantities' names, and the values
-// flattened row by row, as DeterministicPatchRunner::node_census() writes them.
+// The node census at each of `times` (none: the current state), on the
+// birth-date coordinate: each row's time, species (1-based) and abscissa, the
+// quantities' names, and the values flattened row by row, as
+// DeterministicPatchRunner::node_census_at() writes them.
 // [[Rcpp::export]]
-SEXP node_census_rows(SEXP x, std::string model) {
-  return with_census_runner(x, model, [](auto& runner) -> SEXP {
-    // On the height coordinate the abscissa is a height and the density per
-    // unit of it: a different table, and one no gradient here answers for.
-    runner.require_birth_date_coordinate("node_census");
-    const auto& patch = runner.r_patch();
-    std::vector<int> species;
-    std::vector<double> abscissa;
-    for (size_t i = 0; i < patch.size(); ++i) {
-      for (double a : patch.at_species(i).node_census_abscissae()) {
-        species.push_back(static_cast<int>(i + 1));
-        abscissa.push_back(a);
-      }
-    }
-    return Rcpp::List::create(Rcpp::_["species"] = species,
-                              Rcpp::_["abscissa"] = abscissa,
+SEXP node_census_rows(SEXP x, std::string model, std::vector<double> times) {
+  return with_census_runner(x, model, [&](auto& runner) -> SEXP {
+    const auto table = runner.node_census_at(times);
+    return Rcpp::List::create(Rcpp::_["time"] = table.time,
+                              Rcpp::_["species"] = table.species,
+                              Rcpp::_["abscissa"] = table.abscissa,
                               Rcpp::_["quantities"] = runner.node_quantity_names(),
-                              Rcpp::_["values"] = runner.node_census());
+                              Rcpp::_["values"] = table.values);
   });
 }
 
 // d(node census)/d(trait) by forward tangents, one row per entry of the
-// flattened node census, for the trait columns `columns` names (1-based
-// positions in census_trait_names() order).
+// flattened node census at `times`, for the trait columns `columns` names
+// (1-based positions in census_trait_names() order).
 // [[Rcpp::export]]
 SEXP node_census_jacobian_forward(SEXP x, std::string model,
-                                  std::vector<int> columns) {
+                                  std::vector<int> columns,
+                                  std::vector<double> times) {
   return with_census_runner(x, model, [&](auto& runner) -> SEXP {
     using Runner = std::decay_t<decltype(runner)>;
     if constexpr (Runner::walks_forward) {
@@ -345,7 +337,7 @@ SEXP node_census_jacobian_forward(SEXP x, std::string model,
         }
         at.push_back(static_cast<size_t>(c - 1));
       }
-      return census_gradient_to_r(runner.node_trait_gradient_forward(at));
+      return census_gradient_to_r(runner.node_trait_gradient_forward(at, times));
     } else {
       Rcpp::stop("The node census gradient is not available for the " + model +
                  " model: its strategy keeps the choices of an inner solve, "
@@ -357,12 +349,14 @@ SEXP node_census_jacobian_forward(SEXP x, std::string model,
   });
 }
 
-// The trait gradient of sum(seed * node census), by one reverse sweep.
+// The trait gradient of sum(seed * node census at `times`), by one reverse
+// sweep.
 // [[Rcpp::export]]
 SEXP node_census_seeded_sweep(SEXP x, std::string model,
-                                 std::vector<double> seed) {
+                              std::vector<double> seed,
+                              std::vector<double> times) {
   return with_census_runner(x, model, [&](auto& runner) {
-    return census_gradient_to_r(runner.seeded_trait_gradient(seed));
+    return census_gradient_to_r(runner.seeded_trait_gradient(seed, times));
   });
 }
 

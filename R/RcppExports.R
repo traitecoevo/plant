@@ -6173,16 +6173,16 @@ census_trait_gradient_forward <- function(x, model, columns, which_metrics = NUL
     .Call('_plant_census_trait_gradient_forward', PACKAGE = 'plant', x, model, columns, which_metrics)
 }
 
-node_census_rows <- function(x, model) {
-    .Call('_plant_node_census_rows', PACKAGE = 'plant', x, model)
+node_census_rows <- function(x, model, times) {
+    .Call('_plant_node_census_rows', PACKAGE = 'plant', x, model, times)
 }
 
-node_census_jacobian_forward <- function(x, model, columns) {
-    .Call('_plant_node_census_jacobian_forward', PACKAGE = 'plant', x, model, columns)
+node_census_jacobian_forward <- function(x, model, columns, times) {
+    .Call('_plant_node_census_jacobian_forward', PACKAGE = 'plant', x, model, columns, times)
 }
 
-node_census_seeded_sweep <- function(x, model, seed) {
-    .Call('_plant_node_census_seeded_sweep', PACKAGE = 'plant', x, model, seed)
+node_census_seeded_sweep <- function(x, model, seed, times) {
+    .Call('_plant_node_census_seeded_sweep', PACKAGE = 'plant', x, model, seed, times)
 }
 
 census_gradient_control <- function(x, model) {

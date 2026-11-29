@@ -1964,7 +1964,7 @@ EventRecord Patch<T,E>::apply_event(const ScheduleEvent& event) {
 
   // Anything that changed the vegetation changes the light profile too, and
   // every cohort's rates are computed against it.
-  if (event.type != EventType::ResourcePulse) {
+  if (event_moves_vegetation(event.type)) {
     // The field is tabulated on fixed fractions of height_max, so a rebuild
     // needs nothing rescaled.
     compute_environment();
@@ -2030,6 +2030,10 @@ std::vector<double> Patch<T,E>::apply_action(const ScheduleEvent& event) {
     }
     break;
   }
+
+  case EventType::Census:
+    // A stop and nothing else; see EventType.
+    break;
 
   case EventType::Harvest: {
     // Remove a fraction of the individuals in a size band. One rule covers the
@@ -2267,7 +2271,7 @@ void Patch<T,E>::apply_insertion(const introduction& species_index, double time,
     for (const ScheduleEvent& action : *scheduled_actions) {
       if (util::identical(action.time_introduction(), time)) {
         apply_action(action);
-        vegetation_moved |= action.type != EventType::ResourcePulse;
+        vegetation_moved |= event_moves_vegetation(action.type);
       }
     }
   }

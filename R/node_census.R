@@ -16,11 +16,23 @@
 ##' point mass outside the grid, holding the oldest cohorts' plants as one
 ##' representative plant.
 ##'
+##' At several stand ages, the rows of each age follow one another. An age is
+##' read off the run's recorded steps, so the run must have landed on it: every
+##' run lands on its node introductions, its events and its end, and a
+##' \code{\link{census}} event makes it land on any other time. Like any event,
+##' a census is a stop for the integrator, and so moves the adaptive steps a
+##' little everywhere; schedule the censuses on the run whose gradient is taken.
+##' A run that kept no states (one run without \code{record = "states"}) is
+##' run again to keep them, as for \code{\link{stand_gradient}}.
+##'
 ##' @param x A run \code{DeterministicPatchRunner} object, or a
 ##'   \code{plant_run}, for the FF16, TF24 or TF24f model, on the birth-date
 ##'   coordinate (TF24's default; \code{control(node_density_coordinate =
 ##'   "birth_date")} for FF16).
-##' @return A data frame with one row per column of the size distribution:
+##' @param times Stand ages to take the census at, increasing; \code{NULL} for
+##'   the state the run ended at.
+##' @return A data frame with one row per column of the size distribution at
+##'   each age: \code{time}, the stand age;
 ##'   \code{species}, its index; \code{kind}, one of \code{"node"},
 ##'   \code{"boundary"} and \code{"top"}; \code{birth_date}, the quadrature
 ##'   abscissa (\code{NA} for the top layer); \code{density}; then each census
@@ -28,10 +40,22 @@
 ##'   declares (\code{height} and \code{diameter_stem}), for one plant.
 ##' @export
 ##' @seealso \code{\link{size_class_counts}} for counts of stems by size.
-node_census <- function(x) {
+node_census <- function(x, times = NULL) {
   x <- as_solver(x)
-  rows <- census_backend(x)$node_rows(x)
+  rows <- census_backend(x)$node_rows(x, census_times(times))
   node_census_frame(rows)
+}
+
+# The census times as the C++ side takes them: none for the run's end.
+census_times <- function(times) {
+  if (is.null(times)) {
+    return(numeric(0))
+  }
+  if (!is.numeric(times) || length(times) == 0L || anyNA(times) ||
+      any(!is.finite(times))) {
+    stop("`times` must be finite stand ages, or NULL for the run's end")
+  }
+  as.numeric(times)
 }
 
 # The data frame node_census() returns, from what the C++ side gives: each row's
@@ -41,23 +65,24 @@ node_census_frame <- function(rows) {
   n <- length(rows$abscissa)
   values <- matrix(rows$values, nrow = n, ncol = length(q), byrow = TRUE,
                    dimnames = list(NULL, q))
-  # Within a species the rows are the cohorts, the boundary node, then the top
-  # layer if any: the layer is the one without an abscissa, and the boundary
-  # node is the last row that has one.
+  # Within a species at one time the rows are the cohorts, the boundary node,
+  # then the top layer if any: the layer is the one without an abscissa, and
+  # the boundary node is the last row that has one.
   kind <- rep("node", n)
   kind[is.na(rows$abscissa)] <- "top"
-  for (i in unique(rows$species)) {
-    on_grid <- which(rows$species == i & !is.na(rows$abscissa))
+  group <- paste(rows$time, rows$species)
+  for (g in unique(group)) {
+    on_grid <- which(group == g & !is.na(rows$abscissa))
     kind[on_grid[length(on_grid)]] <- "boundary"
   }
-  data.frame(species = rows$species, kind = kind,
+  data.frame(time = rows$time, species = rows$species, kind = kind,
              birth_date = rows$abscissa, values,
              check.names = FALSE, stringsAsFactors = FALSE)
 }
 
 # The quantities of a node census, in the order the C++ side flattens them.
 node_census_quantities <- function(census) {
-  setdiff(names(census), c("species", "kind", "birth_date"))
+  setdiff(names(census), c("time", "species", "kind", "birth_date"))
 }
 
 ##' Gradient of the size distribution with respect to traits.
@@ -73,7 +98,8 @@ node_census_quantities <- function(census) {
 ##'
 ##' The derivative is the run's, at the steps it took, as for
 ##' \code{\link{stand_gradient}}; the birth dates are the schedule's and do not
-##' move with the traits.
+##' move with the traits. At several stand ages, one walk reads every age on its
+##' way, so they cost what the last does.
 ##'
 ##' @inheritParams node_census
 ##' @param traits Column names to differentiate with respect to; defaults to
@@ -88,7 +114,7 @@ node_census_quantities <- function(census) {
 ##'   \code{NULL}; and \code{control}, the entries the gradient was taken at
 ##'   (\code{\link{gradient_control}}).
 ##' @export
-node_census_gradient <- function(x, traits = NULL,
+node_census_gradient <- function(x, times = NULL, traits = NULL,
                                  hyperpar = param_hyperpar(x$parameters)) {
   x <- as_solver(x)
   why <- forward_gradient_refusal(x)
@@ -98,13 +124,14 @@ node_census_gradient <- function(x, traits = NULL,
          "node_census_seeded_gradient() instead")
   }
   b <- census_backend(x)
-  value <- node_census(x)
+  value <- node_census(x, times)
   quantities <- node_census_quantities(value)
   all_traits <- b$trait_names(x)
   partial <- function(columns, mode) {
     check_trait_columns(b, columns, all_traits)
     distinct <- unique(columns)
-    walked <- b$node_jacobian(x, match(distinct, all_traits))
+    walked <- b$node_jacobian(x, match(distinct, all_traits),
+                              census_times(times))
     G <- matrix(unlist(walked$gradient), ncol = length(distinct), byrow = TRUE,
                 dimnames = list(NULL, distinct))
     list(gradient = G[, columns, drop = FALSE], refusal = walked$refusal[[1]])
@@ -132,8 +159,13 @@ node_census_gradient <- function(x, traits = NULL,
 ##' \code{stand_gradient} differentiates. \code{\link{size_class_counts}} gives
 ##' the seed for counts of stems by size.
 ##'
+##' At several stand ages the sweep runs back from the last and takes each
+##' earlier age's share of the seed on as it passes, so a summary over every
+##' age, such as a loss summed over inventories, costs one sweep too.
+##'
 ##' @inheritParams node_census_gradient
-##' @param seed A numeric matrix with one row per row of \code{node_census(x)}
+##' @param seed A numeric matrix with one row per row of
+##'   \code{node_census(x, times)}
 ##'   and a column for each quantity the summary reads, named as
 ##'   \code{node_census} names them; a quantity it does not read may be left
 ##'   out, and counts as zero.
@@ -143,17 +175,17 @@ node_census_gradient <- function(x, traits = NULL,
 ##'   was taken at. It carries no value: \code{sum(seed * census)} is the
 ##'   summary's linearisation, not the summary, unless the summary is linear.
 ##' @export
-node_census_seeded_gradient <- function(x, seed, traits = NULL,
+node_census_seeded_gradient <- function(x, seed, times = NULL, traits = NULL,
                                         hyperpar = param_hyperpar(x$parameters)) {
   x <- as_solver(x)
   b <- census_backend(x)
-  census <- node_census(x)
+  census <- node_census(x, times)
   quantities <- node_census_quantities(census)
   full <- node_census_seed(seed, census, quantities)
   all_traits <- b$trait_names(x)
   partial <- function(columns, mode) {
     check_trait_columns(b, columns, all_traits)
-    swept <- b$node_seeded(x, as.vector(t(full)))
+    swept <- b$node_seeded(x, as.vector(t(full)), census_times(times))
     G <- matrix(swept$gradient[[1]], nrow = 1L, dimnames = list(NULL, all_traits))
     list(gradient = G[, columns, drop = FALSE], refusal = swept$refusal[[1]])
   }
@@ -230,19 +262,23 @@ node_census_chain <- function(x, traits, hyperpar, mode, partial, all_traits) {
 ##'   \code{[breaks[i], breaks[i + 1])}. The last may be \code{Inf}.
 ##' @param by The quantity the classes are of, a column of \code{census}.
 ##' @param species Species indices to count; all by default.
+##' @param time The stand age to count at, one of \code{census$time}; may be
+##'   left out when the census holds one age.
 ##' @return A list with \code{value}, the count in each class, named for the
 ##'   class; and \code{seed}, a list of matrices, one per class, each with one
-##'   row per row of \code{census} and the columns \code{density} and
-##'   \code{by}: the count's derivative with respect to each.
+##'   row per row of \code{census} (zero at other ages) and the columns
+##'   \code{density} and \code{by}: the count's derivative with respect to
+##'   each. Seeds of counts at several ages add, so a loss over all of them
+##'   takes one sweep.
 ##' @export
 size_class_counts <- function(census, breaks, by = "diameter_stem",
-                              species = NULL) {
-  if (!is.data.frame(census) || !all(c("species", "kind", "birth_date",
+                              species = NULL, time = NULL) {
+  if (!is.data.frame(census) || !all(c("time", "species", "kind", "birth_date",
                                        "density") %in% names(census))) {
     stop("`census` must be a node census, as node_census() gives")
   }
   if (!is.character(by) || length(by) != 1L || !by %in% names(census) ||
-      by %in% c("species", "kind", "birth_date", "density")) {
+      by %in% c("time", "species", "kind", "birth_date", "density")) {
     stop("`by` must name one quantity of the node census: ",
          paste(setdiff(node_census_quantities(census), "density"),
                collapse = ", "))
@@ -252,10 +288,22 @@ size_class_counts <- function(census, breaks, by = "diameter_stem",
     stop("`breaks` must be at least two increasing edges, finite but for ",
          "a last Inf")
   }
+  ages <- unique(census$time)
+  if (is.null(time)) {
+    if (length(ages) != 1L) {
+      stop("`census` holds ", length(ages), " stand ages; name one with `time`")
+    }
+    time <- ages
+  } else if (length(time) != 1L || !time %in% ages) {
+    stop("`time` must be one of the census's stand ages: ",
+         paste(ages, collapse = ", "))
+  }
   if (is.null(species)) {
     species <- unique(census$species)
   }
-  edges <- lapply(breaks, function(edge) stems_above(census, edge, by, species))
+  edges <- lapply(breaks, function(edge) {
+    stems_above(census, edge, by, species, time)
+  })
   n <- length(breaks) - 1L
   labels <- sprintf("[%s, %s)", as.character(breaks[-length(breaks)]),
                     as.character(breaks[-1L]))
@@ -267,16 +315,17 @@ size_class_counts <- function(census, breaks, by = "diameter_stem",
        seed = stats::setNames(seed, labels))
 }
 
-# Stems of `species` whose `by` exceeds `edge`, and the count's derivative with
+# Stems of `species` at `time` whose `by` exceeds `edge`, and the count's derivative with
 # respect to each row's density and `by` (see size_class_counts()).
-stems_above <- function(census, edge, by, species) {
+stems_above <- function(census, edge, by, species, time) {
   seed <- matrix(0, nrow(census), 2L, dimnames = list(NULL, c("density", by)))
   if (is.infinite(edge)) {
     return(list(value = 0, seed = seed))
   }
   total <- 0
   for (i in species) {
-    rows <- which(census$species == i & census$kind != "top")
+    here <- census$time == time & census$species == i
+    rows <- which(here & census$kind != "top")
     x <- census$birth_date[rows]
     n <- census$density[rows]
     q <- census[[by]][rows]
@@ -289,7 +338,7 @@ stems_above <- function(census, edge, by, species) {
       seed[a, ] <- seed[a, ] + seg[c("n0", "q0")]
       seed[b, ] <- seed[b, ] + seg[c("n1", "q1")]
     }
-    top <- which(census$species == i & census$kind == "top")
+    top <- which(here & census$kind == "top")
     for (k in top) {
       if (census[[by]][k] > edge) {
         total <- total + census$density[k]

@@ -19,10 +19,11 @@ census_backend <- function(solver) {
        trait_gradient_forward = function(x, columns, metrics)
          census_trait_gradient_forward(x, model, columns, metrics),
        control = function(x) census_gradient_control(x, model),
-       node_rows = function(x) node_census_rows(x, model),
-       node_jacobian = function(x, columns)
-         node_census_jacobian_forward(x, model, columns),
-       node_seeded = function(x, seed) node_census_seeded_sweep(x, model, seed))
+       node_rows = function(x, times) node_census_rows(x, model, times),
+       node_jacobian = function(x, columns, times)
+         node_census_jacobian_forward(x, model, columns, times),
+       node_seeded = function(x, seed, times)
+         node_census_seeded_sweep(x, model, seed, times))
 }
 
 # The models the forward route walks. TF24 and its subclasses solve the leaf

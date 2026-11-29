@@ -4,16 +4,20 @@
 \alias{node_census}
 \title{The size distribution of a solved stand, cohort by cohort.}
 \usage{
-node_census(x)
+node_census(x, times = NULL)
 }
 \arguments{
 \item{x}{A run \code{DeterministicPatchRunner} object, or a
 \code{plant_run}, for the FF16, TF24 or TF24f model, on the birth-date
 coordinate (TF24's default; \code{control(node_density_coordinate =
 "birth_date")} for FF16).}
+
+\item{times}{Stand ages to take the census at, increasing; \code{NULL} for
+the state the run ended at.}
 }
 \value{
-A data frame with one row per column of the size distribution:
+A data frame with one row per column of the size distribution at
+  each age: \code{time}, the stand age;
   \code{species}, its index; \code{kind}, one of \code{"node"},
   \code{"boundary"} and \code{"top"}; \code{birth_date}, the quadrature
   abscissa (\code{NA} for the top layer); \code{density}; then each census
@@ -37,6 +41,15 @@ the metric over \code{birth_date}, within each species, plus the top layer's
 term. The top layer's \code{density} is a count per unit ground area: a
 point mass outside the grid, holding the oldest cohorts' plants as one
 representative plant.
+
+At several stand ages, the rows of each age follow one another. An age is
+read off the run's recorded steps, so the run must have landed on it: every
+run lands on its node introductions, its events and its end, and a
+\code{\link{census}} event makes it land on any other time. Like any event,
+a census is a stop for the integrator, and so moves the adaptive steps a
+little everywhere; schedule the censuses on the run whose gradient is taken.
+A run that kept no states (one run without \code{record = "states"}) is
+run again to keep them, as for \code{\link{stand_gradient}}.
 }
 \seealso{
 \code{\link{size_class_counts}} for counts of stems by size.
