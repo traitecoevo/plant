@@ -117,28 +117,6 @@ private:
   size_t placed = 0;
 };
 
-// A leaf whose copies can each count their clamps alone and have the counts
-// added back (phylloptim 0.42.3). Asked of the leaf's type through a template,
-// because plant is built against whichever phylloptim it is pinned to and the
-// answer has to be a value rather than a compile error under an older one.
-template <class L>
-concept CountsClampsAlone = requires(L& leaf, const L& other) {
-  leaf.detach_clamp_counts();
-  leaf.add_clamp_counts(other);
-};
-template <class L>
-void detach_leaf_clamp_counts(L& leaf) {
-  if constexpr (CountsClampsAlone<L>) {
-    leaf.detach_clamp_counts();
-  }
-}
-template <class L>
-void add_leaf_clamp_counts(L& leaf, const L& other) {
-  if constexpr (CountsClampsAlone<L>) {
-    leaf.add_clamp_counts(other);
-  }
-}
-
 // Selects TF24_Model's constructor from another strategy, which rebind() uses.
 struct tf24_strategy_from_t {};
 
@@ -1378,10 +1356,6 @@ public:
   // through fold_worker() and merge_worker_records() once the workers are done,
   // so that this strategy holds what a run on one thread leaves on it.
   static constexpr bool rates_cohorts_on_workers = true;
-  // Whether a copied leaf can count its clamps alone. Where it cannot, worker
-  // copies count into this strategy's leaf as they go, which only one thread
-  // may do.
-  static constexpr bool worker_leaf_counts_alone = CountsClampsAlone<Leaf>;
 
   // What a worker copy keeps across the evaluations it is used for: its own
   // record of solved points, and the points of the evaluation in hand with
@@ -1419,7 +1393,10 @@ public:
     worker.clamps.forward.assign(worker.clamps.forward.size(), 0);
     worker.operating_point_counts.assign(worker.operating_point_counts.size(),
                                          0);
-    detach_leaf_clamp_counts(worker.leaf);
+    // A copied leaf counts its clamps into the tally of the leaf it was copied
+    // from, which is not synchronised, so the worker's leaf takes a tally of
+    // its own. fold_worker adds it back.
+    worker.leaf.detach_clamp_counts();
   }
   // Called on a worker copy before it rates the cohort at `place` in its
   // species, so its solved points can be put in cohort order afterwards.
@@ -1434,7 +1411,7 @@ public:
     for (std::size_t i = 0; i < operating_point_counts.size(); ++i) {
       operating_point_counts[i] += worker.operating_point_counts[i];
     }
-    add_leaf_clamp_counts(leaf, worker.leaf);
+    leaf.add_clamp_counts(worker.leaf);
   }
   // The points the worker copies solved, stored into this strategy's record in
   // cohort order: the order a run on one thread stores them in.

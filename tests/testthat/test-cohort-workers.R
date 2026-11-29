@@ -62,13 +62,7 @@ worker_outputs <- function(solver) {
   out
 }
 
-# Threads are built only against a phylloptim whose leaf copies can each count
-# their clamps alone. Where they are, tests use two, never more: R CMD check
-# allows a test two cores.
-skip_without_threads <- function() {
-  skip_if_not(test_cohort_threads_built(),
-              "built against a phylloptim whose leaf copies share one clamp tally")
-}
+# Tests of threads use two, never more: R CMD check allows a test two cores.
 
 # `p` run plainly and dealt over three worker copies: the two runs' outputs,
 # having checked that the second used workers and the first did not.
@@ -247,7 +241,6 @@ test_that("a cohort that cannot be rated fails on a worker as it does plainly", 
                    length(plain$patch$species[[1]]$heights) - 1)
 
   # And on two threads, where the error is raised on a thread that is not R's.
-  skip_without_threads()
   two <- worker_solver(p, 2L)
   two$run()
   expect_identical(refused(two), expected)
@@ -259,7 +252,6 @@ test_that("a run with refused stages leaves the plain run's tallies", {
   # stage is rated again. The counts the dropped attempts made must not stay.
   # Where a leaf copy cannot count alone, a dropped attempt's leaf clamps do
   # stay (see rate_cohorts_on_workers), so this needs the leaf that can.
-  skip_without_threads()
   control <- worker_control(ci_niter = 20)
   for (threads in c(-3L, 2L)) {
     outputs <- lapply(c(1L, threads), function(n) {
@@ -290,7 +282,6 @@ test_that("stop() on a worker raises an exception a thread may throw", {
 
 for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
   test_that(paste(model, "rated on two threads is the run on one"), {
-    skip_without_threads()
     p <- worker_stand(model)
     one <- worker_solver(p, 1L)
     one$run()
@@ -302,7 +293,6 @@ for (model in c("TF24", "TF24f", "TF24t", "TF24w")) {
 }
 
 test_that("two threads count the clamps one thread counts", {
-  skip_without_threads()
   for (case in list(list(p = worker_stand("TF24"), env = dry_environment()),
                     list(p = humid_stand(), env = humid_environment()))) {
     one <- worker_solver(case$p, 1L, env = case$env)
@@ -315,15 +305,7 @@ test_that("two threads count the clamps one thread counts", {
   }
 })
 
-test_that("a build without threads rates on one, whatever it is asked", {
-  skip_if(test_cohort_threads_built(), "this build has threads")
-  solver <- worker_solver(worker_stand("TF24"), 2L)
-  solver$run()
-  expect_identical(solver$cohorts_rated_on_workers, 0)
-})
-
 test_that("two threads record the leaf points one thread records", {
-  skip_without_threads()
   p <- tf24_fitness_stand_parameters()
   one <- worker_solver(p, 1L, env = tf24_half_wet_environment(),
                        keep_states = TRUE)
@@ -346,7 +328,6 @@ test_that("run() takes threads, and the result does not depend on them", {
   expect_error(run(p, env, worker_control(), threads = c(1, 2)), "whole number")
   expect_error(run(p, env, worker_control(), threads = 1e10), "whole number")
 
-  skip_without_threads()
   two <- run(p, env, worker_control(), threads = 2)
   expect_gt(two$solver$cohorts_rated_on_workers, 0)
   expect_identical(worker_outputs(two$solver), worker_outputs(one$solver))
@@ -360,7 +341,6 @@ test_that("run() takes threads, and the result does not depend on them", {
 })
 
 test_that("a process forked from this one rates its cohorts on one thread", {
-  skip_without_threads()
   skip_on_os("windows")
   p <- worker_stand("TF24")
   # mcparallel() always forks; mclapply() on one core does not.

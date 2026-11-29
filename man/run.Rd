@@ -102,10 +102,9 @@ variants, whose time goes on one leaf solve for each cohort at each
 stage of each step; a few times faster on four to six threads is
 typical. FF16 and K93 rate their cohorts on one thread whatever is
 asked, as do the stochastic solver, a gradient's sweep, a patch with
-too few cohorts to share out, a process forked from another
-(\code{parallel::mclapply}, \code{future}'s multicore plan), and a
-plant built against a phylloptim before 0.42.3. A scenario, a
-\code{Parameters} object and a landscape take it; a run that is
+too few cohorts to share out, and a process forked from another
+(\code{parallel::mclapply}, \code{future}'s multicore plan). A scenario,
+a \code{Parameters} object and a landscape take it; a run that is
 continued keeps the count it was started with, and a single plant's run
 has no cohorts to share. Leave it at 1 when many runs already fill the
 machine's cores.}

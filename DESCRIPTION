@@ -19,7 +19,7 @@ Depends:
     R (>= 4.5.0)
 Encoding: UTF-8
 License: AGPL (>= 3)
-LinkingTo: Rcpp, BH, RcppParallel, odelia (== 0.12.7), phylloptim (== 0.42.0)
+LinkingTo: Rcpp, BH, RcppParallel, odelia (== 0.12.7), phylloptim (== 0.42.0.1)
 Imports:
     Rcpp,
     R6,
@@ -49,7 +49,7 @@ Suggests:
 Remotes:
     richfitz/RcppR6,
     traitecoevo/odelia@v0.12.7,
-    traitecoevo/phylloptim@1272b903
+    traitecoevo/phylloptim@v0.42.0.1
 URL: https://traitecoevo.github.io/plant/, https://github.com/traitecoevo/plant
 BugReports: https://github.com/traitecoevo/plant/issues
 Config/roxygen2/version: 8.0.0

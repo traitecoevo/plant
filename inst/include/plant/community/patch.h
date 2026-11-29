@@ -1704,20 +1704,15 @@ void Patch<T,E>::compute_rates() {
 //     fills are put back, and the caller's own loop rates every node from the
 //     first. That loop raises the error where and as it always did -- an
 //     infeasible leaf for the stepper to reject the step on, or a stop -- and
-//     leaves the tallies a run that stopped there leaves. (One exception, on
-//     a build whose leaf copies cannot count alone, where cohorts are only
-//     ever dealt on one thread: the clamps the attempt's leaves counted went
-//     straight into the strategy's leaf and stay there.)
+//     leaves the tallies a run that stopped there leaves.
 template <typename T, typename E>
 const std::vector<size_t>*
 Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
   if constexpr (!RatesCohortsOnWorkers<T>) {
     return nullptr;
   } else {
-    // Workers that run at once need a leaf that counts its clamps alone.
     const bool dealt = cohort_workers_ < -1;
-    if (!dealt && (cohort_workers_ < 2 || !T::worker_leaf_counts_alone ||
-                   !parallel::threads_available())) {
+    if (!dealt && (cohort_workers_ < 2 || !parallel::threads_available())) {
       return nullptr;
     }
     const size_t n_workers =

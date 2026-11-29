@@ -105,11 +105,3 @@ Rcpp::CharacterVector test_stop_as_worker() {
     Rcpp::Named("check_length_as_worker") = length_as_worker,
     Rcpp::Named("stop_afterwards") = raised(stop));
 }
-
-// Whether this build can rate TF24's cohorts on more than one thread: it can
-// where the phylloptim it was built against lets a copied leaf count its clamps
-// alone. The tests of threads skip where it cannot.
-// [[Rcpp::export]]
-bool test_cohort_threads_built() {
-  return plant::TF24_Model<double>::worker_leaf_counts_alone;
-}
