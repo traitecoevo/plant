@@ -236,17 +236,44 @@ public:
        }},
       {"area_stem",
        [](const strategy& p, const Internals<S>& vars) -> S {
-         const S height = vars.state(HEIGHT_INDEX);
-         const S area_leaf = p.area_leaf_carried(vars);
-         return p.area_stem(
-             p.area_bark(area_leaf, height),
-             p.area_sapwood(area_leaf,
-                            vars.state(p.state_idx_log_area_sapwood_departure),
-                            height),
-             vars.state(p.state_idx_area_heartwood));
+         return p.area_stem_of(vars);
        }},
     }};
     return metrics;
+  }
+
+  // The per-cohort quantities a node census reports beside the census metrics
+  // (DeterministicPatchRunner::node_quantity_names), typed for `strategy` for
+  // the reason census_metrics_for is.
+  static const auto& node_metrics() {
+    return node_metrics_for<TF24_Model<S>>();
+  }
+
+  template <class strategy>
+  static const auto& node_metrics_for() {
+    static constexpr std::array<census_metric<strategy>, 2> metrics{{
+      {"height",
+       [](const strategy&, const Internals<S>& vars) -> S {
+         return vars.state(HEIGHT_INDEX);
+       }},
+      {"diameter_stem",
+       [](const strategy& p, const Internals<S>& vars) -> S {
+         return p.diameter_stem(p.area_stem_of(vars));
+       }},
+    }};
+    return metrics;
+  }
+
+  // A cohort's stem area, read off its states: what the census sums and what
+  // its diameter is taken from.
+  S area_stem_of(const Internals<S>& vars) const {
+    const S height = vars.state(HEIGHT_INDEX);
+    const S leaf = area_leaf_carried(vars);
+    return area_stem(
+        area_bark(leaf, height),
+        area_sapwood(leaf, vars.state(state_idx_log_area_sapwood_departure),
+                     height),
+        vars.state(state_idx_area_heartwood));
   }
 
   // The leaf area a plant carries: A*(h) exp(phi). update_dependent_aux keeps the

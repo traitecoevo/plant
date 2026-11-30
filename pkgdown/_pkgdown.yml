@@ -73,6 +73,11 @@ reference:
   - stand_gradient_refused
   - stand_gradient_compare
   - gradient_control
+  - node_census
+  - node_census_gradient
+  - node_census_seeded_gradient
+  - node_census_chain_rule
+  - size_class_counts
 
 - title: Individuals
   contents:

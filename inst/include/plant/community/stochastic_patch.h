@@ -258,6 +258,10 @@ EventRecord StochasticPatch<T,E>::apply_event(const ScheduleEvent& event) {
                "to apply");
     break;
 
+  case EventType::Census:
+    // A stop and nothing else; see EventType.
+    break;
+
   case EventType::ResourcePulse:
     if (event.target_index >= environment.n_resources()) {
       util::stop("Resource " + util::to_string(event.target_index + 1) +

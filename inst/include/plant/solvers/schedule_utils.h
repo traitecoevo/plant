@@ -49,7 +49,16 @@ Schedule make_schedule(const Parameters& p, const Events& events) {
   Schedule ret(p.size());
   ret.r_set_max_time(p.max_patch_lifetime);
   ret.set_start_time(p.initial_time);
-  const std::vector<ScheduleEvent> evs = to_schedule_events(events, p.size());
+  std::vector<ScheduleEvent> evs = to_schedule_events(events, p.size());
+  // A census at the end asks for a stop the run makes anyway, and as an entry
+  // of its own it would end the recording on an insertion, which no sweep can
+  // start from. So it is dropped.
+  evs.erase(std::remove_if(evs.begin(), evs.end(),
+                           [&](const ScheduleEvent& e) {
+                             return e.type == EventType::Census &&
+                                    !(e.time_introduction() < p.max_patch_lifetime);
+                           }),
+            evs.end());
   ret.set_all_events(evs);
   if (std::none_of(evs.begin(), evs.end(), [](const ScheduleEvent& e) {
         return e.is_node_introduction();

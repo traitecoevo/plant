@@ -303,6 +303,63 @@ SEXP census_trait_gradient_forward(SEXP x, std::string model,
   });
 }
 
+// The node census at each of `times` (none: the current state), on the
+// birth-date coordinate: each row's time, species (1-based) and abscissa, the
+// quantities' names, and the values flattened row by row, as
+// DeterministicPatchRunner::node_census_at() writes them.
+// [[Rcpp::export]]
+SEXP node_census_rows(SEXP x, std::string model, std::vector<double> times) {
+  return with_census_runner(x, model, [&](auto& runner) -> SEXP {
+    const auto table = runner.node_census_at(times);
+    return Rcpp::List::create(Rcpp::_["time"] = table.time,
+                              Rcpp::_["species"] = table.species,
+                              Rcpp::_["abscissa"] = table.abscissa,
+                              Rcpp::_["quantities"] = runner.node_quantity_names(),
+                              Rcpp::_["values"] = table.values);
+  });
+}
+
+// d(node census)/d(trait) by forward tangents, one row per entry of the
+// flattened node census at `times`, for the trait columns `columns` names
+// (1-based positions in census_trait_names() order).
+// [[Rcpp::export]]
+SEXP node_census_jacobian_forward(SEXP x, std::string model,
+                                  std::vector<int> columns,
+                                  std::vector<double> times) {
+  return with_census_runner(x, model, [&](auto& runner) -> SEXP {
+    using Runner = std::decay_t<decltype(runner)>;
+    if constexpr (Runner::walks_forward) {
+      std::vector<size_t> at;
+      at.reserve(columns.size());
+      for (int c : columns) {
+        if (c < 1) {
+          Rcpp::stop("node_census_jacobian_forward: columns are 1-based");
+        }
+        at.push_back(static_cast<size_t>(c - 1));
+      }
+      return census_gradient_to_r(runner.node_trait_gradient_forward(at, times));
+    } else {
+      Rcpp::stop("The node census gradient is not available for the " + model +
+                 " model: its strategy keeps the choices of an inner solve, "
+                 "which a forward walk would solve again rather than replay. "
+                 "Differentiate a summary of the node census by its seed "
+                 "instead");
+      return R_NilValue;
+    }
+  });
+}
+
+// The trait gradient of sum(seed * node census at `times`), by one reverse
+// sweep.
+// [[Rcpp::export]]
+SEXP node_census_seeded_sweep(SEXP x, std::string model,
+                              std::vector<double> seed,
+                              std::vector<double> times) {
+  return with_census_runner(x, model, [&](auto& runner) {
+    return census_gradient_to_r(runner.seeded_trait_gradient(seed, times));
+  });
+}
+
 // [[Rcpp::export]]
 SEXP census_gradient_control(SEXP x, std::string model) {
   return with_census_runner(x, model,

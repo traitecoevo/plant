@@ -251,6 +251,57 @@ public:
   // The metric integrated over this species' size distribution.
   value_type census_integral(const census_metric<T>& metric) const;
 
+  // The terms census_integral sums, one row per column of the size
+  // distribution, appended to `out`: each cohort in quadrature order, then the
+  // boundary node that closes the grid, then the top layer where it holds
+  // density. A row is the column's density followed by each metric of each list
+  // in turn. A cohort's and the boundary node's density are per unit of the
+  // abscissa (node_census_abscissae); the top layer's is a count, a point mass
+  // outside the grid. The layer is left out at zero density because its
+  // individual then holds no plant, and quantities such as a stem diameter have
+  // no finite derivative there.
+  template <class... Lists>
+  void node_census(std::vector<value_type>& out, const Lists&... lists) const {
+    auto row = [&](const value_type& density, const individual_type& plant) {
+      out.push_back(density);
+      auto each = [&](const auto& list) {
+        for (const census_metric<T>& metric : list) {
+          out.push_back(plant.census_value(metric));
+        }
+      };
+      (each(lists), ...);
+    };
+    // No cohort yet: census_integral is zero, and there is no grid.
+    if (size() == 0) {
+      return;
+    }
+    for (const auto& c : nodes) {
+      row(c.get_density(), c.individual);
+    }
+    row(new_node.get_density(), new_node.individual);
+    if (node_census_has_top()) {
+      row(top_density_, top_);
+    }
+  }
+
+  // Where each of node_census's rows sits: the quadrature abscissa (the birth
+  // date on the birth-date coordinate), not-a-number for the top layer.
+  std::vector<double> node_census_abscissae() const {
+    if (size() == 0) {
+      return {};
+    }
+    std::vector<double> ret = closed_quadrature_abscissae();
+    if (node_census_has_top()) {
+      ret.push_back(std::numeric_limits<double>::quiet_NaN());
+    }
+    return ret;
+  }
+
+  // Whether node_census reports the top layer.
+  bool node_census_has_top() const {
+    return top_on() && odelia::util::to_passive(top_density_) > 0.0;
+  }
+
   // Every active value this species holds: its nodes, the boundary node, the
   // cached height scan, and the strategy it owns -- which is reached here and
   // nowhere else, because every node shares it.
