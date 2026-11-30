@@ -3641,6 +3641,18 @@ DeterministicPatchRunner___FF16__FF16_Env__keep_states__set <- function(obj_, va
     invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__keep_states__set', PACKAGE = 'plant', obj_, value))
 }
 
+DeterministicPatchRunner___FF16__FF16_Env__threads__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__threads__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___FF16__FF16_Env__threads__set <- function(obj_, value) {
+    invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__threads__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
+}
+
 DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__unsplittable_node_times__get', PACKAGE = 'plant', obj_)
 }
@@ -3771,6 +3783,18 @@ DeterministicPatchRunner___TF24__TF24_Env__keep_states__get <- function(obj_) {
 
 DeterministicPatchRunner___TF24__TF24_Env__keep_states__set <- function(obj_, value) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__keep_states__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___TF24__TF24_Env__threads__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__threads__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___TF24__TF24_Env__threads__set <- function(obj_, value) {
+    invisible(.Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__threads__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
 
 DeterministicPatchRunner___TF24__TF24_Env__unsplittable_node_times__get <- function(obj_) {
@@ -3905,6 +3929,18 @@ DeterministicPatchRunner___TF24f__TF24_Env__keep_states__set <- function(obj_, v
     invisible(.Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__keep_states__set', PACKAGE = 'plant', obj_, value))
 }
 
+DeterministicPatchRunner___TF24f__TF24_Env__threads__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___TF24f__TF24_Env__threads__set <- function(obj_, value) {
+    invisible(.Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__threads__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
+}
+
 DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__unsplittable_node_times__get', PACKAGE = 'plant', obj_)
 }
@@ -4035,6 +4071,18 @@ DeterministicPatchRunner___TF24t__TF24_Env__keep_states__get <- function(obj_) {
 
 DeterministicPatchRunner___TF24t__TF24_Env__keep_states__set <- function(obj_, value) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__keep_states__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___TF24t__TF24_Env__threads__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___TF24t__TF24_Env__threads__set <- function(obj_, value) {
+    invisible(.Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__threads__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
 
 DeterministicPatchRunner___TF24t__TF24_Env__unsplittable_node_times__get <- function(obj_) {
@@ -4169,6 +4217,18 @@ DeterministicPatchRunner___TF24w__TF24_Env__keep_states__set <- function(obj_, v
     invisible(.Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__keep_states__set', PACKAGE = 'plant', obj_, value))
 }
 
+DeterministicPatchRunner___TF24w__TF24_Env__threads__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___TF24w__TF24_Env__threads__set <- function(obj_, value) {
+    invisible(.Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__threads__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
+}
+
 DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__unsplittable_node_times__get', PACKAGE = 'plant', obj_)
 }
@@ -4299,6 +4359,18 @@ DeterministicPatchRunner___K93__K93_Env__keep_states__get <- function(obj_) {
 
 DeterministicPatchRunner___K93__K93_Env__keep_states__set <- function(obj_, value) {
     invisible(.Call('_plant_DeterministicPatchRunner___K93__K93_Env__keep_states__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___K93__K93_Env__threads__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___K93__K93_Env__threads__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___K93__K93_Env__threads__set <- function(obj_, value) {
+    invisible(.Call('_plant_DeterministicPatchRunner___K93__K93_Env__threads__set', PACKAGE = 'plant', obj_, value))
+}
+
+DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
 
 DeterministicPatchRunner___K93__K93_Env__unsplittable_node_times__get <- function(obj_) {
@@ -6430,6 +6502,14 @@ test_uniroot <- function(f, min, max) {
 
 test_light_field_floor <- function(state, heights) {
     .Call('_plant_test_light_field_floor', PACKAGE = 'plant', state, heights)
+}
+
+test_stop_as_worker <- function() {
+    .Call('_plant_test_stop_as_worker', PACKAGE = 'plant')
+}
+
+test_worker_arithmetic <- function() {
+    .Call('_plant_test_worker_arithmetic', PACKAGE = 'plant')
 }
 
 test_stem_effective_path_length_dbeta <- function(L_top, L_tip, beta) {

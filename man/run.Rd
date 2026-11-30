@@ -18,7 +18,8 @@ run(x, ...)
   from = NULL,
   record = character(0),
   refine_schedule = FALSE,
-  method = c("deterministic", "stochastic")
+  method = c("deterministic", "stochastic"),
+  threads = getOption("plant.threads", 1L)
 )
 
 \method{run}{Parameters}(x, env = NULL, control = plant::control(), events = NULL, ...)
@@ -34,7 +35,8 @@ run(x, ...)
   from = NULL,
   record = character(0),
   refine_schedule = FALSE,
-  method = c("deterministic", "stochastic")
+  method = c("deterministic", "stochastic"),
+  threads = getOption("plant.threads", 1L)
 )
 }
 \arguments{
@@ -91,6 +93,21 @@ passes keep no states, and the run the result reports keeps them; if the
 refinement converged, that is one more run.}
 
 \item{method}{\code{"deterministic"} (the default) or \code{"stochastic"}.}
+
+\item{threads}{How many threads rate a patch's cohorts, 1 by default or
+\code{getOption("plant.threads")} where that is set. A run's result does
+not depend on it: every count gives the same states, steps and outputs,
+to the last bit. More than one pays for a long run of TF24 or one of its
+variants, whose time goes on one leaf solve for each cohort at each
+stage of each step; a few times faster on four to six threads is
+typical. FF16 and K93 rate their cohorts on one thread whatever is
+asked, as do the stochastic solver, a gradient's sweep, a patch with
+too few cohorts to share out, and a process forked from another
+(\code{parallel::mclapply}, \code{future}'s multicore plan). A scenario,
+a \code{Parameters} object and a landscape take it; a run that is
+continued keeps the count it was started with, and a single plant's run
+has no cohorts to share. Leave it at 1 when many runs already fill the
+machine's cores.}
 
 \item{env, control, events}{For a \code{Parameters} object, as
 \code{\link{scenario}} takes them. For an \code{Individual}, \code{env} is

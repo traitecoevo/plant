@@ -485,9 +485,11 @@ print.plant_landscape <- function(x, ...) {
 ##' @export
 run.plant_landscape <- function(x, ..., until = NULL, from = NULL,
                                 record = character(0), refine_schedule = FALSE,
-                                method = c("deterministic", "stochastic")) {
+                                method = c("deterministic", "stochastic"),
+                                threads = getOption("plant.threads", 1L)) {
   no_more_arguments(...)
   method <- match.arg(method)
+  threads <- check_threads(threads)
   if (!is.null(until) || !is.null(from)) {
     stop("A landscape's patches are each run whole, one after another; it ",
          "cannot take `until` or `from`", call. = FALSE)
@@ -510,7 +512,7 @@ run.plant_landscape <- function(x, ..., until = NULL, from = NULL,
         sc <- kinds[[kind]]$arriving(sc, arriving[arriving$type == kind, , drop = FALSE])
       }
       run(sc, record = record, refine_schedule = refine_schedule,
-          method = method)
+          method = method, threads = threads)
     }, error = function(e) {
       stop("Patch \"", patch, "\"",
            if (nrow(arriving) > 0L) ", with what flowed into it",

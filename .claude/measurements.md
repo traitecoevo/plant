@@ -29,6 +29,14 @@ Wall-clock on a Mac swings by up to 20% between rounds of the same binary, so a 
 
 The `profile-plant` skill has the profiling workflow. `scripts/bench_run.R` times a stand run and `scripts/bench_gradient.R` a reverse sweep, each for FF16 or TF24; `run_plant_benchmarks()` times only FF16's run and schedule refinement. A change to TF24, to the reverse sweep or to anything phylloptim reaches needs those paths timed as well as FF16's.
 
+## Cohorts on threads
+
+`run(threads = )` must change no number, so its evidence is identity, not tolerance, and a time on its own is not evidence that the threads ran.
+
+- **Identity.** `test-cohort-workers.R` compares a run on worker copies with the plain run by `identical()`, first with the cohorts dealt over three copies on one thread in reverse order (a negative `threads` on the runner), then on two threads. A run reports `cohorts_rated_on_workers`, and each comparison checks it is above zero: a run that quietly rated every cohort in the plain loop passes every other check.
+- **Speed.** Time a long TF24 stand at 1, 2, 4 and 6 threads in alternating rounds, and report the step count and a digest of the final state beside each time. `threads = 1` is compared with `develop` by instructions retired, as any other change is.
+- **Races.** ThreadSanitizer cannot see TBB's joins, and reports every write a worker made as racing with what the caller reads afterwards. Build plant with `-fsanitize=thread -DPLANT_PARALLEL_STD_THREADS`, which swaps the threads in `src/parallel.cpp` for `std::thread`s the sanitizer follows and leaves everything that reads and writes the model's state as it is. On macOS the sanitizer's runtime has to be loaded into R at start: `R CMD /usr/bin/env DYLD_INSERT_LIBRARIES=<libclang_rt.tsan_osx_dynamic.dylib> <R_HOME>/bin/exec/R --no-save -f <script>`.
+
 ## Solver agreement
 
 `scripts/stochastic_expectation.R` measures how far the stochastic solver's mean stand sits from the deterministic stand as the patch area grows, for FF16, K93 and TF24, against an installed plant; its results are on #601. With competition the two need not agree on a finite patch, so it reports the gap in standard errors of the stochastic mean. Without competition they must agree exactly, which `test-stochastic-expectation.R` checks.

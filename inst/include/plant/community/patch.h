@@ -6,6 +6,7 @@
 #include <plant/community/patch_system.h>
 #include <plant/community/species.h>
 #include <plant/util.h>
+#include <plant/parallel.h>
 #include <plant/gradients/clamp_sites.h>
 #include <odelia/ode_interface.hpp>
 #include <odelia/sweep.hpp>
@@ -16,6 +17,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <concepts>
 #include <limits>
 #include <optional>
 #include <sstream>
@@ -42,6 +44,15 @@ concept KeepsSolvedChoices =
     s.load_solved(from);
     s.end_solved();
   };
+
+// A strategy whose cohorts can be rated on worker copies of it, several at
+// once: it says so, and it is at double. An active scalar records onto one
+// tape, so a patch at one rates its cohorts one after another whatever it is
+// asked.
+template <typename T>
+concept RatesCohortsOnWorkers =
+  std::same_as<typename T::value_type, double> &&
+  requires { requires T::rates_cohorts_on_workers; };
 
 // A strategy or environment named at scalar U: the type its own rebind returns.
 // Named from the factory rather than from a second alias beside it, so there is
@@ -464,6 +475,28 @@ public:
     stage.reset();
   }
 
+  // How many workers rate this patch's cohorts: 1, the default, rates them one
+  // after another as plant always has; more rates them on that many threads,
+  // each cohort on a worker's copy of its strategy, with the same result (see
+  // rate_cohorts_on_workers()). Below -1 deals them over that many copies on
+  // one thread, for the tests (plant/parallel.h).
+  void set_cohort_workers(int n) {
+    cohort_workers_ = n;
+    // Made here, so that every copy taken of this patch from now on -- the
+    // solver's among them -- holds the one pool and reports the one count.
+    if (n != 1 && !cohort_pool_) {
+      cohort_pool_ = std::make_shared<cohort_worker_pool>();
+    }
+  }
+  int cohort_workers() const { return cohort_workers_; }
+  // How many cohort rate evaluations workers have made for this patch and its
+  // copies. Counted because rating on workers changes no number: a run that
+  // was asked for workers and one that quietly rated every cohort in the plain
+  // loop are otherwise the same run.
+  size_t cohorts_rated_on_workers() const {
+    return cohort_pool_ ? cohort_pool_->rated : 0;
+  }
+
   // Keep the field of every rate evaluation, so an invader can read it.
   void set_keep_field(bool keep) { keep_field = keep; }
   // Read the field of `run` at every rate evaluation, rather than build one from
@@ -637,6 +670,40 @@ private:
 
   void compute_environment();
   void compute_rates();
+
+  // See set_cohort_workers().
+  int cohort_workers_ = 1;
+  // Fewer cohorts than this for each worker and they are rated one after
+  // another: sharing them out would cost more than it saves.
+  static constexpr size_t cohorts_per_worker_min = 4;
+  // One worker's copies: a copy of each species' strategy, whether each is this
+  // evaluation's yet, and where the clamps it notes on the shared environment
+  // are counted.
+  struct cohort_worker {
+    std::vector<strategy_type_ptr> strategy;
+    std::vector<char> refreshed;
+    util::worker_context context;
+  };
+  struct cohort_place {
+    size_t species, node;
+  };
+  struct cohort_worker_pool {
+    std::vector<cohort_worker> workers;
+    // Scratch: the cohorts this evaluation hands to workers.
+    std::vector<cohort_place> cohorts;
+    // Where each species' own loop carries on from, after the workers.
+    std::vector<size_t> first_node;
+    // See cohorts_rated_on_workers().
+    size_t rated = 0;
+  };
+  // Shared by every copy of this patch, as the strategies are, and rebuilt
+  // where it does not fit the patch that reaches for it. Nothing in it outlives
+  // one rate evaluation: every copy in it is assigned afresh before it is used.
+  std::shared_ptr<cohort_worker_pool> cohort_pool_;
+  // Rates every species' cohorts up to its last rated one on worker copies, and
+  // returns where each species is to carry on from. Null, with nothing changed
+  // that a caller can see, where the cohorts are to be rated one after another.
+  const std::vector<size_t>* rate_cohorts_on_workers(double pr_patch_survival);
 
   // See set_scheduled_actions(). Null where none were set, which is none.
   std::shared_ptr<const std::vector<ScheduleEvent>> scheduled_actions;
@@ -1573,10 +1640,15 @@ void Patch<T,E>::compute_rates() {
   if constexpr (HasPrivateWater<T>) {
     private_water_aggregates();
   }
+  // Where each species' own loop starts: at its first node, unless workers have
+  // rated the ones before.
+  const std::vector<size_t>* first_node =
+    cohort_workers_ != 1 ? rate_cohorts_on_workers(pr_patch_survival) : nullptr;
   for (size_t i = 0; i < size(); ++i) {
     const value_type birth_rate = species[i].strategy_ptr()->birth_rate_at(time_);
 
-    species[i].compute_rates(env, pr_patch_survival, birth_rate);
+    species[i].compute_rates(env, pr_patch_survival, birth_rate,
+                             first_node != nullptr ? (*first_node)[i] : 0);
   }
 
   // Produced here and drained by the call below, so it lives here. As a member
@@ -1598,6 +1670,163 @@ void Patch<T,E>::compute_rates() {
     } else {
       env.compute_rates(resource_depletion);
     }
+  }
+}
+
+// Cohorts rated on workers.
+//
+// A species' cohorts share one strategy: its leaf, and the scratch a rate
+// evaluation works in. So cohorts rated at once are each rated on a worker's
+// copy of it, lent to the cohort for that one evaluation, and everything such
+// a copy would leave behind is brought back so that the patch is left as the
+// loop over nodes leaves it. What that takes, and why:
+//
+//   - A copy is assigned from the species' strategy at every evaluation
+//     (refresh_worker). One kept from an earlier evaluation would rate cohorts
+//     at the traits it was copied at, and a trait difference writes new ones
+//     into the live strategy in between.
+//   - Each species' last rated node is left to the species' own loop, on the
+//     strategy itself, so the strategy is left as a loop over nodes leaves
+//     it for what follows: the boundary node seats its newborn and solves
+//     its establishment before it takes rates of its own, and a solve
+//     outside a rate evaluation reads what the last one left (TF24f's
+//     position in its interval, the damage states on TF24t's leaf). No stand
+//     tried gave another number with that node on a worker too, so this is
+//     what makes the strategy's state the loop's by construction rather
+//     than by an audit of what reads it. It rests on a node's evaluation
+//     leaving on a strategy nothing of the nodes before it.
+//   - What the copies counted is added to the strategy (fold_worker), and the
+//     points they solved are stored in cohort order (merge_worker_records).
+//   - The environment is one, and read by every worker. Its two values filled
+//     on first read fill under a lock, and the clamps noted on it and on its
+//     light field are counted per worker and added here.
+//   - An error on a worker ends the attempt: nothing is added, the environment's
+//     fills are put back, and the caller's own loop rates every node from the
+//     first. That loop raises the error where and as it always did -- an
+//     infeasible leaf for the stepper to reject the step on, or a stop -- and
+//     leaves the tallies a run that stopped there leaves.
+template <typename T, typename E>
+const std::vector<size_t>*
+Patch<T,E>::rate_cohorts_on_workers(double pr_patch_survival) {
+  if constexpr (!RatesCohortsOnWorkers<T>) {
+    return nullptr;
+  } else {
+    const bool dealt = cohort_workers_ < -1;
+    if (!dealt && (cohort_workers_ < 2 || !parallel::threads_available())) {
+      return nullptr;
+    }
+    const size_t n_workers =
+      static_cast<size_t>(dealt ? -cohort_workers_ : cohort_workers_);
+
+    if (!cohort_pool_) {
+      cohort_pool_ = std::make_shared<cohort_worker_pool>();
+    }
+    cohort_worker_pool& pool = *cohort_pool_;
+
+    std::vector<cohort_place>& cohorts = pool.cohorts;
+    cohorts.clear();
+    std::vector<size_t>& last = pool.first_node;
+    last.assign(size(), 0);
+    std::vector<T*> primary(size(), nullptr);
+    for (size_t i = 0; i < size(); ++i) {
+      primary[i] = species[i].strategy_ptr().get();
+      // A record being read back is read in the order it was written.
+      if (primary[i]->leaf_points->is_loading()) {
+        return nullptr;
+      }
+      const size_t k = species[i].last_rated_node();
+      last[i] = k < species[i].size() ? k : 0;
+      for (size_t n = 0; n < last[i]; ++n) {
+        if (species[i].node_at(n).is_rated()) {
+          cohorts.push_back({i, n});
+        }
+      }
+    }
+    // Too few to be worth sharing out. Dealt, one is enough: the tests want
+    // the path taken.
+    const size_t fewest = dealt ? 1 : cohorts_per_worker_min * n_workers;
+    if (cohorts.size() < fewest) {
+      return nullptr;
+    }
+
+    if (pool.workers.size() != n_workers) {
+      pool.workers.assign(n_workers, cohort_worker());
+    }
+    for (cohort_worker& w : pool.workers) {
+      if (w.strategy.size() != size()) {
+        w.strategy.clear();
+        for (size_t i = 0; i < size(); ++i) {
+          w.strategy.push_back(std::make_shared<T>(*primary[i]));
+        }
+      }
+      w.refreshed.assign(size(), 0);
+      w.context.environment_clamps.assign(CLAMP_SITE_COUNT, 0);
+      w.context.light_clamps.assign(CLAMP_SITE_COUNT, 0);
+    }
+
+    const environment_type& env = environment;
+    // A cohort that is not rated has its rates set to zero and nothing else, so
+    // those are done here and only rate evaluations go to workers.
+    for (size_t i = 0; i < size(); ++i) {
+      for (size_t n = 0; n < last[i]; ++n) {
+        node_type& node = species[i].node_at(n);
+        if (!node.is_rated()) {
+          node.compute_rates(env, pr_patch_survival);
+        }
+      }
+    }
+    const auto fills = env.begin_shared_reads();
+
+    auto rate = [&](size_t first, size_t end, size_t slot) -> void {
+      cohort_worker& w = pool.workers[slot];
+      struct as_worker {
+        explicit as_worker(util::worker_context* c) {
+          util::set_current_worker(c);
+        }
+        ~as_worker() { util::set_current_worker(nullptr); }
+      } const scope(&w.context);
+      for (size_t j = first; j < end; ++j) {
+        const cohort_place at = cohorts[j];
+        node_type& node = species[at.species].node_at(at.node);
+        strategy_type_ptr& copy = w.strategy[at.species];
+        if (!w.refreshed[at.species]) {
+          T::refresh_worker(*copy, *primary[at.species]);
+          w.refreshed[at.species] = 1;
+        }
+        copy->worker_begin_cohort(at.node);
+        const typename individual_type::borrowed_strategy loan(node.individual,
+                                                               copy);
+        node.compute_rates(env, pr_patch_survival);
+      }
+    };
+    // Dealt, a cohort to a range, so neighbours are rated on different copies.
+    const size_t grain =
+      dealt ? 1 : std::max<size_t>(1, cohorts.size() / (4 * n_workers));
+    if (!parallel::for_each_range(cohorts.size(), cohort_workers_, grain,
+                                  rate)) {
+      env.restore_fills(fills);
+      return nullptr;
+    }
+
+    std::vector<const T*> used;
+    for (size_t i = 0; i < size(); ++i) {
+      used.clear();
+      for (const cohort_worker& w : pool.workers) {
+        if (w.refreshed[i]) {
+          primary[i]->fold_worker(*w.strategy[i]);
+          used.push_back(w.strategy[i].get());
+        }
+      }
+      primary[i]->merge_worker_records(used);
+    }
+    for (const cohort_worker& w : pool.workers) {
+      for (size_t s = 0; s < static_cast<size_t>(CLAMP_SITE_COUNT); ++s) {
+        environment_clamps().forward[s] += w.context.environment_clamps[s];
+        light_field_clamps().forward[s] += w.context.light_clamps[s];
+      }
+    }
+    pool.rated += cohorts.size();
+    return &last;
   }
 }
 

@@ -22,7 +22,15 @@ public:
   typedef typename strategy_type::ptr strategy_type_ptr;
   Node(strategy_type_ptr s);
 
-  void compute_rates(const environment_type& environment, double pr_patch_survival);
+  // Never inlined: a patch rates cohorts from two places, one after another and
+  // on worker copies of the strategy, and both must run the same compiled
+  // arithmetic for the two to agree to the last bit where a compiler contracts
+  // a multiply and an add.
+  [[gnu::noinline]] void compute_rates(const environment_type& environment, double pr_patch_survival);
+  // Whether compute_rates() evaluates this node's rates or sets them to zero.
+  bool is_rated() const {
+    return !(freezes_retired(individual.control()) && retired());
+  }
   void compute_initial_conditions(const environment_type& environment, double pr_patch_survival, const value_type& birth_rate);
 
   // Wrapper to growth_rate_gradient for testing
@@ -298,7 +306,7 @@ void Node<T,E>::compute_rates(const environment_type& environment,
   // reports is zero, and its individual stays where it froze. Gated on the top
   // layer (freezes_retired) rather than on the density alone, so a run that has
   // not opted in integrates its empty cohorts exactly as it always has.
-  if (freezes_retired(individual.control()) && retired()) {
+  if (!is_rated()) {
     individual.zero_rates();
     log_density_dt = value_type(0.0);
     offspring_produced_survival_weighted_dt = value_type(0.0);

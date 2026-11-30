@@ -628,8 +628,15 @@ public:
   // ⚠️ A value read here cannot be compared against a value to decide staleness:
   // on an active scalar the derivative can move behind an unchanged value, and
   // the potentials would then carry the previous evaluation's tape slots.
+  //
+  // The fill is on the first read, and the readers can be the workers rating
+  // cohorts (Patch::compute_rates), so it is made under cache_fill_ and the flag
+  // is one a reader may test without it. The fill is not moved ahead of the
+  // readers: it counts clamps, and a model that never asks (TF24w reads each
+  // cohort's own column) would count clamps a run on one thread does not.
   mutable std::vector<S> psi_soil_;
-  mutable bool psi_soil_valid_ = false;
+  mutable util::shared_flag psi_soil_valid_ = false;
+  mutable util::fill_lock cache_fill_;
 
   static constexpr double NAN_TIME_ = std::numeric_limits<double>::quiet_NaN();
 
@@ -656,7 +663,7 @@ public:
   // says per driver whether it has been asked for yet.
   struct driver_memo {
     double time = NAN_TIME_;
-    std::array<bool, DRIVER_COUNT> read{};
+    std::array<util::shared_flag, DRIVER_COUNT> read{};
     std::array<double, DRIVER_COUNT> value{};
   };
   mutable driver_memo drivers_;
@@ -665,7 +672,18 @@ public:
   // raises for a driver that was never set and for a time outside a variable
   // driver's control points, so refreshing seven to serve one would raise on an
   // environment that only ever reads one of them.
+  //
+  // Filled on first read, under cache_fill_, for the reason the potentials are.
+  // The memo's time is moved by begin_shared_reads() before workers read, so
+  // within their loop it is only ever read.
   double driver_at(int d) const {
+    if (drivers_.time != time || !drivers_.read[d]) {
+      fill_driver(d);
+    }
+    return drivers_.value[d];
+  }
+  void fill_driver(int d) const {
+    const std::lock_guard<std::mutex> lock(cache_fill_.mutex);
     if (drivers_.time != time) {
       drivers_.time = time;
       drivers_.read.fill(false);
@@ -674,7 +692,35 @@ public:
       drivers_.value[d] = extrinsic_drivers.evaluate(driver_names_[d], time);
       drivers_.read[d] = true;
     }
-    return drivers_.value[d];
+  }
+
+  // What the two fills above have done so far, so that a caller can put them
+  // back: Patch::compute_rates does when its workers' attempt at an evaluation
+  // is dropped, so that the evaluation run again fills, and counts the clamps of
+  // a fill, exactly as it would have run once.
+  struct fill_marks {
+    bool psi_soil = false;
+    std::array<bool, DRIVER_COUNT> drivers{};
+  };
+  // Called before workers read: the memo's time is brought to this
+  // environment's, which the first read would otherwise do while others read.
+  fill_marks begin_shared_reads() const {
+    if (drivers_.time != time) {
+      drivers_.time = time;
+      drivers_.read.fill(false);
+    }
+    fill_marks marks;
+    marks.psi_soil = psi_soil_valid_;
+    for (std::size_t d = 0; d < DRIVER_COUNT; ++d) {
+      marks.drivers[d] = drivers_.read[d];
+    }
+    return marks;
+  }
+  void restore_fills(const fill_marks& marks) const {
+    psi_soil_valid_ = marks.psi_soil;
+    for (std::size_t d = 0; d < DRIVER_COUNT; ++d) {
+      drivers_.read[d] = marks.drivers[d];
+    }
   }
 
   // The soil state a run begins from: whatever set_soil_water_state last set,
@@ -745,10 +791,18 @@ public:
   // differentiated half is shared through rebind for the same reason.
   // Mutable because it is a tally and not state: the reads that clamp are const,
   // and a clamp changes what they return to nobody.
+  //
+  // A thread rating cohorts as one worker among several counts in its own
+  // context instead (util::worker_context), since every worker reads this one
+  // environment.
   mutable clamp_counter clamps;
   void note_clamp(int site) const {
     if constexpr (std::is_same_v<S, double>) {
-      ++clamps.forward[site];
+      if (util::worker_context* worker = util::current_worker()) {
+        ++worker->environment_clamps[site];
+      } else {
+        ++clamps.forward[site];
+      }
     } else {
       ++(*clamps.differentiated)[site];
     }
@@ -1154,13 +1208,20 @@ public:
   const std::vector<S>& get_soil_water_potential_state() const {
     if (!psi_soil_valid_ ||
         psi_soil_.size() != static_cast<size_t>(soil_number_of_depths)) {
+      fill_soil_water_potential_state();
+    }
+    return psi_soil_;
+  }
+  void fill_soil_water_potential_state() const {
+    const std::lock_guard<std::mutex> lock(cache_fill_.mutex);
+    if (!psi_soil_valid_ ||
+        psi_soil_.size() != static_cast<size_t>(soil_number_of_depths)) {
       psi_soil_.resize(soil_number_of_depths);
       for (int i = 0; i < soil_number_of_depths; ++i) {
         psi_soil_[i] = psi_from_soil_moist(vars.state(i), i);
       }
       psi_soil_valid_ = true;
     }
-    return psi_soil_;
   }
   std::vector<double> get_soil_water_state_cumulative_flux() const {
     const std::vector<double> all = rebind(vars.states);

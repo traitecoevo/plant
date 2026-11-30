@@ -154,6 +154,20 @@ print.plant_scenario <- function(x, ...) {
 ##'   \code{"states"}, the ODE state at every step, which a gradient sweeps
 ##'   (\code{\link{stand_gradient}}).
 ##' @param method \code{"deterministic"} (the default) or \code{"stochastic"}.
+##' @param threads How many threads rate a patch's cohorts, 1 by default or
+##'   \code{getOption("plant.threads")} where that is set. A run's result does
+##'   not depend on it: every count gives the same states, steps and outputs,
+##'   to the last bit. More than one pays for a long run of TF24 or one of its
+##'   variants, whose time goes on one leaf solve for each cohort at each
+##'   stage of each step; a few times faster on four to six threads is
+##'   typical. FF16 and K93 rate their cohorts on one thread whatever is
+##'   asked, as do the stochastic solver, a gradient's sweep, a patch with
+##'   too few cohorts to share out, and a process forked from another
+##'   (\code{parallel::mclapply}, \code{future}'s multicore plan). A scenario,
+##'   a \code{Parameters} object and a landscape take it; a run that is
+##'   continued keeps the count it was started with, and a single plant's run
+##'   has no cohorts to share. Leave it at 1 when many runs already fill the
+##'   machine's cores.
 ##' @param env,control,events For a \code{Parameters} object, as
 ##'   \code{\link{scenario}} takes them. For an \code{Individual}, \code{env} is
 ##'   the \code{Environment} it grows in, or a recipe of one, by default its
@@ -257,9 +271,11 @@ run <- function(x, ...) {
 ##' @export
 run.plant_scenario <- function(x, ..., until = NULL, from = NULL,
                                record = character(0), refine_schedule = FALSE,
-                               method = c("deterministic", "stochastic")) {
+                               method = c("deterministic", "stochastic"),
+                               threads = getOption("plant.threads", 1L)) {
   no_more_arguments(...)
   method <- match.arg(method)
+  threads <- check_threads(threads)
   unknown <- setdiff(record, c("steps", "states"))
   if (length(unknown) > 0L) {
     stop("`record` takes \"steps\" and \"states\", not ",
@@ -283,6 +299,7 @@ run.plant_scenario <- function(x, ..., until = NULL, from = NULL,
     x$p, live_environment(x$env), events, x$control)
   solver$collect <- "steps" %in% record
   solver$keep_states <- "states" %in% record
+  solver$threads <- threads
   if (refine_schedule) {
     solver$refine_schedule()
     warn_unsplittable_nodes(solver$unsplittable_node_times)
@@ -319,6 +336,16 @@ warn_unsplittable_nodes <- function(times) {
     "date does this; the estimate then scales with the interval above the node."),
     n, if (n == 1L) "" else "s", paste(where, collapse = "; ")),
     call. = FALSE)
+}
+
+## `threads` as the one whole number, at least 1, a runner takes.
+check_threads <- function(threads) {
+  if (!is.numeric(threads) || length(threads) != 1L || is.na(threads) ||
+      threads < 1 || threads != round(threads) ||
+      threads > .Machine$integer.max) {
+    stop("`threads` must be a whole number, 1 or more", call. = FALSE)
+  }
+  as.integer(threads)
 }
 
 ##' @rdname run

@@ -6,6 +6,16 @@
 #include <plant/util_post_rcpp.h> // RFunctionWrapper
 #include <Rcpp.h>
 #include <plant/models/resource_spline.h>
+#include <plant/models/tf24_model.h>
+#include <plant/parallel.h>
+#include <array>
+#include <cfenv>
+#include <chrono>
+#include <cmath>
+#include <condition_variable>
+#include <mutex>
+#include <set>
+#include <thread>
 
 // Test-only entry points, reachable as plant:::test_*() and not
 // roxygen-exported, so the unit tests can exercise these functions directly.
@@ -72,4 +82,108 @@ Rcpp::List test_light_field_floor(std::vector<double> state,
           static_cast<double>((*field.clamps.differentiated)[site]),
       Rcpp::_["forward_at_tangent"] =
           static_cast<double>(active.clamps.forward[site]));
+}
+
+// Which exception stop() and check_length() raise on a thread that is rating
+// cohorts as a worker, and on one that is not.
+// [[Rcpp::export]]
+Rcpp::CharacterVector test_stop_as_worker() {
+  auto raised = [](auto&& raise) -> std::string {
+    try {
+      raise();
+    } catch (const Rcpp::exception&) {
+      return "Rcpp::exception";
+    } catch (const std::runtime_error&) {
+      return "std::runtime_error";
+    } catch (...) {
+      return "another exception";
+    }
+    return "nothing";
+  };
+  auto stop = []() { plant::util::stop("a stop"); };
+  plant::util::worker_context context;
+  const std::string plain = raised(stop);
+  plant::util::set_current_worker(&context);
+  const std::string as_worker = raised(stop);
+  const std::string length_as_worker =
+    raised([]() { plant::util::check_length(1, 2); });
+  plant::util::set_current_worker(nullptr);
+  return Rcpp::CharacterVector::create(
+    Rcpp::Named("stop") = plain,
+    Rcpp::Named("stop_as_worker") = as_worker,
+    Rcpp::Named("check_length_as_worker") = length_as_worker,
+    Rcpp::Named("stop_afterwards") = raised(stop));
+}
+
+// Four numbers that a thread's floating-point settings decide: a quotient in
+// double, the digits a long double quotient keeps beyond a double's, and two
+// C library functions. Computed on the calling thread as it is, on a thread
+// started plainly, and then, with the caller rounding upwards, on the caller
+// and on threads the cohort loop's seam hands work to. `off_caller` counts the
+// ranges that ran on another thread than the caller's, `off_caller_same` those
+// of them that got the caller's numbers, and `worker` is the first's numbers.
+//
+// The sums are in a function of their own that is never inlined: a compiler
+// takes the rounding mode for the default one, and is free to do an inlined
+// sum before the call that changes the mode.
+namespace {
+using numbers = std::array<double, 4>;
+[[gnu::noinline]] numbers float_settings_probe() {
+  volatile double one = 1.0, three = 3.0, x = 1.7, y = 2.3;
+  volatile long double wide_one = 1.0L, wide_three = 3.0L;
+  const long double wide = wide_one / wide_three;
+  const double narrowed = static_cast<double>(wide);
+  return {one / three,
+          static_cast<double>((wide - static_cast<long double>(narrowed)) *
+                              1e20L),
+          std::pow(x, y), std::exp(y)};
+}
+}  // namespace
+// [[Rcpp::export]]
+Rcpp::List test_worker_arithmetic() {
+  auto probe = []() { return float_settings_probe(); };
+  auto as_r = [](const numbers& v) {
+    return Rcpp::NumericVector(v.begin(), v.end());
+  };
+
+  const numbers plain = probe();
+  numbers fresh{};
+  std::thread([&]() { fresh = probe(); }).join();
+
+  const int rounding = std::fegetround();
+  std::fesetround(FE_UPWARD);
+  const numbers caller = probe();
+  const std::thread::id here = std::this_thread::get_id();
+  std::mutex guard;
+  std::condition_variable another;
+  std::set<std::thread::id> seen;
+  std::vector<numbers> off_caller;
+  if (plant::parallel::threads_available()) {
+    // Each range waits a moment for a second thread to turn up, so that the
+    // caller does not finish the lot before one has taken any.
+    plant::parallel::run_on_threads(
+        16, 2, 1, [&](std::size_t, std::size_t, std::size_t) {
+          const numbers got = probe();
+          std::unique_lock<std::mutex> lock(guard);
+          seen.insert(std::this_thread::get_id());
+          if (std::this_thread::get_id() != here) {
+            off_caller.push_back(got);
+          }
+          another.notify_all();
+          another.wait_for(lock, std::chrono::milliseconds(250),
+                           [&]() { return seen.size() > 1; });
+        });
+  }
+  std::fesetround(rounding);
+
+  int same = 0;
+  for (const numbers& got : off_caller) {
+    same += got == caller;
+  }
+  return Rcpp::List::create(
+      Rcpp::_["plain"] = as_r(plain), Rcpp::_["fresh"] = as_r(fresh),
+      Rcpp::_["caller"] = as_r(caller),
+      Rcpp::_["worker"] = as_r(off_caller.empty() ? numbers{} : off_caller[0]),
+      Rcpp::_["off_caller"] = static_cast<int>(off_caller.size()),
+      Rcpp::_["off_caller_same"] = same);
 }

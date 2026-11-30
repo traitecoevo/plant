@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
+#include <stdexcept>
 
 namespace plant {
 namespace util {
@@ -24,9 +25,9 @@ size_t index::check_bounds(size_t size) {
 
 void check_length(size_t received, size_t expected) {
   if (expected != received) {
-    Rcpp::stop("Incorrect length input; expected " +
-               std::to_string(expected) + ", received " +
-               std::to_string(received));
+    stop("Incorrect length input; expected " +
+         std::to_string(expected) + ", received " +
+         std::to_string(received));
   }
 }
 
@@ -60,7 +61,17 @@ std::string format_double(double x) {
   return out.str();
 }
 
+namespace {
+thread_local worker_context* worker = nullptr;
+}
+
+worker_context* current_worker() { return worker; }
+void set_current_worker(worker_context* context) { worker = context; }
+
 [[noreturn]] void stop(const std::string& msg) {
+  if (worker != nullptr) {
+    throw std::runtime_error(msg);
+  }
   Rcpp::stop(msg);
 }
 

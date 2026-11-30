@@ -99,6 +99,7 @@ Key headers to know:
 | Stochastic solver | [stochastic_patch_runner.h](inst/include/plant/solvers/stochastic_patch_runner.h), `stochastic_patch.h`, `stochastic_species.h` |
 | What the two solvers share | [species_base.h](inst/include/plant/community/species_base.h), [patch_system.h](inst/include/plant/community/patch_system.h) (the ODE system's layout), [patch_runner.h](inst/include/plant/solvers/patch_runner.h); a change to one solver's ODE interface, competition or schedule handling belongs here, so the other cannot miss it |
 | Config | [parameters.h](inst/include/plant/parameters.h), [control.h](inst/include/plant/control.h) |
+| Threads for the cohort loop | [parallel.h](inst/include/plant/parallel.h), with the threads themselves in `src/parallel.cpp` (§12) |
 | Disturbance | [disturbances/weibull_disturbance.h](inst/include/plant/disturbances/weibull_disturbance.h), `no_disturbance.h` |
 | Leaf-level physiology | [leaf_model.h](inst/include/plant/models/leaf_model.h) (photosynthesis + hydraulics; used by TF24) |
 | Numerics | [qag.h](inst/include/plant/numerics/qag.h)/[qk.h](inst/include/plant/numerics/qk.h) (adaptive quadrature), [gradient.h](inst/include/plant/numerics/gradient.h); the ODE solver, interpolators, splines and bracketed root-finding come from `odelia` (`LinkingTo`) |
@@ -677,6 +678,8 @@ will see in the code:
 - **De-duplicated math kernels.** Where two allocation-derivative terms share a
   `pow(area_leaf, a_l2)`, it is computed once (see
   `FF16_Model::darea_leaf_dmass_live`).
+
+**Threads for the cohort loop.** A long TF24 stand spends almost all of its time on one leaf solve for each cohort at each stage, and those solves do not depend on each other. `run(threads = n)` (default 1, or `options(plant.threads = )`) rates a patch's cohorts on `n` threads: `Patch::rate_cohorts_on_workers` in [patch.h](inst/include/plant/community/patch.h) lends each cohort a worker's copy of its strategy, and the loop in [parallel.h](inst/include/plant/parallel.h) shares the cohorts out. The setting is a field of the runner and not of `Control`, because it changes how long a run takes and nothing it computes: `Control` identifies a run, and `logpile` hashes every field of it. Every thread count gives the states, steps, outputs, tallies and recorded leaf points of one thread, bit for bit, and `test-cohort-workers.R` holds it to that. FF16 and K93 do not opt in (a model does by declaring `rates_cohorts_on_workers`), and the stochastic solver, a single plant and an active scalar rate on one thread. What a rate evaluation may write without breaking this is hazard 19 in [.claude/hazards.md](.claude/hazards.md); read it before adding a tally, a cache or an R call anywhere `Model::compute_rates` reaches.
 
 **Measuring.** Benchmark an installed build (`R CMD INSTALL`), not `devtools::load_all()`, which compiles with different flags. What counts as evidence of a speed change, and why wall-clock alone does not, is in [.claude/measurements.md](.claude/measurements.md); the profiling workflow is the `profile-plant` skill. `run_plant_benchmarks()` times FF16 only. A speed change must leave the baselines bit-identical unless a moved number was agreed in advance.
 
