@@ -22,8 +22,9 @@ size_class_counts(
 
 \item{species}{Species indices to count; all by default.}
 
-\item{time}{The stand age to count at, one of \code{census$time}; may be
-left out when the census holds one age.}
+\item{time}{The stand age to count at, one of the ages the census was
+taken at; may be left out when it was taken at one. An age at which no
+counted species has cohorts counts zero.}
 }
 \value{
 A list with \code{value}, the count in each class, named for the

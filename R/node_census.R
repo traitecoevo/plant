@@ -43,7 +43,10 @@
 node_census <- function(x, times = NULL) {
   x <- as_solver(x)
   rows <- census_backend(x)$node_rows(x, census_times(times))
-  node_census_frame(rows)
+  out <- node_census_frame(rows)
+  # The ages asked for, which an age with no cohorts leaves no row to name.
+  attr(out, "times") <- if (is.null(times)) x$time else as.numeric(times)
+  out
 }
 
 # The census times as the C++ side takes them: none for the run's end.
@@ -262,8 +265,9 @@ node_census_chain <- function(x, traits, hyperpar, mode, partial, all_traits) {
 ##'   \code{[breaks[i], breaks[i + 1])}. The last may be \code{Inf}.
 ##' @param by The quantity the classes are of, a column of \code{census}.
 ##' @param species Species indices to count; all by default.
-##' @param time The stand age to count at, one of \code{census$time}; may be
-##'   left out when the census holds one age.
+##' @param time The stand age to count at, one of the ages the census was
+##'   taken at; may be left out when it was taken at one. An age at which no
+##'   counted species has cohorts counts zero.
 ##' @return A list with \code{value}, the count in each class, named for the
 ##'   class; and \code{seed}, a list of matrices, one per class, each with one
 ##'   row per row of \code{census} (zero at other ages) and the columns
@@ -288,7 +292,7 @@ size_class_counts <- function(census, breaks, by = "diameter_stem",
     stop("`breaks` must be at least two increasing edges, finite but for ",
          "a last Inf")
   }
-  ages <- unique(census$time)
+  ages <- unique(c(attr(census, "times"), census$time))
   if (is.null(time)) {
     if (length(ages) != 1L) {
       stop("`census` holds ", length(ages), " stand ages; name one with `time`")
@@ -315,7 +319,7 @@ size_class_counts <- function(census, breaks, by = "diameter_stem",
        seed = stats::setNames(seed, labels))
 }
 
-# Stems of `species` at `time` whose `by` exceeds `edge`, and the count's derivative with
+# Stems of `species` at `time` whose `by` is at least `edge`, and the count's derivative with
 # respect to each row's density and `by` (see size_class_counts()).
 stems_above <- function(census, edge, by, species, time) {
   seed <- matrix(0, nrow(census), 2L, dimnames = list(NULL, c("density", by)))
@@ -329,7 +333,7 @@ stems_above <- function(census, edge, by, species, time) {
     x <- census$birth_date[rows]
     n <- census$density[rows]
     q <- census[[by]][rows]
-    for (j in seq_len(length(rows) - 1L)) {
+    for (j in seq_len(max(length(rows) - 1L, 0L))) {
       a <- rows[j]
       b <- rows[j + 1L]
       seg <- stems_above_segment(x[j + 1L] - x[j], n[j], n[j + 1L],
@@ -340,7 +344,7 @@ stems_above <- function(census, edge, by, species, time) {
     }
     top <- which(here & census$kind == "top")
     for (k in top) {
-      if (census[[by]][k] > edge) {
+      if (census[[by]][k] >= edge) {
         total <- total + census$density[k]
         seed[k, "density"] <- seed[k, "density"] + 1
       }
@@ -350,13 +354,13 @@ stems_above <- function(census, edge, by, species, time) {
 }
 
 # The integral over one interval, of width `w`, of the density where the size
-# exceeds `edge`, both linear in the interval from (n0, q0) to (n1, q1), and its
+# is at least `edge`, both linear in the interval from (n0, q0) to (n1, q1), and its
 # derivatives with respect to the four. Where the size crosses the edge, at the
 # fraction s of the interval, the integral runs over the part above it, and s
 # moves with q0 and q1: that is the term a cohort-by-cohort test would miss.
 stems_above_segment <- function(w, n0, n1, q0, q1, edge) {
-  above0 <- q0 > edge
-  above1 <- q1 > edge
+  above0 <- q0 >= edge
+  above1 <- q1 >= edge
   out <- c(value = 0, n0 = 0, n1 = 0, q0 = 0, q1 = 0)
   if (above0 && above1) {
     out[c("value", "n0", "n1")] <- c(w * (n0 + n1) / 2, w / 2, w / 2)

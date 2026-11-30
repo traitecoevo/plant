@@ -169,8 +169,11 @@ test_that("TF24 differentiates a size-class count by its seed", {
   # of the node census; refereed by a pinned-step central difference.
   solver <- tf24_fitness_stand_run(tf24_fitness_stand_parameters())
   census <- node_census(solver)
-  breaks <- c(0, stats::median(census$diameter_stem[census$kind == "node"]),
-              Inf)
+  # An edge between two cohorts' diameters, where the count is smooth; an edge
+  # on a cohort's own diameter is a kink, which a central difference straddles.
+  d <- sort(census$diameter_stem[census$kind == "node"])
+  mid <- length(d) %/% 2
+  breaks <- c(0, (d[mid] + d[mid + 1]) / 2, Inf)
   sc <- size_class_counts(census, breaks)
   traits <- c("1.lma", "1.hmat", "1.vcmax_25")
   swept <- node_census_seeded_gradient(solver, sc$seed[[1]], traits = traits,
@@ -232,6 +235,54 @@ test_that("a census event changes nothing but where the run stops", {
   q <- ff16_stand_parameters(lifetime = 0.5)
   expect_no_error(run(q, NULL, control(stochastic_patch_area = 1),
                       events = events(census(0.25)), method = "stochastic"))
+})
+
+test_that("a census leaves the absorbing layer alone, and one at the end is dropped", {
+  # Censuses between introductions are stops the layer must not absorb at.
+  # The stops move the adaptive steps, so the stand differs at solver
+  # tolerance, not by what extra absorptions would move.
+  ctrl <- ff16_referee_control(absorb_epsilon = 0.05)
+  plain <- run(node_layer_stand(), NULL, ctrl)$solver
+  counted <- run(node_layer_stand(), NULL, ctrl,
+                 events = events(census(seq(0.25, 9.75, 0.5))))$solver
+  expect_equal(counted$patch$species[[1]]$top_layer$density,
+               plain$patch$species[[1]]$top_layer$density, tolerance = 1e-5)
+  expect_identical(sum(counted$patch$species[[1]]$retired),
+                   sum(plain$patch$species[[1]]$retired))
+  # A census at the run's end is the stop the run makes anyway.
+  p <- ff16_stand_parameters(lifetime = 3)
+  at_end <- run(p, NULL, ff16_referee_control(), events = events(census(3)),
+                record = "states")$solver
+  expect_identical(at_end$ode_times,
+                   run(p, NULL, ff16_referee_control())$solver$ode_times)
+  expect_false(any(stand_gradient_refused(
+    stand_gradient(at_end, traits = "1.lma", hyperpar = NULL,
+                   mode = "reverse"))))
+  expect_error(node_census(at_end, 4), "outside the run")
+})
+
+test_that("size classes count nothing where nothing grows, and edges are [a, b)", {
+  # A second species introduced from year one has no cohorts at half a year,
+  # and nothing grows at age zero.
+  p <- ff16_stand_parameters(lma = c(0.0825, 0.1), lifetime = 3)
+  p$node_schedule_times[[2]] <- p$node_schedule_times[[2]][
+    p$node_schedule_times[[2]] >= 1]
+  solver <- run(p, NULL, ff16_referee_control(), record = "states")$solver
+  ages <- c(0, 0.5, solver$time)
+  ages[2] <- p$node_schedule_times[[1]][which.min(abs(
+    p$node_schedule_times[[1]] - 0.5))]
+  census <- node_census(solver, ages)
+  breaks <- c(0, 0.005, Inf)
+  expect_identical(unname(size_class_counts(census, breaks, time = 0)$value),
+                   c(0, 0))
+  young <- size_class_counts(census, breaks, species = 2, time = ages[2])
+  expect_identical(unname(young$value), c(0, 0))
+  expect_true(all(young$seed[[1]] == 0))
+  # A plant exactly on an edge counts in the class the edge opens.
+  one <- data.frame(time = 1, species = 1, kind = c("node", "boundary", "top"),
+                    birth_date = c(0, 1, NA), density = c(1, 1, 2),
+                    diameter_stem = c(0.004, 0.002, 0.005))
+  expect_identical(unname(size_class_counts(one, breaks)$value), c(1, 2))
 })
 
 test_that("one walk and one sweep serve every stand age", {

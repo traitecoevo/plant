@@ -2109,6 +2109,13 @@ size_t DeterministicPatchRunner<T, E>::arrival_row(recording rec, double time,
       return k;
     }
   }
+  if (rec.empty() || time > rec.back().time || time < rec.front().time) {
+    util::stop(std::string(entry) + ": t = " + util::format_double(time) +
+               " is outside the run, which covers " +
+               (rec.empty() ? std::string("nothing")
+                            : util::format_double(rec.front().time) + " to " +
+                                  util::format_double(rec.back().time)));
+  }
   util::stop(std::string(entry) + ": the run took no step to t = " +
              util::format_double(time) + ", so it holds no state there. Add "
              "census(" + util::format_double(time) + ") to the run's events "
