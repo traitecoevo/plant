@@ -40,6 +40,9 @@
 ##' times the depth it shed. A run's landscape-wide fitness weights each patch
 ##' by its share (see \code{\link{run}}).
 ##'
+##' \code{\link{lattice_flows}} writes the flows of a regular grid of
+##' patches, each joined to its neighbours.
+##'
 ##' Flows that pass something during the run must lead one way. A landscape is
 ##' run patch by patch, each one whole, sources before the patches they feed,
 ##' so a loop of resource flows (one patch feeding another that feeds it back)
@@ -64,7 +67,7 @@
 ##'   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
 ##'   \code{weight}); and \code{area}, one number per patch.
 ##' @seealso \code{\link{run}}, \code{\link{scenario}},
-##'   \code{\link{resource_pulse}}
+##'   \code{\link{resource_pulse}}, \code{\link{lattice_flows}}
 ##' @export
 ##' @examples
 ##' p <- default_parameters("TF24", quiet = TRUE)

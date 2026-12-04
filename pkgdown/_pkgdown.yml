@@ -51,6 +51,7 @@ reference:
   - run
   - scenario
   - landscape
+  - lattice_flows
   - run_mutant
   - tidy.plant_run
   - environment_type
