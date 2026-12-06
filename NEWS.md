@@ -13,7 +13,7 @@ entry gives the `old -> new` migration; the `plant-update-interface` skill
 (`.claude/skills/plant-update-interface/`) reads this section to migrate
 products using plant.
 
-* **C++ only: `<plant/solvers/schedule_utils.h>` and `<plant/solvers/stochastic_utils.h>` are folded into the headers beside them.** No function changes its name, signature or behaviour. Migration, for C++ that includes either header:
+* **C++ only: `<plant/solvers/schedule_utils.h>` and `<plant/solvers/stochastic_utils.h>` are folded into the headers beside them (#915).** No function changes its name, signature or behaviour. Migration, for C++ that includes either header:
   * `#include <plant/solvers/schedule_utils.h>` -> `#include <plant/solvers/events.h>`, which includes `schedule.h`. `node_schedule_times_default()`, `schedule_default(p)` and `make_schedule(p)` are now in `schedule.h`, and `make_schedule(p, events)` is in `events.h`
   * `#include <plant/solvers/stochastic_utils.h>` -> `#include <plant/solvers/stochastic_patch_runner.h>`, which now defines `make_empty_stochastic_schedule(p)`
 
