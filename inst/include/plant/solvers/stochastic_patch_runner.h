@@ -7,9 +7,16 @@
 #include <odelia/ode_solver.hpp>
 #include <plant/solvers/patch_runner.h>
 #include <plant/community/stochastic_patch.h>
-#include <plant/solvers/stochastic_utils.h>
+#include <plant/solvers/schedule.h>
 
 namespace plant {
+
+template <typename Parameters>
+Schedule make_empty_stochastic_schedule(const Parameters& p) {
+  Schedule ret(p.size());
+  ret.r_set_max_time(p.max_patch_lifetime);
+  return ret;
+}
 
 // The name here is likely to change.
 //

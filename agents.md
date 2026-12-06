@@ -95,7 +95,7 @@ Key headers to know:
 | Environments | [models/ff16_environment.h](inst/include/plant/models/ff16_environment.h) (and tf24/k93 variants) |
 | Single plant | [individual.h](inst/include/plant/community/individual.h), per-plant state in [internals.h](inst/include/plant/community/internals.h) |
 | Cohort / species / patch | [node.h](inst/include/plant/community/node.h), [species.h](inst/include/plant/community/species.h), [patch.h](inst/include/plant/community/patch.h) |
-| Deterministic solver | [deterministic_patch_runner.h](inst/include/plant/solvers/deterministic_patch_runner.h), helpers in [schedule_utils.h](inst/include/plant/solvers/schedule_utils.h) |
+| Deterministic solver | [deterministic_patch_runner.h](inst/include/plant/solvers/deterministic_patch_runner.h); its schedule is built by `make_schedule()` in [schedule.h](inst/include/plant/solvers/schedule.h), or in [events.h](inst/include/plant/solvers/events.h) when the run is given events |
 | Stochastic solver | [stochastic_patch_runner.h](inst/include/plant/solvers/stochastic_patch_runner.h), `stochastic_patch.h`, `stochastic_species.h` |
 | What the two solvers share | [species_base.h](inst/include/plant/community/species_base.h), [patch_system.h](inst/include/plant/community/patch_system.h) (the ODE system's layout), [patch_runner.h](inst/include/plant/solvers/patch_runner.h); a change to one solver's ODE interface, competition or schedule handling belongs here, so the other cannot miss it |
 | Config | [parameters.h](inst/include/plant/parameters.h), [control.h](inst/include/plant/control.h) |

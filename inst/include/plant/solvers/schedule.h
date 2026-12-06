@@ -253,6 +253,33 @@ std::vector<std::vector<double> >
 substep_field(const std::vector<odelia::ode::schedule_row>& steps,
               std::vector<double> odelia::ode::subsystem_substeps::*field);
 
+std::vector<double> node_schedule_times_default(double max_time);
+
+template <typename Parameters>
+Schedule schedule_default(const Parameters& p) {
+  const double max_time = p.max_patch_lifetime;
+  Schedule schedule(0);
+  schedule.r_set_max_time(max_time);
+  std::vector<double> times = node_schedule_times_default(max_time);
+  if (times.size() < 1) {
+    util::stop("Did not generate any times, surprisingly");
+  }
+  return schedule.expand(p.size(), times);
+}
+
+// The overload that takes an event list is in events.h, which includes this
+// header.
+template <typename Parameters>
+Schedule make_schedule(const Parameters& p) {
+  Schedule ret(p.size());
+  ret.r_set_max_time(p.max_patch_lifetime);
+  ret.set_start_time(p.initial_time);
+  ret.set_times(p.node_schedule_times);
+  ret.r_set_ode_steps(p.ode_times, p.ode_step_sizes, p.ode_soil_input_slopes,
+                      p.ode_soil_substep_ends);
+  return ret;
+}
+
 }
 
 #endif

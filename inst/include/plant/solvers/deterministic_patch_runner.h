@@ -7,7 +7,7 @@
 #include <odelia/ode_solver.hpp>
 #include <plant/community/patch.h>
 #include <plant/solvers/patch_runner.h>
-#include <plant/solvers/schedule_utils.h>
+#include <plant/solvers/events.h>
 
 #include <odelia/sweep.hpp>
 

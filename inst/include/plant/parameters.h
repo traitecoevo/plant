@@ -8,7 +8,6 @@
 #include <plant/control.h>
 #include <plant/models/ff16_model.h>
 #include <plant/solvers/schedule.h>
-#include <plant/solvers/schedule_utils.h> // Unfortunately needed for setup_node_schedule
 
 #include <memory>
 #include <plant/disturbances/disturbance_regime.h>
