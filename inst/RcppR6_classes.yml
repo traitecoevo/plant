@@ -1035,7 +1035,7 @@ PatchEngine:
       return_type: void
     # The dispersed seed rain over the stretch to `to`.
     extend:
-      args: [to: double, rain: "std::vector<double>", times: "std::vector<double>", resolve: bool]
+      args: [to: double, rain: "std::vector<double>", times: "std::vector<double>"]
       return_type: void
     # Split each census row's seed output by arrival, for a lineage of starts.
     attribute:
@@ -1047,7 +1047,7 @@ PatchEngine:
       return_type: "std::vector<double>"
     # The engines listed, all of this model, run on to one time together.
     advance_together:
-      args: [engines: "Rcpp::List", time: double, rain: "Rcpp::List", times: "Rcpp::List", resolve: bool, patch_threads: int]
+      args: [engines: "Rcpp::List", time: double, rain: "Rcpp::List", times: "Rcpp::List", patch_threads: int]
       return_type: "Rcpp::List"
     # The seed account of each engine listed.
     seed_accounts:

@@ -25,7 +25,7 @@ grid_rate <- function(j, k) 1 + ((j + k) %% 3) / 2
 step_grid <- function(engines, exchange, advance) {
   for (k in seq_along(exchange)) {
     for (j in seq_along(engines)) {
-      engines[[j]]$extend(exchange[k], grid_rate(j, k), numeric(0), FALSE)
+      engines[[j]]$extend(exchange[k], grid_rate(j, k), numeric(0))
     }
     advance(engines, exchange[k])
   }
@@ -40,8 +40,7 @@ one_after_another <- function(engines, time) {
 
 ## The engines taken to `time` together, with no seed rain set on the way.
 advance <- function(engines, time, patch_threads) {
-  engines[[1]]$advance_together(engines, time, list(), list(), FALSE,
-                                patch_threads)
+  engines[[1]]$advance_together(engines, time, list(), list(), patch_threads)
 }
 
 together <- function(patch_threads) {
@@ -108,7 +107,7 @@ test_that("a runner's own cohort threads give way to the patch threads", {
 test_that("advance_together() refuses what it cannot advance, by name", {
   engines <- grid_engines("FF16", 3, 3)
   for (e in engines) {
-    e$extend(1, 1, numeric(0), FALSE)
+    e$extend(1, 1, numeric(0))
   }
   expect_error(advance(list(engines[[1]], engines[[2]], engines[[1]]), 1, 2L),
     "engine 3 is engine 1 again")
@@ -119,7 +118,7 @@ test_that("advance_together() refuses what it cannot advance, by name", {
   expect_error(advance(engines, NA_real_, 1L), "NaN")
   collecting <- grid_engines("FF16", 3, 3, collect = TRUE)
   engines[[2]] <- collecting[[2]]
-  engines[[2]]$extend(1, 1, numeric(0), FALSE)
+  engines[[2]]$extend(1, 1, numeric(0))
   expect_error(advance(engines, 1, 2L),
                "engine 2 cannot be advanced off")
   ## Nothing was advanced by a refusal, and on R's thread `collect` is fine.
@@ -134,12 +133,12 @@ test_that("an engine that fails on a thread is named, and the others advance", {
   ctrl <- control(node_density_coordinate = "birth_date", absorb_epsilon = 1e-3)
   engines <- grid_engines("FF16", 3, 3, control = ctrl)
   for (e in engines) {
-    e$extend(1, 1, numeric(0), FALSE)
+    e$extend(1, 1, numeric(0))
   }
   advance(engines, 1, 2L)
-  engines[[1]]$extend(1.5, 1, numeric(0), FALSE)
-  engines[[2]]$extend(1.5, 0, numeric(0), FALSE)
-  engines[[3]]$extend(1.5, 0, numeric(0), FALSE)
+  engines[[1]]$extend(1.5, 1, numeric(0))
+  engines[[2]]$extend(1.5, 0, numeric(0))
+  engines[[3]]$extend(1.5, 0, numeric(0))
   for (patch_threads in c(2L, 1L)) {
     expect_error(advance(engines, 1.5, patch_threads),
                  "engine 2: Species 1 has birth rate zero")
@@ -158,7 +157,7 @@ test_that("a seed rain set on the way is the seed rain set before", {
     for (k in seq_along(exchange)) {
       out <- engines[[1]]$advance_together(
         engines, exchange[k], lapply(seq_along(engines), grid_rate, k = k),
-        rep(list(numeric(0)), 4), FALSE, patch_threads)
+        rep(list(numeric(0)), 4), patch_threads)
       expect_true(all(out$advanced))
     }
     expect_identical(grid_result(engines), reference,
@@ -167,7 +166,7 @@ test_that("a seed rain set on the way is the seed rain set before", {
   engines <- grid_engines("FF16", 3, 3)
   engines[[2]]$set_decisions(0.25)
   out <- engines[[1]]$advance_together(
-    engines, 0.5, rep(list(1), 3), rep(list(numeric(0)), 3), FALSE, 2L)
+    engines, 0.5, rep(list(1), 3), rep(list(numeric(0)), 3), 2L)
   expect_identical(out$advanced, c(TRUE, FALSE, TRUE))
   expect_null(out$rows[[2]])
   expect_identical(vapply(engines, function(e) e$time, numeric(1)),

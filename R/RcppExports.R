@@ -4605,8 +4605,8 @@ PatchEngine___FF16__FF16_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__set_decisions', PACKAGE = 'plant', obj_, times))
 }
 
-PatchEngine___FF16__FF16_Env__extend <- function(obj_, to, rain, times, resolve) {
-    invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__extend', PACKAGE = 'plant', obj_, to, rain, times, resolve))
+PatchEngine___FF16__FF16_Env__extend <- function(obj_, to, rain, times) {
+    invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___FF16__FF16_Env__attribute <- function(obj_, t0s) {
@@ -4617,8 +4617,8 @@ PatchEngine___FF16__FF16_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-PatchEngine___FF16__FF16_Env__advance_together <- function(obj_, engines, time, rain, times, resolve, patch_threads) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, resolve, patch_threads)
+PatchEngine___FF16__FF16_Env__advance_together <- function(obj_, engines, time, rain, times, patch_threads) {
+    .Call('_plant_PatchEngine___FF16__FF16_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, patch_threads)
 }
 
 PatchEngine___FF16__FF16_Env__seed_accounts <- function(obj_, engines) {
@@ -4781,8 +4781,8 @@ PatchEngine___TF24__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
 }
 
-PatchEngine___TF24__TF24_Env__extend <- function(obj_, to, rain, times, resolve) {
-    invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times, resolve))
+PatchEngine___TF24__TF24_Env__extend <- function(obj_, to, rain, times) {
+    invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24__TF24_Env__attribute <- function(obj_, t0s) {
@@ -4793,8 +4793,8 @@ PatchEngine___TF24__TF24_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-PatchEngine___TF24__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, resolve, patch_threads) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, resolve, patch_threads)
+PatchEngine___TF24__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, patch_threads) {
+    .Call('_plant_PatchEngine___TF24__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, patch_threads)
 }
 
 PatchEngine___TF24__TF24_Env__seed_accounts <- function(obj_, engines) {
@@ -4957,8 +4957,8 @@ PatchEngine___TF24f__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
 }
 
-PatchEngine___TF24f__TF24_Env__extend <- function(obj_, to, rain, times, resolve) {
-    invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times, resolve))
+PatchEngine___TF24f__TF24_Env__extend <- function(obj_, to, rain, times) {
+    invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24f__TF24_Env__attribute <- function(obj_, t0s) {
@@ -4969,8 +4969,8 @@ PatchEngine___TF24f__TF24_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-PatchEngine___TF24f__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, resolve, patch_threads) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, resolve, patch_threads)
+PatchEngine___TF24f__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, patch_threads) {
+    .Call('_plant_PatchEngine___TF24f__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, patch_threads)
 }
 
 PatchEngine___TF24f__TF24_Env__seed_accounts <- function(obj_, engines) {
@@ -5133,8 +5133,8 @@ PatchEngine___TF24t__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
 }
 
-PatchEngine___TF24t__TF24_Env__extend <- function(obj_, to, rain, times, resolve) {
-    invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times, resolve))
+PatchEngine___TF24t__TF24_Env__extend <- function(obj_, to, rain, times) {
+    invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24t__TF24_Env__attribute <- function(obj_, t0s) {
@@ -5145,8 +5145,8 @@ PatchEngine___TF24t__TF24_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-PatchEngine___TF24t__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, resolve, patch_threads) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, resolve, patch_threads)
+PatchEngine___TF24t__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, patch_threads) {
+    .Call('_plant_PatchEngine___TF24t__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, patch_threads)
 }
 
 PatchEngine___TF24t__TF24_Env__seed_accounts <- function(obj_, engines) {
@@ -5309,8 +5309,8 @@ PatchEngine___TF24w__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
 }
 
-PatchEngine___TF24w__TF24_Env__extend <- function(obj_, to, rain, times, resolve) {
-    invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times, resolve))
+PatchEngine___TF24w__TF24_Env__extend <- function(obj_, to, rain, times) {
+    invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24w__TF24_Env__attribute <- function(obj_, t0s) {
@@ -5321,8 +5321,8 @@ PatchEngine___TF24w__TF24_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-PatchEngine___TF24w__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, resolve, patch_threads) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, resolve, patch_threads)
+PatchEngine___TF24w__TF24_Env__advance_together <- function(obj_, engines, time, rain, times, patch_threads) {
+    .Call('_plant_PatchEngine___TF24w__TF24_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, patch_threads)
 }
 
 PatchEngine___TF24w__TF24_Env__seed_accounts <- function(obj_, engines) {
@@ -5485,8 +5485,8 @@ PatchEngine___K93__K93_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___K93__K93_Env__set_decisions', PACKAGE = 'plant', obj_, times))
 }
 
-PatchEngine___K93__K93_Env__extend <- function(obj_, to, rain, times, resolve) {
-    invisible(.Call('_plant_PatchEngine___K93__K93_Env__extend', PACKAGE = 'plant', obj_, to, rain, times, resolve))
+PatchEngine___K93__K93_Env__extend <- function(obj_, to, rain, times) {
+    invisible(.Call('_plant_PatchEngine___K93__K93_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___K93__K93_Env__attribute <- function(obj_, t0s) {
@@ -5497,8 +5497,8 @@ PatchEngine___K93__K93_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_PatchEngine___K93__K93_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-PatchEngine___K93__K93_Env__advance_together <- function(obj_, engines, time, rain, times, resolve, patch_threads) {
-    .Call('_plant_PatchEngine___K93__K93_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, resolve, patch_threads)
+PatchEngine___K93__K93_Env__advance_together <- function(obj_, engines, time, rain, times, patch_threads) {
+    .Call('_plant_PatchEngine___K93__K93_Env__advance_together', PACKAGE = 'plant', obj_, engines, time, rain, times, patch_threads)
 }
 
 PatchEngine___K93__K93_Env__seed_accounts <- function(obj_, engines) {

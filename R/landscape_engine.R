@@ -368,7 +368,9 @@ patch_start_point <- function(pe, outcome, release_store, step = NULL,
 ##' closes is the rain, plus the trajectory's release while it lasts. The
 ##' rate is read left-continuously, so the cohort introduced where the patch
 ##' stands keeps the rain it had, and the stretch's first introduction carries
-##' the new one.
+##' the new one. One of the times it adds is \code{engine_rain_edge} after
+##' where the patch stands, so that a step in the rain there spreads over
+##' that width rather than over the gap to the next introduction.
 ##'
 ##' @param pe A started patch.
 ##' @param to The end of the stretch, after where the patch stands. A stretch
@@ -377,12 +379,9 @@ patch_start_point <- function(pe, outcome, release_store, step = NULL,
 ##' @param seed_rain The dispersed seed rain, per species.
 ##' @param times Further times inside the stretch the patch must stop at,
 ##'   which the runner adds as introductions.
-##' @param resolve Whether to introduce a cohort \code{engine_rain_edge} after
-##'   where the patch stands, so that a step in the rain there spreads over
-##'   that width rather than over the gap to the next introduction.
 ##' @return The patch, invisibly.
 ##' @noRd
-patch_extend <- function(pe, to, seed_rain, times = numeric(0), resolve = TRUE) {
+patch_extend <- function(pe, to, seed_rain, times = numeric(0)) {
   check_started(pe)
   if (is.null(seed_rain)) {
     stop("Patch \"", pe$name, "\": an extension sets a seed rain, so give ",
@@ -395,7 +394,7 @@ patch_extend <- function(pe, to, seed_rain, times = numeric(0), resolve = TRUE) 
          ": it is extended to a later time", call. = FALSE)
   }
   pe$rain <- rain
-  pe$engine$extend(to, rain, as.numeric(times), resolve)
+  pe$engine$extend(to, rain, as.numeric(times))
   invisible(pe)
 }
 

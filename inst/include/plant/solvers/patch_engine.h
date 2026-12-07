@@ -341,21 +341,16 @@ public:
   // to `to`: every species is introduced at each knot the stretch adds, and
   // the rate over the stretch a knot closes is the rain, plus the trajectory's
   // release while it lasts. The knots are `times`, `to`, the end of the
-  // release, and, with `resolve` or at a stretch reaching the trajectory's end,
-  // one rain_edge after where the patch stands, so that a step in the rain
-  // spreads over that width; a knot at or past the end is not added, and the
-  // last rate holds on to it.
-  void extend(double to, std::vector<double> rain, std::vector<double> times,
-              bool resolve) {
+  // release, and one rain_edge after where the patch stands, so that a step in
+  // the rain spreads over that width; a knot at or past the end is not added,
+  // and the last rate holds on to it.
+  void extend(double to, std::vector<double> rain, std::vector<double> times) {
     util::check_length(rain.size(), n_species());
     const size_t n = n_species();
     const double now = r_time();
     current.rain = rain;
     current.extended = true;
-    std::vector<double> knots;
-    if (resolve || to >= horizon_) {
-      knots.push_back(now + rain_edge);
-    }
+    std::vector<double> knots{now + rain_edge};
     for (size_t i = 0; i < n; ++i) {
       knots.push_back(t0_ + release_period[i]);
     }
@@ -426,7 +421,7 @@ public:
 
   // The engines listed, all of this model and none twice, taken to `time`
   // together: each first given the seed rain rain[j] over the stretch to
-  // `time` (extend(), with times[j] and `resolve`), unless `rain` is empty;
+  // `time` (extend(), with times[j]), unless `rain` is empty;
   // then each that has no decision time ahead up to `time` and a trajectory
   // that reaches it, run on to `time`, which must be a schedule entry ahead
   // of it, and its census recorded there. On more than one patch thread each
@@ -437,8 +432,7 @@ public:
   // failed. Returns `advanced`, which ran, and `rows`, each one's census row
   // at `time`, named (NULL where it did not run).
   Rcpp::List advance_together(Rcpp::List engines, double time, Rcpp::List rain,
-                              Rcpp::List times, bool resolve,
-                              int patch_threads);
+                              Rcpp::List times, int patch_threads);
 
   // The seed account of each engine listed, all of this model: `time`,
   // `complete`, and per species (one row per engine) `produced`, `arrived`
@@ -1499,7 +1493,6 @@ private:
 template <typename T, typename E>
 Rcpp::List PatchEngine<T, E>::advance_together(Rcpp::List engines, double time,
                                                Rcpp::List rain, Rcpp::List times,
-                                               bool resolve,
                                                int patch_threads) {
   // Every R object is read here, on R's thread, before any other starts.
   const size_t n = static_cast<size_t>(engines.size());
@@ -1534,7 +1527,7 @@ Rcpp::List PatchEngine<T, E>::advance_together(Rcpp::List engines, double time,
     PatchEngine& e = *ptrs[j];
     auto share = [&]() {
       if (extending) {
-        e.extend(time, rains[j], extra[j], resolve);
+        e.extend(time, rains[j], extra[j]);
       }
       if (!go[j]) {
         return;

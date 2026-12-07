@@ -45,14 +45,12 @@ check_coupled <- function(x, settings, from, refine_schedule, record) {
   invisible(TRUE)
 }
 
-## Run a landscape whose patches interact from time 0 to `until`. `resolve`
-## (patch_extend()) is an argument here only, not a setting.
-run_coupled_patches <- function(x, settings, until, record, threads,
-                                resolve = TRUE) {
+## Run a landscape whose patches interact from time 0 to `until`.
+run_coupled_patches <- function(x, settings, until, record, threads) {
   started <- proc.time()[["elapsed"]]
   setup <- finite_engines(x, settings, until, record, threads)
   engines <- setup$engines
-  cp <- coupled_start(x, engines, resolve)
+  cp <- coupled_start(x, engines)
   rain <- coupled_rain(cp, cp$prescribed, settings$interval)
   cp$rain <- rain$rain
   cp$bank <- rain$bank
@@ -68,7 +66,7 @@ run_coupled_patches <- function(x, settings, until, record, threads,
 ## coupling per species, each patch's prescribed rain, where seed lands, the
 ## transition flows, each patch's pool in the soil and its rain over the next
 ## interval, and the transitions that occurred in the interval just ended.
-coupled_start <- function(x, engines, resolve) {
+coupled_start <- function(x, engines) {
   n <- engines[[1L]]$n_species
   area <- landscape_area(x$patches, x$area)
   seed <- seed_per_species(x[["seed"]], n)
@@ -92,8 +90,7 @@ coupled_start <- function(x, engines, resolve) {
        bank = matrix(0, length(engines), n),
        rain = NULL,
        occurred = list(),
-       spread = empty_spread_log(),
-       resolve = resolve)
+       spread = empty_spread_log())
 }
 
 ## Step every patch from `from` to `until`, exchange by exchange, and return
@@ -128,7 +125,7 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
     ## nothing to stop for inside it is advanced to its end together; the
     ## rest one by one.
     out <- advance_together(engines, to, lapply(engines, `[[`, "rain"), extra,
-                            cp$resolve, settings$patch_threads)
+                            settings$patch_threads)
     arrival <- out$rows
     inside <- !out$advanced
     for (j in which(inside)) {
@@ -183,13 +180,13 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
 ## for before `to` advanced there, recording its census. A failure is named
 ## by its patch. Returns `advanced`, which were advanced, and `rows`, the
 ## census row on arrival of each of them.
-advance_together <- function(engines, to, rain, times, resolve, patch_threads) {
+advance_together <- function(engines, to, rain, times, patch_threads) {
   advanced <- logical(length(engines))
   rows <- vector("list", length(engines))
   for (group in by_model(engines)) {
     cpp <- lapply(engines[group], `[[`, "engine")
     out <- tryCatch(
-      cpp[[1L]]$advance_together(cpp, to, rain[group], times[group], resolve,
+      cpp[[1L]]$advance_together(cpp, to, rain[group], times[group],
                                  patch_threads),
       error = function(e) {
         msg <- conditionMessage(e)
