@@ -77,6 +77,10 @@
 events <- function(...) {
   parts <- list(...)
   parts <- parts[!vapply(parts, is.null, logical(1))]
+  if (any(vapply(parts, inherits, logical(1), "plant_outcome"))) {
+    stop("An outcome without a time is not an event: give it a `time`, or ",
+         "pair it with a hazard in transition()", call. = FALSE)
+  }
   ## Transitions are not rows of the schedule: they travel beside it, on the
   ## Events object, whether given here or carried by an Events object given.
   given <- vapply(parts, inherits, logical(1), "plant_transition")

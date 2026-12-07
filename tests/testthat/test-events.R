@@ -798,3 +798,9 @@ test_that("the log reports the density a removal actually took out", {
   ## count alone was what the log used to claim.
   expect_false(isTRUE(all.equal(removed, cut$event_log$applied[[1]][[2]])))
 })
+
+test_that("events() refuses an outcome that has no time", {
+  expect_error(events(harvest(fraction = 0.5)),
+               "outcome without a time is not an event")
+  expect_error(events(reset()), "outcome without a time is not an event")
+})
