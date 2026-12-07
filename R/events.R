@@ -125,7 +125,7 @@ events_rows <- function(parts) {
 ## queue applies the types a run's events can hold.
 event_type_order <- function() {
   c("death_check", "resource_pulse", "climate_extreme", "harvest",
-    "node_introduction")
+    "node_introduction", "census")
 }
 
 ## The "no events supplied" signal: the C++ side falls back to
@@ -288,4 +288,15 @@ climate_extreme <- function(time, intensity, duration = 14 / 365,
              params = list(intensity = intensity, duration = duration,
                            threshold = threshold,
                            sensitivity = sensitivity))
+}
+
+##' @details \code{census} changes nothing: it is a time the run lands on, so
+##'   the run's recorded steps hold the stand there, which
+##'   \code{\link{node_census}} and its gradients read at that age. It reads the
+##'   stand as the run reaches the time, before anything else scheduled then.
+##'   A run lands on its introductions and its end already.
+##' @rdname events
+##' @export
+census <- function(time) {
+  event_rows("census", time = time, target = "patch")
 }

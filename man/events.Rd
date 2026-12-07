@@ -7,6 +7,7 @@
 \alias{resource_pulse}
 \alias{harvest}
 \alias{climate_extreme}
+\alias{census}
 \title{Discrete events applied during a run.}
 \usage{
 events(...)
@@ -27,6 +28,8 @@ climate_extreme(
   sensitivity = 1,
   species = NULL
 )
+
+census(time)
 }
 \arguments{
 \item{...}{For \code{events}, objects returned by the individual event
@@ -153,6 +156,12 @@ compares across the two.
   of its own: the outcome of a transition, applied at the instant the
   transition occurs, as \code{harvest(fraction = 0.999, size_max = 2)} is a
   partial disturbance that kills stems below 2 m.
+
+\code{census} changes nothing: it is a time the run lands on, so
+  the run's recorded steps hold the stand there, which
+  \code{\link{node_census}} and its gradients read at that age. It reads the
+  stand as the run reaches the time, before anything else scheduled then.
+  A run lands on its introductions and its end already.
 }
 \examples{
 p <- default_parameters("FF16", quiet = TRUE)

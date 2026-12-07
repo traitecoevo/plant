@@ -21291,6 +21291,47 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// node_census_rows
+SEXP node_census_rows(SEXP x, std::string model, std::vector<double> times);
+RcppExport SEXP _plant_node_census_rows(SEXP xSEXP, SEXP modelSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type x(xSEXP);
+    Rcpp::traits::input_parameter< std::string >::type model(modelSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(node_census_rows(x, model, times));
+    return rcpp_result_gen;
+END_RCPP
+}
+// node_census_jacobian_forward
+SEXP node_census_jacobian_forward(SEXP x, std::string model, std::vector<int> columns, std::vector<double> times);
+RcppExport SEXP _plant_node_census_jacobian_forward(SEXP xSEXP, SEXP modelSEXP, SEXP columnsSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type x(xSEXP);
+    Rcpp::traits::input_parameter< std::string >::type model(modelSEXP);
+    Rcpp::traits::input_parameter< std::vector<int> >::type columns(columnsSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(node_census_jacobian_forward(x, model, columns, times));
+    return rcpp_result_gen;
+END_RCPP
+}
+// node_census_seeded_sweep
+SEXP node_census_seeded_sweep(SEXP x, std::string model, std::vector<double> seed, std::vector<double> times);
+RcppExport SEXP _plant_node_census_seeded_sweep(SEXP xSEXP, SEXP modelSEXP, SEXP seedSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type x(xSEXP);
+    Rcpp::traits::input_parameter< std::string >::type model(modelSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(node_census_seeded_sweep(x, model, seed, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // census_gradient_control
 SEXP census_gradient_control(SEXP x, std::string model);
 RcppExport SEXP _plant_census_gradient_control(SEXP xSEXP, SEXP modelSEXP) {
@@ -24045,6 +24086,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_census_undifferentiable", (DL_FUNC) &_plant_census_undifferentiable, 1},
     {"_plant_census_trait_gradient", (DL_FUNC) &_plant_census_trait_gradient, 3},
     {"_plant_census_trait_gradient_forward", (DL_FUNC) &_plant_census_trait_gradient_forward, 4},
+    {"_plant_node_census_rows", (DL_FUNC) &_plant_node_census_rows, 3},
+    {"_plant_node_census_jacobian_forward", (DL_FUNC) &_plant_node_census_jacobian_forward, 4},
+    {"_plant_node_census_seeded_sweep", (DL_FUNC) &_plant_node_census_seeded_sweep, 4},
     {"_plant_census_gradient_control", (DL_FUNC) &_plant_census_gradient_control, 2},
     {"_plant_census_operating_point_counts", (DL_FUNC) &_plant_census_operating_point_counts, 2},
     {"_plant_census_operating_point_names", (DL_FUNC) &_plant_census_operating_point_names, 0},

@@ -317,13 +317,35 @@ public:
        }},
       {"area_stem",
        [](const strategy& p, const Internals<S>& vars) -> S {
-         const S height = vars.state(HEIGHT_INDEX);
-         const S area_leaf = p.area_leaf(height);
-         return p.area_stem(p.area_bark(area_leaf), p.area_sapwood(area_leaf),
-                            vars.state(AREA_HEARTWOOD_INDEX));
+         return p.area_stem_of(vars);
        }},
     }};
     return metrics;
+  }
+
+  // The per-cohort quantities a node census reports beside the census metrics
+  // (DeterministicPatchRunner::node_quantity_names), the same two TF24 declares.
+  static const auto& node_metrics() {
+    using strategy = FF16_Model<S>;
+    static constexpr std::array<census_metric<strategy>, 2> metrics{{
+      {"height",
+       [](const strategy&, const Internals<S>& vars) -> S {
+         return vars.state(HEIGHT_INDEX);
+       }},
+      {"diameter_stem",
+       [](const strategy& p, const Internals<S>& vars) -> S {
+         return p.diameter_stem(p.area_stem_of(vars));
+       }},
+    }};
+    return metrics;
+  }
+
+  // A cohort's stem area, read off its states: what the census sums and what
+  // its diameter is taken from.
+  S area_stem_of(const Internals<S>& vars) const {
+    const S leaf = area_leaf(vars.state(HEIGHT_INDEX));
+    return area_stem(area_bark(leaf), area_sapwood(leaf),
+                     vars.state(AREA_HEARTWOOD_INDEX));
   }
 
   using ad_parameter = typename FF16_Pars<S>::ad_parameter;

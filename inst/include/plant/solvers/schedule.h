@@ -43,13 +43,27 @@ class Events;
 // its death-check grid (Control::stochastic_death_interval). The deterministic
 // solver carries mortality as a continuous hazard on density, so it has
 // nothing to draw and refuses one.
+//
+// A census changes nothing. It is a stop: the run lands on its time, so the
+// recording holds the state the stand reached there, which a node census at
+// that age reads (DeterministicPatchRunner::arrival_row). It reads the state
+// as the run arrived, before anything else scheduled at that instant, whatever
+// its rank; it is last only so that adding it moved no other type's rank.
 enum class EventType {
   DeathCheck = 0,
   ResourcePulse,
   ClimateExtreme,
   Harvest,
-  NodeIntroduction
+  NodeIntroduction,
+  Census
 };
+
+// Whether an event of this type can change the vegetation, and so the light
+// field every cohort's rates read: a pulse moves only the environment's
+// resources, and a census nothing.
+inline bool event_moves_vegetation(EventType type) {
+  return type != EventType::ResourcePulse && type != EventType::Census;
+}
 
 // What an event acts on (issue #628). Separate from the type, because the same
 // action can be aimed at different scopes: harvesting a whole patch and
@@ -263,6 +277,33 @@ private:
 std::vector<std::vector<double> >
 substep_field(const std::vector<odelia::ode::schedule_row>& steps,
               std::vector<double> odelia::ode::subsystem_substeps::*field);
+
+std::vector<double> node_schedule_times_default(double max_time);
+
+template <typename Parameters>
+Schedule schedule_default(const Parameters& p) {
+  const double max_time = p.max_patch_lifetime;
+  Schedule schedule(0);
+  schedule.r_set_max_time(max_time);
+  std::vector<double> times = node_schedule_times_default(max_time);
+  if (times.size() < 1) {
+    util::stop("Did not generate any times, surprisingly");
+  }
+  return schedule.expand(p.size(), times);
+}
+
+// The overload that takes an event list is in events.h, which includes this
+// header.
+template <typename Parameters>
+Schedule make_schedule(const Parameters& p) {
+  Schedule ret(p.size());
+  ret.r_set_max_time(p.max_patch_lifetime);
+  ret.set_start_time(p.initial_time);
+  ret.set_times(p.node_schedule_times);
+  ret.r_set_ode_steps(p.ode_times, p.ode_step_sizes, p.ode_soil_input_slopes,
+                      p.ode_soil_substep_ends);
+  return ret;
+}
 
 }
 
