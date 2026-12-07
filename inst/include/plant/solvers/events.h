@@ -121,6 +121,41 @@ EventLog event_log_from_records(const std::vector<EventRecord>& records);
 // density, so it must leave a positive fraction of it. Refused before a run.
 void require_partial_harvests(const std::vector<ScheduleEvent>& events);
 
+// A removal (a harvest or a climate extreme) kills part of a cohort standing at
+// its instant and spares one born just after, so a cohort's lifetime output
+// jumps at that birth date. The trapezium over birth dates would spread the
+// jump over the whole interval reaching back to the cohort before, and score
+// the seed that arrived there, most of it removed, as if it had arrived after.
+// So each species whose introductions span a removal is introduced at it and
+// removal_edge before it, and the jump falls within an interval that narrow.
+// A year divided by a million is far below any interval a schedule's
+// refinement makes and far above the rounding of a patch age.
+//
+// A removal of almost everything also starts the stand again: the first
+// cohorts after it grow up in the open and shade out those born a little
+// later, as the first cohorts of a new patch do. So after the removal the
+// species is introduced as the default schedule introduces it from a patch's
+// birth, finely at first, for as long as that is finer than its own schedule
+// there.
+constexpr double removal_edge = 1e-6;
+bool event_type_removes(EventType type);
+// `times` (one vector per species, sorted) with those introductions added. A
+// time already within the edge is kept and not doubled, so applying it to its
+// own result changes nothing.
+std::vector<std::vector<double>>
+introductions_at_removals(std::vector<std::vector<double>> times,
+                          const std::vector<ScheduleEvent>& events);
+// The same, applied to a schedule's own introductions for its own removals;
+// a schedule that needs none is left untouched.
+void introduce_at_removals(Schedule& schedule);
+// The times of `events`' removals, sorted.
+std::vector<double> removal_times(const std::vector<ScheduleEvent>& events);
+// Whether a schedule's interval from `before` to `node` is the edge of a
+// removal at `node` (one of `removals`, sorted), which the jump falls within
+// and refining cannot narrow.
+bool is_removal_edge(double before, double node,
+                     const std::vector<double>& removals);
+
 // Reject events scheduled past the end of the run. Separate from validate()
 // because Events crosses the R boundary without knowing the run's length.
 void validate_event_horizon(const Events& events, double max_time);
