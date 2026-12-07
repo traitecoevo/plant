@@ -43,13 +43,27 @@ class Events;
 // its death-check grid (Control::stochastic_death_interval). The deterministic
 // solver carries mortality as a continuous hazard on density, so it has
 // nothing to draw and refuses one.
+//
+// A census changes nothing. It is a stop: the run lands on its time, so the
+// recording holds the state the stand reached there, which a node census at
+// that age reads (DeterministicPatchRunner::arrival_row). It reads the state
+// as the run arrived, before anything else scheduled at that instant, whatever
+// its rank; it is last only so that adding it moved no other type's rank.
 enum class EventType {
   DeathCheck = 0,
   ResourcePulse,
   ClimateExtreme,
   Harvest,
-  NodeIntroduction
+  NodeIntroduction,
+  Census
 };
+
+// Whether an event of this type can change the vegetation, and so the light
+// field every cohort's rates read: a pulse moves only the environment's
+// resources, and a census nothing.
+inline bool event_moves_vegetation(EventType type) {
+  return type != EventType::ResourcePulse && type != EventType::Census;
+}
 
 // What an event acts on (issue #628). Separate from the type, because the same
 // action can be aimed at different scopes: harvesting a whole patch and

@@ -72,6 +72,9 @@ public:
   static const auto& census_metrics() {
     return base_type::template census_metrics_for<TF24f_Model<S>>();
   }
+  static const auto& node_metrics() {
+    return base_type::template node_metrics_for<TF24f_Model<S>>();
+  }
   // Each species' net reproduction ratio and offspring production are stand
   // metrics, refereed for TF24f in test-tf24f-stand-gradient.R. Declared rather
   // than inherited, because the flag says this model's channel was checked.

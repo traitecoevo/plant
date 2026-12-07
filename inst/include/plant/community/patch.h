@@ -253,6 +253,26 @@ public:
   // there. Brings the field and the rates up to date, because a node changes both.
   void introduce_nodes(const introduction& species_index, double time);
 
+  // Whether the entry at `time` introduces nothing and acts only by censuses: a
+  // stop and nothing more, which the absorbing layer must not take as a chance
+  // to absorb, or a census would change the stand it observes. Read off the
+  // scheduled actions, so the run and the insertion map decide alike.
+  bool census_only_at(const introduction& species_index, double time) const {
+    if (!species_index.empty() || !scheduled_actions) {
+      return false;
+    }
+    bool any = false;
+    for (const ScheduleEvent& action : *scheduled_actions) {
+      if (util::identical(action.time_introduction(), time)) {
+        if (action.type != EventType::Census) {
+          return false;
+        }
+        any = true;
+      }
+    }
+    return any;
+  }
+
   // One species, for a caller building a patch by hand. The time is an argument
   // for the same reason: routed through the clock instead, every node of a
   // species shares a date and the grid the birth-date coordinate integrates over
@@ -2071,7 +2091,9 @@ void Patch<T,E>::private_water_exchange(const std::vector<value_type>& resource_
 // would write a subrange of the same positions.
 template <typename T, typename E>
 void Patch<T,E>::introduce_nodes(const introduction& species_index, double time) {
-  absorb_tall();
+  if (!census_only_at(species_index, time)) {
+    absorb_tall();
+  }
   push_nodes(species_index, time);
 
   // A schedule carrying the same time twice for one species stamps two nodes
@@ -2193,7 +2215,7 @@ EventRecord Patch<T,E>::apply_event(const ScheduleEvent& event) {
 
   // Anything that changed the vegetation changes the light profile too, and
   // every cohort's rates are computed against it.
-  if (event.type != EventType::ResourcePulse) {
+  if (event_moves_vegetation(event.type)) {
     // The field is tabulated on fixed fractions of height_max, so a rebuild
     // needs nothing rescaled.
     compute_environment();
@@ -2259,6 +2281,10 @@ std::vector<double> Patch<T,E>::apply_action(const ScheduleEvent& event) {
     }
     break;
   }
+
+  case EventType::Census:
+    // A stop and nothing else; see EventType.
+    break;
 
   case EventType::Harvest: {
     // Remove a fraction of the individuals in a size band. One rule covers the
@@ -2496,11 +2522,13 @@ void Patch<T,E>::apply_insertion(const introduction& species_index, double time,
     for (const ScheduleEvent& action : *scheduled_actions) {
       if (util::identical(action.time_introduction(), time)) {
         apply_action(action);
-        vegetation_moved |= action.type != EventType::ResourcePulse;
+        vegetation_moved |= event_moves_vegetation(action.type);
       }
     }
   }
-  absorb_tall();
+  if (!census_only_at(species_index, time)) {
+    absorb_tall();
+  }
   push_nodes(species_index, time);
   // The field the loaded state built is the one before the actions and the
   // absorbing layer. A walk reads the next step's first rates off this patch,
