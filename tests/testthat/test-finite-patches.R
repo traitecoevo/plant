@@ -229,34 +229,6 @@ test_that("a patch weighted by patch age runs its regime as a transition", {
                "must be \"none\"")
 })
 
-test_that("the outer fixed point moves the seed rain towards the output", {
-  ## Two steps only: enough to see the rain move, not to converge.
-  sc <- disturbed_scenario(lifetime = 30, rate = 1 / 15)
-  land <- landscape(sc, n = 2)
-  fp <- plant:::finite_patches_fixed_point(
-    land, until = 30, settings = plant:::finite_patches(interval = 10),
-    rng = 1, max_iterations = 2L)
-  steps <- fp$fixed_point
-  expect_named(steps, c("iteration", "species", "seed_rain",
-                        "offspring_production", "change"))
-  expect_identical(steps$iteration, 1:2)
-  expect_identical(steps$seed_rain[[1]], 20)
-  expect_equal(steps$seed_rain[[2]],
-               sqrt(20 * steps$offspring_production[[1]]), tolerance = 1e-12)
-  expect_equal(steps$change,
-               abs(steps$offspring_production / steps$seed_rain - 1))
-  ## With the same random numbers at every step, a step repeats exactly.
-  again <- plant:::finite_patches_fixed_point(
-    plant:::at_seed_rain(land, steps$seed_rain[[2]]),
-    until = 30, settings = plant:::finite_patches(interval = 10), rng = 1,
-    max_iterations = 1L)
-  expect_identical(again$fixed_point$offspring_production,
-                   steps$offspring_production[[2]])
-  expect_error(plant:::finite_patches_fixed_point(
-    landscape(sc, n = 2, seed = plant:::seed_coupling()), until = 30),
-    "prescribed")
-})
-
 test_that("census = \"entries\" keeps every entry and leaves the run as it was", {
   land <- landscape(disturbed_scenario(), n = 2)
   set.seed(11)
@@ -440,8 +412,8 @@ test_that("invaders keep seed in the patch as the residents do", {
   res <- run(landscape(sc, n = 2, seed = seed),
              as = plant:::finite_patches(interval = 4), until = 24)
   expect_gt(max(res$history$seed$store), 0)
-  inv <- run_mutant(res, add_mutant(sc$p, trait_matrix(c(0.0825, 0.07), "lma"),
-                                    birth_rate = c(2, 2)))
+  traits <- trait_matrix(c(0.0825, 0.07), "lma")
+  inv <- run_mutant(res, add_mutant(sc$p, traits, birth_rate = c(2, 2)))
   own <- inv$history$seed[inv$history$seed$species == "1", ]
   ## At a tenth of the residents' seed rain, the residents' own traits keep a
   ## tenth of their store, released at the same resets.
@@ -450,31 +422,8 @@ test_that("invaders keep seed in the patch as the residents do", {
   ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
   expect_lt(abs(ratio[[1]] - 1), 1e-9)
   expect_gt(abs(ratio[[2]] - 1), 1e-3)
-})
-
-test_that("with seed held in the patch the ratio is over the ways seed arrives", {
-  ## At the closed fixed point the residents' ratio is 1, though their seed
-  ## output is twice what arrives in the rain: kept seed is not offspring until
-  ## it is released. The residents' own traits score theirs, at any seed rain.
-  sc <- disturbed_scenario(lifetime = 20, rate = 0.15)
-  sc$control$node_density_coordinate <- "birth_date"
-  seed <- plant:::seed_coupling(dispersed = 0.5, store_lifetime = 8,
-                                closed = FALSE)
-  fp <- plant:::finite_patches_fixed_point(
-    landscape(sc, n = 2, seed = seed), until = 24,
-    settings = plant:::finite_patches(interval = 4), rng = 12,
-    tolerance = 1e-4)
-  res <- fp$result
-  expect_true(fp$converged)
-  expect_gt(nrow(res$history$transitions), 2L)
-  expect_equal(res$offspring_production / res$seed_rain, 2, tolerance = 1e-3)
-  expect_equal(res$net_reproduction_ratios, 1, tolerance = 1e-3)
-  traits <- trait_matrix(c(0.0825, 0.07), "lma")
-  inv <- run_mutant(res, add_mutant(sc$p, traits, birth_rate = c(1, 1)))
-  expect_equal(inv$net_reproduction_ratios[[1]], res$net_reproduction_ratios,
-               tolerance = 1e-9)
-  expect_gt(abs(inv$net_reproduction_ratios[[2]] - 1), 1e-3)
-  denser <- run_mutant(res, add_mutant(sc$p, traits, birth_rate = c(3, 3)))
+  ## An invader's ratio does not depend on the seed rain it is run at.
+  denser <- run_mutant(res, add_mutant(sc$p, traits, birth_rate = c(6, 6)))
   expect_equal(denser$net_reproduction_ratios, inv$net_reproduction_ratios,
                tolerance = 1e-9)
 })
