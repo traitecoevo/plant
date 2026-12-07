@@ -4067,6 +4067,10 @@ void DeterministicPatchRunner___FF16__FF16_Env__run_to(plant::RcppR6::RcppR6<pla
   obj_->run_to(time);
 }
 // [[Rcpp::export]]
+void DeterministicPatchRunner___FF16__FF16_Env__extend(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, std::vector<double> times, std::vector<std::vector<double> > birth_rate) {
+  obj_->extend(times, birth_rate);
+}
+// [[Rcpp::export]]
 void DeterministicPatchRunner___FF16__FF16_Env__run_mutant(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > p) {
   obj_->run_mutant(p);
 }
@@ -4091,6 +4095,10 @@ void DeterministicPatchRunner___FF16__FF16_Env__set_node_schedule_times(plant::R
   obj_->r_set_node_schedule_times(times);
 }
 // [[Rcpp::export]]
+plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > DeterministicPatchRunner___FF16__FF16_Env__history_at(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index step) {
+  return obj_->r_history_at(step);
+}
+// [[Rcpp::export]]
 double DeterministicPatchRunner___FF16__FF16_Env__time__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   return obj_->time();
 }
@@ -4113,6 +4121,11 @@ plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > Determ
 // [[Rcpp::export]]
 std::vector<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> >> DeterministicPatchRunner___FF16__FF16_Env__history__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   return obj_->r_history();
+}
+
+// [[Rcpp::export]]
+size_t DeterministicPatchRunner___FF16__FF16_Env__history_size__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_history_size();
 }
 
 // [[Rcpp::export]]
@@ -4191,6 +4204,24 @@ void DeterministicPatchRunner___FF16__FF16_Env__threads__set(plant::RcppR6::Rcpp
 }
 
 // [[Rcpp::export]]
+bool DeterministicPatchRunner___FF16__FF16_Env__check_initial_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->check_initial_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___FF16__FF16_Env__check_initial_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, bool value) {
+  obj_->check_initial_state = value;
+}
+
+// [[Rcpp::export]]
+bool DeterministicPatchRunner___FF16__FF16_Env__invaders_from_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->invaders_from_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___FF16__FF16_Env__invaders_from_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, bool value) {
+  obj_->invaders_from_state = value;
+}
+
+// [[Rcpp::export]]
 size_t DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   return obj_->r_cohorts_rated_on_workers();
 }
@@ -4219,6 +4250,11 @@ Rcpp::List DeterministicPatchRunner___FF16__FF16_Env__snapshots__get(plant::Rcpp
   return obj_->r_snapshots();
 }
 
+// [[Rcpp::export]]
+Rcpp::List DeterministicPatchRunner___FF16__FF16_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
 
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24__TF24_Env__ctor(plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events events, plant::Control control) {
@@ -4231,6 +4267,10 @@ void DeterministicPatchRunner___TF24__TF24_Env__run(plant::RcppR6::RcppR6<plant:
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24__TF24_Env__run_to(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double time) {
   obj_->run_to(time);
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24__TF24_Env__extend(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times, std::vector<std::vector<double> > birth_rate) {
+  obj_->extend(times, birth_rate);
 }
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24__TF24_Env__run_mutant(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > p) {
@@ -4257,6 +4297,10 @@ void DeterministicPatchRunner___TF24__TF24_Env__set_node_schedule_times(plant::R
   obj_->r_set_node_schedule_times(times);
 }
 // [[Rcpp::export]]
+plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24__TF24_Env__history_at(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index step) {
+  return obj_->r_history_at(step);
+}
+// [[Rcpp::export]]
 double DeterministicPatchRunner___TF24__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->time();
 }
@@ -4279,6 +4323,11 @@ plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > Determ
 // [[Rcpp::export]]
 std::vector<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> >> DeterministicPatchRunner___TF24__TF24_Env__history__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_history();
+}
+
+// [[Rcpp::export]]
+size_t DeterministicPatchRunner___TF24__TF24_Env__history_size__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_history_size();
 }
 
 // [[Rcpp::export]]
@@ -4357,6 +4406,24 @@ void DeterministicPatchRunner___TF24__TF24_Env__threads__set(plant::RcppR6::Rcpp
 }
 
 // [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24__TF24_Env__check_initial_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->check_initial_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24__TF24_Env__check_initial_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->check_initial_state = value;
+}
+
+// [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24__TF24_Env__invaders_from_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->invaders_from_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24__TF24_Env__invaders_from_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->invaders_from_state = value;
+}
+
+// [[Rcpp::export]]
 size_t DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_cohorts_rated_on_workers();
 }
@@ -4385,6 +4452,11 @@ Rcpp::List DeterministicPatchRunner___TF24__TF24_Env__snapshots__get(plant::Rcpp
   return obj_->r_snapshots();
 }
 
+// [[Rcpp::export]]
+Rcpp::List DeterministicPatchRunner___TF24__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
 
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24f__TF24_Env__ctor(plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events events, plant::Control control) {
@@ -4397,6 +4469,10 @@ void DeterministicPatchRunner___TF24f__TF24_Env__run(plant::RcppR6::RcppR6<plant
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24f__TF24_Env__run_to(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double time) {
   obj_->run_to(time);
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24f__TF24_Env__extend(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times, std::vector<std::vector<double> > birth_rate) {
+  obj_->extend(times, birth_rate);
 }
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24f__TF24_Env__run_mutant(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > p) {
@@ -4423,6 +4499,10 @@ void DeterministicPatchRunner___TF24f__TF24_Env__set_node_schedule_times(plant::
   obj_->r_set_node_schedule_times(times);
 }
 // [[Rcpp::export]]
+plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24f__TF24_Env__history_at(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index step) {
+  return obj_->r_history_at(step);
+}
+// [[Rcpp::export]]
 double DeterministicPatchRunner___TF24f__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->time();
 }
@@ -4445,6 +4525,11 @@ plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > Deter
 // [[Rcpp::export]]
 std::vector<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >> DeterministicPatchRunner___TF24f__TF24_Env__history__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_history();
+}
+
+// [[Rcpp::export]]
+size_t DeterministicPatchRunner___TF24f__TF24_Env__history_size__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_history_size();
 }
 
 // [[Rcpp::export]]
@@ -4523,6 +4608,24 @@ void DeterministicPatchRunner___TF24f__TF24_Env__threads__set(plant::RcppR6::Rcp
 }
 
 // [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24f__TF24_Env__check_initial_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->check_initial_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24f__TF24_Env__check_initial_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->check_initial_state = value;
+}
+
+// [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24f__TF24_Env__invaders_from_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->invaders_from_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24f__TF24_Env__invaders_from_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->invaders_from_state = value;
+}
+
+// [[Rcpp::export]]
 size_t DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_cohorts_rated_on_workers();
 }
@@ -4551,6 +4654,11 @@ Rcpp::List DeterministicPatchRunner___TF24f__TF24_Env__snapshots__get(plant::Rcp
   return obj_->r_snapshots();
 }
 
+// [[Rcpp::export]]
+Rcpp::List DeterministicPatchRunner___TF24f__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
 
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24t__TF24_Env__ctor(plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events events, plant::Control control) {
@@ -4563,6 +4671,10 @@ void DeterministicPatchRunner___TF24t__TF24_Env__run(plant::RcppR6::RcppR6<plant
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24t__TF24_Env__run_to(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double time) {
   obj_->run_to(time);
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24t__TF24_Env__extend(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times, std::vector<std::vector<double> > birth_rate) {
+  obj_->extend(times, birth_rate);
 }
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24t__TF24_Env__run_mutant(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > p) {
@@ -4589,6 +4701,10 @@ void DeterministicPatchRunner___TF24t__TF24_Env__set_node_schedule_times(plant::
   obj_->r_set_node_schedule_times(times);
 }
 // [[Rcpp::export]]
+plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24t__TF24_Env__history_at(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index step) {
+  return obj_->r_history_at(step);
+}
+// [[Rcpp::export]]
 double DeterministicPatchRunner___TF24t__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->time();
 }
@@ -4611,6 +4727,11 @@ plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > Deter
 // [[Rcpp::export]]
 std::vector<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >> DeterministicPatchRunner___TF24t__TF24_Env__history__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_history();
+}
+
+// [[Rcpp::export]]
+size_t DeterministicPatchRunner___TF24t__TF24_Env__history_size__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_history_size();
 }
 
 // [[Rcpp::export]]
@@ -4689,6 +4810,24 @@ void DeterministicPatchRunner___TF24t__TF24_Env__threads__set(plant::RcppR6::Rcp
 }
 
 // [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24t__TF24_Env__check_initial_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->check_initial_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24t__TF24_Env__check_initial_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->check_initial_state = value;
+}
+
+// [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24t__TF24_Env__invaders_from_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->invaders_from_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24t__TF24_Env__invaders_from_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->invaders_from_state = value;
+}
+
+// [[Rcpp::export]]
 size_t DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_cohorts_rated_on_workers();
 }
@@ -4717,6 +4856,11 @@ Rcpp::List DeterministicPatchRunner___TF24t__TF24_Env__snapshots__get(plant::Rcp
   return obj_->r_snapshots();
 }
 
+// [[Rcpp::export]]
+Rcpp::List DeterministicPatchRunner___TF24t__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
 
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24w__TF24_Env__ctor(plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events events, plant::Control control) {
@@ -4729,6 +4873,10 @@ void DeterministicPatchRunner___TF24w__TF24_Env__run(plant::RcppR6::RcppR6<plant
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24w__TF24_Env__run_to(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double time) {
   obj_->run_to(time);
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24w__TF24_Env__extend(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times, std::vector<std::vector<double> > birth_rate) {
+  obj_->extend(times, birth_rate);
 }
 // [[Rcpp::export]]
 void DeterministicPatchRunner___TF24w__TF24_Env__run_mutant(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > p) {
@@ -4755,6 +4903,10 @@ void DeterministicPatchRunner___TF24w__TF24_Env__set_node_schedule_times(plant::
   obj_->r_set_node_schedule_times(times);
 }
 // [[Rcpp::export]]
+plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > DeterministicPatchRunner___TF24w__TF24_Env__history_at(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index step) {
+  return obj_->r_history_at(step);
+}
+// [[Rcpp::export]]
 double DeterministicPatchRunner___TF24w__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->time();
 }
@@ -4777,6 +4929,11 @@ plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > Deter
 // [[Rcpp::export]]
 std::vector<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >> DeterministicPatchRunner___TF24w__TF24_Env__history__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_history();
+}
+
+// [[Rcpp::export]]
+size_t DeterministicPatchRunner___TF24w__TF24_Env__history_size__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_history_size();
 }
 
 // [[Rcpp::export]]
@@ -4855,6 +5012,24 @@ void DeterministicPatchRunner___TF24w__TF24_Env__threads__set(plant::RcppR6::Rcp
 }
 
 // [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24w__TF24_Env__check_initial_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->check_initial_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24w__TF24_Env__check_initial_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->check_initial_state = value;
+}
+
+// [[Rcpp::export]]
+bool DeterministicPatchRunner___TF24w__TF24_Env__invaders_from_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->invaders_from_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___TF24w__TF24_Env__invaders_from_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->invaders_from_state = value;
+}
+
+// [[Rcpp::export]]
 size_t DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_cohorts_rated_on_workers();
 }
@@ -4883,6 +5058,11 @@ Rcpp::List DeterministicPatchRunner___TF24w__TF24_Env__snapshots__get(plant::Rcp
   return obj_->r_snapshots();
 }
 
+// [[Rcpp::export]]
+Rcpp::List DeterministicPatchRunner___TF24w__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
 
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> DeterministicPatchRunner___K93__K93_Env__ctor(plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, plant::K93_Environment environment, plant::Events events, plant::Control control) {
@@ -4895,6 +5075,10 @@ void DeterministicPatchRunner___K93__K93_Env__run(plant::RcppR6::RcppR6<plant::D
 // [[Rcpp::export]]
 void DeterministicPatchRunner___K93__K93_Env__run_to(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, double time) {
   obj_->run_to(time);
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___K93__K93_Env__extend(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, std::vector<double> times, std::vector<std::vector<double> > birth_rate) {
+  obj_->extend(times, birth_rate);
 }
 // [[Rcpp::export]]
 void DeterministicPatchRunner___K93__K93_Env__run_mutant(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, plant::Parameters<plant::K93_Model,plant::K93_Environment> p) {
@@ -4921,6 +5105,10 @@ void DeterministicPatchRunner___K93__K93_Env__set_node_schedule_times(plant::Rcp
   obj_->r_set_node_schedule_times(times);
 }
 // [[Rcpp::export]]
+plant::Patch<plant::K93_Model,plant::K93_Environment> DeterministicPatchRunner___K93__K93_Env__history_at(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index step) {
+  return obj_->r_history_at(step);
+}
+// [[Rcpp::export]]
 double DeterministicPatchRunner___K93__K93_Env__time__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
   return obj_->time();
 }
@@ -4943,6 +5131,11 @@ plant::Patch<plant::K93_Model,plant::K93_Environment> DeterministicPatchRunner__
 // [[Rcpp::export]]
 std::vector<plant::Patch<plant::K93_Model,plant::K93_Environment>> DeterministicPatchRunner___K93__K93_Env__history__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
   return obj_->r_history();
+}
+
+// [[Rcpp::export]]
+size_t DeterministicPatchRunner___K93__K93_Env__history_size__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_history_size();
 }
 
 // [[Rcpp::export]]
@@ -5021,6 +5214,24 @@ void DeterministicPatchRunner___K93__K93_Env__threads__set(plant::RcppR6::RcppR6
 }
 
 // [[Rcpp::export]]
+bool DeterministicPatchRunner___K93__K93_Env__check_initial_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->check_initial_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___K93__K93_Env__check_initial_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, bool value) {
+  obj_->check_initial_state = value;
+}
+
+// [[Rcpp::export]]
+bool DeterministicPatchRunner___K93__K93_Env__invaders_from_state__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->invaders_from_state;
+}
+// [[Rcpp::export]]
+void DeterministicPatchRunner___K93__K93_Env__invaders_from_state__set(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, bool value) {
+  obj_->invaders_from_state = value;
+}
+
+// [[Rcpp::export]]
 size_t DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
   return obj_->r_cohorts_rated_on_workers();
 }
@@ -5047,6 +5258,1205 @@ void DeterministicPatchRunner___K93__K93_Env__snapshot_interval__set(plant::Rcpp
 // [[Rcpp::export]]
 Rcpp::List DeterministicPatchRunner___K93__K93_Env__snapshots__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
   return obj_->r_snapshots();
+}
+
+// [[Rcpp::export]]
+Rcpp::List DeterministicPatchRunner___K93__K93_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
+
+// [[Rcpp::export]]
+plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > PatchEngine___FF16__FF16_Env__ctor(plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > parameters, plant::FF16_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
+  return plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__start(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__start_from(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+std::string PatchEngine___FF16__FF16_Env__advance(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double to, bool every_entry) {
+  return obj_->advance(to, every_entry);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__set_decisions(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, std::vector<double> times) {
+  obj_->set_decisions(times);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__extend(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double to, std::vector<double> rain, std::vector<double> times, bool resolve) {
+  obj_->extend(to, rain, times, resolve);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__attribute(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, std::vector<double> t0s) {
+  obj_->attribute(t0s);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___FF16__FF16_Env__release_ramp_ends(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double t0) {
+  return obj_->release_ramp_ends(t0);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads) {
+  return obj_->advance_together(engines, time, rain, times, resolve, hold, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines) {
+  return obj_->seed_accounts(engines);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  obj_->discard();
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
+  obj_->advance_each(engines, to, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::NumericVector PatchEngine___FF16__FF16_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index k) {
+  return obj_->r_row(k);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > PatchEngine___FF16__FF16_Env__runner(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, bool history) {
+  return obj_->r_runner(history);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > PatchEngine___FF16__FF16_Env__replay(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index k, double end) {
+  return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__load_recipes(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List data) {
+  obj_->load_recipes(data);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__ride(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > parameters, std::vector<double> rates, std::vector<double> release, std::vector<double> store, bool resumed, std::vector<double> times, std::vector<double> dispersed, std::vector<double> lifetime, std::vector<double> release_period, std::vector<double> lineage) {
+  return obj_->ride(k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___FF16__FF16_Env__stops__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->stops;
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__stops__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, std::vector<double> value) {
+  obj_->stops = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___FF16__FF16_Env__collect__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->collect;
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__collect__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, bool value) {
+  obj_->collect = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___FF16__FF16_Env__steps__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->steps;
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__steps__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, bool value) {
+  obj_->steps = value;
+}
+
+// [[Rcpp::export]]
+int PatchEngine___FF16__FF16_Env__threads__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->threads;
+}
+// [[Rcpp::export]]
+void PatchEngine___FF16__FF16_Env__threads__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, int value) {
+  obj_->threads = value;
+}
+
+// [[Rcpp::export]]
+double PatchEngine___FF16__FF16_Env__time__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_time();
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___FF16__FF16_Env__complete__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_complete();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___FF16__FF16_Env__t0__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_t0();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___FF16__FF16_Env__horizon__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_horizon();
+}
+
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___FF16__FF16_Env__entries__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_entries();
+}
+
+// [[Rcpp::export]]
+size_t PatchEngine___FF16__FF16_Env__rows__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_rows();
+}
+
+// [[Rcpp::export]]
+std::vector<std::string> PatchEngine___FF16__FF16_Env__metrics__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_metrics();
+}
+
+// [[Rcpp::export]]
+Rcpp::NumericMatrix PatchEngine___FF16__FF16_Env__census__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_census();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__seed_account__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__recipes__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_recipes();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__recipes_data__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_recipes_data();
+}
+
+// [[Rcpp::export]]
+SEXP PatchEngine___FF16__FF16_Env__segments__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_segments();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__attribution__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_attribution();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > PatchEngine___FF16__FF16_Env__ride_runner__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_ride_runner();
+}
+
+// [[Rcpp::export]]
+plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > PatchEngine___FF16__FF16_Env__patch__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_patch();
+}
+
+// [[Rcpp::export]]
+plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > PatchEngine___FF16__FF16_Env__parameters__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_parameters();
+}
+
+// [[Rcpp::export]]
+plant::EventLog PatchEngine___FF16__FF16_Env__event_log__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_event_log();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___FF16__FF16_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
+
+// [[Rcpp::export]]
+plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24__TF24_Env__ctor(plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
+  return plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__start(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+std::string PatchEngine___TF24__TF24_Env__advance(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
+  return obj_->advance(to, every_entry);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__set_decisions(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times) {
+  obj_->set_decisions(times);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__extend(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, std::vector<double> rain, std::vector<double> times, bool resolve) {
+  obj_->extend(to, rain, times, resolve);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__attribute(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> t0s) {
+  obj_->attribute(t0s);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24__TF24_Env__release_ramp_ends(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0) {
+  return obj_->release_ramp_ends(t0);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads) {
+  return obj_->advance_together(engines, time, rain, times, resolve, hold, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
+  return obj_->seed_accounts(engines);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  obj_->discard();
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
+  obj_->advance_each(engines, to, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::NumericVector PatchEngine___TF24__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
+  return obj_->r_row(k);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24__TF24_Env__runner(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, bool history) {
+  return obj_->r_runner(history);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24__TF24_Env__replay(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
+  return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__load_recipes(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List data) {
+  obj_->load_recipes(data);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__ride(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, std::vector<double> rates, std::vector<double> release, std::vector<double> store, bool resumed, std::vector<double> times, std::vector<double> dispersed, std::vector<double> lifetime, std::vector<double> release_period, std::vector<double> lineage) {
+  return obj_->ride(k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->stops;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__stops__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> value) {
+  obj_->stops = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24__TF24_Env__collect__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->collect;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__collect__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->collect = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24__TF24_Env__steps__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->steps;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__steps__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->steps = value;
+}
+
+// [[Rcpp::export]]
+int PatchEngine___TF24__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->threads;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, int value) {
+  obj_->threads = value;
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_time();
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24__TF24_Env__complete__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_complete();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24__TF24_Env__t0__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_t0();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24__TF24_Env__horizon__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_horizon();
+}
+
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24__TF24_Env__entries__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_entries();
+}
+
+// [[Rcpp::export]]
+size_t PatchEngine___TF24__TF24_Env__rows__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_rows();
+}
+
+// [[Rcpp::export]]
+std::vector<std::string> PatchEngine___TF24__TF24_Env__metrics__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_metrics();
+}
+
+// [[Rcpp::export]]
+Rcpp::NumericMatrix PatchEngine___TF24__TF24_Env__census__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_census();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__seed_account__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__recipes__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__recipes_data__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes_data();
+}
+
+// [[Rcpp::export]]
+SEXP PatchEngine___TF24__TF24_Env__segments__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_segments();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__attribution__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_attribution();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24__TF24_Env__ride_runner__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_ride_runner();
+}
+
+// [[Rcpp::export]]
+plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_patch();
+}
+
+// [[Rcpp::export]]
+plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24__TF24_Env__parameters__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_parameters();
+}
+
+// [[Rcpp::export]]
+plant::EventLog PatchEngine___TF24__TF24_Env__event_log__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_event_log();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
+
+// [[Rcpp::export]]
+plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24f__TF24_Env__ctor(plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
+  return plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__start(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+std::string PatchEngine___TF24f__TF24_Env__advance(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
+  return obj_->advance(to, every_entry);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__set_decisions(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times) {
+  obj_->set_decisions(times);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__extend(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, std::vector<double> rain, std::vector<double> times, bool resolve) {
+  obj_->extend(to, rain, times, resolve);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__attribute(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> t0s) {
+  obj_->attribute(t0s);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24f__TF24_Env__release_ramp_ends(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0) {
+  return obj_->release_ramp_ends(t0);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads) {
+  return obj_->advance_together(engines, time, rain, times, resolve, hold, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
+  return obj_->seed_accounts(engines);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  obj_->discard();
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
+  obj_->advance_each(engines, to, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::NumericVector PatchEngine___TF24f__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
+  return obj_->r_row(k);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24f__TF24_Env__runner(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, bool history) {
+  return obj_->r_runner(history);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24f__TF24_Env__replay(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
+  return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__load_recipes(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List data) {
+  obj_->load_recipes(data);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__ride(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, std::vector<double> rates, std::vector<double> release, std::vector<double> store, bool resumed, std::vector<double> times, std::vector<double> dispersed, std::vector<double> lifetime, std::vector<double> release_period, std::vector<double> lineage) {
+  return obj_->ride(k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24f__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->stops;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__stops__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> value) {
+  obj_->stops = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24f__TF24_Env__collect__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->collect;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__collect__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->collect = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24f__TF24_Env__steps__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->steps;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__steps__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->steps = value;
+}
+
+// [[Rcpp::export]]
+int PatchEngine___TF24f__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->threads;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24f__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, int value) {
+  obj_->threads = value;
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24f__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_time();
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24f__TF24_Env__complete__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_complete();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24f__TF24_Env__t0__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_t0();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24f__TF24_Env__horizon__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_horizon();
+}
+
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24f__TF24_Env__entries__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_entries();
+}
+
+// [[Rcpp::export]]
+size_t PatchEngine___TF24f__TF24_Env__rows__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_rows();
+}
+
+// [[Rcpp::export]]
+std::vector<std::string> PatchEngine___TF24f__TF24_Env__metrics__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_metrics();
+}
+
+// [[Rcpp::export]]
+Rcpp::NumericMatrix PatchEngine___TF24f__TF24_Env__census__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_census();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__seed_account__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__recipes__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__recipes_data__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes_data();
+}
+
+// [[Rcpp::export]]
+SEXP PatchEngine___TF24f__TF24_Env__segments__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_segments();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__attribution__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_attribution();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24f__TF24_Env__ride_runner__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_ride_runner();
+}
+
+// [[Rcpp::export]]
+plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24f__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_patch();
+}
+
+// [[Rcpp::export]]
+plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24f__TF24_Env__parameters__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_parameters();
+}
+
+// [[Rcpp::export]]
+plant::EventLog PatchEngine___TF24f__TF24_Env__event_log__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_event_log();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24f__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
+
+// [[Rcpp::export]]
+plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24t__TF24_Env__ctor(plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
+  return plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__start(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+std::string PatchEngine___TF24t__TF24_Env__advance(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
+  return obj_->advance(to, every_entry);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__set_decisions(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times) {
+  obj_->set_decisions(times);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__extend(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, std::vector<double> rain, std::vector<double> times, bool resolve) {
+  obj_->extend(to, rain, times, resolve);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__attribute(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> t0s) {
+  obj_->attribute(t0s);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24t__TF24_Env__release_ramp_ends(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0) {
+  return obj_->release_ramp_ends(t0);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads) {
+  return obj_->advance_together(engines, time, rain, times, resolve, hold, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
+  return obj_->seed_accounts(engines);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  obj_->discard();
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
+  obj_->advance_each(engines, to, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::NumericVector PatchEngine___TF24t__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
+  return obj_->r_row(k);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24t__TF24_Env__runner(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, bool history) {
+  return obj_->r_runner(history);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24t__TF24_Env__replay(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
+  return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__load_recipes(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List data) {
+  obj_->load_recipes(data);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__ride(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, std::vector<double> rates, std::vector<double> release, std::vector<double> store, bool resumed, std::vector<double> times, std::vector<double> dispersed, std::vector<double> lifetime, std::vector<double> release_period, std::vector<double> lineage) {
+  return obj_->ride(k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24t__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->stops;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__stops__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> value) {
+  obj_->stops = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24t__TF24_Env__collect__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->collect;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__collect__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->collect = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24t__TF24_Env__steps__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->steps;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__steps__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->steps = value;
+}
+
+// [[Rcpp::export]]
+int PatchEngine___TF24t__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->threads;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24t__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, int value) {
+  obj_->threads = value;
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24t__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_time();
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24t__TF24_Env__complete__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_complete();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24t__TF24_Env__t0__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_t0();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24t__TF24_Env__horizon__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_horizon();
+}
+
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24t__TF24_Env__entries__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_entries();
+}
+
+// [[Rcpp::export]]
+size_t PatchEngine___TF24t__TF24_Env__rows__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_rows();
+}
+
+// [[Rcpp::export]]
+std::vector<std::string> PatchEngine___TF24t__TF24_Env__metrics__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_metrics();
+}
+
+// [[Rcpp::export]]
+Rcpp::NumericMatrix PatchEngine___TF24t__TF24_Env__census__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_census();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__seed_account__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__recipes__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__recipes_data__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes_data();
+}
+
+// [[Rcpp::export]]
+SEXP PatchEngine___TF24t__TF24_Env__segments__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_segments();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__attribution__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_attribution();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24t__TF24_Env__ride_runner__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_ride_runner();
+}
+
+// [[Rcpp::export]]
+plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24t__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_patch();
+}
+
+// [[Rcpp::export]]
+plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24t__TF24_Env__parameters__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_parameters();
+}
+
+// [[Rcpp::export]]
+plant::EventLog PatchEngine___TF24t__TF24_Env__event_log__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_event_log();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24t__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
+
+// [[Rcpp::export]]
+plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24w__TF24_Env__ctor(plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
+  return plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__start(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+std::string PatchEngine___TF24w__TF24_Env__advance(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
+  return obj_->advance(to, every_entry);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__set_decisions(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> times) {
+  obj_->set_decisions(times);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__extend(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, std::vector<double> rain, std::vector<double> times, bool resolve) {
+  obj_->extend(to, rain, times, resolve);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__attribute(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> t0s) {
+  obj_->attribute(t0s);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24w__TF24_Env__release_ramp_ends(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0) {
+  return obj_->release_ramp_ends(t0);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads) {
+  return obj_->advance_together(engines, time, rain, times, resolve, hold, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
+  return obj_->seed_accounts(engines);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  obj_->discard();
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
+  obj_->advance_each(engines, to, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::NumericVector PatchEngine___TF24w__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
+  return obj_->r_row(k);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24w__TF24_Env__runner(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, bool history) {
+  return obj_->r_runner(history);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24w__TF24_Env__replay(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
+  return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__load_recipes(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List data) {
+  obj_->load_recipes(data);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__ride(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, std::vector<double> rates, std::vector<double> release, std::vector<double> store, bool resumed, std::vector<double> times, std::vector<double> dispersed, std::vector<double> lifetime, std::vector<double> release_period, std::vector<double> lineage) {
+  return obj_->ride(k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24w__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->stops;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__stops__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, std::vector<double> value) {
+  obj_->stops = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24w__TF24_Env__collect__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->collect;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__collect__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->collect = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24w__TF24_Env__steps__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->steps;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__steps__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, bool value) {
+  obj_->steps = value;
+}
+
+// [[Rcpp::export]]
+int PatchEngine___TF24w__TF24_Env__threads__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->threads;
+}
+// [[Rcpp::export]]
+void PatchEngine___TF24w__TF24_Env__threads__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, int value) {
+  obj_->threads = value;
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24w__TF24_Env__time__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_time();
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___TF24w__TF24_Env__complete__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_complete();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24w__TF24_Env__t0__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_t0();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___TF24w__TF24_Env__horizon__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_horizon();
+}
+
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___TF24w__TF24_Env__entries__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_entries();
+}
+
+// [[Rcpp::export]]
+size_t PatchEngine___TF24w__TF24_Env__rows__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_rows();
+}
+
+// [[Rcpp::export]]
+std::vector<std::string> PatchEngine___TF24w__TF24_Env__metrics__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_metrics();
+}
+
+// [[Rcpp::export]]
+Rcpp::NumericMatrix PatchEngine___TF24w__TF24_Env__census__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_census();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__seed_account__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__recipes__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__recipes_data__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_recipes_data();
+}
+
+// [[Rcpp::export]]
+SEXP PatchEngine___TF24w__TF24_Env__segments__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_segments();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__attribution__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_attribution();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24w__TF24_Env__ride_runner__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_ride_runner();
+}
+
+// [[Rcpp::export]]
+plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24w__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_patch();
+}
+
+// [[Rcpp::export]]
+plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > PatchEngine___TF24w__TF24_Env__parameters__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_parameters();
+}
+
+// [[Rcpp::export]]
+plant::EventLog PatchEngine___TF24w__TF24_Env__event_log__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_event_log();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___TF24w__TF24_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_birth_rate_appended();
+}
+
+
+// [[Rcpp::export]]
+plant::PatchEngine<plant::K93_Model,plant::K93_Environment> PatchEngine___K93__K93_Env__ctor(plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, plant::K93_Environment environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
+  return plant::PatchEngine<plant::K93_Model,plant::K93_Environment>(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__start(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__start_from(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+}
+// [[Rcpp::export]]
+std::string PatchEngine___K93__K93_Env__advance(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, double to, bool every_entry) {
+  return obj_->advance(to, every_entry);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__set_decisions(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, std::vector<double> times) {
+  obj_->set_decisions(times);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__extend(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, double to, std::vector<double> rain, std::vector<double> times, bool resolve) {
+  obj_->extend(to, rain, times, resolve);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__attribute(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, std::vector<double> t0s) {
+  obj_->attribute(t0s);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___K93__K93_Env__release_ramp_ends(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, double t0) {
+  return obj_->release_ramp_ends(t0);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads) {
+  return obj_->advance_together(engines, time, rain, times, resolve, hold, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines) {
+  return obj_->seed_accounts(engines);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  obj_->discard();
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
+  obj_->advance_each(engines, to, patch_threads);
+}
+// [[Rcpp::export]]
+Rcpp::NumericVector PatchEngine___K93__K93_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k) {
+  return obj_->r_row(k);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> PatchEngine___K93__K93_Env__runner(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, bool history) {
+  return obj_->r_runner(history);
+}
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> PatchEngine___K93__K93_Env__replay(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k, double end) {
+  return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__load_recipes(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List data) {
+  obj_->load_recipes(data);
+}
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__ride(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k, double end, plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, std::vector<double> rates, std::vector<double> release, std::vector<double> store, bool resumed, std::vector<double> times, std::vector<double> dispersed, std::vector<double> lifetime, std::vector<double> release_period, std::vector<double> lineage) {
+  return obj_->ride(k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage);
+}
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___K93__K93_Env__stops__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->stops;
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__stops__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, std::vector<double> value) {
+  obj_->stops = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___K93__K93_Env__collect__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->collect;
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__collect__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, bool value) {
+  obj_->collect = value;
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___K93__K93_Env__steps__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->steps;
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__steps__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, bool value) {
+  obj_->steps = value;
+}
+
+// [[Rcpp::export]]
+int PatchEngine___K93__K93_Env__threads__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->threads;
+}
+// [[Rcpp::export]]
+void PatchEngine___K93__K93_Env__threads__set(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, int value) {
+  obj_->threads = value;
+}
+
+// [[Rcpp::export]]
+double PatchEngine___K93__K93_Env__time__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_time();
+}
+
+// [[Rcpp::export]]
+bool PatchEngine___K93__K93_Env__complete__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_complete();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___K93__K93_Env__t0__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_t0();
+}
+
+// [[Rcpp::export]]
+double PatchEngine___K93__K93_Env__horizon__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_horizon();
+}
+
+// [[Rcpp::export]]
+std::vector<double> PatchEngine___K93__K93_Env__entries__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_entries();
+}
+
+// [[Rcpp::export]]
+size_t PatchEngine___K93__K93_Env__rows__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_rows();
+}
+
+// [[Rcpp::export]]
+std::vector<std::string> PatchEngine___K93__K93_Env__metrics__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_metrics();
+}
+
+// [[Rcpp::export]]
+Rcpp::NumericMatrix PatchEngine___K93__K93_Env__census__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_census();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__seed_account__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__recipes__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_recipes();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__recipes_data__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_recipes_data();
+}
+
+// [[Rcpp::export]]
+SEXP PatchEngine___K93__K93_Env__segments__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_segments();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__attribution__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_attribution();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> PatchEngine___K93__K93_Env__ride_runner__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_ride_runner();
+}
+
+// [[Rcpp::export]]
+plant::Patch<plant::K93_Model,plant::K93_Environment> PatchEngine___K93__K93_Env__patch__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_patch();
+}
+
+// [[Rcpp::export]]
+plant::Parameters<plant::K93_Model,plant::K93_Environment> PatchEngine___K93__K93_Env__parameters__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_parameters();
+}
+
+// [[Rcpp::export]]
+plant::EventLog PatchEngine___K93__K93_Env__event_log__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_event_log();
+}
+
+// [[Rcpp::export]]
+Rcpp::List PatchEngine___K93__K93_Env__birth_rate_appended__get(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_birth_rate_appended();
 }
 
 

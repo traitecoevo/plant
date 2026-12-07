@@ -31,6 +31,7 @@ run(x, ...)
 \method{run}{plant_landscape}(
   x,
   ...,
+  as = "patches",
   until = NULL,
   from = NULL,
   record = character(0),
@@ -119,6 +120,12 @@ finite and not before the environment's time, or the sizes to grow it to;
 either increasing. Give one.}
 
 \item{size_name}{The size \code{sizes} are of.}
+
+\item{as}{For a landscape, how it is solved: \code{"patches"}, the default,
+its patches side by side, or \code{"graph"}, the stationary landscape of
+many patches on start points and trajectories. A landscape with no
+transitions and no seed coupling is run under \code{"patches"} as
+described above. Anything else is refused, by name.}
 }
 \value{
 A \code{plant_run}: a list with \code{scenario} (what was run, its
@@ -250,7 +257,34 @@ A landscape is run patch by patch. Each patch is run whole, as its own
 scenario would be, after the patches that feed it; what those passed down
 their flows is added to its scenario first. \code{record},
 \code{refine_schedule} and \code{method} apply to every patch, and
-\code{until} and \code{from} are refused.
+\code{until} and \code{from} are refused. This is how a landscape with no
+transitions and no seed coupling is solved, under \code{as = "patches"}.
+
+A landscape whose patches have transitions, or hold seed in a store, with
+each patch's seed rain prescribed and no flows between patches, is run
+under \code{as = "patches"} as finite patches: each patch from bare
+ground at time 0 through its own history of transitions, stopping at every
+exchange time to record its census and seed, to \code{until}, an exchange
+time (by default the patches' \code{max_patch_lifetime}). \code{run(res,
+until = )} continues it, giving the run made in one call. Its result
+carries, besides the fields of a landscape's run, \code{time},
+\code{complete}, \code{seed_rain}, \code{history} (the census of every
+patch at every exchange time, every transition, and the seed of every
+patch over every interval), \code{settings} and \code{cost}; its
+landscape-wide values are means over the window, by default the second
+half of the run.
+
+A landscape whose patches interact, through a closed seed rain
+(\code{seed_coupling(closed = TRUE)}), offspring flows or transition
+flows, is run the same way with its patches in lockstep: at every exchange
+time the dispersed share of each patch's seed output over the interval
+lands by the offspring flows (evenly by area where there are none), passes
+through each patch's pool in the soil, and is its seed rain over the next
+interval; the seed landing over the first interval is each patch's birth
+rate. A transition carried by a transition flow spreads at the exchange.
+The patches are advanced between exchanges together, on
+\code{patch_threads} threads, which changes no number. Resource flows are
+refused.
 }
 \seealso{
 \code{\link{scenario}}, \code{\link{run_mutant}},

@@ -2,10 +2,12 @@
 #ifndef PLANT_PLANT_MODEL_H_
 #define PLANT_PLANT_MODEL_H_
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 #include <plant/control.h>
 #include <plant/community/internals.h>
 #include <plant/util.h>
@@ -114,10 +116,35 @@ public:
   // whether the spline for each species should be constant fn or not (extrapolation on/off)
   bool is_variable_birth_rate = false;
 
+  // The birth rate appended to a running patch, which
+  // DeterministicPatchRunner::extend() writes and nothing else does: over
+  // (birth_rate_appended_from, birth_rate_appended_to[0]] it is
+  // birth_rate_appended[0], over (to[k - 1], to[k]] it is birth_rate_appended[k],
+  // and after the last end it stays at the last value. Piecewise constant and
+  // left-continuous, so a segment set at its start time changes the rate only
+  // after that time, which a patch standing there has not read; and a cohort
+  // introduced at an end carries the rate of the segment it closes. At and
+  // before `from` the rate is the one birth_rate_x and birth_rate_y describe.
+  // Empty for every strategy built from parameters, and not among the fields R
+  // sees: it is the state of one runner, not a parameter.
+  double birth_rate_appended_from = 0.0;
+  std::vector<double> birth_rate_appended_to;
+  std::vector<double> birth_rate_appended;
+  bool in_appended_birth_rate(double t) const {
+    return !birth_rate_appended_to.empty() && t > birth_rate_appended_from;
+  }
+  // The appended rate at `t`, for a `t` past birth_rate_appended_from.
+  double appended_birth_rate_at(double t) const {
+    return birth_rate_appended[util::segment_at(birth_rate_appended_to, t)];
+  }
+
   // The birth rate at `t`, as the patch reads it for the inflow condition and
   // the offspring integral. A model that offers the birth rate as a gradient
   // column answers at its own scalar instead (FF16); this one is a double.
   double birth_rate_at(double t) const {
+    if (in_appended_birth_rate(t)) [[unlikely]] {
+      return appended_birth_rate_at(t);
+    }
     return extrinsic_drivers.evaluate("birth_rate", t);
   }
   // Seats the birth rate as the "birth_rate" driver: a monotone spline through

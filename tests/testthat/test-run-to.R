@@ -230,3 +230,34 @@ test_that("run_to() refuses a time it cannot compare", {
   s <- run(ff16_parameters(10), until = 0)$solver
   expect_error(s$run_to(NaN), "NaN")
 })
+
+test_that("history_at reads what $history holds", {
+  p <- testing_parameters("FF16")
+  p$max_patch_lifetime <- 10
+  p$node_schedule_times <- list()
+  p <- add_strategies(p, trait_matrix(c(0.0825, 0.2), "lma"),
+                      birth_rate = list(1, 1))
+  solver <- new_solver(p)
+  solver$collect <- TRUE
+  for (t in c(0, 4, 10)) {
+    solver$run_to(t)
+  }
+  expect_true(solver$complete)
+
+  history <- solver$history
+  expect_gt(length(history), 2)
+  expect_equal(solver$history_size, length(history))
+  for (k in seq_along(history)) {
+    one <- solver$history_at(k)
+    expect_identical(one$time, history[[k]]$time)
+    expect_identical(one$ode_state, history[[k]]$ode_state)
+    expect_identical(one$state, history[[k]]$state)
+  }
+  expect_error(solver$history_at(length(history) + 1L), "out of bounds")
+  expect_error(solver$history_at(0L), "must be >= 1")
+  ## An export of a recorded step reads that step alone.
+  k <- length(history) %/% 2L
+  state <- export_patch_state(solver, step = k)
+  expect_identical(state$time, history[[k]]$time)
+  expect_identical(state$ode_state, history[[k]]$ode_state)
+})

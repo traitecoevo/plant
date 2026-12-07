@@ -1,0 +1,64 @@
+## The patches the landscape solvers' tests run.
+
+## One species of `model` at its testing trait, times `scale`, and seed rain
+## `birth_rate`, under no fitness weighting, so that a run's offspring
+## production is the seed the patch has produced: over `lifetime` years on the
+## default schedule for that lifetime, or with an introduction `every` so many
+## years.
+landscape_parameters <- function(lifetime = NULL, model = "FF16",
+                                 birth_rate = 20, every = NULL, scale = 1) {
+  p <- testing_parameters(model)
+  p$fitness_weighting <- "none"
+  if (!is.null(lifetime)) {
+    p$max_patch_lifetime <- lifetime
+    p$node_schedule_times <- list()
+  }
+  traits <- switch(model, K93 = trait_matrix(0.059 * scale, "b_0"),
+                   trait_matrix(0.0825 * scale, "lma"))
+  p <- add_strategies(p, traits, birth_rate = birth_rate)
+  if (!is.null(every)) {
+    p$node_schedule_times <- list(seq(0, p$max_patch_lifetime - 1e-9,
+                                      by = every))
+  }
+  p
+}
+
+stand_replacing <- function(hazard = plant:::hazard_weibull(30, 2), ...) {
+  plant:::transition("stand-replacing", hazard, ...)
+}
+
+## A partial disturbance at a constant `rate` that removes `fraction` of the
+## stems below 2 m.
+partial <- function(rate = 0.1, fraction = 0.999) {
+  plant:::transition("partial", rate,
+                     harvest(fraction = fraction, size_max = 2))
+}
+
+## A scenario of `p` with the transitions given, its cohorts' density carried
+## on `coordinate` where one is given.
+landscape_scenario <- function(p, ..., coordinate = NULL) {
+  ctrl <- control()
+  if (!is.null(coordinate)) {
+    ctrl$node_density_coordinate <- coordinate
+  }
+  scenario(p, control = ctrl, events = events(...))
+}
+
+## One species at seed rain `birth_rate` over a short lifetime, with a
+## constant-rate stand-replacing disturbance.
+disturbed_scenario <- function(lifetime = 10, rate = 0.2, model = "FF16",
+                               birth_rate = 20, coordinate = NULL) {
+  landscape_scenario(landscape_parameters(lifetime, model, birth_rate),
+                     stand_replacing(rate), coordinate = coordinate)
+}
+
+## `f()`, computed at the first call and kept for the rest.
+once <- function(f) {
+  value <- NULL
+  function() {
+    if (is.null(value)) {
+      value <<- f()
+    }
+    value
+  }
+}

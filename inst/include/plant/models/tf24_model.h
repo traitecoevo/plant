@@ -335,7 +335,13 @@ public:
   // column; a variable one is a driver read as a double and has no column.
   S birth_rate_ = 1.0;
   bool has_birth_rate_column() const { return !this->is_variable_birth_rate; }
+  // A rate appended to a running patch (Model::birth_rate_appended) is read
+  // first, as a double: it carries no column, so the column is the rate before
+  // the appended stretch.
   S birth_rate_at(double t) const {
+    if (this->in_appended_birth_rate(t)) [[unlikely]] {
+      return S(this->appended_birth_rate_at(t));
+    }
     return has_birth_rate_column()
              ? birth_rate_
              : S(this->extrinsic_drivers.evaluate("birth_rate", t));
@@ -1042,6 +1048,9 @@ public:
     this->birth_rate_x = src.birth_rate_x;
     this->birth_rate_y = src.birth_rate_y;
     this->is_variable_birth_rate = src.is_variable_birth_rate;
+    this->birth_rate_appended_from = src.birth_rate_appended_from;
+    this->birth_rate_appended_to = src.birth_rate_appended_to;
+    this->birth_rate_appended = src.birth_rate_appended;
     this->collect_all_auxiliary = src.collect_all_auxiliary;
     this->size_0 = src.size_0;
     this->control = src.control;

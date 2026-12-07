@@ -69,6 +69,29 @@ void clear_recorded_refusal(Patch& patch) {
   }
 }
 
+// `f` called as on a thread that is not R's, with `context` the thread's
+// worker context: util::stop() throws a plain exception there, handed back as
+// its message (empty on success), and the environment and its light field
+// count their clamps into `context`, zeroed first. The thread's own context
+// is put back after.
+template <class F>
+std::string run_as_worker(util::worker_context& context, F&& f) {
+  context.environment_clamps.assign(CLAMP_SITE_COUNT, 0);
+  context.light_clamps.assign(CLAMP_SITE_COUNT, 0);
+  util::worker_context* const outer = util::current_worker();
+  util::set_current_worker(&context);
+  std::string why;
+  try {
+    f();
+  } catch (const std::exception& e) {
+    why = e.what();
+  } catch (...) {
+    why = "an exception that is not a std::exception";
+  }
+  util::set_current_worker(outer);
+  return why;
+}
+
 // DeterministicPatchRunner: plant's deterministic solver, which integrates the
 // size-density PDE by
 // the method of characteristics.
@@ -126,6 +149,42 @@ public:
   // convergence test between legs, an export at a time of its choosing --
   // without a Patch copy per step.
   void run_to(double t);
+
+  // Extend the run into the future, for a patch whose seed rain becomes known
+  // one stretch at a time: every species is introduced at each of `times`,
+  // ascending and all after the current time, and its birth rate over the
+  // stretch they close is set, one vector per species with one rate per time.
+  // birth_rate[i][k] holds over (times[k - 1], times[k]], and the first over
+  // the stretch from the current time, or from the end of what was appended
+  // before where that is later. Nothing appended is revised, and no rate the
+  // patch has read changes (Model::birth_rate_appended says how the rate is
+  // read). The run carries on with its usual stepping and stops exactly at each
+  // added time; a run() or reset() runs the whole extended schedule again under
+  // the same rates. A time past max_patch_lifetime raises it, which the
+  // "patch_age" weighting refuses, its regime being set by the lifetime.
+  // Refused for a runner pinned to recorded steps, and for one holding
+  // invaders.
+  void extend(const std::vector<double>& times,
+              const std::vector<std::vector<double>>& birth_rate);
+  // What extend() appended, per species: `from`, the time the first segment
+  // starts after; `to`, each segment's end; and `birth_rate`, its rate. Empty
+  // for a runner never extended.
+  Rcpp::List r_birth_rate_appended() const;
+
+  // run_to(t), on a thread that is not R's, as one of a set of runners
+  // advanced together (PatchEngine::advance_together()), through
+  // run_as_worker(): nothing on such a thread may raise an R error (hazard
+  // 19). The cohorts are rated in the plain loop for the call, whatever
+  // `threads` says: the runners are what is shared out, and the cohort loop's
+  // own workers would clear this thread's worker context on leaving it.
+  // Neither changes a number.
+  std::string run_to_off_main_thread(double t);
+  // Why this runner cannot be advanced off R's thread, or empty: `collect`
+  // copies the patch at each step, and a copy of its Parameters preserves the
+  // R closure they carry, which only R's thread may do.
+  std::string refusal_off_main_thread() const;
+  // Whether run_to(t) lands exactly on `t`: an entry not yet taken, or the end.
+  bool stops_at(double t) const { return schedule.stops_at(t); }
 
   // A thinned record of the run: one summary per `snapshot_interval` years,
   // taken at the run's start and at the first leg boundary at or past each
@@ -192,6 +251,24 @@ public:
   // rates them one after another. Set before run(). It changes how long a run
   // takes and nothing it computes, which is why it is here and not in Control.
   int threads = 1;
+  // Whether a run that begins from an initial state refuses one whose cohorts'
+  // log densities fall faster than 100 per year
+  // (Patch::check_initial_density_rates). A field of the runner, as `threads`
+  // is, and not of Parameters, because it changes no number a run computes,
+  // only whether it starts: R clears it for a state export_patch_state()
+  // made, which is one a run was already integrating, and keeps it for a
+  // state written by hand.
+  bool check_initial_state = true;
+  // The trade-off closure the parameters carry (Parameters::hyperpar), which no
+  // run reads. A patch engine builds its runners without it, so that building,
+  // copying and destroying one calls no R, and gives it back to the copies it
+  // hands to R.
+  void set_hyperpar(SEXP f) { parameters.hyperpar = f; }
+  // Whether run_mutant() takes invaders that start from a state of their own,
+  // p.initial_state. Off, such a state is refused as one add_mutant() kept
+  // from a resident's export. Invaders that cross a disturbance that does not
+  // reset the patch resume from where the residents' previous run left them.
+  bool invaders_from_state = false;
   // How many cohort rate evaluations the run's workers made; zero for a run
   // that rated every cohort in the plain loop, whatever it was asked.
   size_t r_cohorts_rated_on_workers() {
@@ -673,6 +750,13 @@ public:
     for_each_environment_tally(live, [](clamp_counter& c) { c.clear(); });
   }
   const std::vector<patch_type> &r_history() const { return history; }
+  // One recorded step, 1-based as R counts, and how many there are. Reading
+  // `history` hands R a copy of every recorded patch; these copy only the one
+  // asked for.
+  const patch_type& r_history_at(util::index step) const {
+    return history[step.check_bounds(history.size())];
+  }
+  size_t r_history_size() const { return history.size(); }
 
   // How many times the inflow boundary was evaluated over one sweep. It is
   // evaluated once per rate evaluation, and a step is recorded once and swept
@@ -981,6 +1065,169 @@ template <typename T, typename E> void DeterministicPatchRunner<T, E>::run_to(do
   patch = solver.get_system_ref();
 }
 
+template <typename T, typename E>
+void DeterministicPatchRunner<T, E>::extend(
+    const std::vector<double>& times,
+    const std::vector<std::vector<double>>& birth_rate) {
+  // Everything is checked before anything is written, so a refusal leaves the
+  // runner as it was.
+  if (invaded_run) {
+    util::stop("extend: this runner last ran invaders (run_mutant), which take "
+               "their residents' steps; extend the residents before invading");
+  }
+  if (schedule.using_ode_steps()) {
+    util::stop("extend: this runner is pinned to recorded ODE steps "
+               "(p$ode_times), which end at max_patch_lifetime; clear them to "
+               "extend it");
+  }
+  if (times.empty()) {
+    util::stop("extend: no times were given");
+  }
+  for (size_t k = 0; k < times.size(); ++k) {
+    if (!std::isfinite(times[k])) {
+      util::stop("extend: time " + util::to_string(k + 1) + " is not finite");
+    }
+    if (k > 0 && !(times[k] > times[k - 1])) {
+      util::stop("extend: the times must be strictly increasing; time " +
+                 util::to_string(k + 1) + " is not after the one before");
+    }
+  }
+  const size_t n_species = patch.size();
+  if (birth_rate.size() != n_species) {
+    util::stop("extend: one vector of birth rates per species is needed: " +
+               util::to_string(n_species) + " species, and " +
+               util::to_string(birth_rate.size()) + " vectors were given");
+  }
+  for (size_t i = 0; i < n_species; ++i) {
+    if (birth_rate[i].size() != times.size()) {
+      util::stop("extend: species " + util::to_string(i + 1) + " has " +
+                 util::to_string(birth_rate[i].size()) + " birth rates for " +
+                 util::to_string(times.size()) + " times");
+    }
+    for (const double b : birth_rate[i]) {
+      if (!(std::isfinite(b) && b >= 0.0)) {
+        util::stop("extend: species " + util::to_string(i + 1) +
+                   " is given a birth rate of " + util::format_double(b) +
+                   "; a birth rate is finite and not negative");
+      }
+    }
+  }
+  // How far the patch has read its birth rate: to the solver's time, or to the
+  // live patch's, which a leg's final stage can leave an ulp past it.
+  const double now = std::max(time(), solver.get_system_ref().time());
+  if (!(times.front() > now)) {
+    util::stop("extend: the first time, t = " +
+               util::format_double(times.front()) + ", is not after the "
+               "current time, t = " + util::format_double(now) +
+               "; a patch is extended into the future only");
+  }
+  // Every species is appended to together, so the first one's record is
+  // everyone's.
+  const T& first = *patch.at_species(0).strategy_ptr();
+  if (!first.birth_rate_appended_to.empty() &&
+      !(times.front() > first.birth_rate_appended_to.back())) {
+    util::stop("extend: the first time, t = " +
+               util::format_double(times.front()) + ", is not after the end "
+               "of the birth rate appended before, t = " +
+               util::format_double(first.birth_rate_appended_to.back()) +
+               "; an appended birth rate is never revised");
+  }
+  if (times.back() > schedule.get_max_time() &&
+      parameters.fitness_weighting == "patch_age") {
+    util::stop("extend: t = " + util::format_double(times.back()) +
+               " is past max_patch_lifetime = " +
+               util::format_double(schedule.get_max_time()) + ", and under the "
+               "\"patch_age\" weighting the lifetime sets the distribution of "
+               "patch ages, which raising it would change for every cohort "
+               "already born. Build the runner with the lifetime it needs, or "
+               "weight fitness by \"none\" or \"window\"");
+  }
+
+  schedule.extend(times);
+  parameters.max_patch_lifetime = schedule.get_max_time();
+  // A record of the steps the last run took (refine_schedule() leaves one) no
+  // longer describes this one, and would pin a new runner to a shorter run.
+  parameters.ode_times.clear();
+  parameters.ode_step_sizes.clear();
+  parameters.ode_soil_input_slopes.clear();
+  parameters.ode_soil_substep_ends.clear();
+  // Both patches read the schedule they run on to rebuild the shape at a
+  // recorded step (Patch::introduced_at); the live one is the solver's.
+  parameters.node_schedule_times = schedule.get_times();
+  patch.set_introduction_times(parameters.node_schedule_times);
+  solver.get_system_ref().set_introduction_times(parameters.node_schedule_times);
+  // The strategies are the ones the species run, which the runner's patch and
+  // the solver's share, and which a reset keeps: so a run() repeats the
+  // extended run. The parameters' copies are left as they were built.
+  for (size_t i = 0; i < n_species; ++i) {
+    T& s = *patch.at_species(i).strategy_ptr();
+    if (s.birth_rate_appended_to.empty()) {
+      s.birth_rate_appended_from = now;
+    } else if (s.birth_rate_appended_to.back() < now) {
+      // The last rate has held since its end, and holds on up to now.
+      s.birth_rate_appended_to.push_back(now);
+      s.birth_rate_appended.push_back(s.birth_rate_appended.back());
+    }
+    s.birth_rate_appended_to.insert(s.birth_rate_appended_to.end(),
+                                    times.begin(), times.end());
+    s.birth_rate_appended.insert(s.birth_rate_appended.end(),
+                                 birth_rate[i].begin(), birth_rate[i].end());
+  }
+}
+
+template <typename T, typename E>
+Rcpp::List DeterministicPatchRunner<T, E>::r_birth_rate_appended() const {
+  Rcpp::List ret(patch.size());
+  for (size_t i = 0; i < patch.size(); ++i) {
+    const T& s = *patch.at_species(i).strategy_ptr();
+    ret[i] = Rcpp::List::create(
+        Rcpp::_["from"] = s.birth_rate_appended_to.empty()
+                            ? NA_REAL : s.birth_rate_appended_from,
+        Rcpp::_["to"] = s.birth_rate_appended_to,
+        Rcpp::_["birth_rate"] = s.birth_rate_appended);
+  }
+  return ret;
+}
+
+template <typename T, typename E>
+std::string DeterministicPatchRunner<T, E>::refusal_off_main_thread() const {
+  if (collect) {
+    return "it collects the patch at every step (collect = TRUE), and a copy "
+           "of a patch preserves the R closure its parameters carry, which only "
+           "R's thread may do";
+  }
+  return "";
+}
+
+template <typename T, typename E>
+std::string DeterministicPatchRunner<T, E>::run_to_off_main_thread(double t) {
+  // The clamps counted into the context are added back below, so a tally
+  // reads what a run on R's thread leaves.
+  util::worker_context context;
+  const int cohort_threads = threads;
+  threads = 1;
+  solver.get_system_ref().set_cohort_workers(1);
+  const std::string why = run_as_worker(context, [&]() { run_to(t); });
+  threads = cohort_threads;
+  solver.get_system_ref().set_cohort_workers(cohort_threads);
+  patch.set_cohort_workers(cohort_threads);
+  // Into the live patch, and into the copy run_to() took of it when it
+  // finished, which a failed run_to() did not take.
+  auto add_counts = [&context](const patch_type& p) -> void {
+    for (size_t s = 0; s < static_cast<size_t>(CLAMP_SITE_COUNT); ++s) {
+      p.light_field_clamps().forward[s] += context.light_clamps[s];
+      if constexpr (requires(const environment_type& e) { e.clamps; }) {
+        p.environment_clamps().forward[s] += context.environment_clamps[s];
+      }
+    }
+  };
+  add_counts(solver.get_system_ref());
+  if (why.empty()) {
+    add_counts(patch);
+  }
+  return why;
+}
+
 template <typename T, typename E> void DeterministicPatchRunner<T, E>::begin() {
   // Set before reset(), which records the state the run starts from. One flag, and
   // it is the solver's: the choices this run's rate evaluations make are the same
@@ -990,6 +1237,9 @@ template <typename T, typename E> void DeterministicPatchRunner<T, E>::begin() {
   patch.set_keep_field(keep_states);
   patch.set_cohort_workers(threads);
   reset();
+  if (check_initial_state && !parameters.initial_state.empty()) {
+    solver.get_system_ref().check_initial_density_rates();
+  }
   entry_fields.clear();
   if (keep_states) {
     entry_fields.push_back(solver.get_system_ref().current_field());
@@ -1212,7 +1462,9 @@ void DeterministicPatchRunner<T, E>::run_mutant(parameters_type p) {
                "field a replay reads, so its invaders cannot be replayed; run "
                "them beside the residents instead");
   }
-  require_invader_starts_empty(p, "run_mutant");
+  if (!invaders_from_state) {
+    require_invader_starts_empty(p, "run_mutant");
+  }
   if (!invaded_run) {
     if (solver.steps_taken().size() < 2) {
       util::stop("Run a resident first to generate a competitive landscape");

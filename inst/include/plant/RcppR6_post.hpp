@@ -179,6 +179,29 @@ template <> inline std::string generator_name<plant::DeterministicPatchRunner<pl
 template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "DeterministicPatchRunner<K93,K93_Env>";}
 template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
 template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return ".R6_DeterministicPatchRunner___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "PatchEngine<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_PatchEngine___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "PatchEngine<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_PatchEngine___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "PatchEngine<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_PatchEngine___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "PatchEngine<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_PatchEngine___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "PatchEngine<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_PatchEngine___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> >() {return "PatchEngine<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> >() {return ".R6_PatchEngine___K93__K93_Env";}
 template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "StochasticSpecies<FF16,FF16_Env>";}
 template <> inline std::string   package_name<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
 template <> inline std::string generator_name<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_StochasticSpecies___FF16__FF16_Env";}
@@ -1456,6 +1479,47 @@ template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::K93_Mo
 }
 template <> inline plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
   return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::PatchEngine<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::PatchEngine<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> >(x));
 }
 template <> inline SEXP wrap(const plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
   return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));

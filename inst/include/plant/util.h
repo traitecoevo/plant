@@ -3,6 +3,7 @@
 #define PLANT_PLANT_UTIL_H_
 
 #include <stddef.h> // size_t
+#include <algorithm> // segment_at
 #include <atomic> // shared_flag
 #include <mutex> // fill_lock
 #include <RcppCommon.h> // as/wrap/SEXP
@@ -32,6 +33,14 @@ struct index {
 // the package's -O2 (no -ffast-math) build.
 inline bool is_finite(double x) {
   return std::isfinite(x);
+}
+
+// Of segments ending at the sorted times `ends`, the one holding `t`: the
+// first whose end is at or past it, or the last for a `t` past every end.
+inline size_t segment_at(const std::vector<double>& ends, double t) {
+  const size_t k = static_cast<size_t>(
+    std::lower_bound(ends.begin(), ends.end(), t) - ends.begin());
+  return std::min(k, ends.size() - 1);
 }
 
 // The same test on a scalar carrying derivative layers: the answer picks a

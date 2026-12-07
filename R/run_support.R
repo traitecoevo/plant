@@ -90,7 +90,10 @@ base_parameters <- function(type = NA, env = environment_type(type)) {
 ##'   \code{\link{set_initial_state}}: \code{time}, \code{n} (nodes per species),
 ##'   \code{ode_state} (flat), the per-species lists \code{node_times},
 ##'   \code{patch_density} and \code{pr_patch_survival}, the residual
-##'   \code{node_schedule_times}, and \code{events}, the run's events still to
+##'   \code{node_schedule_times}, \code{exported} (\code{TRUE}: a state a run
+##'   was integrating, which a resume does not put through the check on
+##'   implausible initial densities that a state written by hand meets; see
+##'   \code{\link{set_initial_state}}), and \code{events}, the run's events still to
 ##'   come -- its residual introductions and every action the run had not yet
 ##'   applied when the state was taken (an action at the export time itself is
 ##'   pending in a collected snapshot and in a run that
@@ -111,7 +114,8 @@ base_parameters <- function(type = NA, env = environment_type(type)) {
 ##' @export
 export_patch_state <- function(x, step = NULL) {
   x <- as_solver(x)
-  patch <- if (is.null(step)) x$patch else x$history[[step]]
+  ## One recorded step, not `x$history`, which would copy every one.
+  patch <- if (is.null(step)) x$patch else x$history_at(step)
   time <- patch$time
   species <- patch$species
   tol <- 1e-8
@@ -135,9 +139,12 @@ export_patch_state <- function(x, step = NULL) {
     patch_density = lapply(species, function(s) s$patch_densities),
     pr_patch_survival = lapply(species, function(s) s$pr_patch_survival_at_birth),
     node_schedule_times = residual,
+    ## A state a run was integrating: after a large seed release its youngest
+    ## cohorts thin faster than the check on a state written by hand allows.
+    exported = TRUE,
     events = residual_events(x, time, residual, tol,
                              final = isTRUE(x$complete) &&
-                               (is.null(step) || step == length(x$history)))
+                               (is.null(step) || step == x$history_size))
   )
 }
 
@@ -300,6 +307,15 @@ make_initial_state <- function(p, heights, densities = NULL,
 ##' are the same numbers. The exported \code{patch_density} and
 ##' \code{pr_patch_survival} are checked only for their lengths.
 ##'
+##' A run refuses an initial state whose cohorts' log densities fall faster
+##' than 100 per year, as implausible, unless \code{\link{export_patch_state}}
+##' made it: a state a run was integrating is one the run reached, and after a
+##' large seed release its youngest cohorts thin that fast. The returned
+##' \code{Parameters} remember which it is (an R attribute, which
+##' \code{\link{run}} reads and no result depends on); a \code{Parameters}
+##' rebuilt from them, as \code{\link{add_strategies}} rebuilds one, forgets
+##' it, and its state is then checked as one written by hand.
+##'
 ##' @title Give Parameters an initial patch state
 ##' @param p A \code{Parameters} object (its strategies must match the exported
 ##'   state).
@@ -329,7 +345,18 @@ set_initial_state <- function(p, state) {
   if (!is.null(state$node_schedule_times)) {
     p$node_schedule_times <- state$node_schedule_times
   }
+  attr(p, "exported_initial_state") <- if (isTRUE(state$exported)) TRUE
   p
+}
+
+## Whether `p`'s initial state is one export_patch_state() made, as
+## set_initial_state() records it: a runner built from `p` then leaves out the
+## check on implausible initial densities (its `check_initial_state`). The mark
+## is an R attribute rather than a field of Parameters because it changes no
+## number a run computes, and a field would enter what identifies a run. Lost
+## wherever Parameters are rebuilt, which errs towards the check.
+initial_state_exported <- function(p) {
+  isTRUE(attr(p, "exported_initial_state"))
 }
 
 

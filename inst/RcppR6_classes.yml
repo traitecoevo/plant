@@ -887,6 +887,11 @@ DeterministicPatchRunner:
     run_to:
       args: [time: double]
       return_type: void
+    # Introductions at future times, with each species' birth rate over the
+    # stretch they close: one vector per species, one rate per time.
+    extend:
+      args: [times: "std::vector<double>", birth_rate: "std::vector<std::vector<double> >"]
+      return_type: void
     run_mutant:
       args: [p: "plant::Parameters<T,E>"]
       return_type: void
@@ -905,6 +910,11 @@ DeterministicPatchRunner:
       args: [times: "std::vector<std::vector<double>>"]
       return_type: void
       name_cpp: r_set_node_schedule_times
+    # One recorded step of `history`, 1-based, without copying the others.
+    history_at:
+      args: [step: "plant::util::index"]
+      return_type: "plant::Patch<T,E>"
+      name_cpp: r_history_at
   active:
     # Lifecycle / state
     time: {type: double, access: member}
@@ -920,6 +930,8 @@ DeterministicPatchRunner:
       type: "std::vector<plant::Patch<T,E>>"
       access: member
       name_cpp: r_history
+    # How many steps `history` holds, without copying them.
+    history_size: {type: size_t, access: member, name_cpp: r_history_size}
     # The schedule of events
     schedule:
       type: "plant::Schedule"
@@ -963,6 +975,11 @@ DeterministicPatchRunner:
     keep_states: {type: bool, access: field}
     # How many workers rate the patch's cohorts; 1 rates them one after another.
     threads: {type: int, access: field}
+    # Whether a run from an initial state refuses an implausible one; cleared
+    # for a state export_patch_state() made.
+    check_initial_state: {type: bool, access: field}
+    # Whether run_mutant() takes invaders starting from a state of their own.
+    invaders_from_state: {type: bool, access: field}
     cohorts_rated_on_workers: {type: size_t, access: member, name_cpp: r_cohorts_rated_on_workers}
     # Of the last refine_schedule() call, per species: the nodes it flagged
     # but could not bisect below, their interval's ends being adjacent doubles.
@@ -974,6 +991,127 @@ DeterministicPatchRunner:
     # entry per snapshot, with tidy_snapshots() to flatten it.
     snapshot_interval: {type: double, access: field}
     snapshots: {type: "Rcpp::List", access: member, name_cpp: r_snapshots}
+    # What extend() appended, per species: from, to and birth_rate.
+    birth_rate_appended: {type: "Rcpp::List", access: member, name_cpp: r_birth_rate_appended}
+
+PatchEngine:
+  name_cpp: "plant::PatchEngine<T,E>"
+  templates:
+    parameters: [T, E]
+    concrete:
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
+  constructor:
+    args:
+      - parameters: "plant::Parameters<T,E>"
+      - environment: "E"
+      - actions: "plant::Events"
+      - control: "plant::Control"
+      - dispersed: "std::vector<double>"
+      - store_lifetime: "std::vector<double>"
+      - release_period: "std::vector<double>"
+      - rain_edge: double
+      - time_tolerance: double
+  methods:
+    # A trajectory from bare ground.
+    start:
+      args: [t0: double, store: "std::vector<double>", release: "std::vector<double>", rain: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
+      return_type: void
+    # A trajectory from a census row of an engine, with an outcome at its start.
+    start_from:
+      args: [from: SEXP, row: "plant::util::index", outcome: "plant::Events", store: "std::vector<double>", release: "std::vector<double>", rain: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
+      return_type: void
+    # Steps to `to`, stopping early where R must act: "arrived", "due" or
+    # "complete".
+    advance:
+      args: [to: double, every_entry: bool]
+      return_type: "std::string"
+    set_decisions:
+      args: [times: "std::vector<double>"]
+      return_type: void
+    # The dispersed seed rain over the stretch to `to`.
+    extend:
+      args: [to: double, rain: "std::vector<double>", times: "std::vector<double>", resolve: bool]
+      return_type: void
+    # Split each census row's seed output by arrival, for a lineage of starts.
+    attribute:
+      args: [t0s: "std::vector<double>"]
+      return_type: void
+    # Where a release into a trajectory begun at t0 ramps down, per species.
+    release_ramp_ends:
+      args: [t0: double]
+      return_type: "std::vector<double>"
+    # The engines listed, all of this model, run on to one time together.
+    advance_together:
+      args: [engines: "Rcpp::List", time: double, rain: "Rcpp::List", times: "Rcpp::List", resolve: bool, hold: "std::vector<bool>", patch_threads: int]
+      return_type: "Rcpp::List"
+    # The seed account of each engine listed.
+    seed_accounts:
+      args: [engines: "Rcpp::List"]
+      return_type: "Rcpp::List"
+    # Trajectories begun on the engines listed, together, on threads.
+    start_together:
+      args: [engines: "Rcpp::List", from: "Rcpp::List", rows: "std::vector<int>", outcomes: "std::vector<plant::Events>", store: "std::vector<std::vector<double> >", release: "std::vector<std::vector<double> >", rain: "std::vector<std::vector<double> >", draws: "std::vector<std::vector<double> >", transition: "std::vector<std::string>", t0: "std::vector<double>", patch_threads: int]
+      return_type: void
+    # Every trajectory and kept state freed, for an engine not read again.
+    discard:
+      args: []
+      return_type: void
+    # The engines listed, each stepped to its own time, together, on threads.
+    advance_each:
+      args: [engines: "Rcpp::List", to: "std::vector<double>", patch_threads: int]
+      return_type: void
+    # One census row of the current trajectory, 1-based.
+    row:
+      args: [k: "plant::util::index"]
+      return_type: "Rcpp::NumericVector"
+      name_cpp: r_row
+    # A copy of the current runner, with its recorded patches if `history`.
+    runner:
+      args: [history: bool]
+      return_type: "plant::DeterministicPatchRunner<T,E>"
+      name_cpp: r_runner
+    # Trajectory k run again from its recipe to `end`.
+    replay:
+      args: [k: "plant::util::index", end: double]
+      return_type: "plant::DeterministicPatchRunner<T,E>"
+    # The recipes of trajectories another engine ran, as recipes_data gives
+    # them.
+    load_recipes:
+      args: [data: "Rcpp::List"]
+      return_type: void
+    # Invaders carried through trajectory k to `end`.
+    ride:
+      args: [k: "plant::util::index", end: double, parameters: "plant::Parameters<T,E>", rates: "std::vector<double>", release: "std::vector<double>", store: "std::vector<double>", resumed: bool, times: "std::vector<double>", dispersed: "std::vector<double>", lifetime: "std::vector<double>", release_period: "std::vector<double>", lineage: "std::vector<double>"]
+      return_type: "Rcpp::List"
+  active:
+    stops: {type: "std::vector<double>", access: field}
+    collect: {type: bool, access: field}
+    steps: {type: bool, access: field}
+    threads: {type: int, access: field}
+    time: {type: double, access: member, name_cpp: r_time}
+    complete: {type: bool, access: member, name_cpp: r_complete}
+    t0: {type: double, access: member, name_cpp: r_t0}
+    horizon: {type: double, access: member, name_cpp: r_horizon}
+    entries: {type: "std::vector<double>", access: member, name_cpp: r_entries}
+    rows: {type: size_t, access: member, name_cpp: r_rows}
+    metrics: {type: "std::vector<std::string>", access: member, name_cpp: r_metrics}
+    census: {type: "Rcpp::NumericMatrix", access: member, name_cpp: r_census}
+    seed_account: {type: "Rcpp::List", access: member, name_cpp: r_seed_account}
+    recipes: {type: "Rcpp::List", access: member, name_cpp: r_recipes}
+    recipes_data: {type: "Rcpp::List", access: member, name_cpp: r_recipes_data}
+    segments: {type: SEXP, access: member, name_cpp: r_segments}
+    attribution: {type: "Rcpp::List", access: member, name_cpp: r_attribution}
+    ride_runner: {type: "plant::DeterministicPatchRunner<T,E>", access: member, name_cpp: r_ride_runner}
+    # What a result reads of the current runner.
+    patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
+    parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
+    event_log: {type: "plant::EventLog", access: member, name_cpp: r_event_log}
+    birth_rate_appended: {type: "Rcpp::List", access: member, name_cpp: r_birth_rate_appended}
 
 StochasticSpecies:
   name_cpp: "plant::StochasticSpecies<T,E>"

@@ -5,29 +5,41 @@
 \alias{flow}
 \title{Describe a landscape of linked patches}
 \usage{
-landscape(patches, ..., area = NULL)
+landscape(patches, ..., area = NULL, n = NULL, layout = NULL, seed = NULL)
 
 flow(from, to, type, out_of = 1L, into = out_of, weight = 1, ...)
 }
 \arguments{
 \item{patches}{A list of \code{\link{scenario}}s, one per patch. Its names
 are the patches' names; an unnamed list is named \code{"1"}, \code{"2"},
-and so on.}
+and so on. Or one scenario, copied as \code{n} or \code{layout} says.}
 
 \item{...}{For \code{landscape}, the flows between the patches, as
 \code{flow} returns them, or none for patches that run side by side
-unlinked. For \code{flow}, further values that its kind takes; a
-resource flow takes none.}
+unlinked. For \code{flow}, further values that its kind takes: a
+transition flow takes \code{transition}, and the others take none.}
 
 \item{area}{The patches' areas, or any numbers in proportion to them,
 since only their ratios are read: one per patch, in the patches' order or
 named as they are. By default the patches are equal.}
 
+\item{n}{With \code{patches} one scenario, the number of copies of it the
+landscape holds, named \code{"1"}, ..., \code{"n"}. One scenario given
+alone is one patch.}
+
+\item{layout}{With \code{patches} one scenario, a character matrix of
+patch names: the landscape holds one copy per cell, named by the cells,
+and keeps the matrix, as \code{\link{lattice_flows}} takes it.}
+
+\item{seed}{How seed is coupled between patches during the run, as
+\code{seed_coupling()} gives it. \code{NULL}, the default, keeps each
+patch's seed rain its birth rate, an input.}
+
 \item{from, to}{The names of the patch the flow leaves and the patch it
 reaches.}
 
 \item{type}{The kind of flow, which says what it carries:
-\code{"resource"} or \code{"offspring"}.}
+\code{"resource"}, \code{"offspring"} or \code{"transition"}.}
 
 \item{out_of}{Which part of \code{from}'s patch the flow comes out of, an
 index that its kind reads. For a resource flow, a resource pool of the
@@ -47,7 +59,8 @@ Both are between 0 and 1.}
 A list of class \code{plant_landscape} with \code{patches}, the
   named scenarios; \code{flows}, a data frame with one row per flow
   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
-  \code{weight}); and \code{area}, one number per patch.
+  \code{weight}); and \code{area}, one number per patch. Given
+  \code{layout} or \code{seed}, it keeps each as a field of that name.
 }
 \description{
 A landscape is a set of patches and the flows that link them. Each patch is
@@ -152,6 +165,22 @@ a flow can be changed in place.
   output, so between patches of unequal area the seed arriving per unit
   area of \code{to} is the share, times the seed produced per unit area of
   \code{from}, times the area of \code{from} over the area of \code{to}.
+
+  Patches whose seed is coupled during the run (\code{seed =
+  seed_coupling()}, run as finite patches) do pass seed by these flows:
+  at every exchange, the dispersed share of each patch's seed output
+  lands by them.
+}
+
+\section{Transition flows}{
+
+  A transition flow, \code{flow(from, to, "transition", weight = 0.3,
+  transition = "stand-replacing")}, is the probability \code{weight} that
+  the named transition, undergone in \code{from}, spreads to \code{to} at
+  the next exchange of seed between finite patches. Both patches must have
+  a transition of that name; \code{to} undergoes its own. A transition
+  that spreads spreads on at the same instant, so a disturbance reaches
+  every patch it will at one exchange.
 }
 
 \examples{
