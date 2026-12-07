@@ -40,7 +40,11 @@ const TypeInfo type_info[] = {
   {EventType::Harvest,          "harvest",           3,
    EventTarget::Patch,       true,  false, true},
   {EventType::NodeIntroduction, "node_introduction", 0,
-   EventTarget::Species,     false, false, true}
+   EventTarget::Species,     false, false, true},
+  // No parameters: a stop the run lands on, where a node census reads the
+  // stand. It acts on nothing, so it is aimed at the patch.
+  {EventType::Census,           "census",            0,
+   EventTarget::Patch,       true,  false, false}
 };
 
 const size_t n_type_info = sizeof(type_info) / sizeof(type_info[0]);
@@ -204,6 +208,7 @@ void validate_event_params(const std::string& at, EventType type,
     break;
   }
   case EventType::NodeIntroduction:
+  case EventType::Census:
     break;
   }
 }

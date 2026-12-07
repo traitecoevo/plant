@@ -52,6 +52,16 @@ concept DeclaresFitnessMetrics = requires {
   { M::differentiable_fitness } -> std::convertible_to<bool>;
 } && bool(M::differentiable_fitness);
 
+// A strategy that names per-cohort quantities a node census reports beside its
+// census metrics: quantities that describe a cohort (its height, its stem
+// diameter) but whose integral over the size distribution is not a stand
+// metric. Typed as a census metric is, so the same reader serves both lists,
+// and with the same rule: one cohort and the strategy, nothing else.
+template <class M>
+concept DeclaresNodeMetrics = requires {
+  { *M::node_metrics().begin() } -> std::convertible_to<census_metric<M>>;
+};
+
 // The names of a strategy's metrics, in the order it reports them. Read off the
 // metrics themselves, so a name and the quantity it belongs to cannot be listed
 // in two places.
