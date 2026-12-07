@@ -218,10 +218,6 @@ patches_advance <- function(pes, to, patch_threads) {
 ##' @param pe A started patch.
 ##' @param to A calendar time the patch stops at: one of its stops, or an
 ##'   entry of its trajectory's schedule.
-##' @param seed_rain The dispersed seed rain over the stretch, per species, or
-##'   \code{NULL} for the rain the patch has. A rain other than that one is
-##'   set over the stretch by \code{patch_extend()}, and \code{to} must then
-##'   be one of the patch's stops.
 ##' @param every_entry Whether the census is recorded at every schedule entry,
 ##'   or only where the patch stops: at its drawn times, at the end of a
 ##'   trajectory and at \code{to}.
@@ -230,7 +226,7 @@ patches_advance <- function(pes, to, patch_threads) {
 ##'   \code{transitions}, the transitions that occurred, as in
 ##'   \code{patch_transitions()}.
 ##' @noRd
-patch_advance <- function(pe, to, seed_rain = NULL, every_entry = TRUE) {
+patch_advance <- function(pe, to, every_entry = TRUE) {
   check_started(pe)
   if (!is.numeric(to) || length(to) != 1L || !is.finite(to)) {
     stop("Patch \"", pe$name, "\": `to` is one calendar time", call. = FALSE)
@@ -243,16 +239,6 @@ patch_advance <- function(pe, to, seed_rain = NULL, every_entry = TRUE) {
     stop("Patch \"", pe$name, "\" cannot stop at t = ", format(to, digits = 17),
          ": a patch stops exactly only at its stops, given to patch_engine(), ",
          "and at the entries of its trajectory's schedule", call. = FALSE)
-  }
-  if (!is.null(seed_rain) &&
-      !identical(as.numeric(seed_rain), as.numeric(pe$rain))) {
-    ## A trajectory a transition starts on the way stops at `to` only if it is
-    ## one of the patch's stops.
-    if (!(to %in% pe$engine$stops)) {
-      stop("Patch \"", pe$name, "\": a patch given a new seed rain is advanced ",
-           "to one of its stops, given to patch_engine()", call. = FALSE)
-    }
-    patch_extend(pe, to, seed_rain)
   }
   log_before <- nrow(pe$log)
   rows <- list()
@@ -358,44 +344,6 @@ patch_start_point <- function(pe, outcome, release_store, step = NULL,
   start_point(time, from = list(engine = pe$engine, row = step),
               outcome = outcome, store = carried, release = released,
               transition = transition)
-}
-
-##' Extend a patch's runner under a new seed rain
-##'
-##' Sets the dispersed seed rain over the stretch from where the patch stands
-##' to \code{to}, through the runner's \code{extend()}: every species is
-##' introduced at each time it adds, and the rate over the stretch each time
-##' closes is the rain, plus the trajectory's release while it lasts. The
-##' rate is read left-continuously, so the cohort introduced where the patch
-##' stands keeps the rain it had, and the stretch's first introduction carries
-##' the new one. One of the times it adds is \code{engine_rain_edge} after
-##' where the patch stands, so that a step in the rain there spreads over
-##' that width rather than over the gap to the next introduction.
-##'
-##' @param pe A started patch.
-##' @param to The end of the stretch, after where the patch stands. A stretch
-##'   that reaches the trajectory's end, \code{max_patch_lifetime}, is cut
-##'   there: the trajectory ends at its horizon.
-##' @param seed_rain The dispersed seed rain, per species.
-##' @param times Further times inside the stretch the patch must stop at,
-##'   which the runner adds as introductions.
-##' @return The patch, invisibly.
-##' @noRd
-patch_extend <- function(pe, to, seed_rain, times = numeric(0)) {
-  check_started(pe)
-  if (is.null(seed_rain)) {
-    stop("Patch \"", pe$name, "\": an extension sets a seed rain, so give ",
-         "`seed_rain`", call. = FALSE)
-  }
-  rain <- patch_seed_rain(pe, seed_rain)
-  now <- pe$engine$time
-  if (!is.numeric(to) || length(to) != 1L || !(to > now)) {
-    stop("Patch \"", pe$name, "\" stands at t = ", format(now, digits = 17),
-         ": it is extended to a later time", call. = FALSE)
-  }
-  pe$rain <- rain
-  pe$engine$extend(to, rain, as.numeric(times))
-  invisible(pe)
 }
 
 ##' The patch's census on its current trajectory

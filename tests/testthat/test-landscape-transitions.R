@@ -511,7 +511,6 @@ test_that("the store follows its closed form, and a release delivers it", {
   plant:::patch_advance(pe, 16)
   arrived <- plant:::patch_seed_account(pe)$arrived - account$arrived
   expect_equal(arrived, 20 * 1 + kept, tolerance = 1e-12)
-  expect_error(plant:::patch_advance(pe, 16, seed_rain = 5), "later time")
 
   ## Under closed coupling the seed rain is the landscape's, given by the solver.
   closed <- plant:::patch_engine(sc, seed = plant:::seed_coupling(dispersed = d))

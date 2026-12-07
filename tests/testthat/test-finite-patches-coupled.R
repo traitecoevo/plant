@@ -70,8 +70,8 @@ test_that("a running patch takes a new seed rain from where it stands", {
   plant:::patch_start(pe, 0)
   plant:::patch_advance(pe, 1)
   before <- plant:::patch_seed_account(pe)
-  plant:::patch_advance(pe, 2, seed_rain = 5)
-  expect_identical(pe$rain, 5)
+  pe$engine$extend(2, 5, numeric(0))
+  plant:::patch_advance(pe, 2)
   edge <- plant:::engine_rain_edge
   appended <- pe$engine$birth_rate_appended[[1]]
   expect_identical(appended$from, 1)
@@ -79,10 +79,6 @@ test_that("a running patch takes a new seed rain from where it stands", {
   expect_identical(appended$birth_rate, c(5, 5))
   after <- plant:::patch_seed_account(pe)
   expect_equal(after$arrived - before$arrived, 5, tolerance = 1e-12)
-  entries <- pe$engine$entries
-  entry <- entries[entries > 2 & !(entries %in% pe$engine$stops)][[1L]]
-  expect_error(plant:::patch_advance(pe, entry, seed_rain = 6),
-               "one of its stops")
   ## After the last segment's end its rate holds.
   plant:::patch_advance(pe, 20)
   expect_equal(plant:::patch_seed_account(pe)$arrived - before$arrived, 5 * 19,
@@ -97,7 +93,7 @@ test_that("a running patch takes a new seed rain from where it stands", {
   expect_gt(released, 1e-3)
   plant:::patch_start(pe, 20, start, seed_rain = 5)
   account <- plant:::patch_seed_account(pe)
-  plant:::patch_extend(pe, 21, 4, times = 20.05)
+  pe$engine$extend(21, 4, 20.05)
   plant:::patch_advance(pe, 21)
   arrived <- plant:::patch_seed_account(pe)$arrived - account$arrived
   expect_equal(arrived, 4 + released, tolerance = 1e-12)
