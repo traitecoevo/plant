@@ -822,12 +822,13 @@ offspring_shares <- function(flows, area) {
 }
 
 ## The strategies of `p` as the species they are: each one's class and
-## fields, less its birth rate and what a run records. Two patches whose
-## strategies differ only in those hold the same species: a birth rate is
-## how much seed arrives, not what grows from it.
+## fields, less its birth rate, what a run records and its control. Two
+## patches whose strategies differ only in those hold the same species: a
+## birth rate is how much seed arrives, not what grows from it, and a
+## strategy's control is replaced by its patch's when the patch is built.
 species_of <- function(p) {
   not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
-                       "collect_all_auxiliary")
+                       "collect_all_auxiliary", "control")
   lapply(p$strategies, function(s) {
     list(class(s), unclass(s)[setdiff(names(s), not_the_species)])
   })

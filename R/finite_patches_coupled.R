@@ -42,18 +42,28 @@ check_coupled <- function(x, settings, from, refine_schedule, record) {
            "patch, so every patch must hold the same number of species; ",
            "these hold ", paste(n, collapse = ", "))
   }
-  ## Seed carries only its species, and grows wherever it lands under that
-  ## patch's strategy for the species, so a species whose traits differ
-  ## between patches would take the traits of each patch its seed reaches.
-  species <- lapply(x$patches, function(sc) species_of(sc$p))
-  differ <- !vapply(species, identical, logical(1), species[[1L]])
-  if (any(differ)) {
-    refuse("Patches that interact carry each species' seed from patch to ",
-           "patch, and seed grows under the strategy of the patch it lands ",
-           "in, so every patch must hold the same strategies, in the same ",
-           "order, differing at most in birth rate; ",
-           paste(names(x$patches)[differ], collapse = ", "),
-           " differ from ", names(x$patches)[[1L]])
+  ## Under a closed seed rain, seed carries only its species and grows
+  ## wherever it lands under that patch's strategy for the species, so a
+  ## species whose traits differ between patches would take the traits of
+  ## each patch its seed reaches. Patches joined only by transition flows,
+  ## or under prescribed rain, pass no seed and may hold different species.
+  if (!is.null(x[["seed"]]) && isTRUE(x$seed$closed)) {
+    species <- lapply(x$patches, function(sc) species_of(sc$p))
+    first <- names(x$patches)[[1L]]
+    differ <- vapply(seq_along(species), function(j) {
+      k <- which(!mapply(identical, species[[j]], species[[1L]]))
+      if (length(k) == 0L) NA_character_ else
+        sprintf("%s differs from %s in species %s", names(x$patches)[[j]],
+                first, paste(k, collapse = ", "))
+    }, character(1))
+    if (any(!is.na(differ))) {
+      refuse("Patches that exchange seed carry each species' seed from ",
+             "patch to patch, and seed grows under the strategy of the ",
+             "patch it lands in, so every patch must hold the same ",
+             "strategies, in the same order, differing only in birth rate ",
+             "and in what a run records; ",
+             paste(differ[!is.na(differ)], collapse = "; "))
+    }
   }
   invisible(TRUE)
 }

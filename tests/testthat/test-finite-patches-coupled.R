@@ -264,13 +264,21 @@ test_that("coupled finite patches refuse what they do not take, by name", {
   other$p$strategies[[1]]$pars$lma <- 0.1
   expect_error(run(landscape(list(a = sc, b = other),
                              seed = plant:::seed_coupling()), until = 2),
-               "same strategies, in the same order.*b differ from a")
-  ## Birth rates may differ: they are how much seed arrives.
+               "same strategies, in the same order.*b differs from a in species 1")
+  ## Birth rates may differ: they are how much seed arrives. So may a
+  ## strategy's control, which the patch's replaces.
   sparse <- sc
   sparse$p$strategies[[1]]$birth_rate_y <- 5
+  sparse$p$strategies[[1]]$control$ode_tol_abs <- 1e-3
   expect_s3_class(run(landscape(list(a = sc, b = sparse),
                                 seed = plant:::seed_coupling()), until = 2),
                   "plant_landscape_run")
+  ## Patches that pass no seed, joined only by a transition flow, may hold
+  ## different species.
+  joined <- landscape(list(a = sc, b = other),
+                      flow("a", "b", "transition", weight = 0.5,
+                           transition = "stand-replacing"))
+  expect_s3_class(run(joined, until = 2), "plant_landscape_run")
 })
 
 test_that("a state hazard is drawn by thinning", {

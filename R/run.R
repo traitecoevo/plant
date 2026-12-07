@@ -141,7 +141,9 @@ print.plant_scenario <- function(x, ...) {
 ##' the patch's age. Each trajectory from bare ground, the first and every
 ##' one after a reset, starts on the environment its scenario gives, so what
 ##' the environment holds, such as TF24's soil water, starts again from its
-##' initial state rather than carrying over from the stand before. The result
+##' initial state rather than carrying over from the stand before. A
+##' transition whose outcome is not a reset resumes the patch where it stood,
+##' environment included, so soil water carries over it. The result
 ##' carries, besides the fields of a landscape's run, \code{time},
 ##' \code{complete}, \code{seed_rain}, \code{history} (the census of every
 ##' patch at every exchange time, every transition, and the seed of every
@@ -159,7 +161,9 @@ print.plant_scenario <- function(x, ...) {
 ##' rate. A transition carried by a transition flow spreads at the exchange.
 ##' The patches are advanced between exchanges together, on
 ##' \code{patch_threads} threads, which changes no number. Resource flows are
-##' refused.
+##' refused. Seed carries only its species and grows under the strategy of
+##' the patch it lands in, so under a closed seed rain every patch must hold
+##' the same strategies, in the same order, differing only in birth rate.
 ##'
 ##' @param x What to run: a scenario, a \code{Parameters} object, a
 ##'   \code{plant_run} to continue, an \code{Individual}, or a landscape.
