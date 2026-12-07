@@ -265,21 +265,6 @@ test_that("coupled finite patches refuse what they do not take, by name", {
                "same number of species")
 })
 
-test_that("with a stream per patch, a patch's draws do not depend on the interval", {
-  land <- landscape(coupled_scenario(rate = 0.4), n = 3,
-                    seed = plant:::seed_coupling())
-  events_at <- function(interval) {
-    set.seed(8)
-    res <- plant:::run_coupled_patches(
-      land, plant:::finite_patches(interval = interval), until = 6,
-      record = character(0), threads = 1L, streams = TRUE)
-    res$history$transitions
-  }
-  coarse <- events_at(1)
-  expect_gt(nrow(coarse), 1L)
-  expect_identical(events_at(0.5), coarse)
-})
-
 test_that("a state hazard is drawn by thinning", {
   p <- coupled_scenario()$p
   partial <- plant:::transition(

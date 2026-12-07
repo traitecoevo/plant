@@ -46,33 +46,18 @@ check_coupled <- function(x, settings, from, refine_schedule, record) {
 }
 
 ## Run a landscape whose patches interact from time 0 to `until`. `resolve`
-## (patch_extend()) and `streams` are arguments here only, not settings. With
-## `streams`, each patch draws its random numbers from
-## a stream of its own, seeded from R's in patch order at the start, so that a
-## patch's draws do not depend on the order in which the patches draw, which
-## changes with the interval.
+## (patch_extend()) is an argument here only, not a setting.
 run_coupled_patches <- function(x, settings, until, record, threads,
-                                resolve = TRUE, streams = FALSE) {
+                                resolve = TRUE) {
   started <- proc.time()[["elapsed"]]
   setup <- finite_engines(x, settings, until, record, threads)
   engines <- setup$engines
   cp <- coupled_start(x, engines, resolve)
-  if (streams) {
-    cp$streams <- new.env(parent = emptyenv())
-    for (patch in names(engines)) {
-      seed <- sample.int(.Machine$integer.max, 1L)
-      in_global_stream(function() {
-        set.seed(seed)
-        cp$streams[[patch]] <- get(".Random.seed", envir = globalenv())
-      })
-    }
-  }
   rain <- coupled_rain(cp, cp$prescribed, settings$interval)
   cp$rain <- rain$rain
   cp$bank <- rain$bank
   for (j in seq_along(engines)) {
-    in_stream(cp, names(engines)[[j]],
-              patch_start(engines[[j]], 0, seed_rain = cp$rain[j, ]))
+    patch_start(engines[[j]], 0, seed_rain = cp$rain[j, ])
   }
   state <- finite_state(setup, record, started)
   state$coupled <- cp
@@ -131,8 +116,7 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
     }
     for (j in which(before$complete)) {
       pe <- engines[[j]]
-      in_stream(cp, pe$name,
-                end_trajectory(pe, "max_patch_lifetime", reset(), TRUE))
+      end_trajectory(pe, "max_patch_lifetime", reset(), TRUE)
     }
     cp$spread <- rbind(cp$spread, spread_transitions(engines, cp, t))
     logged <- vapply(engines, function(pe) nrow(pe$log), integer(1))
@@ -149,8 +133,7 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
     inside <- !out$advanced
     for (j in which(inside)) {
       pe <- engines[[j]]
-      out <- tryCatch(in_stream(cp, patches[[j]],
-                                patch_advance(pe, to, every_entry = FALSE)),
+      out <- tryCatch(patch_advance(pe, to, every_entry = FALSE),
                       error = function(e) {
         stop("Patch \"", patches[[j]], "\": ", conditionMessage(e),
              call. = FALSE)
@@ -282,12 +265,11 @@ spread_transitions <- function(engines, cp, t) {
     for (r in out) {
       target <- flows$to[[r]]
       if (key(target, name) %in% undergone) next
-      if (in_stream(cp, target, stats::runif(1)) < flows$weight[[r]]) {
+      if (stats::runif(1) < flows$weight[[r]]) {
         pe <- engines[[target]]
         tr <- named_transition(pe, name)
-        tryCatch(in_stream(cp, target,
-                           end_trajectory(pe, name, tr$outcome,
-                                          tr$release_store, "spread")),
+        tryCatch(end_trajectory(pe, name, tr$outcome, tr$release_store,
+                                "spread"),
                  error = function(e) {
           stop("Patch \"", target, "\": ", conditionMessage(e), call. = FALSE)
         })
@@ -355,29 +337,4 @@ coupled_rain <- function(cp, landing, dt) {
     bank[pooled] <- after
   }
   list(rain = rain, bank = bank)
-}
-
-## `expr` evaluated with R's random numbers drawn from the stream of patch
-## `patch`, when the run keeps one per patch; R's own stream is put back after.
-in_stream <- function(cp, patch, expr) {
-  if (is.null(cp$streams)) {
-    return(expr)
-  }
-  in_global_stream(function() {
-    assign(".Random.seed", cp$streams[[patch]], envir = globalenv())
-    on.exit(cp$streams[[patch]] <- get(".Random.seed", envir = globalenv()))
-    expr
-  })
-}
-
-## `f()` called, and R's random-number state put back as it was after.
-in_global_stream <- function(f) {
-  had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  saved <- if (had) get(".Random.seed", envir = globalenv())
-  on.exit(if (had) {
-    assign(".Random.seed", saved, envir = globalenv())
-  } else {
-    rm(".Random.seed", envir = globalenv())
-  })
-  f()
 }
