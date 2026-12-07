@@ -237,6 +237,48 @@ test_that("a patch started at t0 = 50 runs as one started at 0", {
                tolerance = 1e-12)
 })
 
+test_that("a patch reads its drivers at calendar time, not at its age", {
+  ## Shortwave that brightens year on year: a straight line, which the
+  ## driver's interpolation reproduces on any knots, so a series shifted by
+  ## 50 years is the same curve read 50 years earlier.
+  light <- function(t) 500 + 8 * t
+  p <- landscape_parameters(3, model = "TF24")
+  calendar <- TF24_Environment()
+  knots <- seq(0, 60, by = 0.5)
+  calendar$extrinsic_drivers_set_variable("SWdown", knots, light(knots))
+  shifted <- TF24_Environment()
+  knots <- seq(0, 10, by = 0.5)
+  shifted$extrinsic_drivers_set_variable("SWdown", knots, light(knots + 50))
+
+  late <- plant:::patch_engine(scenario(p, env = calendar))
+  plant:::patch_start(late, 50)
+  plant:::patch_advance(late, late$engine$horizon)
+  census <- plant:::patch_census(late)
+  ref <- run(scenario(p, env = shifted))
+  expect_equal(census$offspring_1[[nrow(census)]], ref$offspring_production,
+               tolerance = 1e-8)
+  ## Read at its age, the patch would have had the light of years 0 to 3.
+  young <- run(scenario(p, env = calendar))
+  expect_gt(abs(young$offspring_production / ref$offspring_production - 1),
+            0.01)
+})
+
+test_that("a trajectory from bare ground starts from the scenario's environment", {
+  ## A reset begins a new trajectory from bare ground on the environment the
+  ## scenario gives, so the soil water the stand before it left does not
+  ## carry over.
+  p <- landscape_parameters(3, model = "TF24")
+  env <- TF24_Environment()
+  initial <- env$get_soil_water_state()
+  pe <- plant:::patch_engine(scenario(p, env = env), stops = 2)
+  plant:::patch_start(pe, 0, draw = FALSE)
+  plant:::patch_advance(pe, 2)
+  expect_false(isTRUE(all.equal(
+    pe$engine$patch$environment$get_soil_water_state(), initial)))
+  plant:::patch_start(pe, 2, draw = FALSE)
+  expect_identical(pe$engine$patch$environment$get_soil_water_state(), initial)
+})
+
 test_that("the census has its generic columns, and a model's metrics where declared", {
   p <- landscape_parameters(5)
   p2 <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)

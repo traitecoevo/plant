@@ -259,6 +259,18 @@ test_that("coupled finite patches refuse what they do not take, by name", {
   expect_error(run(landscape(list(a = sc, b = two),
                              seed = plant:::seed_coupling()), until = 2),
                "same number of species")
+  ## Seed of a species would grow under the traits of each patch it reached.
+  other <- sc
+  other$p$strategies[[1]]$pars$lma <- 0.1
+  expect_error(run(landscape(list(a = sc, b = other),
+                             seed = plant:::seed_coupling()), until = 2),
+               "same strategies, in the same order.*b differ from a")
+  ## Birth rates may differ: they are how much seed arrives.
+  sparse <- sc
+  sparse$p$strategies[[1]]$birth_rate_y <- 5
+  expect_s3_class(run(landscape(list(a = sc, b = sparse),
+                                seed = plant:::seed_coupling()), until = 2),
+                  "plant_landscape_run")
 })
 
 test_that("a state hazard is drawn by thinning", {

@@ -821,18 +821,26 @@ offspring_shares <- function(flows, area) {
   shares
 }
 
+## The strategies of `p` as the species they are: each one's class and
+## fields, less its birth rate and what a run records. Two patches whose
+## strategies differ only in those hold the same species: a birth rate is
+## how much seed arrives, not what grows from it.
+species_of <- function(p) {
+  not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                       "collect_all_auxiliary")
+  lapply(p$strategies, function(s) {
+    list(class(s), unclass(s)[setdiff(names(s), not_the_species)])
+  })
+}
+
 ## Whether every patch's result is of the same strategies, in the same order,
 ## under the same fitness weighting. Birth rates may differ: a patch's ratio
 ## is per seed arriving, and its seed output is what it is at its own rate.
 ## So may what a run records, which changes no result.
 same_species_scored_alike <- function(results) {
-  not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
-                       "collect_all_auxiliary")
   scored <- lapply(results, function(r) {
     p <- r$mutants %||% r$scenario$p
-    list(lapply(p$strategies, function(s) {
-           list(class(s), unclass(s)[setdiff(names(s), not_the_species)])
-         }),
+    list(species_of(p),
          p$fitness_weighting, p$fitness_window_start, p$fitness_window_end,
          p$fitness_window_weight_x, p$fitness_window_weight_y)
   })

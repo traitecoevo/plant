@@ -136,7 +136,12 @@ print.plant_scenario <- function(x, ...) {
 ##' ground at time 0 through its own history of transitions, stopping at every
 ##' exchange time to record its census and seed, to \code{until}, an exchange
 ##' time (by default the patches' \code{max_patch_lifetime}). \code{run(res,
-##' until = )} continues it, giving the run made in one call. Its result
+##' until = )} continues it, giving the run made in one call. A patch runs on
+##' calendar time, so its environment's drivers are read at the date, whatever
+##' the patch's age. Each trajectory from bare ground, the first and every
+##' one after a reset, starts on the environment its scenario gives, so what
+##' the environment holds, such as TF24's soil water, starts again from its
+##' initial state rather than carrying over from the stand before. The result
 ##' carries, besides the fields of a landscape's run, \code{time},
 ##' \code{complete}, \code{seed_rain}, \code{history} (the census of every
 ##' patch at every exchange time, every transition, and the seed of every

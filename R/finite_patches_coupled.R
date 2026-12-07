@@ -42,6 +42,19 @@ check_coupled <- function(x, settings, from, refine_schedule, record) {
            "patch, so every patch must hold the same number of species; ",
            "these hold ", paste(n, collapse = ", "))
   }
+  ## Seed carries only its species, and grows wherever it lands under that
+  ## patch's strategy for the species, so a species whose traits differ
+  ## between patches would take the traits of each patch its seed reaches.
+  species <- lapply(x$patches, function(sc) species_of(sc$p))
+  differ <- !vapply(species, identical, logical(1), species[[1L]])
+  if (any(differ)) {
+    refuse("Patches that interact carry each species' seed from patch to ",
+           "patch, and seed grows under the strategy of the patch it lands ",
+           "in, so every patch must hold the same strategies, in the same ",
+           "order, differing at most in birth rate; ",
+           paste(names(x$patches)[differ], collapse = ", "),
+           " differ from ", names(x$patches)[[1L]])
+  }
   invisible(TRUE)
 }
 
