@@ -211,10 +211,9 @@ patches_advance <- function(pes, to, patch_threads) {
 ##'
 ##' Steps the patch to \code{to} through any transitions that occur on the
 ##' way: at an age draw the transition occurs; at a state hazard's proposal it
-##' occurs with probability \code{h(state) / max}; at a held time its held
-##' transition occurs. A patch at the end of its trajectory, age
-##' \code{max_patch_lifetime}, is reset there before it goes on, as the
-##' transition \code{"max_patch_lifetime"}.
+##' occurs with probability \code{h(state) / max}. A patch at the end of its
+##' trajectory, age \code{max_patch_lifetime}, is reset there before it goes
+##' on, as the transition \code{"max_patch_lifetime"}.
 ##'
 ##' @param pe A started patch.
 ##' @param to A calendar time the patch stops at: one of its stops, or an
@@ -223,18 +222,15 @@ patches_advance <- function(pes, to, patch_threads) {
 ##'   \code{NULL} for the rain the patch has. A rain other than that one is
 ##'   set over the stretch by \code{patch_extend()}, and \code{to} must then
 ##'   be one of the patch's stops.
-##' @param held A transition the current trajectory undergoes at a time
-##'   inside the stretch, as \code{list(time, transition)}, or \code{NULL}.
 ##' @param every_entry Whether the census is recorded at every schedule entry,
-##'   or only where the patch stops: at its drawn times, at the held time, at
-##'   the end of a trajectory and at \code{to}.
+##'   or only where the patch stops: at its drawn times, at the end of a
+##'   trajectory and at \code{to}.
 ##' @return Invisibly, what happened on the way: \code{census}, the census rows
 ##'   recorded, with the \code{trajectory} each belongs to first; and
 ##'   \code{transitions}, the transitions that occurred, as in
 ##'   \code{patch_transitions()}.
 ##' @noRd
-patch_advance <- function(pe, to, seed_rain = NULL, held = NULL,
-                          every_entry = TRUE) {
+patch_advance <- function(pe, to, seed_rain = NULL, every_entry = TRUE) {
   check_started(pe)
   if (!is.numeric(to) || length(to) != 1L || !is.finite(to)) {
     stop("Patch \"", pe$name, "\": `to` is one calendar time", call. = FALSE)
@@ -258,9 +254,6 @@ patch_advance <- function(pe, to, seed_rain = NULL, held = NULL,
     }
     patch_extend(pe, to, seed_rain)
   }
-  if (!is.null(held)) {
-    pe$engine$set_decisions(c(pe$draws$time, held$time))
-  }
   log_before <- nrow(pe$log)
   rows <- list()
   keep_rows <- function(from) {
@@ -274,7 +267,6 @@ patch_advance <- function(pe, to, seed_rain = NULL, held = NULL,
   ends <- function(name, outcome, release_store) {
     keep_rows(first)
     end_trajectory(pe, name, outcome, release_store)
-    held <<- NULL
     first <<- 1L
   }
   repeat {
@@ -286,13 +278,7 @@ patch_advance <- function(pe, to, seed_rain = NULL, held = NULL,
       ends("max_patch_lifetime", reset(), TRUE)
       next
     }
-    e <- pe$engine$time
-    if (!is.null(held) && e == held$time) {
-      ends(held$transition$name, held$transition$outcome,
-           held$transition$release_store)
-      next
-    }
-    k <- due_transition(pe, e)
+    k <- due_transition(pe, pe$engine$time)
     if (!is.na(k)) {
       tr <- pe$transitions[[k]]
       ends(tr$name, tr$outcome, tr$release_store)

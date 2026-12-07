@@ -46,30 +46,17 @@ check_coupled <- function(x, settings, from, refine_schedule, record) {
 }
 
 ## Run a landscape whose patches interact from time 0 to `until`. `resolve`
-## (patch_extend()), `state_hazards` and `streams` are arguments here only,
-## not settings: "thinning" draws a state hazard's proposals at each
-## trajectory's start and decides each where it is reached, as the patch
-## engine does; "held" evaluates the hazard at each exchange time and holds it
-## over the interval. With `streams`, each patch draws its random numbers from
+## (patch_extend()) and `streams` are arguments here only, not settings. With
+## `streams`, each patch draws its random numbers from
 ## a stream of its own, seeded from R's in patch order at the start, so that a
 ## patch's draws do not depend on the order in which the patches draw, which
 ## changes with the interval.
 run_coupled_patches <- function(x, settings, until, record, threads,
-                                resolve = TRUE,
-                                state_hazards = c("thinning", "held"),
-                                streams = FALSE) {
-  state_hazards <- match.arg(state_hazards)
+                                resolve = TRUE, streams = FALSE) {
   started <- proc.time()[["elapsed"]]
   setup <- finite_engines(x, settings, until, record, threads)
   engines <- setup$engines
-  if (state_hazards == "held") {
-    for (pe in engines) {
-      pe$transitions <- Filter(function(tr) {
-        !inherits(tr$hazard, "plant_hazard_state")
-      }, pe$transitions)
-    }
-  }
-  cp <- coupled_start(x, engines, resolve, state_hazards)
+  cp <- coupled_start(x, engines, resolve)
   if (streams) {
     cp$streams <- new.env(parent = emptyenv())
     for (patch in names(engines)) {
@@ -96,7 +83,7 @@ run_coupled_patches <- function(x, settings, until, record, threads,
 ## coupling per species, each patch's prescribed rain, where seed lands, the
 ## transition flows, each patch's pool in the soil and its rain over the next
 ## interval, and the transitions that occurred in the interval just ended.
-coupled_start <- function(x, engines, resolve, state_hazards) {
+coupled_start <- function(x, engines, resolve) {
   n <- engines[[1L]]$n_species
   area <- landscape_area(x$patches, x$area)
   seed <- seed_per_species(x[["seed"]], n)
@@ -121,13 +108,7 @@ coupled_start <- function(x, engines, resolve, state_hazards) {
        rain = NULL,
        occurred = list(),
        spread = empty_spread_log(),
-       held = lapply(engines, function(pe) {
-         if (state_hazards != "held") return(list())
-         Filter(function(tr) inherits(tr$hazard, "plant_hazard_state"),
-                scenario_transitions(pe$scenario))
-       }),
-       resolve = resolve,
-       state_hazards = state_hazards)
+       resolve = resolve)
 }
 
 ## Step every patch from `from` to `until`, exchange by exchange, and return
@@ -154,27 +135,22 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
                 end_trajectory(pe, "max_patch_lifetime", reset(), TRUE))
     }
     cp$spread <- rbind(cp$spread, spread_transitions(engines, cp, t))
-    held <- if (cp$state_hazards == "held") draw_held(engines, cp, t, to) else
-      vector("list", length(engines))
     logged <- vapply(engines, function(pe) nrow(pe$log), integer(1))
-    extra <- lapply(seq_along(engines), function(j) {
-      as.numeric(c(if (patches[[j]] %in% cp$guarded) to - edge,
-                   if (!is.null(held[[j]])) held[[j]]$time - c(edge, 0)))
+    extra <- lapply(patches, function(patch) {
+      as.numeric(if (patch %in% cp$guarded) to - edge)
     })
 
     ## Every patch takes its rain over the interval, and every one with
     ## nothing to stop for inside it is advanced to its end together; the
     ## rest one by one.
     out <- advance_together(engines, to, lapply(engines, `[[`, "rain"), extra,
-                            cp$resolve, !vapply(held, is.null, logical(1)),
-                            settings$patch_threads)
+                            cp$resolve, settings$patch_threads)
     arrival <- out$rows
     inside <- !out$advanced
     for (j in which(inside)) {
       pe <- engines[[j]]
       out <- tryCatch(in_stream(cp, patches[[j]],
-                                patch_advance(pe, to, held = held[[j]],
-                                              every_entry = FALSE)),
+                                patch_advance(pe, to, every_entry = FALSE)),
                       error = function(e) {
         stop("Patch \"", patches[[j]], "\": ", conditionMessage(e),
              call. = FALSE)
@@ -221,18 +197,17 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
 ## Patches taken to `to` together, model by model (the engines' own
 ## advance_together()): each given its seed rain `rain[[j]]` over the
 ## stretch, with the further stops `times[[j]]`, and each with nothing to stop
-## for before `to` (not `hold[j]`) advanced there, recording its census. A
-## failure is named by its patch. Returns `advanced`, which were advanced, and
-## `rows`, the census row on arrival of each of them.
-advance_together <- function(engines, to, rain, times, resolve, hold,
-                             patch_threads) {
+## for before `to` advanced there, recording its census. A failure is named
+## by its patch. Returns `advanced`, which were advanced, and `rows`, the
+## census row on arrival of each of them.
+advance_together <- function(engines, to, rain, times, resolve, patch_threads) {
   advanced <- logical(length(engines))
   rows <- vector("list", length(engines))
   for (group in by_model(engines)) {
     cpp <- lapply(engines[group], `[[`, "engine")
     out <- tryCatch(
       cpp[[1L]]$advance_together(cpp, to, rain[group], times[group], resolve,
-                                 hold[group], patch_threads),
+                                 patch_threads),
       error = function(e) {
         msg <- conditionMessage(e)
         j <- suppressWarnings(as.integer(sub(
@@ -341,31 +316,6 @@ named_transition <- function(pe, name) {
   }
   stop("Patch \"", pe$name, "\" has no transition named \"", name, "\"",
        call. = FALSE)
-}
-
-## State hazards held over the interval from `t` to `to`: each evaluated on
-## the patch's census where it stands at `t`, and a time drawn from it as
-## from a constant rate. The earliest that falls inside the interval, and
-## before the trajectory's end, is the one that occurs.
-draw_held <- function(engines, cp, t, to) {
-  lapply(seq_along(engines), function(j) {
-    pe <- engines[[j]]
-    best <- NULL
-    if (length(cp$held[[j]]) == 0L) {
-      return(best)
-    }
-    row <- patch_census_row(pe)
-    for (tr in cp$held[[j]]) {
-      h <- hazard_rate(tr$hazard, row, tr$name)
-      if (h > 0) {
-        d <- t + in_stream(cp, pe$name, stats::rexp(1, h))
-        if (d < to && d < pe$engine$horizon && (is.null(best) || d < best$time)) {
-          best <- list(time = d, transition = tr)
-        }
-      }
-    }
-    best
-  })
 }
 
 ## The dispersed seed landing in each patch over an interval, per unit of its

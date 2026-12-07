@@ -427,19 +427,18 @@ public:
   // The engines listed, all of this model and none twice, taken to `time`
   // together: each first given the seed rain rain[j] over the stretch to
   // `time` (extend(), with times[j] and `resolve`), unless `rain` is empty;
-  // then each that is not held (hold[j]), has no decision time ahead up to
-  // `time` and a trajectory that reaches it, run on to `time`, which must be
-  // a schedule entry ahead of it, and its census recorded there. On more
-  // than one patch thread each engine's extension, run and census are on one
-  // thread with its cohorts in the plain loop; the result is the same, bit
-  // for bit, for every thread count. Below -1 the engines are dealt over that
-  // many slots on R's thread, the last first. A failure names the
-  // lowest-numbered engine that failed. Returns `advanced`, which ran, and
-  // `rows`, each one's census row at `time`, named (NULL where it did not
-  // run).
+  // then each that has no decision time ahead up to `time` and a trajectory
+  // that reaches it, run on to `time`, which must be a schedule entry ahead
+  // of it, and its census recorded there. On more than one patch thread each
+  // engine's extension, run and census are on one thread with its cohorts in
+  // the plain loop; the result is the same, bit for bit, for every thread
+  // count. Below -1 the engines are dealt over that many slots on R's
+  // thread, the last first. A failure names the lowest-numbered engine that
+  // failed. Returns `advanced`, which ran, and `rows`, each one's census row
+  // at `time`, named (NULL where it did not run).
   Rcpp::List advance_together(Rcpp::List engines, double time, Rcpp::List rain,
                               Rcpp::List times, bool resolve,
-                              std::vector<bool> hold, int patch_threads);
+                              int patch_threads);
 
   // The seed account of each engine listed, all of this model: `time`,
   // `complete`, and per species (one row per engine) `produced`, `arrived`
@@ -1501,7 +1500,6 @@ template <typename T, typename E>
 Rcpp::List PatchEngine<T, E>::advance_together(Rcpp::List engines, double time,
                                                Rcpp::List rain, Rcpp::List times,
                                                bool resolve,
-                                               std::vector<bool> hold,
                                                int patch_threads) {
   // Every R object is read here, on R's thread, before any other starts.
   const size_t n = static_cast<size_t>(engines.size());
@@ -1519,18 +1517,15 @@ Rcpp::List PatchEngine<T, E>::advance_together(Rcpp::List engines, double time,
       extra.push_back(Rcpp::as<std::vector<double>>(times[static_cast<R_xlen_t>(j)]));
     }
   }
-  if (!hold.empty()) {
-    util::check_length(hold.size(), n);
-  }
-  // Which run on: none held, none with a decision time ahead up to `time`,
-  // none whose trajectory ends before it.
+  // Which run on: none with a decision time ahead up to `time`, none whose
+  // trajectory ends before it.
   std::vector<bool> go(n);
   for (size_t j = 0; j < n; ++j) {
     const PatchEngine& e = *ptrs[j];
     const double now = e.r_time();
     const auto next = std::upper_bound(e.decisions_.begin(), e.decisions_.end(), now);
     const bool decided = next != e.decisions_.end() && *next <= time;
-    go[j] = !(hold.empty() ? false : hold[j]) && !decided && !(e.horizon_ < time);
+    go[j] = !decided && !(e.horizon_ < time);
   }
   // One engine's share: its extension, then, if it goes, its run and census.
   // run_to() stops at the first entry at or past the time, so an engine with

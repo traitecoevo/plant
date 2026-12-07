@@ -280,7 +280,7 @@ test_that("with a stream per patch, a patch's draws do not depend on the interva
   expect_identical(events_at(0.5), coarse)
 })
 
-test_that("a state hazard is drawn by thinning, or held over each interval", {
+test_that("a state hazard is drawn by thinning", {
   p <- coupled_scenario()$p
   partial <- plant:::transition(
     "partial", plant:::hazard_state(function(state) 0.5 * (state$height_max > 1),
@@ -288,20 +288,18 @@ test_that("a state hazard is drawn by thinning, or held over each interval", {
     harvest(fraction = 0.9, size_max = 2))
   sc <- scenario(p, control = coupled_scenario()$control, events = events(partial))
   land <- landscape(sc, n = 2, seed = plant:::seed_coupling())
-  for (mode in c("thinning", "held")) {
-    set.seed(2)
-    res <- plant:::run_coupled_patches(
-      land, plant:::finite_patches(interval = 1), until = 8,
-      record = character(0), threads = 1L, state_hazards = mode)
-    ev <- res$history$transitions
-    expect_gt(nrow(ev), 0L)
-    expect_true(all(ev$transition == "partial"))
-    ## The hazard is zero until the stand is a metre tall.
-    census <- res$history$census
-    tall <- census$time[census$metric == "height_max" &
-                          is.na(census$species) & census$value > 1]
-    expect_gte(min(ev$time), min(tall) - 1)
-  }
+  set.seed(2)
+  res <- plant:::run_coupled_patches(
+    land, plant:::finite_patches(interval = 1), until = 8,
+    record = character(0), threads = 1L)
+  ev <- res$history$transitions
+  expect_gt(nrow(ev), 0L)
+  expect_true(all(ev$transition == "partial"))
+  ## The hazard is zero until the stand is a metre tall.
+  census <- res$history$census
+  tall <- census$time[census$metric == "height_max" &
+                        is.na(census$species) & census$value > 1]
+  expect_gte(min(ev$time), min(tall) - 1)
 })
 
 test_that("patches of K93, which declares no census, run in lockstep", {

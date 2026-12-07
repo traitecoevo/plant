@@ -1047,7 +1047,7 @@ PatchEngine:
       return_type: "std::vector<double>"
     # The engines listed, all of this model, run on to one time together.
     advance_together:
-      args: [engines: "Rcpp::List", time: double, rain: "Rcpp::List", times: "Rcpp::List", resolve: bool, hold: "std::vector<bool>", patch_threads: int]
+      args: [engines: "Rcpp::List", time: double, rain: "Rcpp::List", times: "Rcpp::List", resolve: bool, patch_threads: int]
       return_type: "Rcpp::List"
     # The seed account of each engine listed.
     seed_accounts:

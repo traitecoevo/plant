@@ -12995,8 +12995,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // PatchEngine___FF16__FF16_Env__advance_together
-Rcpp::List PatchEngine___FF16__FF16_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads);
-RcppExport SEXP _plant_PatchEngine___FF16__FF16_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP holdSEXP, SEXP patch_threadsSEXP) {
+Rcpp::List PatchEngine___FF16__FF16_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, int patch_threads);
+RcppExport SEXP _plant_PatchEngine___FF16__FF16_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP patch_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -13006,9 +13006,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::List >::type rain(rainSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type times(timesSEXP);
     Rcpp::traits::input_parameter< bool >::type resolve(resolveSEXP);
-    Rcpp::traits::input_parameter< std::vector<bool> >::type hold(holdSEXP);
     Rcpp::traits::input_parameter< int >::type patch_threads(patch_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(PatchEngine___FF16__FF16_Env__advance_together(obj_, engines, time, rain, times, resolve, hold, patch_threads));
+    rcpp_result_gen = Rcpp::wrap(PatchEngine___FF16__FF16_Env__advance_together(obj_, engines, time, rain, times, resolve, patch_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -13540,8 +13539,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // PatchEngine___TF24__TF24_Env__advance_together
-Rcpp::List PatchEngine___TF24__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads);
-RcppExport SEXP _plant_PatchEngine___TF24__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP holdSEXP, SEXP patch_threadsSEXP) {
+Rcpp::List PatchEngine___TF24__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, int patch_threads);
+RcppExport SEXP _plant_PatchEngine___TF24__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP patch_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -13551,9 +13550,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::List >::type rain(rainSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type times(timesSEXP);
     Rcpp::traits::input_parameter< bool >::type resolve(resolveSEXP);
-    Rcpp::traits::input_parameter< std::vector<bool> >::type hold(holdSEXP);
     Rcpp::traits::input_parameter< int >::type patch_threads(patch_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, hold, patch_threads));
+    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, patch_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -14085,8 +14083,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // PatchEngine___TF24f__TF24_Env__advance_together
-Rcpp::List PatchEngine___TF24f__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads);
-RcppExport SEXP _plant_PatchEngine___TF24f__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP holdSEXP, SEXP patch_threadsSEXP) {
+Rcpp::List PatchEngine___TF24f__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, int patch_threads);
+RcppExport SEXP _plant_PatchEngine___TF24f__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP patch_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -14096,9 +14094,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::List >::type rain(rainSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type times(timesSEXP);
     Rcpp::traits::input_parameter< bool >::type resolve(resolveSEXP);
-    Rcpp::traits::input_parameter< std::vector<bool> >::type hold(holdSEXP);
     Rcpp::traits::input_parameter< int >::type patch_threads(patch_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24f__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, hold, patch_threads));
+    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24f__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, patch_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -14630,8 +14627,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // PatchEngine___TF24t__TF24_Env__advance_together
-Rcpp::List PatchEngine___TF24t__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads);
-RcppExport SEXP _plant_PatchEngine___TF24t__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP holdSEXP, SEXP patch_threadsSEXP) {
+Rcpp::List PatchEngine___TF24t__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, int patch_threads);
+RcppExport SEXP _plant_PatchEngine___TF24t__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP patch_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -14641,9 +14638,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::List >::type rain(rainSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type times(timesSEXP);
     Rcpp::traits::input_parameter< bool >::type resolve(resolveSEXP);
-    Rcpp::traits::input_parameter< std::vector<bool> >::type hold(holdSEXP);
     Rcpp::traits::input_parameter< int >::type patch_threads(patch_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24t__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, hold, patch_threads));
+    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24t__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, patch_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -15175,8 +15171,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // PatchEngine___TF24w__TF24_Env__advance_together
-Rcpp::List PatchEngine___TF24w__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads);
-RcppExport SEXP _plant_PatchEngine___TF24w__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP holdSEXP, SEXP patch_threadsSEXP) {
+Rcpp::List PatchEngine___TF24w__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, int patch_threads);
+RcppExport SEXP _plant_PatchEngine___TF24w__TF24_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP patch_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -15186,9 +15182,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::List >::type rain(rainSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type times(timesSEXP);
     Rcpp::traits::input_parameter< bool >::type resolve(resolveSEXP);
-    Rcpp::traits::input_parameter< std::vector<bool> >::type hold(holdSEXP);
     Rcpp::traits::input_parameter< int >::type patch_threads(patch_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24w__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, hold, patch_threads));
+    rcpp_result_gen = Rcpp::wrap(PatchEngine___TF24w__TF24_Env__advance_together(obj_, engines, time, rain, times, resolve, patch_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -15720,8 +15715,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // PatchEngine___K93__K93_Env__advance_together
-Rcpp::List PatchEngine___K93__K93_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, std::vector<bool> hold, int patch_threads);
-RcppExport SEXP _plant_PatchEngine___K93__K93_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP holdSEXP, SEXP patch_threadsSEXP) {
+Rcpp::List PatchEngine___K93__K93_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, bool resolve, int patch_threads);
+RcppExport SEXP _plant_PatchEngine___K93__K93_Env__advance_together(SEXP obj_SEXP, SEXP enginesSEXP, SEXP timeSEXP, SEXP rainSEXP, SEXP timesSEXP, SEXP resolveSEXP, SEXP patch_threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -15731,9 +15726,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::List >::type rain(rainSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type times(timesSEXP);
     Rcpp::traits::input_parameter< bool >::type resolve(resolveSEXP);
-    Rcpp::traits::input_parameter< std::vector<bool> >::type hold(holdSEXP);
     Rcpp::traits::input_parameter< int >::type patch_threads(patch_threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(PatchEngine___K93__K93_Env__advance_together(obj_, engines, time, rain, times, resolve, hold, patch_threads));
+    rcpp_result_gen = Rcpp::wrap(PatchEngine___K93__K93_Env__advance_together(obj_, engines, time, rain, times, resolve, patch_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -23344,7 +23338,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_PatchEngine___FF16__FF16_Env__extend", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__extend, 5},
     {"_plant_PatchEngine___FF16__FF16_Env__attribute", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__attribute, 2},
     {"_plant_PatchEngine___FF16__FF16_Env__release_ramp_ends", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__release_ramp_ends, 2},
-    {"_plant_PatchEngine___FF16__FF16_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__advance_together, 8},
+    {"_plant_PatchEngine___FF16__FF16_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__advance_together, 7},
     {"_plant_PatchEngine___FF16__FF16_Env__seed_accounts", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__seed_accounts, 2},
     {"_plant_PatchEngine___FF16__FF16_Env__start_together", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__start_together, 12},
     {"_plant_PatchEngine___FF16__FF16_Env__discard", (DL_FUNC) &_plant_PatchEngine___FF16__FF16_Env__discard, 1},
@@ -23388,7 +23382,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_PatchEngine___TF24__TF24_Env__extend", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__extend, 5},
     {"_plant_PatchEngine___TF24__TF24_Env__attribute", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__attribute, 2},
     {"_plant_PatchEngine___TF24__TF24_Env__release_ramp_ends", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__release_ramp_ends, 2},
-    {"_plant_PatchEngine___TF24__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__advance_together, 8},
+    {"_plant_PatchEngine___TF24__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__advance_together, 7},
     {"_plant_PatchEngine___TF24__TF24_Env__seed_accounts", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__seed_accounts, 2},
     {"_plant_PatchEngine___TF24__TF24_Env__start_together", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__start_together, 12},
     {"_plant_PatchEngine___TF24__TF24_Env__discard", (DL_FUNC) &_plant_PatchEngine___TF24__TF24_Env__discard, 1},
@@ -23432,7 +23426,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_PatchEngine___TF24f__TF24_Env__extend", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__extend, 5},
     {"_plant_PatchEngine___TF24f__TF24_Env__attribute", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__attribute, 2},
     {"_plant_PatchEngine___TF24f__TF24_Env__release_ramp_ends", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__release_ramp_ends, 2},
-    {"_plant_PatchEngine___TF24f__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__advance_together, 8},
+    {"_plant_PatchEngine___TF24f__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__advance_together, 7},
     {"_plant_PatchEngine___TF24f__TF24_Env__seed_accounts", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__seed_accounts, 2},
     {"_plant_PatchEngine___TF24f__TF24_Env__start_together", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__start_together, 12},
     {"_plant_PatchEngine___TF24f__TF24_Env__discard", (DL_FUNC) &_plant_PatchEngine___TF24f__TF24_Env__discard, 1},
@@ -23476,7 +23470,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_PatchEngine___TF24t__TF24_Env__extend", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__extend, 5},
     {"_plant_PatchEngine___TF24t__TF24_Env__attribute", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__attribute, 2},
     {"_plant_PatchEngine___TF24t__TF24_Env__release_ramp_ends", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__release_ramp_ends, 2},
-    {"_plant_PatchEngine___TF24t__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__advance_together, 8},
+    {"_plant_PatchEngine___TF24t__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__advance_together, 7},
     {"_plant_PatchEngine___TF24t__TF24_Env__seed_accounts", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__seed_accounts, 2},
     {"_plant_PatchEngine___TF24t__TF24_Env__start_together", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__start_together, 12},
     {"_plant_PatchEngine___TF24t__TF24_Env__discard", (DL_FUNC) &_plant_PatchEngine___TF24t__TF24_Env__discard, 1},
@@ -23520,7 +23514,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_PatchEngine___TF24w__TF24_Env__extend", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__extend, 5},
     {"_plant_PatchEngine___TF24w__TF24_Env__attribute", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__attribute, 2},
     {"_plant_PatchEngine___TF24w__TF24_Env__release_ramp_ends", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__release_ramp_ends, 2},
-    {"_plant_PatchEngine___TF24w__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__advance_together, 8},
+    {"_plant_PatchEngine___TF24w__TF24_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__advance_together, 7},
     {"_plant_PatchEngine___TF24w__TF24_Env__seed_accounts", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__seed_accounts, 2},
     {"_plant_PatchEngine___TF24w__TF24_Env__start_together", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__start_together, 12},
     {"_plant_PatchEngine___TF24w__TF24_Env__discard", (DL_FUNC) &_plant_PatchEngine___TF24w__TF24_Env__discard, 1},
@@ -23564,7 +23558,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_PatchEngine___K93__K93_Env__extend", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__extend, 5},
     {"_plant_PatchEngine___K93__K93_Env__attribute", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__attribute, 2},
     {"_plant_PatchEngine___K93__K93_Env__release_ramp_ends", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__release_ramp_ends, 2},
-    {"_plant_PatchEngine___K93__K93_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__advance_together, 8},
+    {"_plant_PatchEngine___K93__K93_Env__advance_together", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__advance_together, 7},
     {"_plant_PatchEngine___K93__K93_Env__seed_accounts", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__seed_accounts, 2},
     {"_plant_PatchEngine___K93__K93_Env__start_together", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__start_together, 12},
     {"_plant_PatchEngine___K93__K93_Env__discard", (DL_FUNC) &_plant_PatchEngine___K93__K93_Env__discard, 1},

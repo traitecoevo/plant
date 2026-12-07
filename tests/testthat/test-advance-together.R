@@ -41,7 +41,7 @@ one_after_another <- function(engines, time) {
 ## The engines taken to `time` together, with no seed rain set on the way.
 advance <- function(engines, time, patch_threads) {
   engines[[1]]$advance_together(engines, time, list(), list(), FALSE,
-                                logical(0), patch_threads)
+                                patch_threads)
 }
 
 together <- function(patch_threads) {
@@ -149,8 +149,7 @@ test_that("an engine that fails on a thread is named, and the others advance", {
 
 test_that("a seed rain set on the way is the seed rain set before", {
   ## advance_together() extends each engine before running it, on the same
-  ## thread; it holds back the engines told to, and those with a decision
-  ## time on the way.
+  ## thread; it holds back those with a decision time on the way.
   exchange <- seq(0.5, 3, by = 0.5)
   reference <- grid_result(step_grid(grid_engines("FF16", 4, 3), exchange,
                                      together(1L)))
@@ -159,7 +158,7 @@ test_that("a seed rain set on the way is the seed rain set before", {
     for (k in seq_along(exchange)) {
       out <- engines[[1]]$advance_together(
         engines, exchange[k], lapply(seq_along(engines), grid_rate, k = k),
-        rep(list(numeric(0)), 4), FALSE, logical(4), patch_threads)
+        rep(list(numeric(0)), 4), FALSE, patch_threads)
       expect_true(all(out$advanced))
     }
     expect_identical(grid_result(engines), reference,
@@ -168,11 +167,11 @@ test_that("a seed rain set on the way is the seed rain set before", {
   engines <- grid_engines("FF16", 3, 3)
   engines[[2]]$set_decisions(0.25)
   out <- engines[[1]]$advance_together(
-    engines, 0.5, rep(list(1), 3), rep(list(numeric(0)), 3), FALSE,
-    c(FALSE, FALSE, TRUE), 2L)
-  expect_identical(out$advanced, c(TRUE, FALSE, FALSE))
-  expect_identical(out$rows[2:3], list(NULL, NULL))
-  expect_identical(vapply(engines, function(e) e$time, numeric(1)), c(0.5, 0, 0))
+    engines, 0.5, rep(list(1), 3), rep(list(numeric(0)), 3), FALSE, 2L)
+  expect_identical(out$advanced, c(TRUE, FALSE, TRUE))
+  expect_null(out$rows[[2]])
+  expect_identical(vapply(engines, function(e) e$time, numeric(1)),
+                   c(0.5, 0, 0.5))
 })
 
 test_that("engines started together are engines started one at a time", {
