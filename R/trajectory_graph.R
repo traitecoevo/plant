@@ -935,10 +935,10 @@ graph_lineage <- function(start, from) {
 
 ## A trajectory's split seed output since its start point, per species, by
 ## census row, in the columns `arrivals`: "0" for the rain and the seed
-## brought in, else the start point released into. `brought` is the share of
+## brought in, else the start point released into. `share` is the share of
 ## each start point's release brought in, a row per start point and a column
 ## per species.
-graph_attribution <- function(pe, index, arrivals, brought) {
+graph_attribution <- function(pe, index, arrivals, share) {
   lineage <- c(index, vapply(pe$lineage, `[[`, numeric(1), "index"))
   own <- c("0", as.character(lineage))
   split <- pe$engine$attribution
@@ -946,7 +946,7 @@ graph_attribution <- function(pe, index, arrivals, brought) {
   lapply(seq_len(pe$n_species), function(i) {
     A <- split_since_start(split[[i]], offspring[, species_column("offspring", i)],
                            i, pe$engine$t0)
-    A <- attribute_brought(A, brought[lineage, i])
+    A <- attribute_brought(A, share[lineage, i])
     out <- matrix(0, nrow(A), length(arrivals), dimnames = list(NULL, arrivals))
     out[, own] <- A
     out
@@ -1174,7 +1174,7 @@ graph_ratios <- function(g) {
                     length(nodes), length(arriving), byrow = TRUE)
   ## A start point's release less the seed brought in is its store's.
   stored <- drop_rounding(release - brought)
-  share <- ifelse(release > 0, brought / release, 0)
+  share <- ifelse(release > 0, pmin(brought / release, 1), 0)
   attribution <- vector("list", length(nodes))
   for (j in own) {
     attribution[[j]] <- graph_attribution(nodes[[j]]$pe, j, arrivals, share)
@@ -1470,9 +1470,10 @@ run_mutant_graph <- function(resident, p, constant = FALSE) {
   base <- graph_invader_share * mean(resident$seed_rain)
   invaders <- n_residents + seq_len(n_invaders)
   ## A reset that brings the residents seed brings the invaders none.
-  brought <- scenario_transitions(sc)
-  if (any(vapply(brought, function(tr) !is.null(tr$outcome$seed), logical(1)))) {
-    attr(carried$events, "transitions") <- lapply(brought, function(tr) {
+  transitions <- scenario_transitions(sc)
+  if (any(vapply(transitions, function(tr) !is.null(tr$outcome$seed),
+                 logical(1)))) {
+    attr(carried$events, "transitions") <- lapply(transitions, function(tr) {
       if (!is.null(tr$outcome$seed)) {
         tr$outcome$seed <- c(tr$outcome$seed, rep(0, n_invaders))
       }

@@ -165,9 +165,9 @@ test_that("a seeder with no seed rain has a ratio where seed is brought in", {
     run(arrival_landscape(0.5, arrival), as = plant:::trajectory_graph(
       firing_ages = 2, max_depth = 2, prune = 0))$net_reproduction_ratios
   }
-  patches <- function(arrival) {
+  patches <- function(arrival, dispersed = 0.5) {
     set.seed(3)
-    run(arrival_landscape(0.5, arrival, n = 2),
+    run(arrival_landscape(dispersed, arrival, n = 2),
         as = plant:::finite_patches(interval = 1),
         until = 40)$net_reproduction_ratios
   }
@@ -175,6 +175,10 @@ test_that("a seeder with no seed rain has a ratio where seed is brought in", {
   expect_identical(graph(0), NA_real_)
   expect_true(is.finite(patches(0.2)))
   expect_identical(patches(0), NA_real_)
+  ## The ledger counts the seed brought in, and what it gave, with the rain:
+  ## holding a vanishing share, the ratio meets the one with every seed
+  ## dispersed, which the patches' seed accounts give.
+  expect_lt(abs(patches(0.2, 1 - 1e-6) / patches(0.2, 1) - 1), 1e-4)
 })
 
 test_that("finite patches run K93, whose census is the generic one", {

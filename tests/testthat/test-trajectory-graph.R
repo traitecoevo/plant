@@ -611,9 +611,16 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
 
   ## With all its seed dispersed the seeder's ratio is its output over the
   ## seed arriving from outside: its rain, here none, and the seed brought in.
-  open <- run(arrival_landscape(1),
-              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
+  ## Holding a vanishing share, its ratio over the kinds of arrival meets
+  ## that, since the seed brought in and what it gave count with the rain.
+  dispersing <- function(dispersed) {
+    run(arrival_landscape(dispersed), as = plant:::trajectory_graph(
+      firing_ages = 2, max_depth = 2, prune = 0))
+  }
+  open <- dispersing(1)
   brought <- store_balance(open, 1)[["brought"]]
   expect_equal(open$net_reproduction_ratios,
                open$offspring_production / (0 + brought), tolerance = 1e-12)
+  expect_lt(abs(dispersing(1 - 1e-9)$net_reproduction_ratios /
+                  open$net_reproduction_ratios - 1), 1e-3)
 })
