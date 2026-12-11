@@ -136,7 +136,7 @@ advance_coupled_patches <- function(land, settings, state, from, until) {
     }
     for (j in which(before$complete)) {
       pe <- engines[[j]]
-      end_trajectory(pe, "max_patch_lifetime", reset(), TRUE)
+      end_trajectory(pe, "max_patch_lifetime", reset(), "release")
     }
     cp$spread <- rbind(cp$spread, spread_transitions(engines, cp, t))
     logged <- vapply(engines, function(pe) nrow(pe$log), integer(1))
@@ -288,7 +288,7 @@ spread_transitions <- function(engines, cp, t) {
       if (stats::runif(1) < flows$weight[[r]]) {
         pe <- engines[[target]]
         tr <- named_transition(pe, name)
-        tryCatch(end_trajectory(pe, name, tr$outcome, tr$release_store,
+        tryCatch(end_trajectory(pe, name, tr$outcome, tr$store,
                                 "spread"),
                  error = function(e) {
           stop("Patch \"", target, "\": ", conditionMessage(e), call. = FALSE)

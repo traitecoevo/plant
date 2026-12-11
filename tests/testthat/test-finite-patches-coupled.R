@@ -88,7 +88,7 @@ test_that("a running patch takes a new seed rain from where it stands", {
   ## first cohort carries p's rate, and the extension the rain and the
   ## release over its period, so the seed arriving is the rain and the store,
   ## exactly.
-  start <- plant:::patch_start_point(pe, plant:::reset(), TRUE)
+  start <- plant:::patch_start_point(pe, plant:::reset(), "release")
   released <- start$release
   expect_gt(released, 1e-3)
   plant:::patch_start(pe, 20, start, seed_rain = 5)

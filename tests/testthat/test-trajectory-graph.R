@@ -30,9 +30,14 @@ carried <- once(function() {
 
 # The seed store per unit of landscape per year, from a graph's start points
 # and trajectories: what enters the stores, what decays in them by each
-# trajectory's own recurrence, what leaves with the patches, and what the
-# start points take in as releases and as carried stores.
+# trajectory's own recurrence, what leaves with the patches, what of that the
+# transitions that lose the store destroy, and what the start points take in
+# as releases (the stores' and the seed brought in) and as carried stores;
+# and the seed the transitions bring in, from their fluxes.
 store_balance <- function(res, dispersed) {
+  transitions <- plant:::scenario_transitions(res$landscape$patches[[1]])
+  names <- vapply(transitions, `[[`, "", "name")
+  lose <- names[vapply(transitions, `[[`, "", "store") == "lose"]
   parts <- vapply(res$trajectories, function(tr) {
     census <- tr$census
     S <- tr$hazards$S
@@ -42,10 +47,29 @@ store_balance <- function(res, dispersed) {
       decay = sum(plant:::midpoints(S) * (utils::head(store, -1) + input -
                               utils::tail(store, -1))),
       left = sum(-diff(S) * plant:::midpoints(store)) + utils::tail(S * store, 1),
+      lost = sum(rowSums(tr$hazards$pi[, lose, drop = FALSE]) *
+                   plant:::midpoints(store)),
       released = tr$start$release, carried = tr$start$store)
-  }, numeric(5))
-  colSums(res$start_points$inflow * t(parts))
+  }, numeric(6))
+  seed <- vapply(transitions, function(t) {
+    plant:::outcome_seed(t$outcome, 1L)
+  }, numeric(1))
+  flux <- res$transitions$flux
+  c(colSums(res$start_points$inflow * t(parts)),
+    brought = sum(flux * c(seed, 0)[match(res$transitions$transition, names,
+                                          nomatch = length(names) + 1L)]))
 }
+
+# The seeder holding half its seed, as a graph; the start point made at the
+# seeder's end of life runs, so that the release it carries does not join
+# bare ground, where it would stand for a seeder present. The stores settle
+# to a share of each start point's release, which the seed brought in
+# dominates, so they are settled tightly enough to read the stores' part.
+arrivals <- once(function() {
+  run(arrival_landscape(0.5),
+      as = plant:::trajectory_graph(firing_ages = 2, max_depth = 2, prune = 0,
+                                    tolerance = 1e-9))
+})
 
 by_height <- function(census) {
   cut(census$height_max, c(-Inf, 1, 4, Inf),
@@ -544,4 +568,52 @@ test_that("the graph runs a model that declares no census metrics", {
                    c("height_max", "height_max_1", "density_1", "store_1"))
   expect_gt(res$offspring_production, 0)
   expect_equal(sum(res$start_points$share), 1, tolerance = 1e-12)
+})
+
+test_that("seed brought in by a reset starts the seeder, and a lost store does not", {
+  res <- arrivals()
+  tr <- res$transitions
+  ## A disturbance that loses the store leads to bare ground from every
+  ## trajectory, the seeder's holding a store included, as one arrow.
+  for (i in res$start_points$start_point) {
+    expect_identical(tr$to[tr$from == i & tr$transition == "disturbance"], 1L)
+  }
+  ## The arrival brings seed in, so it leads to a start point of the seeder's.
+  seeder <- setdiff(res$start_points$start_point, 1L)
+  expect_true(all(tr$to[tr$transition == "arrival"] %in% seeder))
+  expect_false(any(tr$to[tr$from %in% seeder & tr$transition ==
+                         "max_patch_lifetime"] == 1L))
+  ## Bare ground and the seeder alternate at constant rates, each cut at the
+  ## lifetime L, the seeder's end of life leading to the seeder again: the
+  ## renewal process gives the share on the seeder's start points, to the
+  ## trapezium the graph integrates survival by.
+  a <- 0.2
+  d <- 0.3
+  L <- 20
+  leave <- 1 - exp(-(a + d) * L)
+  ends <- exp(-d * L)
+  inflow <- a / (a + d) * leave / (1 - ends)
+  residence <- c(leave / (a + d), inflow * (1 - ends) / d)
+  expect_equal(sum(res$start_points$share[seeder]),
+               residence[[2]] / sum(residence), tolerance = 2e-3)
+
+  ## The stores close: what enters them decays or leaves with the patches,
+  ## and what leaves is released, carried or lost; a release adds the seed
+  ## brought in.
+  balance <- store_balance(res, 0.5)
+  expect_gt(balance[["lost"]], 0)
+  expect_gt(balance[["brought"]], 0)
+  expect_lt(abs(balance[["intake"]] - balance[["decay"]] - balance[["left"]]),
+            1e-4 * balance[["intake"]])
+  expect_lt(abs(balance[["left"]] - balance[["lost"]] - balance[["carried"]] -
+                  balance[["released"]] + balance[["brought"]]),
+            1e-4 * balance[["intake"]])
+
+  ## With all its seed dispersed the seeder's ratio is its output over the
+  ## seed arriving from outside: its rain, here none, and the seed brought in.
+  open <- run(arrival_landscape(1),
+              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
+  brought <- store_balance(open, 1)[["brought"]]
+  expect_equal(open$net_reproduction_ratios,
+               open$offspring_production / (0 + brought), tolerance = 1e-12)
 })

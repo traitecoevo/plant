@@ -81,6 +81,13 @@ patch_engine <- function(scenario, seed = NULL, stops = numeric(0), name = "1",
   transitions <- scenario_transitions(scenario)
   check_transitions(transitions)
   n <- length(p$strategies)
+  for (tr in transitions) {
+    if (!is.null(tr$outcome$seed) && length(tr$outcome$seed) != n) {
+      refuse("transition \"", tr$name, "\" brings ", length(tr$outcome$seed),
+             " amount(s) of seed in reset(seed = ), and the patch holds ", n,
+             " species: give ", n, ", one per species")
+    }
+  }
 
   pe <- new.env(parent = emptyenv())
   pe$name <- name
@@ -250,9 +257,9 @@ patch_advance <- function(pe, to, every_entry = TRUE) {
     }
   }
   first <- pe$engine$rows + 1L
-  ends <- function(name, outcome, release_store) {
+  ends <- function(name, outcome, store) {
     keep_rows(first)
-    end_trajectory(pe, name, outcome, release_store)
+    end_trajectory(pe, name, outcome, store)
     first <<- 1L
   }
   repeat {
@@ -261,13 +268,13 @@ patch_advance <- function(pe, to, every_entry = TRUE) {
       break
     }
     if (status == "complete") {
-      ends("max_patch_lifetime", reset(), TRUE)
+      ends("max_patch_lifetime", reset(), "release")
       next
     }
     k <- due_transition(pe, pe$engine$time)
     if (!is.na(k)) {
       tr <- pe$transitions[[k]]
-      ends(tr$name, tr$outcome, tr$release_store)
+      ends(tr$name, tr$outcome, tr$store)
     }
   }
   keep_rows(first)
@@ -289,11 +296,13 @@ patch_advance <- function(pe, to, every_entry = TRUE) {
 ##'   constructor's outcome; \code{NULL} for none.
 ##' @param store The seed store the trajectory starts with, per species.
 ##' @param release The seed released into the patch over the release period,
-##'   per species.
+##'   per species: its store's release and the seed brought in.
 ##' @param transition The name of the transition that made the start point.
+##' @param brought The part of \code{release} brought in from outside the
+##'   patch, per species; \code{NULL} for none.
 ##' @noRd
 start_point <- function(time, from = NULL, outcome = NULL, store, release,
-                        transition = NA_character_) {
+                        transition = NA_character_, brought = NULL) {
   if (!is.null(outcome) && is.null(from)) {
     stop("An outcome other than a reset acts on a state", call. = FALSE)
   }
@@ -303,20 +312,22 @@ start_point <- function(time, from = NULL, outcome = NULL, store, release,
          "area, zero or more, per species", call. = FALSE)
   }
   list(time = time, from = from, outcome = outcome, store = store,
-       release = release, transition = transition)
+       release = release, transition = transition,
+       brought = if (is.null(brought)) rep(0, length(release)) else brought)
 }
 
 ##' The start point a transition leads to, from where the patch stands
 ##'
 ##' @param pe A started patch.
 ##' @param outcome The transition's outcome: \code{reset()} or an event
-##'   constructor's outcome.
-##' @param release_store Whether the transition releases the store.
+##'   constructor's outcome. A reset's release adds the seed it brings in.
+##' @param store What the transition does to the store: \code{"release"},
+##'   \code{"keep"} or \code{"lose"}.
 ##' @param step With \code{collect} on, the census row to start from, rather
 ##'   than where the patch stands.
 ##' @param transition The transition's name.
 ##' @noRd
-patch_start_point <- function(pe, outcome, release_store, step = NULL,
+patch_start_point <- function(pe, outcome, store, step = NULL,
                               transition = NA_character_) {
   check_started(pe)
   if (is.null(step)) {
@@ -333,17 +344,18 @@ patch_start_point <- function(pe, outcome, release_store, step = NULL,
   }
   row <- pe$engine$row(step)
   time <- row[["time"]]
-  store <- row[store_columns(pe)]
-  names(store) <- NULL
-  carried <- if (release_store) rep(0, pe$n_species) else store
-  released <- if (release_store) store else rep(0, pe$n_species)
+  held <- row[store_columns(pe)]
+  names(held) <- NULL
+  split <- store_split(held, store)
   if (identical(outcome$type, "reset")) {
-    return(start_point(time, store = carried, release = released,
-                       transition = transition))
+    brought <- outcome_seed(outcome, pe$n_species)
+    return(start_point(time, store = split$carried,
+                       release = split$released + brought,
+                       transition = transition, brought = brought))
   }
   start_point(time, from = list(engine = pe$engine, row = step),
-              outcome = outcome, store = carried, release = released,
-              transition = transition)
+              outcome = outcome, store = split$carried,
+              release = split$released, transition = transition)
 }
 
 ##' The patch's census on its current trajectory
@@ -420,9 +432,9 @@ draws_occur <- function(draws, transition, census) {
 ## named, and the patch starts on the next from the start point the outcome
 ## makes, under the same seed rain. `source` is "own" for a transition of the
 ## patch's own, "spread" for one it took through a transition flow.
-end_trajectory <- function(pe, name, outcome, release_store, source = "own") {
+end_trajectory <- function(pe, name, outcome, store, source = "own") {
   time <- pe$engine$time
-  start <- patch_start_point(pe, outcome, release_store, transition = name)
+  start <- patch_start_point(pe, outcome, store, transition = name)
   pe$log <- rbind(pe$log, data.frame(
     time = time, age = time - pe$engine$t0, transition = name,
     outcome = outcome$type, trajectory = pe$trajectory + 1L,
@@ -527,6 +539,54 @@ check_started <- function(pe) {
   }
 }
 
+## ---- the store and the seed brought in -------------------------------------
+
+## What a transition that does `how` to the store ("release", "keep" or
+## "lose") leaves of a patch's store `store`, per species: `carried` on to the
+## next trajectory and `released` into the patch.
+store_split <- function(store, how) {
+  none <- rep(0, length(store))
+  switch(how,
+         release = list(carried = none, released = store),
+         keep = list(carried = store, released = none),
+         lose = list(carried = none, released = none),
+         stop("A transition's `store` is one of ",
+              paste0("\"", store_actions, "\"", collapse = ", "),
+              call. = FALSE))
+}
+
+## The seed an outcome brings into a patch of `n` species, per species: a
+## reset's `seed`, and none for any other outcome. patch_engine() refuses a
+## `seed` of the wrong length, and the graph's invaders are given none.
+outcome_seed <- function(outcome, n) {
+  seed <- if (identical(outcome$type, "reset")) outcome$seed
+  if (is.null(seed)) {
+    return(rep(0, n))
+  }
+  if (length(seed) != n) {
+    stop("reset()'s `seed` gives ", length(seed), " amount(s) of seed, and ",
+         "the patch holds ", n, " species", call. = FALSE)
+  }
+  seed
+}
+
+## A split of seed output by arrival `A` (columns: the rain, then each release
+## in the order the engine gives them) with the share `share[k]` of release
+## column k moved to the rain: seed brought in from outside the patch is an
+## arrival from outside, as the rain is. A release's column is linear in its
+## release rate, and the seed brought in and the store's release share one
+## release curve, so the share of the column is exactly the share of the
+## output that the seed brought in gave.
+attribute_brought <- function(A, share) {
+  if (!any(share > 0)) {
+    return(A)
+  }
+  moved <- sweep(A[, -1L, drop = FALSE], 2L, share, `*`)
+  A[, 1L] <- A[, 1L] + rowSums(moved)
+  A[, -1L] <- A[, -1L, drop = FALSE] - moved
+  A
+}
+
 ## ---- seed by arrival ------------------------------------------------------------
 
 ## A trajectory's seed output split by the arrivals that produced it (the
@@ -548,9 +608,20 @@ split_since_start <- function(split, produced, species, t0) {
 ## eigenvalue of the next-generation matrix over the ways a seed arrives. Its
 ## columns are the kinds of arrival, the seed that arrived by each being
 ## `arrived`; its rows are the seed each kind gave that arrives again, in the
-## dispersed rain (`rain_rows`) or in a release (`release_rows`).
+## dispersed rain (`rain_rows`) or in a release (`release_rows`). A kind by
+## which nothing arrived, such as a seed rain of zero, is left out, and with
+## nothing arrived at all there is no ratio: NA.
 arrival_ratio <- function(rain_rows, release_rows, arrived) {
-  dominant_eigenvalue(sweep(rbind(rain_rows, release_rows), 2L, arrived, `/`))
+  K <- rbind(rain_rows, release_rows)
+  some <- arrived > 0
+  if (!any(some)) {
+    return(NA_real_)
+  }
+  if (!all(some)) {
+    K <- K[some, some, drop = FALSE]
+    arrived <- arrived[some]
+  }
+  dominant_eigenvalue(sweep(K, 2L, arrived, `/`))
 }
 
 dominant_eigenvalue <- function(K) {

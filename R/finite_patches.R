@@ -355,7 +355,7 @@ finite_scores <- function(seed, share, land, n_species, ledgers = NULL,
     } else if (all(is.finite(ratio))) {
       dominant_eigenvalue(lands %*% diag(ratio, length(patches)))
     } else {
-      NA_real_
+      arrival_ratio(lands %*% diag(produced, length(patches)), NULL, arriving)
     }
     c(offspring_production = sum(share * produced),
       net_reproduction_ratios = nrr,
@@ -378,7 +378,9 @@ finite_scores <- function(seed, share, land, n_species, ledgers = NULL,
 ## produced and the store it held, split by the arrival that produced them:
 ## the rain ("0") or the release into trajectory j ("j", the patch's j-th),
 ## carried with the cohorts across a transition that does not reset; and
-## each release, with what its store owed to each arrival.
+## each release, with what its store owed to each arrival. Seed a reset
+## brings in arrives from outside, as the rain does: the share of a release
+## it makes up is kept with it, and what it gave is the rain's.
 arrival_ledger <- function(seed, n, interval) {
   kept <- which(seed$dispersed < 1)
   if (length(kept) == 0L) {
@@ -386,16 +388,19 @@ arrival_ledger <- function(seed, n, interval) {
   }
   list(kept = kept, interval = interval, dispersed = seed$dispersed,
        lifetime = seed$store_lifetime,
+       release_period = rep_len(seed$release_period, n),
        current = NULL, lineage = list(id = character(0), t0 = numeric(0)),
        species = lapply(seq_len(n), function(i) {
-         list(carried = numeric(0), output = list(), events = list())
+         list(carried = numeric(0), output = list(), events = list(),
+              brought = list())
        }))
 }
 
 ## A trajectory starting at `t0` as trajectory `id`, with the store and
-## release `start` carries, resumed from the one before (`resumed`), whose
+## release `start` carries and the part of the release brought in from
+## outside (`brought`), resumed from the one before (`resumed`), whose
 ## cohorts it then inherits along with theirs.
-ledger_open <- function(ledger, id, t0, store, release, resumed) {
+ledger_open <- function(ledger, id, t0, store, release, brought, resumed) {
   ledger$lineage <- if (resumed) {
     list(id = c(ledger$current$id, ledger$lineage$id),
          t0 = c(ledger$current$t0, ledger$lineage$t0))
@@ -405,9 +410,15 @@ ledger_open <- function(ledger, id, t0, store, release, resumed) {
   ledger$current <- list(id = id, t0 = t0)
   for (i in ledger$kept) {
     sp <- ledger$species[[i]]
-    if (release[[i]] > 0) {
+    stored <- release[[i]] - brought[[i]]
+    if (stored > 0) {
       sp$events[[length(sp$events) + 1L]] <-
-        list(id = id, time = t0, amount = release[[i]], owed = sp$carried)
+        list(id = id, time = t0, amount = stored, owed = sp$carried)
+    }
+    if (brought[[i]] > 0) {
+      sp$brought[[length(sp$brought) + 1L]] <-
+        list(id = id, time = t0, amount = brought[[i]],
+             share = brought[[i]] / release[[i]])
     }
     if (store[[i]] == 0) {
       sp$carried <- numeric(0)
@@ -433,6 +444,10 @@ ledger_close <- function(ledger, time, produced, split, store) {
   for (i in ledger$kept) {
     sp <- ledger$species[[i]]
     A <- split_since_start(split[[i]], produced[, i], i, t0)
+    shares <- vapply(sp$brought, `[[`, numeric(1), "share")
+    names(shares) <- vapply(sp$brought, `[[`, character(1), "id")
+    A <- attribute_brought(A, ifelse(ids[-1L] %in% names(shares),
+                                     shares[ids[-1L]], 0))
     colnames(A) <- ids
     sp$output[[length(sp$output) + 1L]] <- list(time = time[keep],
                                                 cum = A[keep, , drop = FALSE])
@@ -483,18 +498,20 @@ ledger_next <- function(pe, start) {
     ledger <- ledger_now(pe)
   }
   ledger <- ledger_open(ledger, as.character(pe$trajectory + 1L), start$time,
-                        start$store, start$release, !is.null(start$from))
+                        start$store, start$release, start$brought,
+                        !is.null(start$from))
   pe$engine$attribute(ledger$lineage$t0)
   pe$ledger <- ledger
 }
 
 ## Species i's net reproduction ratio from the patches' ledgers over `window`.
-## The kinds of arrival are the rain into each patch, of which `rain` arrived
-## per unit area, and each release before the window's end. A kind's column
-## is, per seed that arrived by it, the seed its cohorts dispersed over the
-## window and landing in each patch by `lands`, and what each later release
-## owed to it. Every patch's values are per unit area, so each is weighted
-## by its share of the area.
+## The kinds of arrival are the arrivals from outside each patch, the rain,
+## of which `rain` arrived per unit area, and the seed resets brought in
+## that arrived over the window; and each release before the window's end. A
+## kind's column is, per seed that arrived by it, the seed its cohorts
+## dispersed over the window and landing in each patch by `lands`, and what
+## each later release owed to it. Every patch's values are per unit area, so
+## each is weighted by its share of the area.
 ledger_ratio <- function(ledgers, i, share, lands, window, rain) {
   n <- length(ledgers)
   sp <- lapply(ledgers, function(l) l$species[[i]])
@@ -516,12 +533,17 @@ ledger_ratio <- function(ledgers, i, share, lands, window, rain) {
   released <- do.call(rbind, unlist(lapply(seq_len(n), function(p) {
     lapply(events[[p]], function(e) share[[p]] * spread(p, e$owed))
   }), recursive = FALSE))
-  arrived <- c(share * rain, unlist(lapply(seq_len(n), function(p) {
+  ## Seed brought in arrives over the release period from its reset.
+  period <- ledgers[[1L]]$release_period[[i]]
+  brought <- vapply(sp, function(s) {
+    sum(vapply(s$brought, function(b) {
+      b$amount * max(0, min(b$time + period, window[[2L]]) -
+                       max(b$time, window[[1L]])) / period
+    }, numeric(1)))
+  }, numeric(1))
+  arrived <- c(share * (rain + brought), unlist(lapply(seq_len(n), function(p) {
     share[[p]] * vapply(events[[p]], `[[`, numeric(1), "amount")
   })))
-  if (!all(arrived > 0)) {
-    return(NA_real_)
-  }
   arrival_ratio(ledgers[[1L]]$dispersed[[i]] * lands %*% output,
                 released, arrived)
 }
@@ -739,13 +761,15 @@ ride_patch <- function(pe, p, rate, coupling, until, exchanges, ledger) {
       next
     }
     made_by <- recipes$transition[[k]]
-    released <- !is.na(made_by) && (made_by == "max_patch_lifetime" ||
-                                      named_transition(pe, made_by)$release_store)
-    release <- if (released) store else rep(0, m)
-    store <- store - release
+    how <- if (is.na(made_by)) "keep" else if (made_by == "max_patch_lifetime")
+      "release" else named_transition(pe, made_by)$store
+    split <- store_split(store, how)
+    release <- split$released
+    store <- split$carried
     resumed <- ridden && recipes$resumed[[k]]
     if (!is.null(ledger)) {
-      ledger <- ledger_open(ledger, as.character(k), t0, store, release, resumed)
+      ledger <- ledger_open(ledger, as.character(k), t0, store, release,
+                            rep(0, m), resumed)
     }
     wanted <- c(exchanges[exchanges > t0 & exchanges < end], end)
     out <- pe$engine$ride(k, end, p, rate, release, store, resumed, wanted,

@@ -158,6 +158,25 @@ test_that("a patch's store fills and is released into it at a reset", {
   expect_identical(res$seed_rain, 20)
 })
 
+test_that("a seeder with no seed rain has a ratio where seed is brought in", {
+  ## A kind of arrival by which nothing arrived is left out of the ratio,
+  ## which is missing only where nothing arrived at all: in both solvers.
+  graph <- function(arrival) {
+    run(arrival_landscape(0.5, arrival), as = plant:::trajectory_graph(
+      firing_ages = 2, max_depth = 2, prune = 0))$net_reproduction_ratios
+  }
+  patches <- function(arrival) {
+    set.seed(3)
+    run(arrival_landscape(0.5, arrival, n = 2),
+        as = plant:::finite_patches(interval = 1),
+        until = 40)$net_reproduction_ratios
+  }
+  expect_true(is.finite(graph(0.2)))
+  expect_identical(graph(0), NA_real_)
+  expect_true(is.finite(patches(0.2)))
+  expect_identical(patches(0), NA_real_)
+})
+
 test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
   res <- run(landscape(disturbed_scenario(model = "K93"), n = 2),

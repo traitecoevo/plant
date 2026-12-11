@@ -16,16 +16,19 @@
 ##' @param hazard A number, the constant rate per year; or a hazard from
 ##'   \code{hazard_weibull()}, \code{hazard_age()} or \code{hazard_state()}.
 ##' @param outcome \code{reset()}, which returns the patch to its start point
-##'   (bare ground and whatever seed its store releases), or an event
-##'   constructor given without its time, as \code{harvest(fraction = 0.999,
-##'   size_max = 2)}.
-##' @param release_store Whether the transition releases the patch's seed
-##'   store into it. \code{NULL}, the default, releases it on a reset and not
+##'   (bare ground, whatever seed its store releases and whatever seed the
+##'   reset brings in), or an event constructor given without its time, as
+##'   \code{harvest(fraction = 0.999, size_max = 2)}.
+##' @param store What the transition does to the patch's seed store, for
+##'   every species: \code{"release"} delivers it into the patch over the
+##'   release period; \code{"keep"} carries it on to the next trajectory;
+##'   \code{"lose"} destroys it, so that nothing is carried and nothing
+##'   released. \code{NULL}, the default, releases it on a reset and keeps it
 ##'   otherwise.
 ##' @return A \code{plant_transition}: a list with \code{name}, \code{hazard},
-##'   \code{outcome} and \code{release_store}.
+##'   \code{outcome} and \code{store}.
 ##' @noRd
-transition <- function(name, hazard, outcome = reset(), release_store = NULL) {
+transition <- function(name, hazard, outcome = reset(), store = NULL) {
   if (missing(name) || !is.character(name) || length(name) != 1L ||
       is.na(name) || name == "") {
     stop("A transition's `name` is one string", call. = FALSE)
@@ -52,26 +55,44 @@ transition <- function(name, hazard, outcome = reset(), release_store = NULL) {
          "density and a fraction of 1 leaves none to scale. A transition that ",
          "clears the patch is reset()", call. = FALSE)
   }
-  if (is.null(release_store)) {
-    release_store <- identical(outcome$type, "reset")
+  if (is.null(store)) {
+    store <- if (identical(outcome$type, "reset")) "release" else "keep"
   }
-  if (!is.logical(release_store) || length(release_store) != 1L ||
-      is.na(release_store)) {
-    stop("Transition \"", name, "\": `release_store` is TRUE, FALSE or NULL",
-         call. = FALSE)
+  if (!is.character(store) || length(store) != 1L || is.na(store) ||
+      !(store %in% store_actions)) {
+    stop("Transition \"", name, "\": `store` is \"release\", \"keep\", ",
+         "\"lose\" or NULL", call. = FALSE)
   }
   structure(list(name = name, hazard = hazard, outcome = outcome,
-                 release_store = release_store),
+                 store = store),
             class = "plant_transition")
 }
 
+## What a transition may do to the patch's seed store.
+store_actions <- c("release", "keep", "lose")
+
 ##' The outcome that returns a patch to its start point
 ##'
-##' Bare ground, plus whatever seed the patch's store releases into it.
+##' Bare ground, plus whatever seed the patch's store releases into it and
+##' the seed \code{seed} brings in from outside the patch. The seed brought
+##' in is delivered over each species' release period, as a release of the
+##' store is, and counts as an arrival from outside, as the seed rain does.
+##' @param seed Seed per unit area brought into the patch at the reset, one
+##'   amount per species, zero or more; \code{NULL}, the default, brings
+##'   none. Invaders, which follow the residents, are brought none.
 ##' @return A \code{plant_outcome}.
 ##' @noRd
-reset <- function() {
-  structure(list(type = "reset"), class = "plant_outcome")
+reset <- function(seed = NULL) {
+  if (is.null(seed)) {
+    return(structure(list(type = "reset"), class = "plant_outcome"))
+  }
+  if (!is.numeric(seed) || length(seed) == 0L || anyNA(seed) ||
+      !all(is.finite(seed)) || any(seed < 0)) {
+    stop("reset()'s `seed` is the seed per unit area brought into the ",
+         "patch, one finite amount per species, zero or more", call. = FALSE)
+  }
+  structure(list(type = "reset", seed = as.numeric(seed)),
+            class = "plant_outcome")
 }
 
 ## An event constructor's outcome: what the constructor would schedule, given
@@ -486,10 +507,11 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 ##' A transition's firing ages cut its probability along a trajectory into
 ##' \code{firing_ages} consecutive stretches of equal probability; each
 ##' occurs at the two recorded entries that bound it, its probability shared
-##' between them so that the stretch's mean firing age is kept. A reset occurs
-##' at every age to bare ground, as one arrow, while the trajectory holds no
-##' store; where it holds one, a reset occurs at firing ages too, since the
-##' store it releases makes its start point. Where an outcome other than a
+##' between them so that the stretch's mean firing age is kept. A reset that
+##' brings no seed in occurs at every age to bare ground, as one arrow, while
+##' the trajectory holds no store or the reset loses it; otherwise a reset
+##' occurs at firing ages too, since the store it releases or carries, or the
+##' seed it brings in, makes its start point. Where an outcome other than a
 ##' reset can occur, every recorded entry of a trajectory has an introduction
 ##' just before it, so that a start point made there begins with a cohort that
 ##' stands for seed arriving after the outcome alone.
