@@ -3,7 +3,8 @@
 ## through run() (#428), so the capture needs a build that has it. All six
 ## cases were last captured at TF24's scientific version 18, in the batch NEWS
 ## lists (chiefly the stem's gravitational head turned on); that moved only the TF24 case (offspring production by -25%, almost all of it the
-## head's).
+## head's). The harvest case was captured again when removals gained
+## introductions around them: its offspring production moved by 1e-6.
 default_baseline_cases <- function() {
   outputs <- function(solver) {
     list(ode_state = solver$patch$ode_state,
