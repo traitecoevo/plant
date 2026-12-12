@@ -9,7 +9,7 @@ Build two scratch libraries, each holding odelia, phylloptim, plant and fieldtri
 ```sh
 : "${LIB:?set LIB to the scratch library}"  # an empty --library installs into the site library
 for pkg in odelia phylloptim plant fieldtrial; do
-  R_LIBS=$LIB MAKEFLAGS=-j4 R CMD INSTALL --library=$LIB <source of $pkg>
+  R_LIBS=$LIB MAKEFLAGS=-j4 R CMD INSTALL --preclean --library=$LIB <source of $pkg>
 done
 ```
 

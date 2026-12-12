@@ -16,14 +16,19 @@ row <- function(r) {
              wall = r$wall, offspring = r$offspring, height = r$height_max)
 }
 d <- do.call(rbind, lapply(rs, row))
-ref <- d[d$arm == "REF" & d$threads == 1L, c("set", "years", "eta", "offspring", "height")]
-names(ref)[3:5] <- c("eta_ref", "offspring_ref", "height_ref")
+if (!all(d$complete)) stop("Runs that did not finish: ", paste(files[!d$complete], collapse = ", "))
+key <- paste(d$set, d$years, d$arm, d$threads)
+if (anyDuplicated(key)) stop("More than one run of ", paste(unique(key[duplicated(key)]), collapse = ", "))
+## A run's result does not depend on its threads, so one run per arm serves.
+first_of <- function(x) x[!duplicated(paste(x$set, x$years)), ]
+ref <- first_of(d[d$arm == "REF", c("set", "years", "eta", "rdmax", "offspring", "height")])
+names(ref)[3:6] <- c("eta_ref", "rdmax_ref", "offspring_ref", "height_ref")
 d <- merge(d, ref, by = c("set", "years"), all.x = TRUE)
 ## A run at another root profile is another model, so REF does not measure its error.
-same_model <- d$eta == d$eta_ref
+same_model <- d$eta == d$eta_ref & mapply(identical, d$rdmax, d$rdmax_ref)
 d$err_offspring <- ifelse(same_model, d$offspring / d$offspring_ref - 1, NA)
 d$err_height <- ifelse(same_model, d$height / d$height_ref - 1, NA)
-r1 <- d[d$arm == "R1" & d$threads == 1L, c("set", "years", "attempts")]
+r1 <- first_of(d[d$arm == "R1", c("set", "years", "attempts")])
 names(r1)[3] <- "attempts_R1"
 d <- merge(d, r1, by = c("set", "years"), all.x = TRUE)
 d$speedup_vs_R1 <- d$attempts_R1 / d$attempts

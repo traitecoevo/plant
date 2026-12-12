@@ -5,8 +5,10 @@
 ##        Rscript ff16_check.R compare <a.rds> <b.rds>
 args <- commandArgs(TRUE)
 if (args[1] == "run") {
-  .libPaths(c(args[2], .libPaths()))
+  if (!dir.exists(args[2])) stop("No library at ", args[2])
+  .libPaths(c(args[2], .Library))
   suppressPackageStartupMessages(library(plant))
+  stopifnot(startsWith(find.package("plant"), normalizePath(args[2])))
   res <- plant::run(plant::default_parameters("FF16"))
   saveRDS(list(odelia = as.character(packageVersion("odelia")), lib = find.package("plant"),
                offspring = res$offspring_production, ode_times = res$solver$ode_times,
@@ -17,10 +19,11 @@ if (args[1] == "run") {
       "rejections", res$solver$ode_rejections, "\n")
 } else {
   a <- readRDS(args[2]); b <- readRDS(args[3])
-  stopifnot(a$odelia != b$odelia)
+  stopifnot(a$odelia != b$odelia, a$lib != b$lib)
   same <- vapply(c("offspring", "ode_times", "rejections", "state"),
                  function(k) identical(a[[k]], b[[k]]), logical(1))
   print(same)
   cat(if (all(same)) "FF16 bit-identical between odelia" else "FF16 DIFFERS between odelia",
       a$odelia, "and", b$odelia, "\n")
+  if (!all(same)) quit(status = 1)
 }

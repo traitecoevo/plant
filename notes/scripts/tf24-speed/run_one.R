@@ -37,8 +37,13 @@ if (is.null(a)) stop("Unknown arm ", arm, "; one of ", paste(names(arms), collap
 lib_var <- paste0("TF24_LIB_", gsub(".", "", a$odelia, fixed = TRUE))
 lib <- Sys.getenv(lib_var)
 if (!nzchar(lib) || !dir.exists(lib)) stop("Set ", lib_var, " to the library built with odelia ", a$odelia)
-.libPaths(c(lib, .libPaths()))
+## The stack alone, with R's base packages: a package missing from it must
+## fail to load, not come from another library.
+.libPaths(c(lib, .Library))
 suppressPackageStartupMessages(library(fieldtrial))
+for (p in c("odelia", "phylloptim", "plant", "fieldtrial")) {
+  if (!startsWith(find.package(p), normalizePath(lib))) stop(p, " loads from ", find.package(p), ", not ", lib)
+}
 if (as.character(packageVersion("odelia")) != a$odelia) {
   stop("Arm ", arm, " needs odelia ", a$odelia, "; ", lib, " loads ", packageVersion("odelia"))
 }
@@ -61,6 +66,11 @@ rooting_depth_max <- pars$rooting_depth_max
 for (k in names(a$pars)) stopifnot(identical(pars[[k]], as.numeric(a$pars[[k]])))
 stopifnot(isTRUE(all.equal(set$p$max_patch_lifetime, years)))
 for (k in names(a$ctrl)) stopifnot(identical(ctrl[[k]], a$ctrl[[k]]))
+## A field the arm leaves alone is plant's default, not a value the set chose.
+defaults <- plant::control()
+for (k in setdiff(c("ode_tol_rel", "ode_tol_abs", "ode_tol_scale_soil", "ode_soil_substep"), names(a$ctrl))) {
+  if (!identical(ctrl[[k]], defaults[[k]])) stop("The set sets ", k, "; arm ", arm, " expects plant's default")
+}
 
 load_start <- system("uptime", intern = TRUE)
 t0 <- proc.time()[["elapsed"]]
@@ -71,7 +81,9 @@ load_end <- system("uptime", intern = TRUE)
 solver <- res$solver
 patch <- solver$patch
 used <- solver$control
-stopifnot(identical(used$ode_tol_rel, ctrl$ode_tol_rel),
+stopifnot(isTRUE(res$complete), length(res$offspring_production) == 1L,
+          identical(used$ode_tol_rel, ctrl$ode_tol_rel),
+          identical(used$ode_tol_abs, ctrl$ode_tol_abs),
           identical(used$ode_tol_scale_soil, ctrl$ode_tol_scale_soil),
           identical(used$ode_soil_substep, ctrl$ode_soil_substep))
 pkgs <- c("odelia", "phylloptim", "plant", "fieldtrial")
