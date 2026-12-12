@@ -755,7 +755,7 @@ engine_to_ride <- function(pe) {
 ## each exchange interval, as rows for seed_rows(), and their run on the last
 ## trajectory. Each trajectory's residents are run again from its recipe and
 ## the invaders carried through it (the engine's ride()); their store is
-## carried from row to row of each trajectory and released, or kept, as the
+## carried from row to row of each trajectory and released, kept or lost, as the
 ## transition that ends it does the residents'. With seed held in the patch
 ## their `ledger` is kept as the residents' is.
 ride_patch <- function(pe, p, rate, coupling, until, exchanges, ledger) {

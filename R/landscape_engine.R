@@ -388,8 +388,9 @@ patch_transitions <- function(pe) {
 ##' The patch's seed account, where it stands
 ##'
 ##' Per species: \code{produced}, the seed the patch has produced since it
-##' started; \code{arrived}, the seed that has arrived in it, dispersed rain
-##' and releases from its store; and \code{store}, what its store holds. All
+##' started; \code{arrived}, the seed that has arrived in it, dispersed rain,
+##' releases from its store and seed resets brought in; and \code{store}, what
+##' its store holds. All
 ##' per unit area; a solver differences the first two over an interval.
 ##' @noRd
 patch_seed_account <- function(pe) {

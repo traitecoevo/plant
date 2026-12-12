@@ -389,9 +389,10 @@ check_transitions <- function(transitions) {
 ##' landscape's seed rain, and the rest is held in the patch, in its store. The
 ##' store loses seed at rate \code{1 / store_lifetime}, and a transition that
 ##' releases it delivers it into the same patch as seed arriving over the
-##' first \code{release_period} years of the next trajectory, as it does the
-##' seed a reset brings in (\code{reset(seed = )}); a transition that loses
-##' the store destroys it. Dispersed seed
+##' first \code{release_period} years of the next trajectory; a transition
+##' that loses the store destroys it. The seed a reset brings in
+##' (\code{reset(seed = )}) is delivered over the release period in the same
+##' way, whether the reset releases, keeps or loses the store. Dispersed seed
 ##' that lands passes through a pool in the soil with mean persistence
 ##' \code{bank_lifetime} before it arrives as seed rain. With \code{closed =
 ##' TRUE} the seed rain is the landscape's own dispersed output; with
