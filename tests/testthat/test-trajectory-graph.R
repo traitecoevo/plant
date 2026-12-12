@@ -52,7 +52,7 @@ store_balance <- function(res, dispersed) {
       released = tr$start$release, carried = tr$start$store)
   }, numeric(6))
   seed <- vapply(transitions, function(t) {
-    plant:::outcome_seed(t$outcome, 1L)
+    plant:::outcome_seed(t$outcome, 1L, t$name)
   }, numeric(1))
   flux <- res$transitions$flux
   c(colSums(res$start_points$inflow * t(parts)),

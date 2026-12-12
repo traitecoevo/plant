@@ -82,11 +82,7 @@ patch_engine <- function(scenario, seed = NULL, stops = numeric(0), name = "1",
   check_transitions(transitions)
   n <- length(p$strategies)
   for (tr in transitions) {
-    if (!is.null(tr$outcome$seed) && length(tr$outcome$seed) != n) {
-      refuse("transition \"", tr$name, "\" brings ", length(tr$outcome$seed),
-             " amount(s) of seed in reset(seed = ), and the patch holds ", n,
-             " species: give ", n, ", one per species")
-    }
+    outcome_seed(tr$outcome, n, tr$name)
   }
 
   pe <- new.env(parent = emptyenv())
@@ -348,7 +344,7 @@ patch_start_point <- function(pe, outcome, store, step = NULL,
   names(held) <- NULL
   split <- store_split(held, store)
   if (identical(outcome$type, "reset")) {
-    brought <- outcome_seed(outcome, pe$n_species)
+    brought <- outcome_seed(outcome, pe$n_species, transition)
     return(start_point(time, store = split$carried,
                        release = split$released + brought,
                        transition = transition, brought = brought))
@@ -555,17 +551,24 @@ store_split <- function(store, how) {
               call. = FALSE))
 }
 
-## The seed an outcome brings into a patch of `n` species, per species: a
-## reset's `seed`, and none for any other outcome. patch_engine() refuses a
-## `seed` of the wrong length, and the graph's invaders are given none.
-outcome_seed <- function(outcome, n) {
-  seed <- if (identical(outcome$type, "reset")) outcome$seed
+## The seed the outcome of transition `transition` (its name) brings into a
+## patch of `n` species, per species: a reset's `seed`, and none for any
+## other outcome. This is the one check of an outcome's `seed`, which only a
+## reset carries, one amount per species; patch_engine() runs it on every
+## transition before a patch starts, and the graph's invaders are given none.
+outcome_seed <- function(outcome, n, transition) {
+  seed <- outcome$seed
   if (is.null(seed)) {
     return(rep(0, n))
   }
+  if (!identical(outcome$type, "reset")) {
+    stop("Transition \"", transition, "\": only reset() brings seed in, and ",
+         "its outcome is \"", outcome$type, "\"", call. = FALSE)
+  }
   if (length(seed) != n) {
-    stop("reset()'s `seed` gives ", length(seed), " amount(s) of seed, and ",
-         "the patch holds ", n, " species", call. = FALSE)
+    stop("Transition \"", transition, "\" brings ", length(seed),
+         " amount(s) of seed in reset(seed = ), and the patch holds ", n,
+         " species: give ", n, ", one per species", call. = FALSE)
   }
   seed
 }

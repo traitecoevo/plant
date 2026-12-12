@@ -30,7 +30,18 @@ test_that("transition() and the hazards check what they are given", {
   two <- plant:::transition("arrival", 1, plant:::reset(seed = c(1, 2)))
   expect_error(plant:::patch_engine(scenario(landscape_parameters(5),
                                              events = events(two))),
-               "holds 1 species: give 1")
+               "\"arrival\" brings 2 amount\\(s\\).*holds 1 species: give 1")
+  ## The graph refuses it by the same check, before any patch starts.
+  expect_error(run(landscape(scenario(landscape_parameters(5),
+                                      events = events(two))), as = "graph"),
+               "\"arrival\" brings 2 amount\\(s\\).*holds 1 species: give 1")
+  ## Only a reset brings seed in: a `seed` on any other outcome is refused.
+  thinning <- harvest(fraction = 0.5)
+  thinning$seed <- 2
+  thin <- plant:::transition("thinning", 1, thinning)
+  expect_error(plant:::patch_engine(scenario(landscape_parameters(5),
+                                             events = events(thin))),
+               "\"thinning\": only reset\\(\\) brings seed in")
 
   expect_error(plant:::hazard_weibull(-30), "mean_interval")
   expect_error(plant:::hazard_weibull(30, shape = 0), "shape")

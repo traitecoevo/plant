@@ -206,7 +206,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   ## Seed a reset brings in is released into the start point it makes, as a
   ## store is, so a start point receives a release where either occurs.
   brings <- any(vapply(transitions, function(tr) {
-    any(outcome_seed(tr$outcome, n_species) > 0)
+    any(outcome_seed(tr$outcome, n_species, tr$name) > 0)
   }, logical(1)))
   releasing <- kept || brings
   if (kept && sc$control$absorb_epsilon > 0) {
@@ -327,7 +327,8 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   }, character(1))
   arrow_seed <- matrix(unlist(lapply(arrows$k, function(k) {
     if (k == 0L) rep(0, n_species) else
-      outcome_seed(transitions[[k]]$outcome, n_species)
+      outcome_seed(transitions[[k]]$outcome, n_species,
+                   transitions[[k]]$name)
   })), nrow(arrows), n_species, byrow = TRUE)
   g <- list(nodes = nodes, arrows = arrows, P = P, J = J, mass = mass,
             produced = produced, dispersed = dispersed,
@@ -545,7 +546,8 @@ graph_build <- function(engines, finish, root, transitions, settings, kept) {
 ## of `n` species: a reset that brings no seed in, where the store is empty
 ## or the transition loses it.
 graph_to_root <- function(tr, held, n) {
-  identical(tr$outcome$type, "reset") && !any(outcome_seed(tr$outcome, n) > 0) &&
+  identical(tr$outcome$type, "reset") &&
+    !any(outcome_seed(tr$outcome, n, tr$name) > 0) &&
     (!held || identical(tr$store, "lose"))
 }
 
