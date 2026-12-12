@@ -244,6 +244,10 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
         ## recorded entries do not depend on the release it receives.
         pe$engine$stops <- sort(unique(c(
           pe$engine$stops, pe$engine$release_ramp_ends(start$time))))
+      }
+      if (kept) {
+        ## Output is split by arrival only for a species that holds seed,
+        ## since only its ratio reads the split.
         graph_attribute(pe, graph_lineage(start, from))
       }
       pe
@@ -1164,7 +1168,7 @@ graph_ratios <- function(g) {
   plain <- vapply(seq_along(arriving), function(i) {
     arrival_ratio(g$offspring_production[[i]], NULL, arriving[[i]])
   }, numeric(1))
-  if (!g$releasing) {
+  if (!g$kept) {
     return(plain)
   }
   nodes <- g$nodes

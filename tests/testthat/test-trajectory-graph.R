@@ -624,3 +624,22 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
   expect_lt(abs(dispersing(1 - 1e-9)$net_reproduction_ratios /
                   open$net_reproduction_ratios - 1), 1e-3)
 })
+
+test_that("seed brought in to a species dispersing all its seed is not split", {
+  ## Only a species holding seed reads its output split by arrival, so with
+  ## every seed dispersed the graph splits nothing, and the absorbing top
+  ## layer, which pools cohorts' output, is taken.
+  p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
+  sc <- scenario(p, control = control(node_density_coordinate = "birth_date",
+                                      absorb_epsilon = 1e-3),
+                 events = events(plant:::transition("arrival", 0.2,
+                                                    plant:::reset(seed = 2))))
+  local_mocked_bindings(graph_attribute = function(...) stop("split"),
+                        .package = "plant")
+  res <- run(landscape(sc), as = plant:::trajectory_graph(
+    firing_ages = 2, max_depth = 2, prune = 0))
+  expect_true(res$releasing)
+  expect_false(res$kept)
+  expect_equal(res$net_reproduction_ratios, res$offspring_production /
+                 (1 + store_balance(res, 1)[["brought"]]), tolerance = 1e-12)
+})
