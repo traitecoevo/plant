@@ -433,7 +433,8 @@ ledger_open <- function(ledger, id, t0, store, release, brought, resumed) {
 ## split (`split`, per species, as the engine gives it) and the store held at
 ## its last row (`store`). Its cumulative split is kept at the rows the
 ## window can start or end at (the first, the last and the exchange times),
-## and the store it leaves, split, is carried on.
+## the store it leaves, split, is carried on, and the seed brought in at its
+## start is marked with where it ends, since none arrives after.
 ledger_close <- function(ledger, time, produced, split, store) {
   interval <- ledger$interval
   t0 <- ledger$current$t0
@@ -448,6 +449,12 @@ ledger_close <- function(ledger, time, produced, split, store) {
     names(shares) <- vapply(sp$brought, `[[`, character(1), "id")
     A <- attribute_brought(A, ifelse(ids[-1L] %in% names(shares),
                                      shares[ids[-1L]], 0))
+    sp$brought <- lapply(sp$brought, function(b) {
+      if (identical(b$id, ledger$current$id)) {
+        b$end <- time[[n]]
+      }
+      b
+    })
     colnames(A) <- ids
     sp$output[[length(sp$output) + 1L]] <- list(time = time[keep],
                                                 cum = A[keep, , drop = FALSE])
@@ -533,12 +540,15 @@ ledger_ratio <- function(ledgers, i, share, lands, window, rain) {
   released <- do.call(rbind, unlist(lapply(seq_len(n), function(p) {
     lapply(events[[p]], function(e) share[[p]] * spread(p, e$owed))
   }), recursive = FALSE))
-  ## Seed brought in arrives over the release period from its reset.
+  ## Seed brought in arrives over the release period from its reset, until
+  ## the trajectory it was brought into ends. A store's release cut short
+  ## by the next transition is counted whole, in its arrival and in its row
+  ## alike: scaling a kind's row and its arrival by one factor leaves the
+  ## dominant eigenvalue as it is.
   period <- ledgers[[1L]]$release_period[[i]]
   brought <- vapply(sp, function(s) {
     sum(vapply(s$brought, function(b) {
-      b$amount * max(0, min(b$time + period, window[[2L]]) -
-                       max(b$time, window[[1L]])) / period
+      b$amount * diff(release_arrived(pmin(window, b$end), b$time, period))
     }, numeric(1)))
   }, numeric(1))
   arrived <- c(share * (rain + brought), unlist(lapply(seq_len(n), function(p) {

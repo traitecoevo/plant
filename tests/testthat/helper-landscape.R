@@ -56,9 +56,10 @@ disturbed_scenario <- function(lifetime = 10, rate = 0.2, model = "FF16",
 ## arrival at `arrival` per year (none at 0), while the seeder is absent,
 ## brings `seed` per unit area, and a disturbance at `disturbance` per year
 ## everywhere loses the store. The seeder disperses the share `dispersed` of
-## its own seed, in each of `n` patches.
+## its own seed, in each of `n` patches, and a release, of its store or of
+## the seed brought in, arrives over `release_period` years.
 arrival_landscape <- function(dispersed, arrival = 0.2, disturbance = 0.3,
-                              seed = 2, n = 1) {
+                              seed = 2, n = 1, release_period = 0.1) {
   p <- landscape_parameters(20, birth_rate = 0, every = 0.25)
   transitions <- list(plant:::transition("disturbance", disturbance,
                                          store = "lose"))
@@ -70,7 +71,9 @@ arrival_landscape <- function(dispersed, arrival = 0.2, disturbance = 0.3,
   }
   landscape(scenario(p, events = do.call(events, transitions)), n = n,
             seed = plant:::seed_coupling(dispersed = dispersed,
-                                         store_lifetime = 10, closed = FALSE))
+                                         store_lifetime = 10,
+                                         release_period = release_period,
+                                         closed = FALSE))
 }
 
 ## `f()`, computed at the first call and kept for the rest.

@@ -181,6 +181,21 @@ test_that("a seeder with no seed rain has a ratio where seed is brought in", {
   expect_lt(abs(patches(0.2, 1 - 1e-6) / patches(0.2, 1) - 1), 1e-4)
 })
 
+test_that("seed brought in arrives only while its trajectory runs", {
+  ## The next transition starts a trajectory with its own release alone, so
+  ## the rest of a release still arriving never arrives. With a release
+  ## period long beside the time to the next disturbance, the ledger's ratio,
+  ## holding a vanishing share, meets the one the patches' seed accounts
+  ## give with every seed dispersed.
+  patches <- function(dispersed) {
+    set.seed(3)
+    run(arrival_landscape(dispersed, n = 2, release_period = 2),
+        as = plant:::finite_patches(interval = 1),
+        until = 40)$net_reproduction_ratios
+  }
+  expect_lt(abs(patches(1 - 1e-6) / patches(1) - 1), 1e-4)
+})
+
 test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
   res <- run(landscape(disturbed_scenario(model = "K93"), n = 2),

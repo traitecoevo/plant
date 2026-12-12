@@ -570,6 +570,14 @@ outcome_seed <- function(outcome, n) {
   seed
 }
 
+## The share of a release over `period` from `t0` that has arrived by time
+## `t`: a release arrives evenly over its period, as the engine delivers it
+## to within its ramp's width, and only while the trajectory it was released
+## into runs, so `t` is at most that trajectory's end.
+release_arrived <- function(t, t0, period) {
+  pmin(pmax(t - t0, 0), period) / period
+}
+
 ## A split of seed output by arrival `A` (columns: the rain, then each release
 ## in the order the engine gives them) with the share `share[k]` of release
 ## column k moved to the rain: seed brought in from outside the patch is an
