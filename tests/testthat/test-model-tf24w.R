@@ -8,13 +8,16 @@
 tf24w_stand <- function(type, mixing = 0, years = 6, birth_rate = 5,
                         rainfall_pulses = TRUE, absorb = 0, seed = 1,
                         schedule = seq(0, years - 1, by = 1), lma = 0.0825,
-                        a_pl0 = 0) {
+                        a_pl0 = 0, root_depth_shape_eta = NULL) {
   p <- testing_parameters(type)
   p$fitness_weighting <- "none"
   p$max_patch_lifetime <- years
   p <- add_strategies(p, trait_matrix(lma, "lma"), hyperpar = default_hyperpar(type),
                       birth_rate = birth_rate)
   p$strategies[[1]]$pars$a_pl0 <- a_pl0
+  if (!is.null(root_depth_shape_eta)) {
+    p$strategies[[1]]$pars$root_depth_shape_eta <- root_depth_shape_eta
+  }
   p$node_schedule_times <- list(schedule)
   env <- Environment(type)
   env$extrinsic_drivers_set_constant("rainfall", 0)
@@ -196,6 +199,40 @@ test_that("the water budget closes with flexible allometry on", {
   st <- tf24w_storage(solver)
   budget <- (st$total - start) - (flux[[2]] - flux[[3]] - flux[[4]])
   expect_lt(abs(budget), 1e-6 * flux[[2]])
+})
+
+test_that("the bare ground's column stays in range when a thinning stand uncovers it", {
+  # With fine roots spread down the profile (root_depth_shape_eta = 1, as
+  # fieldtrial's sets run) this stand closes its canopy, cover reaching 1.3,
+  # and then thins back through cover 1 near t = 6.49 with its shares shrinking
+  # at about 5 per year. While cover is above 1 the bare column owns no ground
+  # and its content is stale (0.25 against the columns' 0.12); as the ground
+  # reopens it relaxes toward the released land's content at bare' / bare,
+  # which is unbounded as bare -> 0, and the run used to stop at the minimum
+  # step with the bare column's layer 1 at 3.8e6 (#931). Above cover 1 the
+  # budget closes only to the ODE tolerance, hence 1e-4 here.
+  solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20,
+                        root_depth_shape_eta = 1)
+  start <- sum(solver$patch$environment$get_soil_water_state() * 0.3)
+  # 6.3 lands on a rain pulse already in the schedule, so the steps are the
+  # plain run's.
+  solver$run_to(6.3)
+  expect_gt(tf24w_storage(solver)$cover, 1)
+  err <- tryCatch({
+    solver$run()
+    NULL
+  }, error = conditionMessage)
+  expect_null(err)
+  if (!is.null(err)) {
+    return(invisible())
+  }
+  st <- tf24w_storage(solver)
+  expect_lt(st$cover, 1)
+  cols <- tf24w_columns(solver)
+  expect_true(all(cols$bare >= 0 & cols$bare <= 0.428))
+  flux <- solver$patch$environment$get_soil_water_state_cumulative_flux()
+  budget <- (st$total - start) - (flux[[2]] - flux[[3]] - flux[[4]])
+  expect_lt(abs(budget), 1e-4 * flux[[2]])
 })
 
 test_that("TF24w's invaders are refused", {
