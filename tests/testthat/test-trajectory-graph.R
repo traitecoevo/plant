@@ -30,10 +30,11 @@ carried <- once(function() {
 
 # The seed store per unit of landscape per year, from a graph's start points
 # and trajectories: what enters the stores, what decays in them by each
-# trajectory's own recurrence, what leaves with the patches, what of that the
-# transitions that lose the store destroy, and what the start points take in
-# as releases (the stores' and the seed brought in) and as carried stores;
-# and the seed the transitions bring in, from their fluxes.
+# trajectory's own recurrence, what leaves with the patches, by each
+# transition (named as it is) and at the end of life (max_patch_lifetime),
+# what of that the transitions that lose the store destroy, and what the
+# start points take in as releases (the stores' and the seed brought in) and
+# as carried stores; and the seed the transitions bring in, from their fluxes.
 store_balance <- function(res, dispersed) {
   transitions <- plant:::scenario_transitions(res$landscape$patches[[1]])
   names <- vapply(transitions, `[[`, "", "name")
@@ -43,19 +44,21 @@ store_balance <- function(res, dispersed) {
     S <- tr$hazards$S
     store <- census$store_1
     input <- (1 - dispersed) * diff(census$offspring_1)
+    by <- drop(crossprod(tr$hazards$pi, plant:::midpoints(store)))
     c(intake = sum(plant:::midpoints(S) * input),
       decay = sum(plant:::midpoints(S) * (utils::head(store, -1) + input -
                               utils::tail(store, -1))),
       left = sum(-diff(S) * plant:::midpoints(store)) + utils::tail(S * store, 1),
-      lost = sum(rowSums(tr$hazards$pi[, lose, drop = FALSE]) *
-                   plant:::midpoints(store)),
+      stats::setNames(by, names),
+      max_patch_lifetime = utils::tail(S * store, 1),
       released = tr$start$release, carried = tr$start$store)
-  }, numeric(6))
+  }, numeric(6 + length(names)))
   seed <- vapply(transitions, function(t) {
     plant:::outcome_seed(t$outcome, 1L, t$name)
   }, numeric(1))
   flux <- res$transitions$flux
-  c(colSums(res$start_points$inflow * t(parts)),
+  out <- colSums(res$start_points$inflow * t(parts))
+  c(out, lost = sum(out[lose]),
     brought = sum(flux * c(seed, 0)[match(res$transitions$transition, names,
                                           nomatch = length(names) + 1L)]))
 }
@@ -709,4 +712,28 @@ test_that("a store's release small beside the seed brought in with it settles", 
   expect_lt(abs(balance[["left"]] - balance[["carried"]] -
                   balance[["released"]] + balance[["brought"]]),
             1e-4 * balance[["intake"]])
+})
+
+test_that("a reset can keep the store, and a harvest can lose it", {
+  ## Each transition does to the store what its `store` says. The arrival, a
+  ## reset that keeps the store, carries into the start points it makes all
+  ## the store that leaves by it; the thinning, a harvest that loses the
+  ## store, carries none in; and the start points release, beyond the seed
+  ## brought in, the store leaving by the disturbance and at the end of life.
+  p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
+  sc <- scenario(p, events = events(
+    plant:::transition("arrival", 0.1, plant:::reset(seed = 0.05),
+                       store = "keep"),
+    plant:::transition("thinning", 0.1, harvest(fraction = 0.5),
+                       store = "lose"),
+    stand_replacing(0.05)))
+  res <- run(landscape(sc, seed = plant:::seed_coupling(
+    dispersed = 0.5, store_lifetime = 10, closed = FALSE)),
+    as = plant:::trajectory_graph(firing_ages = 1, max_depth = 2, prune = 0))
+  balance <- store_balance(res, 0.5)
+  expect_gt(balance[["thinning"]], 0)
+  expect_equal(balance[["carried"]], balance[["arrival"]], tolerance = 1e-4)
+  expect_equal(balance[["released"]] - balance[["brought"]],
+               balance[["stand-replacing"]] + balance[["max_patch_lifetime"]],
+               tolerance = 1e-4)
 })

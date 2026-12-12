@@ -214,6 +214,74 @@ test_that("seed brought in arrives only while its trajectory runs", {
   expect_lt(abs(patches(1 - 1e-6) / patches(1) - 1), 1e-4)
 })
 
+test_that("a reset releasing a store and bringing seed in splits the release", {
+  ## An arrival on a stand holding a store releases the store and brings seed
+  ## in, each part of the release. The ledger's parts are the reset's seed
+  ## and the store the patch held, as the ledger's split of it by arrival
+  ## reads it; over the part of its release period each trajectory ran, the
+  ## two are what the patch's seed account received beyond the rain.
+  p <- landscape_parameters(40, birth_rate = 1, every = 0.25)
+  arrival <- plant:::transition("arrival", plant:::hazard_state(
+    function(s) 1 * (s$store_1 > 0.01), 1), plant:::reset(seed = 0.05))
+  set.seed(4)
+  res <- run(landscape(scenario(p, events = events(arrival)), n = 2,
+                       seed = plant:::seed_coupling(dispersed = 0.5,
+                                                    store_lifetime = 10,
+                                                    closed = FALSE)),
+             as = plant:::finite_patches(interval = 1), until = 80)
+  expect_true(is.finite(res$net_reproduction_ratios))
+  shares <- numeric(0)
+  for (pe in attr(res, "finite_patches")$engines) {
+    sp <- plant:::ledger_now(pe)$species[[1]]
+    r <- pe$engine$recipes
+    stored <- brought <- numeric(length(r$t0))
+    for (e in sp$events) {
+      expect_equal(sum(e$owed), e$amount, tolerance = 1e-8)
+      stored[[as.integer(e$id)]] <- e$amount
+    }
+    for (b in sp$brought) {
+      k <- as.integer(b$id)
+      expect_identical(b$amount, 0.05)
+      expect_equal(b$share, 0.05 / (0.05 + stored[[k]]))
+      brought[[k]] <- b$amount
+      shares <- c(shares, b$share)
+    }
+    end <- ifelse(is.na(r$end), 80, pmin(r$end, 80))
+    expect_equal(80 + sum((stored + brought) *
+                            plant:::release_arrived(end, r$t0, 0.1)),
+                 plant:::patch_seed_account(pe)$arrived, tolerance = 1e-8)
+  }
+  expect_true(any(shares > 0 & shares < 1))
+})
+
+test_that("invaders take no seed a reset brings in, in both solvers", {
+  ## A reset brings the second resident's seed in and none of the first's, so
+  ## an invader with the first's traits, given none either, has its ratio.
+  p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
+  p <- add_strategies(p, trait_matrix(0.1, "lma"), birth_rate = 1)
+  sc <- scenario(p, control = control(node_density_coordinate = "birth_date"),
+                 events = events(plant:::transition(
+                   "arrival", 0.2, plant:::reset(seed = c(0, 2))),
+                   stand_replacing(0.1)))
+  land <- landscape(sc, seed = plant:::seed_coupling(
+    dispersed = 0.5, store_lifetime = 10, closed = FALSE))
+  first <- add_mutant(p, trait_matrix(0.0825, "lma"), birth_rate = 1)
+  graph <- run(land, as = plant:::trajectory_graph(firing_ages = 2,
+                                                   max_depth = 2, prune = 0))
+  invaded <- run_mutant(graph, first)
+  expect_true(is.finite(invaded$net_reproduction_ratios))
+  expect_lt(abs(invaded$net_reproduction_ratios /
+                  graph$net_reproduction_ratios[[1]] - 1), 1e-4)
+  set.seed(8)
+  patches <- run(landscape(sc, n = 2, seed = land$seed),
+                 as = plant:::finite_patches(interval = 1), until = 40)
+  expect_true("arrival" %in% patches$history$transitions$transition)
+  invaded <- run_mutant(patches, first)
+  expect_true(is.finite(invaded$net_reproduction_ratios))
+  expect_lt(abs(invaded$net_reproduction_ratios /
+                  patches$net_reproduction_ratios[[1]] - 1), 1e-9)
+})
+
 test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
   res <- run(landscape(disturbed_scenario(model = "K93"), n = 2),
