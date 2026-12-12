@@ -4,9 +4,10 @@ These scripts count what TF24 runs on fieldtrial's parameter sets cost in solver
 
 ## Two library stacks
 
-Build two scratch libraries, each holding odelia, phylloptim, plant and fieldtrial, and install nothing into the site library. They differ only in odelia: one has v0.12.7 and the other 0.12.9 (traitecoevo/odelia#115). plant pins odelia exactly in `LinkingTo`, so for the second stack edit `odelia (== 0.12.7)` in a scratch copy of plant's `DESCRIPTION`. phylloptim and plant compile odelia's headers, so build them again against each odelia, after deleting `src/*.o` and `src/*.so`:
+Build two scratch libraries, each holding odelia, phylloptim, plant and fieldtrial, and install nothing into the site library. They differ only in odelia: one has v0.12.7 and the other 0.12.9 (traitecoevo/odelia#115). plant pins odelia exactly in `LinkingTo`, so build each stack from a plant whose `DESCRIPTION` names that odelia, editing a scratch copy for the version it does not name. phylloptim and plant compile odelia's headers, so build them again against each odelia, after deleting `src/*.o` and `src/*.so`:
 
 ```sh
+: "${LIB:?set LIB to the scratch library}"  # an empty --library installs into the site library
 for pkg in odelia phylloptim plant fieldtrial; do
   R_LIBS=$LIB MAKEFLAGS=-j4 R CMD INSTALL --library=$LIB <source of $pkg>
 done
