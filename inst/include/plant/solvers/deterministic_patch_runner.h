@@ -886,6 +886,10 @@ private:
 
   // run() without leaving an invasion: the schedule as it is now.
   void run_schedule();
+  // run_schedule() keeping the states, pinned to the steps the run took or
+  // free to take them again. A finished run, repeated, takes the steps it
+  // took, so it keeps its count of rejected attempts.
+  void rerun_keeping_states(bool pinned);
   // Everything run() does before its loop: put the run at its start and record
   // what a start records. run_to() calls it once, run() every time.
   void begin();
@@ -1044,6 +1048,24 @@ template <typename T, typename E> void DeterministicPatchRunner<T, E>::run_sched
   }
   // Expose the final state through the `patch` accessor after the loop.
   patch = solver.get_system_ref();
+}
+
+// A free rerun takes the run's steps again, rejections and all, and a pinned
+// one takes them rejecting none: either way the count stays the run's. A run
+// not finished is completed instead, which is a different run. Whether it
+// finished is asked before pinning, which puts the schedule back at its start.
+template <typename T, typename E>
+void DeterministicPatchRunner<T, E>::rerun_keeping_states(bool pinned) {
+  const bool finished = complete();
+  const std::size_t rejected = this->ode_rejections();
+  if (pinned) {
+    schedule.set_ode_steps(solver.steps_taken());
+  }
+  keep_states = true;
+  run_schedule();
+  if (finished) {
+    this->keep_ode_rejections(rejected);
+  }
 }
 
 template <typename T, typename E> void DeterministicPatchRunner<T, E>::run_to(double t) {
@@ -1304,10 +1326,8 @@ void DeterministicPatchRunner<T, E>::run_mutant(parameters_type p) {
       util::stop("Run a resident first to generate a competitive landscape");
     }
     if (entry_fields.empty()) {
-      schedule.set_ode_steps(solver.steps_taken());
       const bool kept = keep_states;
-      keep_states = true;
-      run_schedule();
+      rerun_keeping_states(true);
       keep_states = kept;
     }
     // Every action of the residents' run, pulses included. A pulse moves only
@@ -1462,8 +1482,7 @@ typename DeterministicPatchRunner<T, E>::recording DeterministicPatchRunner<T, E
   // Asked of this flag and not of the solver: run() is what sets the solver's
   // from this one, so asking the solver is asking it what it was just told.
   if (!keep_states) {
-    keep_states = true;
-    run_schedule();
+    rerun_keeping_states(false);
   }
 
   // Handed back as the solver holds it. The state, the time it was reached at and
