@@ -309,7 +309,9 @@ test_that("the census has its generic columns, and a model's metrics where decla
   expect_named(census, c("time", "age", "height_max", "leaf_area",
                          "mass_above_ground", "area_stem",
                          "height_max_1", "density_1", "offspring_1", "store_1",
-                         "height_max_2", "density_2", "offspring_2", "store_2"))
+                         "leaf_area_1", "mass_above_ground_1", "area_stem_1",
+                         "height_max_2", "density_2", "offspring_2", "store_2",
+                         "leaf_area_2", "mass_above_ground_2", "area_stem_2"))
   last <- census[nrow(census), ]
   expect_equal(unlist(last[c("leaf_area", "mass_above_ground", "area_stem")]),
                stand_census(pe$engine$runner(FALSE))[c("leaf_area", "mass_above_ground",
@@ -337,6 +339,75 @@ test_that("the census has its generic columns, and a model's metrics where decla
   expect_named(plant:::patch_census(k93),
                c("time", "age", "height_max", "height_max_1", "density_1",
                  "offspring_1", "store_1"))
+})
+
+## Two species at seed rain and a third with none, whose cohorts hold no
+## plants; the scenario, and its patch's census from bare ground to the end.
+three_species <- once(function() {
+  p <- landscape_parameters(5)
+  p <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)
+  p <- add_strategies(p, trait_matrix(0.1, "lma"), birth_rate = 0)
+  sc <- scenario(p)
+  pe <- plant:::patch_engine(sc)
+  plant:::patch_start(pe, 0)
+  plant:::patch_advance(pe, pe$engine$horizon)
+  list(scenario = sc, census = plant:::patch_census(pe),
+       metrics = pe$engine$metrics)
+})
+
+test_that("a patch's census metric is exactly the sum of its species' columns", {
+  x <- three_species()
+  for (m in x$metrics) {
+    s <- x$census[plant:::species_column(m, 1:3)]
+    ## Both species with plants carry some of it, so the sum is not one term.
+    expect_true(all(s[[1]][-1] > 0 & s[[2]][-1] > 0))
+    ## Added in species order, as the patch's is, so to the last bit.
+    expect_identical(x$census[[m]], s[[1]] + s[[2]] + s[[3]])
+  }
+})
+
+test_that("a species without plants reads zero in each census metric", {
+  x <- three_species()
+  expect_true(all(x$census$density_3 == 0))
+  expect_true(all(x$census[plant:::species_column(x$metrics, 3)] == 0))
+  ## Its cohorts still have a height, which height_max_3 reports.
+  expect_gt(max(x$census$height_max_3), 1)
+})
+
+test_that("a species' leaf area is the tidied run's, integrated over its sizes", {
+  ## FF16's competition effect is a plant's leaf area, so its integral over
+  ## the size distribution of each species, from the steps of a plain run,
+  ## is that species' leaf area at each entry after the first.
+  x <- three_species()
+  totals <- integrate_over_size_distribution(
+    tidy(run(x$scenario, record = "steps"))$species)
+  for (i in 1:2) {
+    expect_equal(x$census[[plant:::species_column("leaf_area", i)]][-1],
+                 totals$competition_effect[totals$species == i],
+                 tolerance = 1e-12)
+  }
+})
+
+test_that("a state hazard reads a species' census metric in the graph and finite patches", {
+  ## A disturbance while the first species holds most of the stand's
+  ## above-ground mass, which it does from some age on.
+  p <- landscape_parameters(10, every = 0.5)
+  p <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)
+  gated <- plant:::transition("disturbance", plant:::hazard_state(
+    function(s) 0.2 * (s$mass_above_ground_1 > 0.5 * s$mass_above_ground), 0.2))
+  land <- landscape(scenario(p, events = events(gated)))
+  g <- run(land, as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
+  expect_gt(nrow(g$transitions), 0)
+  census <- tidy(g)$census
+  expect_setequal(census$species[census$metric == "mass_above_ground"],
+                  c(NA, "1", "2"))
+  set.seed(2)
+  fp <- run(landscape(scenario(p, events = events(gated)), n = 2),
+            as = plant:::finite_patches(interval = 1), until = 30)
+  expect_gt(nrow(fp$history$transitions), 0)
+  census <- tidy(fp)$census
+  expect_setequal(census$species[census$metric == "mass_above_ground"],
+                  c(NA, "1", "2"))
 })
 
 test_that("transition times are drawn with the right distributions", {

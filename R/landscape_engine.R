@@ -362,7 +362,13 @@ patch_start_point <- function(pe, outcome, store, step = NULL,
 ##' \code{density_i} (individuals per unit area: the trapezium of the density
 ##' over the coordinate the runner carries it in, the boundary node closing
 ##' the grid as in the stand census), \code{offspring_i} (seed produced since
-##' the start point, per unit area) and \code{store_i}. A row
+##' the start point, per unit area), \code{store_i}, and each census metric
+##' of the species alone, \code{<metric>_i} (\code{leaf_area_i},
+##' \code{mass_above_ground_i}, ...). A patch's census metric is its
+##' species' columns added in species order, so it equals their sum exactly;
+##' and since a cohort enters a census metric weighted by its density, a
+##' species with no plants reads zero in each, where \code{height_max_i}
+##' still reports its cohorts' height. A row
 ##' is the patch on arrival at its entry, before the actions at that instant,
 ##' so a trajectory started by an outcome that is not a reset shows the
 ##' outcome from its second row on.
@@ -479,12 +485,12 @@ species_column <- function(metric, i) {
 
 ## A census, wide as the engine writes it, as a long table: one row per
 ## census row and metric, a per-species metric named without its species,
-## which is given apart, and a patch-level one with species NA. Each row is
-## keyed by `key`, a column named `name`.
+## which is given apart, and a patch-level one with species NA. A column is a
+## species' when its name ends in `_<i>`, which no patch-level column's does.
+## Each row is keyed by `key`, a column named `name`.
 census_long <- function(census, name, key) {
   columns <- setdiff(names(census), c("time", "age"))
-  parsed <- regmatches(columns, regexec(
-    "^(height_max|density|offspring|store)_([0-9]+)$", columns))
+  parsed <- regmatches(columns, regexec("^(.+)_([0-9]+)$", columns))
   per_species <- lengths(parsed) == 3L
   metric <- columns
   metric[per_species] <- vapply(parsed[per_species], `[[`, character(1), 2L)

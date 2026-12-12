@@ -42,8 +42,8 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   ## the seed of every interval.
   history <- res$history
   expect_named(history, c("census", "transitions", "seed"))
-  ## FF16's census: height_max and three metrics, then four per species.
-  expect_identical(nrow(history$census), 3L * 11L * 8L)
+  ## FF16's census: height_max and three metrics, then seven per species.
+  expect_identical(nrow(history$census), 3L * 11L * 11L)
   expect_setequal(unique(history$census$time), 0:10)
   log <- do.call(rbind, lapply(names(land$patches), function(patch) {
     plant:::patch_transitions(state$engines[[patch]])
@@ -93,14 +93,18 @@ test_that("tidy() of finite patches gives its tables", {
   expect_setequal(unique(census$metric[is.na(census$species)]),
                   c("height_max", "leaf_area", "mass_above_ground", "area_stem"))
   expect_setequal(unique(census$metric[!is.na(census$species)]),
-                  c("height_max", "density", "offspring", "store"))
+                  c("height_max", "density", "offspring", "store", "leaf_area",
+                    "mass_above_ground", "area_stem"))
   expect_identical(unique(census$species[!is.na(census$species)]), "1")
   ## Pivoted wide, a patch's rows are the engine's census at those times.
   a <- census[census$patch == "a" & census$time == 10, ]
   engine <- attr(res, "finite_patches")$engines$a
   last <- plant:::patch_census(engine)
   last <- last[last$time == 10, ][1, ]
-  expect_equal(a$value[a$metric == "leaf_area"], last$leaf_area)
+  expect_equal(a$value[a$metric == "leaf_area" & is.na(a$species)],
+               last$leaf_area)
+  expect_equal(a$value[a$metric == "leaf_area" & a$species %in% "1"],
+               last$leaf_area_1)
   expect_equal(a$value[a$metric == "store" & a$species == "1"], last$store_1)
 
   ## The landscape table: per interval, the patches' rates by area share.

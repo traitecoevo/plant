@@ -368,14 +368,21 @@ public:
     return P::strategy_type::census_metrics();
   }
 
-  // One metric summed over every species of `p`. Templated on the patch so the
-  // value and its derivative are the same reduction at two scalars.
+  // One metric summed over every species of `p`, in species order, with each
+  // species' term appended to `by_species` where one is given. Templated on
+  // the patch so the value and its derivative are the same reduction at two
+  // scalars.
   template <class P>
   static typename P::value_type census_sum(
-      const P& p, const census_metric<typename P::strategy_type>& metric) {
+      const P& p, const census_metric<typename P::strategy_type>& metric,
+      std::vector<typename P::value_type>* by_species = nullptr) {
     typename P::value_type tot = 0.0;
     for (size_t i = 0; i < p.size(); ++i) {
-      tot += p.at_species(i).census_integral(metric);
+      const typename P::value_type term = p.at_species(i).census_integral(metric);
+      tot += term;
+      if (by_species) {
+        by_species->push_back(term);
+      }
     }
     return tot;
   }

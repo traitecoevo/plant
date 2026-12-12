@@ -184,8 +184,9 @@ test_that("tidy() gives the tables of the specification", {
   census <- tables$census
   expect_true(all(is.na(census$time)))
   expect_setequal(unique(census$metric[!is.na(census$species)]),
-                  c("height_max", "density", "offspring", "store"))
-  expect_true(all(is.na(census$species[census$metric == "leaf_area"])))
+                  c("height_max", "density", "offspring", "store", "leaf_area",
+                    "mass_above_ground", "area_stem"))
+  expect_setequal(census$species[census$metric == "leaf_area"], c(NA, "1"))
 
   ## The density integrates to one over all trajectories, and so do the
   ## shares; every row of P sums to one.

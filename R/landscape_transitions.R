@@ -147,7 +147,16 @@ hazard_constant <- function(rate) {
 ##' any rate in age, \code{f(age)}, vectorised. \code{hazard_state(f, max)} is
 ##' a rate that depends on the patch's state: \code{f(state)} takes rows of
 ##' the patch census and returns one rate per row; \code{max} bounds it, for
-##' drawing times by thinning, and a value above it stops the run.
+##' drawing times by thinning, and a value above it stops the run. A row
+##' holds \code{time}, \code{age}, \code{height_max} and the model's census
+##' metrics for the patch, and per species \code{i} its \code{height_max_i},
+##' \code{density_i}, \code{offspring_i}, \code{store_i} and each census
+##' metric of that species alone, such as \code{mass_above_ground_i}, so
+##' that a hazard can be gated on one species' share of the stand, as in
+##' \code{s$mass_above_ground_1 > 0.5 * s$mass_above_ground}; a ratio of the
+##' two is not a number on bare ground, where both are zero. Gate on a species'
+##' density or a census metric rather than its \code{height_max_i}, which
+##' reports the height of cohorts that hold no plants.
 ##'
 ##' @param mean_interval,shape The Weibull regime's mean interval between
 ##'   transitions (years) and shape.
@@ -538,9 +547,11 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 ##' partway along a trajectory carries no release. A start point is read at
 ##' the first recorded entry after it, where an outcome other than a reset has
 ##' been applied. \code{merge_on = NULL} compares the model's
-##' census metrics, each species' density and each species' store, and adds
-##' \code{height_max} and each \code{height_max_i} for a model that declares
-##' no census metrics. A start point's weight, compared with \code{prune}, is
+##' census metrics for the patch, each species' density and each species'
+##' store, and adds \code{height_max} and each \code{height_max_i} for a model
+##' that declares no census metrics; a species' own census metrics
+##' (\code{mass_above_ground_i}, ...) are compared only when named here.
+##' A start point's weight, compared with \code{prune}, is
 ##' the probability of reaching it from bare ground along the arrows that
 ##' made it.
 ##'

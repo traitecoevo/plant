@@ -167,7 +167,8 @@ struct recipe {
 // actions: time; age, the time since the trajectory's start; the tallest
 // plant; the model's census metrics where it declares them; and per species
 // its tallest plant, its density (individuals per unit area), the seed it
-// has produced since the start, and its store.
+// has produced since the start, its store, and its share of each census
+// metric, the terms the patch's metric sums.
 template <typename T, typename E>
 class PatchEngine {
 public:
@@ -213,8 +214,12 @@ public:
     metric_names_ = declared_metric_names();
     columns_.insert(columns_.end(), metric_names_.begin(), metric_names_.end());
     for (size_t i = 1; i <= n; ++i) {
-      for (const char* what : {"height_max_", "density_", "offspring_", "store_"}) {
-        columns_.push_back(what + util::to_string(static_cast<int>(i)));
+      const std::string species = "_" + util::to_string(static_cast<int>(i));
+      for (const char* what : {"height_max", "density", "offspring", "store"}) {
+        columns_.push_back(what + species);
+      }
+      for (const std::string& metric : metric_names_) {
+        columns_.push_back(metric + species);
       }
     }
     produced_.assign(n, 0.0);
@@ -737,9 +742,12 @@ private:
     return {produced, total, store_};
   }
 
-  // The census column of species i's seed produced since the start.
+  // The census column of species i's seed produced since the start: past
+  // the patch's columns and the blocks of the species before it, each its
+  // tallest plant, density, seed produced, store and census metrics.
   size_t offspring_column(size_t i) const {
-    return 3 + metric_names_.size() + 4 * i + 2;
+    const size_t m = metric_names_.size();
+    return 3 + m + (4 + m) * i + 2;
   }
 
   // The engines an R list holds, each once; `entry` names the caller.
@@ -1261,9 +1269,12 @@ private:
     census_.push_back(time);
     census_.push_back(time - t0_);
     census_.push_back(patch.height_max());
+    // Each metric's terms, metric by metric and species by species within.
+    std::vector<double> terms;
     if constexpr (Censusable<T>) {
+      terms.reserve(metric_names_.size() * n);
       for (const census_metric<T>& m : T::census_metrics()) {
-        census_.push_back(runner_type::census_sum(patch, m));
+        census_.push_back(runner_type::census_sum(patch, m, &terms));
       }
     }
     const census_metric<T> unit{"density", &PatchEngine::one};
@@ -1273,6 +1284,9 @@ private:
       census_.push_back(species.census_integral(unit));
       census_.push_back(produced[i]);
       census_.push_back(store_[i]);
+      for (size_t k = 0; k < metric_names_.size(); ++k) {
+        census_.push_back(terms[k * n + i]);
+      }
     }
     if (collect) {
       forks_.push_back(fork_of(patch));
