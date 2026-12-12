@@ -176,6 +176,24 @@ test_that("closed patches in lockstep score 1 at their own seed rain", {
   expect_gt(max(res$history$seed$store), 0)
 })
 
+test_that("patches given no seed coupling are closed, in lockstep", {
+  sc <- coupled_scenario()
+  settings <- plant:::finite_patches(interval = 1)
+  set.seed(19)
+  default <- run(landscape(sc, n = 2), as = settings, until = 4)
+  set.seed(19)
+  closed <- run(landscape(sc, n = 2, seed = plant:::seed_coupling()),
+                as = settings, until = 4)
+  expect_false(is.null(attr(default, "finite_patches")$coupled))
+  expect_identical(default$landscape, closed$landscape)
+  expect_identical(coupled_history(default), coupled_history(closed))
+  expect_identical(default$offspring_production, closed$offspring_production)
+  ## The birth rate is the seed landing over the first interval only.
+  seed <- default$history$seed
+  expect_equal(seed$arriving[seed$time == 1], c(20, 20))
+  expect_true(all(seed$arriving[seed$time > 1] != 20))
+})
+
 test_that("a transition spreads along its flows at the next exchange", {
   ## A chain a -> b -> c that always spreads; only a has a hazard.
   quiet <- coupled_scenario(rate = 0)

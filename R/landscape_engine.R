@@ -34,8 +34,8 @@ engine_rain_edge <- 1e-6
 ##'   a runner reports is the seed the patch has produced; each species' birth
 ##'   rate is one number, the seed rain prescribed when the seed coupling is
 ##'   not closed.
-##' @param seed The landscape's \code{seed_coupling()}, or \code{NULL}: seed
-##'   all dispersed, and the seed rain the birth rate.
+##' @param seed The landscape's \code{seed_coupling()}; by default seed all
+##'   dispersed, and the seed rain the birth rate.
 ##' @param stops Calendar times every trajectory must stop at: exchange times,
 ##'   census times, the end of the run. They enter each trajectory's schedule
 ##'   as introductions of every species.
@@ -49,7 +49,8 @@ engine_rain_edge <- 1e-6
 ##' @return A patch, not yet started: an environment of class
 ##'   \code{plant_patch_engine}. Start it with \code{patch_start()}.
 ##' @noRd
-patch_engine <- function(scenario, seed = NULL, stops = numeric(0), name = "1",
+patch_engine <- function(scenario, seed = seed_coupling(closed = FALSE),
+                         stops = numeric(0), name = "1",
                          collect = FALSE, steps = FALSE, threads = 1L) {
   if (!inherits(scenario, "plant_scenario")) {
     stop("A patch is run from a scenario", call. = FALSE)

@@ -512,10 +512,13 @@ test_that("invaders ride the residents' run and leave it as it was", {
   expect_error(run_mutant(run(landscape(two, n = 2, seed = per_species),
                               as = settings, until = 4), p),
                "values per species")
+  ## A landscape given no seed coupling is closed, so its patches interact,
+  ## and the refusal says how to ask for a prescribed rain.
   set.seed(7)
-  coupled <- run(landscape(sc, n = 2, seed = plant:::seed_coupling()),
-                 as = settings, until = 4)
-  expect_error(run_mutant(coupled, p), "interact are not built")
+  coupled <- run(landscape(sc, n = 2), as = settings, until = 4)
+  expect_true(coupled$landscape$seed$closed)
+  expect_error(run_mutant(coupled, p),
+               "interact are not built.*seed_coupling\\(closed = FALSE\\)$")
 })
 
 test_that("invaders cross a disturbance that does not reset with the residents", {

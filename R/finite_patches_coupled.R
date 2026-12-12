@@ -15,7 +15,7 @@
 ## Whether a landscape's patches interact during the run: the seed rain is
 ## the landscape's own, or flows join the patches.
 coupled_landscape <- function(x) {
-  (!is.null(x[["seed"]]) && isTRUE(x$seed$closed)) || nrow(x$flows) > 0L
+  isTRUE(x$seed$closed) || nrow(x$flows) > 0L
 }
 
 ## Whether a landscape whose patches interact is one the lockstep loop can
@@ -47,7 +47,7 @@ check_coupled <- function(x, settings, from, refine_schedule, record) {
   ## species whose traits differ between patches would take the traits of
   ## each patch its seed reaches. Patches joined only by transition flows,
   ## or under prescribed rain, pass no seed and may hold different species.
-  if (!is.null(x[["seed"]]) && isTRUE(x$seed$closed)) {
+  if (isTRUE(x$seed$closed)) {
     species <- lapply(x$patches, function(sc) species_of(sc$p))
     first <- names(x$patches)[[1L]]
     differ <- vapply(seq_along(species), function(j) {

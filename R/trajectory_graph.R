@@ -49,9 +49,12 @@ graph_max_log_step <- log(10)
 ##' Reached by \code{run(land, as = "graph")} or \code{run(land, as =
 ##' trajectory_graph(...))}. Every patch must run the same scenario; its
 ##' transitions are independent between patches; seed is spread evenly over
-##' the landscape or held in the patch. Under closed seed coupling the seed
-##' rain is found by an outer fixed point, to \code{settings$tolerance} in
-##' each species' ratio of dispersed output to seed rain. The structure of the
+##' the landscape or held in the patch. Under closed seed coupling, which
+##' \code{run()} gives a landscape that has none, the seed rain is found by an
+##' outer fixed point that starts from each species' birth rate, to
+##' \code{settings$tolerance} in each species' ratio of dispersed output to
+##' seed rain; under \code{seed_coupling(closed = FALSE)} the seed rain is the
+##' birth rates, prescribed. The structure of the
 ##' graph (which start points, which arrows, which recorded entries they occur
 ##' at) is chosen afresh at each step of the fixed point until the seed rain
 ##' changes by less than the square root of the tolerance, and held from there
@@ -69,7 +72,7 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   sc <- x$patches[[1L]]
   seed <- x[["seed"]]
   prescribed <- prescribed_rain(sc$p)
-  if (is.null(seed) || !isTRUE(seed$closed)) {
+  if (!isTRUE(seed$closed)) {
     solve <- function(structure, starts) {
       graph_solve(sc, seed, settings, prescribed, structure, threads, starts,
                   record)
@@ -177,7 +180,7 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##' Solve the graph at one seed rain
 ##'
 ##' @param sc The scenario every patch runs.
-##' @param seed The landscape's seed coupling, or NULL.
+##' @param seed The landscape's seed coupling.
 ##' @param settings \code{trajectory_graph()}'s settings.
 ##' @param rain The dispersed seed rain, per species.
 ##' @param structure A graph's structure, from an earlier solve: the start

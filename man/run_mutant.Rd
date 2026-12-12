@@ -58,7 +58,10 @@ each patch's history one trajectory at a time, in the field the residents
 recorded on it, at a seed rain that is their birth rate. They cross every
 transition with the residents, carrying the cohorts a transition that does
 not reset leaves, and keep seed in the patch as the residents do. The
-residents' result is left as it was, and can still be continued.
+residents' result is left as it was, and can still be continued. Invaders
+on finite patches whose patches interact, which a landscape given no seed
+coupling does, are refused until they are built: run the residents with
+\code{seed_coupling(closed = FALSE)} for invaders at a prescribed rain.
 
 Invaders meet every event of the resident's run: its pulses,
   harvests and climate extremes. On the birth-date coordinate a cohort's

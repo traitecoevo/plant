@@ -404,13 +404,19 @@ check_transitions <- function(transitions) {
 ##' way, whether the reset releases, keeps or loses the store. Dispersed seed
 ##' that lands passes through a pool in the soil with mean persistence
 ##' \code{bank_lifetime} before it arrives as seed rain. With \code{closed =
-##' TRUE} the seed rain is the landscape's own dispersed output; with
-##' \code{FALSE} it is each patch's birth rate, prescribed, and the store is
-##' still the patch's own.
+##' TRUE} the seed rain is the landscape's own dispersed output, and no seed
+##' comes from outside the landscape: each species' birth rate is only where
+##' the solver starts, the first step of the graph's fixed point or the seed
+##' landing over the finite patches' first exchange interval. With
+##' \code{FALSE} the seed rain is each patch's birth rate, prescribed from
+##' outside, and the store is still the patch's own. The landscape's solvers
+##' run a landscape given no seed coupling as \code{seed_coupling()}, closed
+##' and all seed dispersed.
 ##'
 ##' @param dispersed,store_lifetime,bank_lifetime,release_period Each one
 ##'   value, or one per species.
-##' @param closed Whether the seed rain is the landscape's own output.
+##' @param closed Whether the seed rain is the landscape's own output, rather
+##'   than prescribed from outside it.
 ##' @return A \code{plant_seed_coupling}.
 ##' @noRd
 seed_coupling <- function(dispersed = 1, store_lifetime = Inf, bank_lifetime = 0,
@@ -454,12 +460,8 @@ check_invader_seed <- function(seed) {
   invisible(TRUE)
 }
 
-## Seed coupling as one value per species, for `n` species; NULL is seed that
-## is all dispersed and a seed rain that is the patch's birth rate.
+## Seed coupling as one value per species, for `n` species.
 seed_per_species <- function(seed, n) {
-  if (is.null(seed)) {
-    seed <- seed_coupling(closed = FALSE)
-  }
   out <- seed
   for (what in c("dispersed", "store_lifetime", "bank_lifetime",
                  "release_period")) {
@@ -484,6 +486,13 @@ seed_per_species <- function(seed, n) {
 ##' introduction schedule. \code{window} is the stretch of calendar time over
 ##' which the landscape's values are averaged, by default the second half of
 ##' the run. \code{patch_threads} advances that many patches at once.
+##'
+##' Under closed seed coupling, which a landscape given none has, each
+##' patch's seed rain is the landscape's own dispersed output, landing at
+##' every exchange, and each patch's birth rates are the seed landing in it
+##' over the first interval only; the patches then run in lockstep. Under
+##' \code{seed_coupling(closed = FALSE)} each patch's seed rain is its birth
+##' rate, prescribed, and with no flows the patches run one at a time.
 ##' @noRd
 finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
                            census = c("exchanges", "entries")) {
@@ -513,8 +522,11 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 ##' reset, on each trajectory; start points merge where their census on
 ##' \code{merge_on} differs by at most \code{merge_tolerance}; a branch whose
 ##' share falls below \code{prune}, or deeper than \code{max_depth}, joins the
-##' nearest start point; the seed rain is found by an outer fixed point to
-##' \code{tolerance}. \code{patch_threads} runs that many trajectories at once.
+##' nearest start point; under closed seed coupling, which a landscape given
+##' none has, the seed rain is found by an outer fixed point to
+##' \code{tolerance}, starting from each species' birth rate, and under
+##' \code{seed_coupling(closed = FALSE)} it is the birth rate, prescribed.
+##' \code{patch_threads} runs that many trajectories at once.
 ##'
 ##' A transition's firing ages cut its probability along a trajectory into
 ##' \code{firing_ages} consecutive stretches of equal probability; each

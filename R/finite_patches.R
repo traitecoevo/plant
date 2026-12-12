@@ -1,9 +1,10 @@
 ## Finite patches, uncoupled: a landscape whose patches do not interact during
-## the run (each patch's dispersed seed rain prescribed, no flows), each patch
-## on the patch engine through its own history of transitions. The patches are
-## stepped exchange time by exchange time, each in turn, so that the transition
-## times are drawn in one order whether a run is made in one call or continued,
-## and a continued run is the run made in one call.
+## the run (each patch's dispersed seed rain prescribed, by
+## seed_coupling(closed = FALSE), and no flows), each patch on the patch engine
+## through its own history of transitions. The patches are stepped exchange
+## time by exchange time, each in turn, so that the transition times are drawn
+## in one order whether a run is made in one call or continued, and a
+## continued run is the run made in one call.
 
 ## The exchange times of a run from 0: whole multiples of `interval`, up to and
 ## including `until`.
@@ -686,7 +687,10 @@ run_mutant_finite <- function(resident, p, constant) {
     refuse("Invaders on finite patches whose patches interact are not ",
            "built: their seed rain would be their own output, exchanged ",
            "between patches as they run, and a run in a recorded field takes ",
-           "its seed rain whole when it starts")
+           "its seed rain whole when it starts. A landscape given no seed ",
+           "coupling is closed; for invaders at a prescribed seed rain, run ",
+           "the residents with seed = seed_coupling(closed = FALSE)",
+           if (nrow(resident$landscape$flows) > 0L) " and no flows")
   }
   engines <- state$engines
   if (!inherits(p, "Parameters") ||

@@ -32,8 +32,16 @@ patch names: the landscape holds one copy per cell, named by the cells,
 and keeps the matrix, as \code{\link{lattice_flows}} takes it.}
 
 \item{seed}{How seed is coupled between patches during the run, as
-\code{seed_coupling()} gives it. \code{NULL}, the default, keeps each
-patch's seed rain its birth rate, an input.}
+\code{seed_coupling()} gives it. \code{NULL}, the default, is
+\code{seed_coupling()} wherever the landscape's solvers run it (as
+\code{"graph"}, or as finite patches): the seed rain is closed, the
+landscape's own dispersed seed, with none from outside, and each
+species' birth rate is only the solver's starting value. A seed rain
+prescribed from outside, at each patch's birth rate, is
+\code{seed_coupling(closed = FALSE)}. A landscape with no transitions
+and no seed coupling run under \code{as = "patches"} is run patch by
+patch, each whole, and there each patch's birth rate is its seed rain,
+prescribed.}
 
 \item{from, to}{The names of the patch the flow leaves and the patch it
 reaches.}
@@ -158,18 +166,19 @@ a flow can be changed in place.
   no offspring flow out of it loses all its seed, and \code{landscape}
   warns of one.
 
-  They do not pass seed between patches during a run. Each patch's
-  residents arrive at the birth rates its own \code{Parameters} give, and
+  On a landscape run patch by patch, each whole, they do not pass seed
+  between patches during the run. Each patch's residents arrive at the
+  birth rates its own \code{Parameters} give, a prescribed rain, and
   finding the birth rates that the residents' own seed would supply is
   left to whatever calls \code{run}. A share is of a patch's whole seed
   output, so between patches of unequal area the seed arriving per unit
   area of \code{to} is the share, times the seed produced per unit area of
   \code{from}, times the area of \code{from} over the area of \code{to}.
 
-  Patches whose seed is coupled during the run (\code{seed =
-  seed_coupling()}, run as finite patches) do pass seed by these flows:
-  at every exchange, the dispersed share of each patch's seed output
-  lands by them.
+  Patches run as finite patches under closed seed coupling (\code{seed =
+  seed_coupling()}, which a landscape given no seed coupling has there)
+  do pass seed by these flows: at every exchange, the dispersed share of
+  each patch's seed output lands by them.
 }
 
 \section{Transition flows}{

@@ -584,6 +584,26 @@ test_that("a scenario with no transitions is one trajectory, reset at its end", 
                census$offspring_1[[nrow(census)]] / 5, tolerance = 1e-12)
 })
 
+test_that("a landscape given no seed coupling is closed, from its birth rate", {
+  sc <- landscape_scenario(landscape_parameters(), stand_replacing(),
+                           coordinate = "birth_date")
+  default <- run(landscape(sc), as = "graph")
+  closed <- run(landscape(sc, seed = plant:::seed_coupling()), as = "graph")
+  expect_identical(default$landscape, closed$landscape)
+  values <- function(g) {
+    tables <- tidy(g)
+    c(g[c("seed_rain", "offspring_production", "net_reproduction_ratios")],
+      tables[setdiff(names(tables), "cost")])
+  }
+  expect_identical(values(default), values(closed))
+  ## The fixed point starts at the birth rate and settles where the
+  ## landscape's own seed is its rain.
+  expect_true(default$fixed_point$converged)
+  expect_identical(default$fixed_point$table$seed_rain[[1]], 20)
+  expect_gt(abs(default$seed_rain - 20), 1)
+  expect_equal(default$offspring_production, default$seed_rain,
+               tolerance = 1e-4)
+})
 
 test_that("the graph runs a model that declares no census metrics", {
   p <- landscape_parameters(10, model = "K93", every = 0.5)
