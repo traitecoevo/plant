@@ -64,6 +64,8 @@ test_that("a time whose new birth dates carry no density draws none", {
   set.seed(6)
   x <- sample_species(knots, times = c(1, 2), area = 50, columns = "height")
   expect_gt(sum(x$time == 1), 0)
+  ## The plants already drawn are still followed through that time.
+  expect_gt(sum(x$time == 2), 0)
   expect_true(all(x$birth_time <= 1))
 })
 
