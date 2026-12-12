@@ -819,6 +819,7 @@ private:
     }
     require_partial_harvests(events);
     x.set_start_time(parameters.initial_time);
+    introduce_at_removals(x);
   }
   void schedule_changed() {}
 
@@ -956,12 +957,13 @@ DeterministicPatchRunner<T, E>::DeterministicPatchRunner(parameters_type p, envi
       control(c) {
 
   parameters.validate();
-  // Events that name introductions replace p's; the parameters then say so,
-  // as a schedule set from R makes them, since reset() hands their times to
-  // the patch, and a result's parameters are read as the schedule it ran.
+  prepare_schedule(schedule);
+  // Events that name introductions replace p's, and a removal adds its own;
+  // the parameters then say so, as a schedule set from R makes them, since
+  // reset() hands their times to the patch, and a result's parameters are read
+  // as the schedule it ran.
   parameters.node_schedule_times = schedule.get_times();
   check_fitness_window();
-  require_partial_harvests(schedule.get_events());
 
   collect = false;
   collect_refinement_errors = false;
@@ -1412,10 +1414,29 @@ void DeterministicPatchRunner<T, E>::run_mutant(parameters_type p) {
       introduced.push_back(row.time);
     }
   }
+  auto residents_introduced = [&introduced](double t) {
+    return std::any_of(introduced.begin(), introduced.end(),
+                       [t](double u) { return util::identical(u, t); });
+  };
+  // The invaders are introduced at the residents' removals as the residents
+  // were, wherever the residents had a cohort to share the field with.
+  for (std::vector<double>& times : p.node_schedule_times) {
+    std::sort(times.begin(), times.end());
+  }
+  std::vector<std::vector<double>> with =
+    introductions_at_removals(p.node_schedule_times, invaded_actions);
+  for (size_t i = 0; i < with.size(); ++i) {
+    const std::vector<double>& own = p.node_schedule_times[i];
+    with[i].erase(std::remove_if(with[i].begin(), with[i].end(), [&](double t) {
+                    return !std::binary_search(own.begin(), own.end(), t) &&
+                           !residents_introduced(t);
+                  }),
+                  with[i].end());
+  }
+  p.node_schedule_times = with;
   for (size_t i = 0; i < p.node_schedule_times.size(); ++i) {
     for (const double t : p.node_schedule_times[i]) {
-      if (std::none_of(introduced.begin(), introduced.end(),
-                       [t](double u) { return util::identical(u, t); })) {
+      if (!residents_introduced(t)) {
         util::stop("run_mutant: species " + util::to_string(i + 1) +
                    " is introduced at t = " + util::to_string(t) +
                    ", where the resident introduced nothing");
@@ -1529,6 +1550,12 @@ void DeterministicPatchRunner<T, E>::refine_schedule() {
     // then one per time, so its last times.size() errors are the schedule's.
     // A node's interval reaches back to the node before, so the first
     // scheduled node has none here to bisect.
+    // A removal's jump falls between its edge and its own node. The removal's
+    // node is never flagged, as that would bisect the edge, which no width
+    // settles. The edge node's own error straddles the jump too, so it is
+    // judged by the error of the node below it, whose points end at the edge
+    // and cover the interval a flag on the edge node bisects.
+    const std::vector<double> removals = removal_times(schedule.get_events());
     std::vector<std::vector<bool>> split(node_error.size());
     bool any = false;
     for (size_t i = 0; i < node_error.size(); ++i) {
@@ -1539,7 +1566,12 @@ void DeterministicPatchRunner<T, E>::refine_schedule() {
       const size_t held = node_error[i].size() - times[i].size();
       split[i].assign(times[i].size(), false);
       for (size_t j = 1; j < times[i].size(); ++j) {
-        if (node_error[i][held + j] > eps) {
+        const std::vector<double>& t = times[i];
+        if (is_removal_edge(t[j - 1], t[j], removals)) {
+          continue;
+        }
+        const bool edge = j + 1 < t.size() && is_removal_edge(t[j], t[j + 1], removals);
+        if (node_error[i][held + j - (edge ? 1 : 0)] > eps) {
           split[i][j] = true;
           any = true;
         }

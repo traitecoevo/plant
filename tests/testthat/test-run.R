@@ -314,10 +314,15 @@ test_that("a resume into a longer scenario keeps its introductions", {
   resumed <- run(long, from = part)
   expect_true(resumed$complete)
   expect_true("harvest" %in% resumed$event_log$type)
-  ## What the solver introduced: the long scenario's times from the export on.
+  ## What the solver introduced: the long scenario's times from the export on,
+  ## and those the harvest adds around it.
   made <- resumed$solver$patch$species[[1]]$node_times
   wanted <- long$node_schedule_times[[1]]
-  expect_identical(made[made > part$time + 1e-8], wanted[wanted > part$time + 1e-8])
+  made <- made[made > part$time + 1e-8]
+  wanted <- wanted[wanted > part$time + 1e-8]
+  expect_true(all(wanted %in% made))
+  extra <- setdiff(made, wanted)
+  expect_true(all(extra >= 15 - 1e-6 & extra < 26))
   expect_gt(max(made), 20)
 })
 

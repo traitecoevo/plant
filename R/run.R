@@ -636,7 +636,8 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' @param constant Hold the field the resident stands in now, rather than
 ##'   replay the one it recorded.
 ##' @details Invaders meet every event of the resident's run: its pulses,
-##'   harvests and climate extremes. On the birth-date coordinate a cohort's
+##'   harvests and climate extremes, and are introduced around a harvest or
+##'   climate extreme as the residents were (see \code{\link{events}}). On the birth-date coordinate a cohort's
 ##'   density carries establishment averaged over the intervals beside it, and
 ##'   an invader species' first cohort has none before it. A
 ##'   \code{\link{fitness_window}} that weights an invader's first cohort born

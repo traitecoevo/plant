@@ -77,7 +77,7 @@ public:
     s.set_times(x);
     d().prepare_schedule(s);
     schedule = s;
-    parameters.node_schedule_times = x;
+    parameters.node_schedule_times = schedule.get_times();
     d().schedule_changed();
   }
 

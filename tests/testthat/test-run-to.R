@@ -120,7 +120,8 @@ test_that("an export where run_to() stopped keeps the action due there", {
   ev <- events(node_introductions(p), harvest(time = 7.5, fraction = 0.5))
   straight <- run(p, events = ev)$solver
   s <- run(p, events = ev, until = 0)$solver
-  s$run_to(7.2)
+  ## The harvest's own introduction 1e-6 before it is an earlier stop.
+  s$run_to(7.5 - 1e-7)
   expect_equal(s$time, 7.5)
   expect_length(s$event_log$time, 0)
   state <- export_patch_state(s)
