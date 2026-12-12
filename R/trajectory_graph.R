@@ -336,7 +336,8 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
             dispersed_output = as.numeric(J %*% dispersed),
             rain = rain, kept = kept, releasing = releasing,
             dispersed_share = coupling$dispersed,
-            store_lifetime = coupling$store_lifetime, releases = releases,
+            store_lifetime = coupling$store_lifetime,
+            release_period = coupling$release_period, releases = releases,
             arrow_seed = arrow_seed,
             structure = graph_structure(nodes, arrows, built$merge),
             counts = counts, store_change = 0)
@@ -1048,6 +1049,26 @@ graph_brought <- function(g) {
   into / ifelse(g$J > 0, g$J, 1)
 }
 
+## The part of `brought`, the seed brought into each start point per patch
+## entering it (a row per start point, a column per species), that arrives:
+## a release arrives evenly over the release period (release_arrived()), and
+## only into the patches still on the start point's trajectory, so it is
+## weighted by survival as the graph weights what a trajectory gains, over
+## the recorded entries and the release's end, where the cumulative hazard
+## is read between the entries either side.
+graph_brought_arrived <- function(g, brought) {
+  for (j in which(rowSums(brought) > 0)) {
+    hz <- g$nodes[[j]]$hazards
+    H <- rowSums(hz$H)
+    brought[j, ] <- brought[j, ] * vapply(g$release_period, function(period) {
+      age <- sort(unique(c(hz$age, period)))
+      S <- exp(-stats::approx(hz$age, H, age)$y)
+      survival_weighted(S, cbind(release_arrived(age, 0, period)))
+    }, numeric(1))
+  }
+  brought
+}
+
 ## Each start point's store and release as its inflow brings them, one row per
 ## start point and one column per species, the release with the seed brought
 ## in, which is also given alone.
@@ -1186,12 +1207,12 @@ graph_anderson <- function(used, brought) {
 
 ## Each species' net reproduction ratio: with all its seed dispersed, its
 ## seed output over the seed arriving from outside, its seed rain and the
-## seed resets bring in. Each start point's release and seed brought in are
-## those its trajectory was run with.
+## seed resets bring in that arrives. Each start point's release and seed
+## brought in are those its trajectory was run with.
 graph_ratios <- function(g) {
   starts <- graph_starts(g$nodes)
   brought <- starts$brought
-  arriving <- g$rain + colSums(g$J * brought)
+  arriving <- g$rain + colSums(g$J * graph_brought_arrived(g, brought))
   plain <- vapply(seq_along(arriving), function(i) {
     arrival_ratio(g$offspring_production[[i]], NULL, arriving[[i]])
   }, numeric(1))

@@ -60,6 +60,23 @@ store_balance <- function(res, dispersed) {
                                           nomatch = length(names) + 1L)]))
 }
 
+## The seed brought in that arrives, over the landscape, for one species: on
+## each start point's trajectory, the seed brought in arrives evenly over the
+## release period `period`, into the patches still on it, read off the
+## trajectory's survival with the hazard constant between its entries.
+brought_arriving <- function(res, period) {
+  sum(vapply(seq_along(res$trajectories), function(j) {
+    tr <- res$trajectories[[j]]
+    if (!(tr$start$brought[[1L]] > 0)) {
+      return(0)
+    }
+    log_S <- stats::approxfun(tr$hazards$age, log(tr$hazards$S))
+    mean_S <- stats::integrate(function(a) exp(log_S(a)), 0, period)$value /
+      period
+    res$start_points$inflow[[j]] * tr$start$brought[[1L]] * mean_S
+  }, numeric(1)))
+}
+
 # The seeder holding half its seed, as a graph; the start point made at the
 # seeder's end of life runs, so that the release it carries does not join
 # bare ground, where it would stand for a seeder present. The stores settle
@@ -610,19 +627,35 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
             1e-4 * balance[["intake"]])
 
   ## With all its seed dispersed the seeder's ratio is its output over the
-  ## seed arriving from outside: its rain, here none, and the seed brought in.
-  ## Holding a vanishing share, its ratio over the kinds of arrival meets
-  ## that, since the seed brought in and what it gave count with the rain.
+  ## seed arriving from outside: its rain, here none, and the seed brought in
+  ## that arrives. Holding a vanishing share, its ratio over the kinds of
+  ## arrival meets that, since the seed brought in and what it gave count
+  ## with the rain.
   dispersing <- function(dispersed) {
     run(arrival_landscape(dispersed), as = plant:::trajectory_graph(
       firing_ages = 2, max_depth = 2, prune = 0))
   }
   open <- dispersing(1)
-  brought <- store_balance(open, 1)[["brought"]]
   expect_equal(open$net_reproduction_ratios,
-               open$offspring_production / (0 + brought), tolerance = 1e-12)
+               open$offspring_production / (0 + brought_arriving(open, 0.1)),
+               tolerance = 1e-3)
   expect_lt(abs(dispersing(1 - 1e-9)$net_reproduction_ratios /
                   open$net_reproduction_ratios - 1), 1e-3)
+})
+
+test_that("seed brought in arrives only into patches still on its trajectory", {
+  ## A patch that leaves its trajectory before the release has arrived
+  ## receives none of the rest. With a disturbance at 0.5 per year over a
+  ## release period of a year, a fifth of the seed brought in never arrives,
+  ## and the ratio is the output over what does, read off the trajectories'
+  ## survival, to the trapezium the graph weights by survival with.
+  res <- run(arrival_landscape(1, disturbance = 0.5, release_period = 1),
+             as = plant:::trajectory_graph(firing_ages = 2, max_depth = 2,
+                                           prune = 0))
+  arriving <- brought_arriving(res, 1)
+  expect_lt(arriving, 0.8 * store_balance(res, 1)[["brought"]])
+  expect_equal(res$net_reproduction_ratios,
+               res$offspring_production / arriving, tolerance = 3e-3)
 })
 
 test_that("seed brought in to a species dispersing all its seed is not split", {
@@ -641,7 +674,7 @@ test_that("seed brought in to a species dispersing all its seed is not split", {
   expect_true(res$releasing)
   expect_false(res$kept)
   expect_equal(res$net_reproduction_ratios, res$offspring_production /
-                 (1 + store_balance(res, 1)[["brought"]]), tolerance = 1e-12)
+                 (1 + brought_arriving(res, 0.1)), tolerance = 1e-4)
 })
 
 test_that("a store's release small beside the seed brought in with it settles", {
