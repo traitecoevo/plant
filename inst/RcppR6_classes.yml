@@ -947,6 +947,12 @@ DeterministicPatchRunner:
       type: "std::vector<double>"
       access: member
       name_cpp: r_ode_step_sizes
+    # The step attempts the solver rejected on the run ode_times describe. A run
+    # not pinned to steps attempted length(ode_times) - 1 + ode_rejections.
+    ode_rejections:
+      type: size_t
+      access: member
+      name_cpp: ode_rejections
     # Each step's record of substepping the soil: its input slopes and substep
     # ends.
     ode_soil_input_slopes:

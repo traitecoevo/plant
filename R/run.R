@@ -202,7 +202,18 @@ print.plant_scenario <- function(x, ...) {
 ##'   \code{event_log} (what each event did), \code{mutants} (the invaders'
 ##'   \code{Parameters} for a \code{\link{run_mutant}} result, else \code{NULL}),
 ##'   \code{method}, and \code{solver}, the live
-##'   \code{DeterministicPatchRunner}. A stochastic
+##'   \code{DeterministicPatchRunner}. The solver's \code{ode_times} are the
+##'   times of the steps it accepted and its \code{ode_rejections} the step
+##'   attempts it rejected and retried smaller, each costing a step's rate
+##'   evaluations, so a run not pinned to ODE times attempted
+##'   \code{length(ode_times) - 1 + ode_rejections} steps. Both describe the
+##'   solver's last run from its start: with \code{refine_schedule}, the run of
+##'   the refined schedule and none of the passes before it; for a resumed
+##'   run, the part after the export; for a result continued with
+##'   \code{run(res)}, the whole run so far; after \code{run_mutant()}, the
+##'   invaders' run, pinned to the residents' steps. Anything that runs the
+##'   solver again, such as a gradient of a run that kept no states, moves
+##'   both. A stochastic
 ##'   result's fitness values are \code{NULL}, its \code{event_log} holds what
 ##'   its events did (a removal reports individuals drawn for, and those removed
 ##'   per unit area), its

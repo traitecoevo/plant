@@ -44,6 +44,14 @@ public:
   double time() const { return solver.time(); }
   // True once every scheduled entry has been taken.
   bool complete() const { return schedule.remaining() == 0; }
+  // The step attempts the solver rejected and retried smaller since the run
+  // last restarted: the same solve whose accepted steps the solver's times()
+  // list. Each attempt, accepted or not, costs a full step's rate evaluations.
+  // odelia's count runs from the solver's construction, so it is read against
+  // its value at the restart.
+  std::size_t ode_rejections() const {
+    return solver.get_n_rejections() - rejections_at_restart;
+  }
 
   // * R interface
   parameters_type r_parameters() const { return parameters; }
@@ -94,6 +102,7 @@ protected:
     schedule.reset();
     solver.get_system_ref() = patch;
     solver.reset();
+    rejections_at_restart = solver.get_n_rejections();
   }
 
   // The schedule's next entry, which must stand at `t0`, taken off the
@@ -116,6 +125,9 @@ protected:
   odelia::ode::Solver<patch_type> solver;
 
 private:
+  // odelia's rejection count when restart() last reset the solver.
+  std::size_t rejections_at_restart = 0;
+
   // A schedule is set on a patch holding no nodes: one reset to empty, not one
   // started or initialised from an exported state.
   void refuse_if_started() const {

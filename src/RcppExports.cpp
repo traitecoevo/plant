@@ -10184,6 +10184,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get
+size_t DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get
 std::vector<std::vector<double> > DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
 RcppExport SEXP _plant_DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get(SEXP obj_SEXP) {
@@ -10577,6 +10588,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24__TF24_Env__ode_step_sizes__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get
+size_t DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -10976,6 +10998,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get
+size_t DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get
 std::vector<std::vector<double> > DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get(SEXP obj_SEXP) {
@@ -11369,6 +11402,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24t__TF24_Env__ode_step_sizes__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get
+size_t DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -11768,6 +11812,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get
+size_t DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get
 std::vector<std::vector<double> > DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get(SEXP obj_SEXP) {
@@ -12161,6 +12216,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___K93__K93_Env__ode_step_sizes__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// DeterministicPatchRunner___K93__K93_Env__ode_rejections__get
+size_t DeterministicPatchRunner___K93__K93_Env__ode_rejections__get(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > obj_);
+RcppExport SEXP _plant_DeterministicPatchRunner___K93__K93_Env__ode_rejections__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(DeterministicPatchRunner___K93__K93_Env__ode_rejections__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -19258,6 +19324,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__event_log__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__event_log__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_times__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_step_sizes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_step_sizes__get, 1},
+    {"_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_soil_substep_ends__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_soil_substep_ends__get, 1},
     {"_plant_DeterministicPatchRunner___FF16__FF16_Env__collect__get", (DL_FUNC) &_plant_DeterministicPatchRunner___FF16__FF16_Env__collect__get, 1},
@@ -19294,6 +19361,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__event_log__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__event_log__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_step_sizes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_step_sizes__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_soil_input_slopes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_soil_input_slopes__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_soil_substep_ends__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_soil_substep_ends__get, 1},
     {"_plant_DeterministicPatchRunner___TF24__TF24_Env__collect__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24__TF24_Env__collect__get, 1},
@@ -19330,6 +19398,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__event_log__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__event_log__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_step_sizes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_step_sizes__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_substep_ends__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_substep_ends__get, 1},
     {"_plant_DeterministicPatchRunner___TF24f__TF24_Env__collect__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24f__TF24_Env__collect__get, 1},
@@ -19366,6 +19435,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__event_log__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__event_log__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_step_sizes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_step_sizes__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_soil_input_slopes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_soil_input_slopes__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_soil_substep_ends__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_soil_substep_ends__get, 1},
     {"_plant_DeterministicPatchRunner___TF24t__TF24_Env__collect__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24t__TF24_Env__collect__get, 1},
@@ -19402,6 +19472,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__event_log__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__event_log__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_times__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_step_sizes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_step_sizes__get, 1},
+    {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_substep_ends__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_substep_ends__get, 1},
     {"_plant_DeterministicPatchRunner___TF24w__TF24_Env__collect__get", (DL_FUNC) &_plant_DeterministicPatchRunner___TF24w__TF24_Env__collect__get, 1},
@@ -19438,6 +19509,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_DeterministicPatchRunner___K93__K93_Env__event_log__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__event_log__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__ode_times__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__ode_times__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__ode_step_sizes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__ode_step_sizes__get, 1},
+    {"_plant_DeterministicPatchRunner___K93__K93_Env__ode_rejections__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__ode_rejections__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__ode_soil_input_slopes__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__ode_soil_input_slopes__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__ode_soil_substep_ends__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__ode_soil_substep_ends__get, 1},
     {"_plant_DeterministicPatchRunner___K93__K93_Env__collect__get", (DL_FUNC) &_plant_DeterministicPatchRunner___K93__K93_Env__collect__get, 1},
