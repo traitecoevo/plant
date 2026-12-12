@@ -14,7 +14,8 @@ lattice_flows(
   routing = NULL,
   weight = NULL,
   out_of = 1L,
-  into = out_of
+  into = out_of,
+  transition = NULL
 )
 }
 \arguments{
@@ -23,7 +24,8 @@ patches lie: \code{patches[i, j]} is the patch in row \code{i} and
 column \code{j}. Each name is a patch of the landscape the flows are
 for, and no two are the same. A lattice has two patches or more.}
 
-\item{type}{The kind of flow: \code{"resource"} or \code{"offspring"}.}
+\item{type}{The kind of flow: \code{"resource"}, \code{"offspring"} or
+\code{"transition"}.}
 
 \item{neighbours}{The patches each is joined to: 4, the patches beside
 it, or 8, those and the patches on its diagonals.}
@@ -44,10 +46,15 @@ its lower neighbours: \code{"steepest"} (the default) or
 \code{"slope"}.}
 
 \item{weight}{For resource flows, the share of what a patch sheds that is
-routed to its neighbours, between 0 and 1; by default 1.}
+routed to its neighbours, between 0 and 1; by default 1. For transition
+flows, and needed by them, the probability that the transition spreads
+to each neighbour.}
 
 \item{out_of, into}{For resource flows, the resource pools the flows leave
 and reach, as in \code{\link{flow}}.}
+
+\item{transition}{For transition flows, and needed by them: the name of
+the transition that spreads.}
 }
 \value{
 The flows, as \code{\link{flow}} returns them: one row for each
@@ -109,6 +116,17 @@ of patches are summed into one flow.
   would form loops, which a landscape cannot yet run. Beyond the lattice
   there is no elevation, so a resource never leaves by an edge, and only
   \code{"periodic"} changes where it goes.
+}
+
+\section{Transition flows}{
+
+  A transition undergone in a patch spreads to each of its neighbours
+  with probability \code{weight}, at the next exchange of seed between
+  finite patches (see \code{\link{flow}}). Beyond the lattice there is
+  no patch to spread to, so \code{"reflecting"} and \code{"absorbing"}
+  are the same; on a periodic lattice so narrow that a patch meets a
+  neighbour two ways, the transition spreads unless it spreads by
+  neither.
 }
 
 \examples{

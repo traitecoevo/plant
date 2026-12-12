@@ -1,0 +1,632 @@
+## Transitions, seed coupling and the landscape's solver settings: the
+## constructors of one landscape model that two solvers take, finite patches
+## and the trajectory graph. A transition is an event with a hazard: when it
+## occurs, the patch leaves its trajectory and starts on a new one, from the
+## start point its outcome makes. Nothing here names a model.
+
+##' A transition: an event with a hazard
+##'
+##' A transition sends a patch from its trajectory to a new start point. Its
+##' hazard says how readily it occurs; its outcome says what it does to the
+##' patch. Every transition, reset or not, starts a new trajectory, so a
+##' hazard written in age counts from the patch's last transition of any kind.
+##'
+##' @param name The transition's name, one string, unique among a scenario's
+##'   transitions.
+##' @param hazard A number, the constant rate per year; or a hazard from
+##'   \code{hazard_weibull()}, \code{hazard_age()} or \code{hazard_state()}.
+##' @param outcome \code{reset()}, which returns the patch to its start point
+##'   (bare ground, whatever seed its store releases and whatever seed the
+##'   reset brings in), or an event constructor given without its time, as
+##'   \code{harvest(fraction = 0.999, size_max = 2)}.
+##' @param store What the transition does to the patch's seed store, for
+##'   every species: \code{"release"} delivers it into the patch over the
+##'   release period; \code{"keep"} carries it on to the next trajectory;
+##'   \code{"lose"} destroys it, so that nothing is carried and nothing
+##'   released. \code{NULL}, the default, releases it on a reset and keeps it
+##'   otherwise.
+##' @return A \code{plant_transition}: a list with \code{name}, \code{hazard},
+##'   \code{outcome} and \code{store}.
+##' @noRd
+transition <- function(name, hazard, outcome = reset(), store = NULL) {
+  if (missing(name) || !is.character(name) || length(name) != 1L ||
+      is.na(name) || name == "") {
+    stop("A transition's `name` is one string", call. = FALSE)
+  }
+  if (missing(hazard)) {
+    stop("Transition \"", name, "\" needs a `hazard`", call. = FALSE)
+  }
+  if (is.numeric(hazard) && !inherits(hazard, "plant_hazard")) {
+    hazard <- hazard_constant(hazard)
+  }
+  if (!inherits(hazard, "plant_hazard")) {
+    stop("Transition \"", name, "\": `hazard` is a number, the constant rate ",
+         "per year, or hazard_weibull(), hazard_age() or hazard_state()",
+         call. = FALSE)
+  }
+  if (!inherits(outcome, "plant_outcome")) {
+    stop("Transition \"", name, "\": `outcome` is reset(), or an event ",
+         "constructor given without its time, as harvest(fraction = 0.999, ",
+         "size_max = 2)", call. = FALSE)
+  }
+  if (identical(outcome$type, "harvest") && !(outcome$params$fraction < 1)) {
+    stop("Transition \"", name, "\": a harvest outcome removes a fraction ",
+         "below 1, because the deterministic solver scales each cohort's ",
+         "density and a fraction of 1 leaves none to scale. A transition that ",
+         "clears the patch is reset()", call. = FALSE)
+  }
+  if (is.null(store)) {
+    store <- if (identical(outcome$type, "reset")) "release" else "keep"
+  }
+  if (!is.character(store) || length(store) != 1L || is.na(store) ||
+      !(store %in% store_actions)) {
+    stop("Transition \"", name, "\": `store` is \"release\", \"keep\", ",
+         "\"lose\" or NULL", call. = FALSE)
+  }
+  structure(list(name = name, hazard = hazard, outcome = outcome,
+                 store = store),
+            class = "plant_transition")
+}
+
+## What a transition may do to the patch's seed store.
+store_actions <- c("release", "keep", "lose")
+
+##' The outcome that returns a patch to its start point
+##'
+##' Bare ground, plus whatever seed the patch's store releases into it and
+##' the seed \code{seed} brings in from outside the patch. The seed brought
+##' in is delivered over each species' release period, as a release of the
+##' store is, and counts as an arrival from outside, as the seed rain does.
+##' @param seed Seed per unit area brought into the patch at the reset, one
+##'   amount per species, zero or more; \code{NULL}, the default, brings
+##'   none. Invaders, which follow the residents, are brought none.
+##' @return A \code{plant_outcome}.
+##' @noRd
+reset <- function(seed = NULL) {
+  if (is.null(seed)) {
+    return(structure(list(type = "reset"), class = "plant_outcome"))
+  }
+  if (!is.numeric(seed) || length(seed) == 0L || anyNA(seed) ||
+      !all(is.finite(seed)) || any(seed < 0)) {
+    stop("reset()'s `seed` is the seed per unit area brought into the ",
+         "patch, one finite amount per species, zero or more", call. = FALSE)
+  }
+  structure(list(type = "reset", seed = as.numeric(seed)),
+            class = "plant_outcome")
+}
+
+## An event constructor's outcome: what the constructor would schedule, given
+## without its time. Applied by putting the event at the instant the
+## transition occurs (outcome_events()). `params` are the constructor's
+## arguments, by name, in the order its action reads them.
+event_outcome <- function(type, target, target_index, params) {
+  for (name in names(params)) {
+    value <- params[[name]]
+    if (!is.numeric(value) || length(value) != 1L || is.na(value)) {
+      stop("An outcome is one event: `", name, "` is one number", call. = FALSE)
+    }
+  }
+  if (!is_index(target_index) || length(target_index) != 1L) {
+    stop("An outcome's `species` is one index, counted from 1", call. = FALSE)
+  }
+  structure(list(type = type, target = target,
+                 target_index = as.integer(target_index),
+                 params = lapply(params, as.numeric)),
+            class = "plant_outcome")
+}
+
+## The event an outcome schedules, at `time`. A reset schedules none: it is a
+## new runner.
+outcome_events <- function(outcome, time) {
+  if (identical(outcome$type, "reset")) {
+    return(NULL)
+  }
+  event_rows(outcome$type, time = time, target = outcome$target,
+             target_index = outcome$target_index, params = outcome$params)
+}
+
+## ---- hazards ---------------------------------------------------------------
+
+## A constant rate per year; transition() makes one from a number.
+hazard_constant <- function(rate) {
+  if (!is.numeric(rate) || length(rate) != 1L || !is.finite(rate) || rate < 0) {
+    stop("A constant hazard is one finite rate per year, zero or more",
+         call. = FALSE)
+  }
+  structure(list(kind = "constant", rate = as.numeric(rate)),
+            class = c("plant_hazard_age", "plant_hazard"))
+}
+
+##' Hazards for transitions
+##'
+##' \code{hazard_weibull()} is plant's patch-age regime as a rate in age, its
+##' numbers taken from the regime the \code{"patch_age"} weighting uses:
+##' \eqn{h(a) = k \lambda a^{k - 1}}{h(a) = k lambda a^(k - 1)}, with
+##' \eqn{\lambda = (\Gamma(1 + 1/k) / \mu)^k}{lambda = (gamma(1 + 1/k) / mu)^k}
+##' for mean interval \eqn{\mu}{mu} and shape \eqn{k}. \code{hazard_age(f)} is
+##' any rate in age, \code{f(age)}, vectorised. \code{hazard_state(f, max)} is
+##' a rate that depends on the patch's state: \code{f(state)} takes rows of
+##' the patch census and returns one rate per row; \code{max} bounds it, for
+##' drawing times by thinning, and a value above it stops the run.
+##'
+##' @param mean_interval,shape The Weibull regime's mean interval between
+##'   transitions (years) and shape.
+##' @param f The rate, per year: a function of age (\code{hazard_age}) or of
+##'   rows of the patch census (\code{hazard_state}).
+##' @param max The largest rate \code{f} returns, per year.
+##' @noRd
+hazard_weibull <- function(mean_interval = 30, shape = 2) {
+  positive <- function(x) is.finite(x) && x > 0
+  structure(list(kind = "weibull",
+                 mean_interval = check_scalar(
+                   mean_interval, "hazard_weibull()", "mean_interval", positive,
+                   "one positive number of years"),
+                 shape = check_scalar(shape, "hazard_weibull()", "shape",
+                                      positive, "one positive number")),
+            class = c("plant_hazard_age", "plant_hazard"))
+}
+
+## A Weibull hazard's rate, cumulative hazard or its inverse at `x`.
+weibull_hazard <- function(hazard, what, x) {
+  weibull_hazard_cpp(hazard$mean_interval, hazard$shape, what, as.numeric(x))
+}
+
+##' @rdname hazard_weibull
+##' @noRd
+hazard_age <- function(f) {
+  if (!is.function(f)) {
+    stop("hazard_age() takes a function of age, f(age), vectorised",
+         call. = FALSE)
+  }
+  ## A function that does not give one finite rate per age is refused here,
+  ## where it is written, rather than at the first draw.
+  check_rates(tryCatch(f(c(0, 1, 10)), error = function(e) {
+    stop("hazard_age()'s function fails at ages 0, 1 and 10: ",
+         conditionMessage(e), call. = FALSE)
+  }), 3L, "hazard_age()'s function, at ages 0, 1 and 10,")
+  structure(list(kind = "age", f = f),
+            class = c("plant_hazard_age", "plant_hazard"))
+}
+
+##' @rdname hazard_weibull
+##' @noRd
+hazard_state <- function(f, max) {
+  if (!is.function(f)) {
+    stop("hazard_state() takes a function of the patch census, f(state), ",
+         "returning one rate per row", call. = FALSE)
+  }
+  if (missing(max) || !is.numeric(max) || length(max) != 1L ||
+      !is.finite(max) || max <= 0) {
+    stop("hazard_state()'s `max` is one positive, finite rate per year: the ",
+         "largest f(state) returns, by which transition times are drawn",
+         call. = FALSE)
+  }
+  structure(list(kind = "state", f = f, max = as.numeric(max)),
+            class = c("plant_hazard_state", "plant_hazard"))
+}
+
+## Rates as a hazard must give them: `n` finite numbers, zero or more.
+check_rates <- function(rates, n, what) {
+  if (!is.numeric(rates) || length(rates) != n || anyNA(rates) ||
+      !all(is.finite(rates)) || any(rates < 0)) {
+    stop(what, " gave ", if (!is.numeric(rates)) "something other than numbers"
+         else paste0(length(rates), " value(s), not ", n,
+                     " finite rates of zero or more"), call. = FALSE)
+  }
+  invisible(rates)
+}
+
+## The hazard at each row of a patch census, per year. A state hazard above
+## its `max` stops, naming where.
+hazard_rate <- function(hazard, census, name = "a transition") {
+  n <- nrow(census)
+  rates <- switch(hazard$kind,
+    constant = rep(hazard$rate, n),
+    weibull = weibull_hazard(hazard, "rate", census$age),
+    age = check_rates(hazard$f(census$age), n,
+                      paste0("Transition \"", name, "\"'s hazard")),
+    state = check_rates(hazard$f(census), n,
+                        paste0("Transition \"", name, "\"'s hazard")))
+  if (identical(hazard$kind, "state") && any(rates > hazard$max)) {
+    i <- which(rates > hazard$max)[[1L]]
+    stop(sprintf(paste0(
+      "Transition \"%s\": its hazard is %.6g at t = %.6g (age %.6g), above its ",
+      "max of %.6g. Times are drawn at the rate max and accepted with ",
+      "probability h / max, so max must bound the hazard"),
+      name, rates[[i]], census$time[[i]], census$age[[i]], hazard$max),
+      call. = FALSE)
+  }
+  rates
+}
+
+## The cumulative hazard of an age hazard, from age 0 to `age`.
+hazard_cumulative <- function(hazard, age) {
+  switch(hazard$kind,
+    constant = hazard$rate * age,
+    weibull = weibull_hazard(hazard, "cumulative", age),
+    age = vapply(age, function(a) {
+      if (a <= 0) 0 else integrate_age_hazard(hazard, 0, a)
+    }, numeric(1)),
+    stop("Only a hazard in age has a cumulative hazard in age", call. = FALSE))
+}
+
+## A hazard_age() rate integrated from age `lo` to age `hi`.
+integrate_age_hazard <- function(hazard, lo, hi) {
+  stats::integrate(function(x) check_rates(hazard$f(x), length(x),
+                                           "hazard_age()'s function"),
+                   lo, hi, rel.tol = 1e-10, subdivisions = 1000L)$value
+}
+
+## The age at which an age hazard's cumulative hazard reaches `e`, or Inf
+## where it does not by `horizon`.
+hazard_inverse <- function(hazard, e, horizon) {
+  if (identical(hazard$kind, "constant")) {
+    a <- if (hazard$rate > 0) e / hazard$rate else Inf
+  } else if (identical(hazard$kind, "weibull")) {
+    a <- weibull_hazard(hazard, "inverse", e)
+  } else {
+    ## Bracketed by doubling from one year, so that the root is sought over a
+    ## span near it rather than over the whole trajectory.
+    lo <- 0
+    hi <- min(1, horizon)
+    while (hazard_cumulative(hazard, hi) < e) {
+      if (hi >= horizon) {
+        return(Inf)
+      }
+      lo <- hi
+      hi <- min(2 * hi, horizon)
+    }
+    a <- stats::uniroot(function(x) hazard_cumulative(hazard, x) - e,
+                        c(lo, hi), tol = 1e-10 * max(1, hi))$root
+  }
+  if (a > horizon) Inf else a
+}
+
+## Transition times drawn ahead for a trajectory starting at `t0` and lasting
+## until `horizon`, in calendar time. An age hazard gives at most one time, by
+## inverting its cumulative hazard at an exponential draw. A state hazard gives
+## the proposals of a Poisson process at its `max`, each carrying the uniform
+## draw that decides it when the patch reaches it: accepted where u < h / max.
+## Every random number the trajectory needs is drawn here, transition by
+## transition, so the draws do not depend on the state the patch reaches.
+draw_transitions <- function(transitions, t0, horizon) {
+  rows <- lapply(seq_along(transitions), function(k) {
+    tr <- transitions[[k]]
+    h <- tr$hazard
+    if (inherits(h, "plant_hazard_age")) {
+      a <- hazard_inverse(h, stats::rexp(1), horizon - t0)
+      times <- if (is.finite(a)) t0 + a else numeric(0)
+      u <- rep(NA_real_, length(times))
+      kind <- rep("age", length(times))
+    } else {
+      times <- numeric(0)
+      t <- t0
+      repeat {
+        t <- t + stats::rexp(1, h$max)
+        if (t >= horizon) break
+        times <- c(times, t)
+      }
+      u <- stats::runif(length(times))
+      kind <- rep("proposal", length(times))
+    }
+    data.frame(time = times, transition = rep(k, length(times)),
+               kind = kind, u = u, stringsAsFactors = FALSE)
+  })
+  draws <- do.call(rbind, c(list(empty_draws()), rows))
+  draws <- draws[order(draws$time), , drop = FALSE]
+  rownames(draws) <- NULL
+  draws
+}
+
+empty_draws <- function() {
+  data.frame(time = numeric(0), transition = integer(0), kind = character(0),
+             u = numeric(0), stringsAsFactors = FALSE)
+}
+
+## ---- transitions on events and scenarios ------------------------------------
+
+## The transitions an events list carries beside it, as a list; none for an
+## events list without.
+event_transitions <- function(ev) {
+  if (is.null(ev)) {
+    return(list())
+  }
+  attr(ev, "transitions", exact = TRUE) %||% list()
+}
+
+## A scenario's transitions.
+scenario_transitions <- function(sc) {
+  event_transitions(sc$events)
+}
+
+## An events list's own rows, without the transitions beside it.
+strip_transitions <- function(ev) {
+  attr(ev, "transitions") <- NULL
+  ev
+}
+
+## A landscape as its solvers take it. A patch weighting fitness by patch age,
+## with no transition of its own, carries that regime as one stand-replacing
+## transition with the regime's hazard, and weights by nothing, so that
+## disturbance is counted once. Any other patch is left as it is, and the
+## solvers refuse a weighting other than "none".
+patch_age_as_transition <- function(x) {
+  for (i in seq_along(x$patches)) {
+    sc <- x$patches[[i]]
+    if (!inherits(sc, "plant_scenario") ||
+        !identical(sc$p$fitness_weighting, "patch_age") ||
+        length(scenario_transitions(sc)) > 0L) {
+      next
+    }
+    regime <- weibull_patch_age_cpp(sc$p$max_patch_lifetime)
+    sc$events <- events(sc$events, transition(
+      "stand-replacing",
+      hazard_weibull(regime[["mean_interval"]], regime[["shape"]])))
+    sc$p$fitness_weighting <- "none"
+    x$patches[[i]] <- sc
+  }
+  x
+}
+
+## Transitions checked as a set: each a transition, each name its own.
+check_transitions <- function(transitions) {
+  if (!all(vapply(transitions, inherits, logical(1), "plant_transition"))) {
+    stop("A transition is what transition() returns", call. = FALSE)
+  }
+  names <- vapply(transitions, `[[`, character(1), "name")
+  if (anyDuplicated(names) > 0L) {
+    stop("Two transitions are named \"", names[duplicated(names)][[1L]],
+         "\"; each needs a name of its own", call. = FALSE)
+  }
+  invisible(transitions)
+}
+
+## ---- seed coupling ------------------------------------------------------------
+
+##' Seed coupled between patches during the run
+##'
+##' A stand's seed output is split: the share \code{dispersed} joins the
+##' landscape's seed rain, and the rest is held in the patch, in its store. The
+##' store loses seed at rate \code{1 / store_lifetime}, and a transition that
+##' releases it delivers it into the same patch as seed arriving over the
+##' first \code{release_period} years of the next trajectory; a transition
+##' that loses the store destroys it. The seed a reset brings in
+##' (\code{reset(seed = )}) is delivered over the release period in the same
+##' way, whether the reset releases, keeps or loses the store. Dispersed seed
+##' that lands passes through a pool in the soil with mean persistence
+##' \code{bank_lifetime} before it arrives as seed rain. With \code{closed =
+##' TRUE} the seed rain is the landscape's own dispersed output; with
+##' \code{FALSE} it is each patch's birth rate, prescribed, and the store is
+##' still the patch's own.
+##'
+##' @param dispersed,store_lifetime,bank_lifetime,release_period Each one
+##'   value, or one per species.
+##' @param closed Whether the seed rain is the landscape's own output.
+##' @return A \code{plant_seed_coupling}.
+##' @noRd
+seed_coupling <- function(dispersed = 1, store_lifetime = Inf, bank_lifetime = 0,
+                          release_period = 0.1, closed = TRUE) {
+  number <- function(x, what, ok, says) {
+    if (!is.numeric(x) || length(x) == 0L || anyNA(x) || !all(ok(x))) {
+      stop("seed_coupling()'s `", what, "` is ", says, ", one value or one ",
+           "per species", call. = FALSE)
+    }
+    as.numeric(x)
+  }
+  dispersed <- number(dispersed, "dispersed", function(x) x >= 0 & x <= 1,
+                      "a share, between 0 and 1")
+  store_lifetime <- number(store_lifetime, "store_lifetime", function(x) x > 0,
+                           "a mean life in years, positive (Inf keeps seed)")
+  bank_lifetime <- number(bank_lifetime, "bank_lifetime",
+                          function(x) is.finite(x) & x >= 0,
+                          "a mean persistence in years, zero or more")
+  release_period <- number(release_period, "release_period",
+                           function(x) is.finite(x) & x > 0,
+                           "a positive, finite number of years")
+  if (!is.logical(closed) || length(closed) != 1L || is.na(closed)) {
+    stop("seed_coupling()'s `closed` is TRUE or FALSE", call. = FALSE)
+  }
+  structure(list(dispersed = dispersed, store_lifetime = store_lifetime,
+                 bank_lifetime = bank_lifetime, release_period = release_period,
+                 closed = closed),
+            class = "plant_seed_coupling")
+}
+
+## Seed coupling that invaders can take: they are none of the residents'
+## species, so it gives one value for every species.
+check_invader_seed <- function(seed) {
+  values <- seed[c("dispersed", "store_lifetime", "bank_lifetime",
+                   "release_period")]
+  if (any(lengths(values) > 1L)) {
+    stop("seed_coupling() gives values per species, and the invaders have ",
+         "none: give one value for every species to run invaders",
+         call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+## Seed coupling as one value per species, for `n` species; NULL is seed that
+## is all dispersed and a seed rain that is the patch's birth rate.
+seed_per_species <- function(seed, n) {
+  if (is.null(seed)) {
+    seed <- seed_coupling(closed = FALSE)
+  }
+  out <- seed
+  for (what in c("dispersed", "store_lifetime", "bank_lifetime",
+                 "release_period")) {
+    x <- seed[[what]]
+    if (!(length(x) %in% c(1L, n))) {
+      stop("seed_coupling()'s `", what, "` has ", length(x), " values, and ",
+           "the patches hold ", n, " species: give one value, or one per ",
+           "species", call. = FALSE)
+    }
+    out[[what]] <- rep_len(x, n)
+  }
+  out
+}
+
+## ---- the landscape's solvers ------------------------------------------------
+
+##' Finite patches: the solver settings
+##'
+##' The patches of a landscape run side by side on one calendar clock, each
+##' with its own history of transitions. Seed is exchanged every
+##' \code{interval} years, and the exchange times enter every patch's
+##' introduction schedule. \code{window} is the stretch of calendar time over
+##' which the landscape's values are averaged, by default the second half of
+##' the run. \code{patch_threads} advances that many patches at once.
+##' @noRd
+finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
+                           census = c("exchanges", "entries")) {
+  ## "entries" keeps the census at every schedule entry a patch reaches, so a
+  ## time average over patches can be taken exactly with a long interval: the
+  ## exchange times enter the schedule, and each one moves the patch's steps.
+  census <- match.arg(census)
+  interval <- check_scalar(interval, "finite_patches()", "interval",
+                           function(x) is.finite(x) && x > 0,
+                           "one positive number of years")
+  if (!is.null(window) && !is_window(window)) {
+    stop("finite_patches()'s `window` is two times, the start and end of the ",
+         "stretch averaged over, or NULL for the second half of the run",
+         call. = FALSE)
+  }
+  structure(list(interval = interval,
+                 window = if (is.null(window)) NULL else as.numeric(window),
+                 patch_threads = check_count(patch_threads, "patch_threads"),
+                 census = census),
+            class = c("plant_finite_patches", "plant_landscape_solver"))
+}
+
+##' The trajectory graph: the solver settings
+##'
+##' The stationary landscape of many patches, solved on start points and
+##' trajectories. \code{firing_ages} start points per transition that does not
+##' reset, on each trajectory; start points merge where their census on
+##' \code{merge_on} differs by at most \code{merge_tolerance}; a branch whose
+##' share falls below \code{prune}, or deeper than \code{max_depth}, joins the
+##' nearest start point; the seed rain is found by an outer fixed point to
+##' \code{tolerance}. \code{patch_threads} runs that many trajectories at once.
+##'
+##' A transition's firing ages cut its probability along a trajectory into
+##' \code{firing_ages} consecutive stretches of equal probability; each
+##' occurs at the two recorded entries that bound it, its probability shared
+##' between them so that the stretch's mean firing age is kept. A reset that
+##' brings no seed in occurs at every age to bare ground, as one arrow, while
+##' the trajectory holds no store or the reset loses it; otherwise a reset
+##' occurs at firing ages too, since the store it releases or carries, or the
+##' seed it brings in, makes its start point. Where an outcome other than a
+##' reset can occur, every recorded entry of a trajectory has an introduction
+##' just before it, so that a start point made there begins with a cohort that
+##' stands for seed arriving after the outcome alone.
+##'
+##' A start point an outcome makes joins an existing trajectory at the
+##' recorded entry nearest its state, where the distance is at most
+##' \code{merge_tolerance}: at the start of that trajectory, or partway along
+##' it, where it lies on that trajectory, needs no run, and follows it to its
+##' end, where it is reset as the transition \code{"max_patch_lifetime"}.
+##' Otherwise it is run as a new trajectory, unless it would lie deeper than
+##' \code{max_depth} or its weight falls below \code{prune}; then it joins
+##' the nearest entry whatever the distance (a forced merge, whose share of
+##' the patches is the result's \code{forced_merge_share}).
+##'
+##' The distance between two states is the largest, over the census columns
+##' \code{merge_on} and the seed released into each, of their difference
+##' divided by a scale: for a census column, the largest absolute value it
+##' takes along the root trajectory (bare ground), or 1 where that is zero;
+##' for a release, the larger of the two releases plus the seed the rain
+##' brings over the release period. A recorded entry
+##' partway along a trajectory carries no release. A start point is read at
+##' the first recorded entry after it, where an outcome other than a reset has
+##' been applied. \code{merge_on = NULL} compares the model's
+##' census metrics, each species' density and each species' store, and adds
+##' \code{height_max} and each \code{height_max_i} for a model that declares
+##' no census metrics. A start point's weight, compared with \code{prune}, is
+##' the probability of reaching it from bare ground along the arrows that
+##' made it.
+##'
+##' @param firing_ages The number of firing ages per transition and
+##'   trajectory. A disturbance that does nothing, beside a constant
+##'   stand-replacing hazard, is reproduced to about 1% at 16 and to about
+##'   14% at 4: the error falls about threefold per doubling.
+##' @param merge_on Census columns start points are compared on, or NULL.
+##' @param merge_tolerance The largest distance at which a start point joins
+##'   an existing trajectory.
+##' @param prune The smallest weight a new start point may have.
+##' @param max_depth The most transitions from bare ground a new start point
+##'   may lie.
+##' @param tolerance The largest relative difference between each species'
+##'   dispersed output and its seed rain at the fixed point.
+##' @param patch_threads Trajectories run at once: the trajectories made and
+##'   not yet run, and the start points one trajectory's transitions make,
+##'   which are begun together. The result is the same for every number.
+##' @noRd
+trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
+                             merge_tolerance = 0.05, prune = 1e-3,
+                             max_depth = 3, tolerance = 1e-4,
+                             patch_threads = 1) {
+  firing_ages <- check_count(firing_ages, "firing_ages")
+  if (!is.null(merge_on) &&
+      (!is.character(merge_on) || length(merge_on) == 0L || anyNA(merge_on))) {
+    stop("trajectory_graph()'s `merge_on` names columns of the patch census, ",
+         "or is NULL", call. = FALSE)
+  }
+  scalar <- function(x, what, ok, says) {
+    check_scalar(x, "trajectory_graph()", what, ok, says)
+  }
+  structure(list(
+    firing_ages = firing_ages,
+    merge_on = merge_on,
+    merge_tolerance = scalar(merge_tolerance, "merge_tolerance",
+                             function(x) is.finite(x) && x >= 0,
+                             "one finite number, zero or more"),
+    prune = scalar(prune, "prune", function(x) x >= 0 && x < 1,
+                   "a share, at least 0 and below 1"),
+    max_depth = check_count(max_depth, "max_depth", zero = TRUE),
+    tolerance = scalar(tolerance, "tolerance",
+                       function(x) is.finite(x) && x > 0,
+                       "one positive number"),
+    patch_threads = check_count(patch_threads, "patch_threads")),
+    class = c("plant_graph_settings", "plant_landscape_solver"))
+}
+
+## `x` as a number, where it is one number for which `ok` holds; otherwise a
+## refusal saying that function `fn`'s argument `what` is `says`.
+check_scalar <- function(x, fn, what, ok, says) {
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || !ok(x)) {
+    stop(fn, "'s `", what, "` is ", says, call. = FALSE)
+  }
+  as.numeric(x)
+}
+
+## Whether `x` is a stretch of time: two finite times, the second later.
+is_window <- function(x) {
+  is.numeric(x) && length(x) == 2L && !anyNA(x) && all(is.finite(x)) &&
+    x[[2L]] > x[[1L]]
+}
+
+## A whole number, 1 or more (or 0 or more), as an integer.
+check_count <- function(x, what, zero = FALSE) {
+  low <- if (zero) 0 else 1
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || !is.finite(x) ||
+      x < low || x != round(x) || x > .Machine$integer.max) {
+    stop("`", what, "` is a whole number, ", low, " or more", call. = FALSE)
+  }
+  as.integer(x)
+}
+
+## The solver `as` names: "patches", "graph", or the settings of either.
+landscape_solver <- function(as) {
+  if (is.character(as) && length(as) == 1L && !is.na(as)) {
+    if (identical(as, "patches")) {
+      return(finite_patches())
+    }
+    if (identical(as, "graph")) {
+      return(trajectory_graph())
+    }
+  }
+  if (inherits(as, "plant_landscape_solver")) {
+    return(as)
+  }
+  stop("`as` is \"patches\", \"graph\", finite_patches() or trajectory_graph()",
+       call. = FALSE)
+}

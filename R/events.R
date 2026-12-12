@@ -55,9 +55,13 @@
 ##' @param ... For \code{events}, objects returned by the individual event
 ##'   constructors, or whole \code{Events} objects; these are concatenated. Each
 ##'   constructor is vectorised over its arguments, so a whole series of
-##'   pulses is one call.
+##'   pulses is one call. Transitions, events with a hazard rather than a
+##'   time, may be given too; they are not rows of the schedule, and travel
+##'   beside it.
 ##' @return An \code{Events} object: a list with \code{time}, \code{type},
 ##'   \code{target}, \code{target_index} and \code{params}, in schedule order.
+##'   Given transitions, the same object with them beside it, which a single
+##'   run refuses: a scenario with transitions is run as a landscape.
 ##' @rdname events
 ##' @export
 ##' @examples
@@ -73,6 +77,27 @@
 events <- function(...) {
   parts <- list(...)
   parts <- parts[!vapply(parts, is.null, logical(1))]
+  if (any(vapply(parts, inherits, logical(1), "plant_outcome"))) {
+    stop("An outcome without a time is not an event: give it a `time`, or ",
+         "pair it with a hazard in transition()", call. = FALSE)
+  }
+  ## Transitions are not rows of the schedule: they travel beside it, on the
+  ## Events object, whether given here or carried by an Events object given.
+  given <- vapply(parts, inherits, logical(1), "plant_transition")
+  transitions <- c(parts[given],
+                   unlist(lapply(parts[!given], event_transitions),
+                          recursive = FALSE))
+  if (length(transitions) > 0L) {
+    check_transitions(transitions)
+    ev <- events_rows(parts[!given])
+    attr(ev, "transitions") <- unname(transitions)
+    return(ev)
+  }
+  events_rows(parts)
+}
+
+## The schedule's rows of an events list, as events() builds it.
+events_rows <- function(parts) {
   if (length(parts) == 0L) {
     return(empty_events())
   }
@@ -216,10 +241,29 @@ resource_pulse <- function(time, resource, amount) {
 ##'   knock-down; set \code{size_min} and it takes everything above a size; set
 ##'   both and it thins one size class. They are one action, differing only in
 ##'   which individuals are selected.
+##'
+##'   Given without \code{time}, \code{harvest} is one removal with no time
+##'   of its own: the outcome of a transition, applied at the instant the
+##'   transition occurs, as \code{harvest(fraction = 0.999, size_max = 2)} is a
+##'   partial disturbance that kills stems below 2 m.
 ##' @rdname events
 ##' @export
 harvest <- function(time, fraction, size_min = 0, size_max = Inf,
                     species = NULL) {
+  if (missing(time)) {
+    ## Without its time, a harvest is what a transition does when it occurs.
+    if (missing(fraction)) {
+      stop("A harvest needs `fraction`", call. = FALSE)
+    }
+    if (!is.numeric(fraction) || length(fraction) != 1L || is.na(fraction) ||
+        fraction < 0 || fraction > 1) {
+      stop("A harvest's `fraction` is one share, between 0 and 1", call. = FALSE)
+    }
+    return(event_outcome("harvest", target = scope_of(species),
+                         target_index = if (is.null(species)) 1L else species,
+                         params = list(fraction = fraction, size_min = size_min,
+                                       size_max = size_max)))
+  }
   event_rows("harvest", time = time, target = scope_of(species),
              target_index = if (is.null(species)) 1L else species,
              params = list(fraction = fraction, size_min = size_min,

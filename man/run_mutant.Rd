@@ -7,8 +7,8 @@
 run_mutant(resident, p, constant = FALSE)
 }
 \arguments{
-\item{resident}{A complete \code{plant_run} of the resident, or a
-landscape's run.}
+\item{resident}{A complete \code{plant_run} of the resident, a
+landscape's run, finite patches, or a trajectory graph.}
 
 \item{p}{The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 them. For a landscape, either one \code{Parameters}, whose strategies
@@ -26,7 +26,13 @@ A \code{plant_run} of the invaders: their outputs, with
   shares the resident's solver, which now holds the invaders, so the
   resident's result is refused from here on (see \code{\link{run}}). For
   a landscape, a \code{plant_landscape_run} of the invaders, its patches
-  each such a result.
+  each such a result. For a trajectory graph, a graph whose
+  \code{offspring_production} and \code{net_reproduction_ratios} are the
+  invaders'; the residents' graph is left as it was. For finite patches,
+  a result whose \code{offspring_production}, \code{net_reproduction_ratios},
+  \code{seed_rain} and \code{history$seed} are the invaders', over the
+  residents' window, and whose census and transitions are the residents';
+  it is not continued.
 }
 \description{
 The invaders in \code{p} run in the field the resident recorded, which they
@@ -39,6 +45,20 @@ that patch's resident recorded, what flowed into it included. They change
 nothing that flows. The result's landscape-wide fitness is theirs. Every
 patch's result is used up, as a single resident's is; if a patch refuses
 the invaders after others have run them, the landscape must be run again.
+
+Against a landscape solved as a trajectory graph, the invaders are carried
+as residents at a vanishing seed rain along every trajectory of the
+residents' graph, at its seed rain and on its start points, so that
+invaders alive at a transition that does not reset cross it with the
+residents. Their fitness is computed again at half that rain, and the
+relative change is reported as \code{mutants$halved}.
+
+Against finite patches whose patches do not interact, the invaders ride
+each patch's history one trajectory at a time, in the field the residents
+recorded on it, at a seed rain that is their birth rate. They cross every
+transition with the residents, carrying the cohorts a transition that does
+not reset leaves, and keep seed in the patch as the residents do. The
+residents' result is left as it was, and can still be continued.
 
 Invaders meet every event of the resident's run: its pulses,
   harvests and climate extremes. On the birth-date coordinate a cohort's

@@ -6,6 +6,9 @@ test_that("Trapezium rule works", {
   yy <- runif(n)
   expect_equal(trapezium(xx, yy), sum((xx[-1] - xx[-n]) * (yy[-1] + yy[-n])) / 2)
   expect_identical(trapezium(c(1, 1), c(1, 2)), 0.0)
+  expect_identical(trapezium(c(0, 1, 3), c(1, 3, 1)), 6)
+  expect_error(trapezium(c(0, 1, 2), c(1, 2)))
+  expect_error(trapezium(0, 1), "at least two points")
 })
 
 test_that("Trapezium local error estimate is correct", {

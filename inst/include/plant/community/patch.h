@@ -609,6 +609,14 @@ public:
   // two evaluations above have to be taken one at a time to be told apart.
   void compute_boundary_nodes();
 
+  // Refuses initial conditions whose per-node log-density rates are so large
+  // they would drive densities to non-finite values within a few steps. Asked
+  // by the runner as a run begins (DeterministicPatchRunner::check_initial_state),
+  // not here at reset: a state exported from a run is one the run was
+  // integrating, and after a large seed release its youngest cohorts thin
+  // faster than this allows.
+  void check_initial_density_rates() const;
+
   // * R interface
   // Data accessors:
   double r_density(double time) const {return survival_weighting->r_density(time);}
@@ -747,9 +755,6 @@ private:
   // Initialise the patch from parameters.initial_state (nodes + birth bookkeeping)
   // when present; called from reset(). Sets environment.time = initial_time.
   void set_initial_state();
-  // Guard against initial conditions whose per-node log-density rates are so
-  // large they would drive densities to non-finite values within a few steps.
-  void check_initial_density_rates() const;
   // Guard against the size-density equations running away mid-integration: a cohort
   // density (exp(log_density)) or an environment state (e.g. TF24 soil water)
   // going non-finite. Called each derivs evaluation, before the non-finite
@@ -1031,7 +1036,6 @@ void Patch<T,E>::reset() {
     // set_initial_state() does its own compute_environment()/compute_rates at
     // the real node heights, so skip the empty-patch path.
     set_initial_state();
-    check_initial_density_rates();
   } else {
     compute_environment();
 

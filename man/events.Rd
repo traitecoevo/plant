@@ -35,7 +35,9 @@ census(time)
 \item{...}{For \code{events}, objects returned by the individual event
 constructors, or whole \code{Events} objects; these are concatenated. Each
 constructor is vectorised over its arguments, so a whole series of
-pulses is one call.}
+pulses is one call. Transitions, events with a hazard rather than a
+time, may be given too; they are not rows of the schedule, and travel
+beside it.}
 
 \item{p}{Parameters object, whose \code{node_schedule_times} supply the
 introduction times.}
@@ -78,6 +80,8 @@ nothing.}
 \value{
 An \code{Events} object: a list with \code{time}, \code{type},
   \code{target}, \code{target_index} and \code{params}, in schedule order.
+  Given transitions, the same object with them beside it, which a single
+  run refuses: a scenario with transitions is run as a landscape.
 }
 \description{
 An event is a \code{(time, action)} pair applied between solver legs: the
@@ -147,6 +151,11 @@ compares across the two.
   knock-down; set \code{size_min} and it takes everything above a size; set
   both and it thins one size class. They are one action, differing only in
   which individuals are selected.
+
+  Given without \code{time}, \code{harvest} is one removal with no time
+  of its own: the outcome of a transition, applied at the instant the
+  transition occurs, as \code{harvest(fraction = 0.999, size_max = 2)} is a
+  partial disturbance that kills stems below 2 m.
 
 \code{census} changes nothing: it is a time the run lands on, so
   the run's recorded steps hold the stand there, which

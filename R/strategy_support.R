@@ -131,6 +131,11 @@ live_environment <- function(env) {
   env
 }
 
+## The drivers a recipe holds as series rather than constants.
+series_drivers <- function(recipe) {
+  names(Filter(function(d) is.null(d$value), recipe$drivers))
+}
+
 check_environment_alive <- function(env) {
   ## Every environment has a time, and reading it fails only on a pointer that
   ## readRDS() left empty.
@@ -149,7 +154,7 @@ check_environment_alive <- function(env) {
 print.plant_environment_recipe <- function(x, ...) {
   cat(sprintf("<plant_environment_recipe> %s", x$type))
   if (x$type == "TF24_Env") {
-    varying <- names(Filter(function(d) is.null(d$value), x$drivers))
+    varying <- series_drivers(x)
     cat(sprintf(", %d soil layers to %g m, drivers %s",
                 length(x$layer_widths), x$depth,
                 if (length(varying) == 0L) "all constant"

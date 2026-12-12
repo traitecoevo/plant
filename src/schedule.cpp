@@ -186,6 +186,49 @@ void Schedule::replace_actions(EventType type,
   reset();
 }
 
+// The walk's position is an index, so a time inserted before it would put the
+// walk on a different instant; every time has to fall after the last one taken,
+// and then an insertion lands at or after the position, which stays put.
+void Schedule::extend(const std::vector<double>& times) {
+  if (using_ode_steps()) {
+    util::stop("Schedule::extend: this schedule holds a recording, which ends "
+               "at the run's end");
+  }
+  const double taken =
+    at > 0 ? schedule[at - 1].time : -std::numeric_limits<double>::infinity();
+  for (size_t k = 0; k < times.size(); ++k) {
+    if (!(times[k] > taken) || (k > 0 && !(times[k] > times[k - 1]))) {
+      util::stop("Schedule::extend: times must be ascending and after the last "
+                 "instant taken (t = " + util::to_string(taken) + ")");
+    }
+  }
+  for (const double t : times) {
+    std::vector<size_t>& species = entry_at(t)->species;
+    for (size_t i = 0; i < n_species; ++i) {
+      std::vector<size_t>::iterator s =
+        std::lower_bound(species.begin(), species.end(), i);
+      if (s == species.end() || *s != i) {
+        species.insert(s, i);
+      }
+    }
+  }
+  if (!times.empty() && times.back() > max_time) {
+    max_time = times.back();
+  }
+}
+
+bool Schedule::stops_at(double t) const {
+  if (util::identical(t, max_time)) {
+    return true;
+  }
+  for (size_t i = at; i < schedule.size(); ++i) {
+    if (util::identical(schedule[i].time, t)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Find the instant, or make it. Every entry initialises `times` with its own time, so
 // time_introduction() and time_end() are answerable the moment it exists.
 std::vector<schedule_entry>::iterator Schedule::entry_at(double time) {

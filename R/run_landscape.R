@@ -54,18 +54,28 @@
 ##'
 ##' @param patches A list of \code{\link{scenario}}s, one per patch. Its names
 ##'   are the patches' names; an unnamed list is named \code{"1"}, \code{"2"},
-##'   and so on.
+##'   and so on. Or one scenario, copied as \code{n} or \code{layout} says.
 ##' @param ... For \code{landscape}, the flows between the patches, as
 ##'   \code{flow} returns them, or none for patches that run side by side
-##'   unlinked. For \code{flow}, further values that its kind takes; a
-##'   resource flow takes none.
+##'   unlinked. For \code{flow}, further values that its kind takes: a
+##'   transition flow takes \code{transition}, and the others take none.
 ##' @param area The patches' areas, or any numbers in proportion to them,
 ##'   since only their ratios are read: one per patch, in the patches' order or
 ##'   named as they are. By default the patches are equal.
+##' @param n With \code{patches} one scenario, the number of copies of it the
+##'   landscape holds, named \code{"1"}, ..., \code{"n"}. One scenario given
+##'   alone is one patch.
+##' @param layout With \code{patches} one scenario, a character matrix of
+##'   patch names: the landscape holds one copy per cell, named by the cells,
+##'   and keeps the matrix, as \code{\link{lattice_flows}} takes it.
+##' @param seed How seed is coupled between patches during the run, as
+##'   \code{seed_coupling()} gives it. \code{NULL}, the default, keeps each
+##'   patch's seed rain its birth rate, an input.
 ##' @return A list of class \code{plant_landscape} with \code{patches}, the
 ##'   named scenarios; \code{flows}, a data frame with one row per flow
 ##'   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
-##'   \code{weight}); and \code{area}, one number per patch.
+##'   \code{weight}); and \code{area}, one number per patch. Given
+##'   \code{layout} or \code{seed}, it keeps each as a field of that name.
 ##' @seealso \code{\link{run}}, \code{\link{scenario}},
 ##'   \code{\link{resource_pulse}}, \code{\link{lattice_flows}}
 ##' @export
@@ -86,7 +96,15 @@
 ##' res$transfers                         # what the ridge passed to the gully
 ##' res$patches$gully$offspring_production
 ##' }
-landscape <- function(patches, ..., area = NULL) {
+landscape <- function(patches, ..., area = NULL, n = NULL, layout = NULL,
+                      seed = NULL) {
+  if (!is.null(n) || !is.null(layout) || inherits(patches, "plant_scenario")) {
+    patches <- landscape_copies(patches, n, layout)
+  }
+  if (!is.null(seed) && !inherits(seed, "plant_seed_coupling")) {
+    stop("`seed` is how seed is coupled between patches, as seed_coupling() ",
+         "gives it, or NULL", call. = FALSE)
+  }
   if (is.list(patches) && length(patches) > 0L && is.null(names(patches))) {
     names(patches) <- as.character(seq_along(patches))
   }
@@ -109,8 +127,69 @@ landscape <- function(patches, ..., area = NULL) {
             "in it", call. = FALSE)
   }
 
-  structure(list(patches = patches, flows = flows, area = area),
-            class = "plant_landscape")
+  land <- structure(list(patches = patches, flows = flows, area = area),
+                    class = "plant_landscape")
+  ## A landscape has a `layout` or `seed` field only where one is given.
+  if (!is.null(layout)) {
+    land$layout <- layout
+  }
+  if (!is.null(seed)) {
+    check_seed_coupling(seed, patches)
+    land$seed <- seed
+  }
+  land
+}
+
+## A landscape's patches as copies of one scenario: `n` of them, named "1",
+## ..., "n", or one per cell of `layout`, named by the cells.
+landscape_copies <- function(patches, n, layout) {
+  if (!inherits(patches, "plant_scenario")) {
+    stop("`n` and `layout` make copies of one scenario, and `patches` is not ",
+         "one", call. = FALSE)
+  }
+  if (!is.null(n) && !is.null(layout)) {
+    stop("Give `n` or `layout`, not both: a layout has a patch per cell",
+         call. = FALSE)
+  }
+  if (!is.null(layout)) {
+    check_layout(layout)
+    names <- as.vector(layout)
+  } else {
+    names <- as.character(seq_len(if (is.null(n)) 1L else check_count(n, "n")))
+  }
+  stats::setNames(rep(list(patches), length(names)), names)
+}
+
+## A layout: a character matrix of patch names, laid out as the patches lie.
+check_layout <- function(layout) {
+  if (!is.matrix(layout) || !is.character(layout) || length(layout) == 0L ||
+      anyNA(layout) || any(layout == "") ||
+      anyDuplicated(as.vector(layout)) > 0L) {
+    stop("`layout` is a character matrix of the patches' names, laid out as ",
+         "the patches lie, each name its own", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+## The numbers of species the patches hold, each once.
+species_counts <- function(patches) {
+  unique(vapply(patches, function(sc) length(sc$p$strategies), integer(1)))
+}
+
+## Seed coupling whose per-species values match the patches' species.
+check_seed_coupling <- function(seed, patches) {
+  n <- species_counts(patches)
+  lengths <- vapply(seed[c("dispersed", "store_lifetime", "bank_lifetime",
+                           "release_period")], length, integer(1))
+  if (any(lengths > 1L) && length(n) > 1L) {
+    stop("seed_coupling() gives values per species, and the patches hold ",
+         "different numbers of species (", paste(n, collapse = ", "), ")",
+         call. = FALSE)
+  }
+  for (count in n) {
+    seed_per_species(seed, count)
+  }
+  invisible(TRUE)
 }
 
 ## The patches' areas, one per patch and named as the patches are, from what
@@ -167,6 +246,7 @@ check_landscape <- function(patches, flows) {
          ", which is not a patch of this landscape (",
          paste(names(patches), collapse = ", "), ")", call. = FALSE)
   }
+  check_spreading(patches, flows)
   landscape_order(names(patches), flows_during_run(flows))
   invisible(TRUE)
 }
@@ -255,7 +335,9 @@ flow_kinds <- function() {
                        leaving = resource_leaving,
                        arriving = resource_arriving),
        offspring = list(columns = character(0),
-                        check = offspring_flow_check))
+                        check = offspring_flow_check),
+       transition = list(columns = "transition",
+                         check = transition_flow_check))
 }
 
 ## The flows that pass something during the run, which order the patches.
@@ -310,6 +392,49 @@ offspring_flow_check <- function(flows) {
                "the seed the patch produces")
 }
 
+## A transition undergone in one patch spreads to another with a probability:
+## the weight. It is read by finite patches run in lockstep, at each exchange
+## of seed, so it may form any graph, but a patch does not spread to itself.
+transition_flow_check <- function(flows) {
+  if (is.null(flows$transition) || !is.character(flows$transition) ||
+      anyNA(flows$transition) || any(flows$transition == "")) {
+    stop("A transition flow names the transition that spreads by it: give ",
+         "`transition`, the name of a transition of both patches", call. = FALSE)
+  }
+  if (any(flows$from == flows$to)) {
+    stop("A transition spreads between two patches; \"",
+         flows$from[flows$from == flows$to][[1L]],
+         "\" cannot spread to itself", call. = FALSE)
+  }
+  if (any(flows$out_of != 1L) || any(flows$into != 1L)) {
+    stop("A transition flow joins two patches as wholes; it takes no ",
+         "`out_of` or `into`", call. = FALSE)
+  }
+  if (any(flows$weight > 1)) {
+    stop("A transition flow's `weight` is the probability that the transition ",
+         "spreads, between 0 and 1", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+## Transition flows name transitions both patches they join have.
+check_spreading <- function(patches, flows) {
+  flows <- flows[flows$type == "transition", , drop = FALSE]
+  for (i in seq_len(nrow(flows))) {
+    for (patch in c(flows$from[[i]], flows$to[[i]])) {
+      own <- vapply(scenario_transitions(patches[[patch]]), `[[`, character(1),
+                    "name")
+      if (!(flows$transition[[i]] %in% own)) {
+        stop("A transition flow from \"", flows$from[[i]], "\" to \"",
+             flows$to[[i]], "\" spreads \"", flows$transition[[i]],
+             "\", which patch \"", patch, "\" has no transition of that name",
+             call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
 ## What each pulse into the pool shed: the amount its pool could not hold, at
 ## the pulses that shed any.
 resource_leaving <- function(result, flow) {
@@ -332,7 +457,7 @@ resource_arriving <- function(scenario, arrivals) {
 ##' @param from,to The names of the patch the flow leaves and the patch it
 ##'   reaches.
 ##' @param type The kind of flow, which says what it carries:
-##'   \code{"resource"} or \code{"offspring"}.
+##'   \code{"resource"}, \code{"offspring"} or \code{"transition"}.
 ##' @param out_of Which part of \code{from}'s patch the flow comes out of, an
 ##'   index that its kind reads. For a resource flow, a resource pool of the
 ##'   environment, as \code{\link{resource_pulse}} counts them: TF24's are its
@@ -393,6 +518,19 @@ resource_arriving <- function(scenario, arrivals) {
 ##'   output, so between patches of unequal area the seed arriving per unit
 ##'   area of \code{to} is the share, times the seed produced per unit area of
 ##'   \code{from}, times the area of \code{from} over the area of \code{to}.
+##'
+##'   Patches whose seed is coupled during the run (\code{seed =
+##'   seed_coupling()}, run as finite patches) do pass seed by these flows:
+##'   at every exchange, the dispersed share of each patch's seed output
+##'   lands by them.
+##' @section Transition flows:
+##'   A transition flow, \code{flow(from, to, "transition", weight = 0.3,
+##'   transition = "stand-replacing")}, is the probability \code{weight} that
+##'   the named transition, undergone in \code{from}, spreads to \code{to} at
+##'   the next exchange of seed between finite patches. Both patches must have
+##'   a transition of that name; \code{to} undergoes its own. A transition
+##'   that spreads spreads on at the same instant, so a disturbance reaches
+##'   every patch it will at one exchange.
 ##' @rdname landscape
 ##' @export
 flow <- function(from, to, type, out_of = 1L, into = out_of, weight = 1, ...) {
@@ -486,13 +624,39 @@ print.plant_landscape <- function(x, ...) {
 
 ##' @rdname run
 ##' @export
-run.plant_landscape <- function(x, ..., until = NULL, from = NULL,
-                                record = character(0), refine_schedule = FALSE,
+run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
+                                from = NULL, record = character(0),
+                                refine_schedule = FALSE,
                                 method = c("deterministic", "stochastic"),
                                 threads = getOption("plant.threads", 1L)) {
   no_more_arguments(...)
   method <- match.arg(method)
   threads <- check_threads(threads)
+  solver <- landscape_solver(as)
+  graph <- inherits(solver, "plant_graph_settings")
+  ## Under the default, as = "patches", a landscape with no transitions and no
+  ## seed coupling is run patch by patch, below. Settings given for either
+  ## solver select that solver.
+  modelled <- graph || inherits(as, "plant_landscape_solver") ||
+    !is.null(x[["seed"]]) || length(landscape_transitions(x)) > 0L
+  if (modelled) {
+    x <- patch_age_as_transition(x)
+  }
+  if (graph) {
+    return(run_trajectory_graph(x, solver, until = until, from = from,
+                                record = record,
+                                refine_schedule = refine_schedule,
+                                method = method, threads = threads))
+  }
+  if (modelled) {
+    check_landscape_model(x, method)
+    if (coupled_landscape(x)) {
+      check_coupled(x, solver, from, refine_schedule, record)
+      return(run_coupled_patches(x, solver, until, record, threads))
+    }
+    check_uncoupled(solver, from, refine_schedule, record)
+    return(run_finite_patches(x, solver, until, record, threads))
+  }
   if (!is.null(until) || !is.null(from)) {
     stop("A landscape's patches are each run whole, one after another; it ",
          "cannot take `until` or `from`", call. = FALSE)
@@ -529,6 +693,52 @@ run.plant_landscape <- function(x, ..., until = NULL, from = NULL,
   passed <- passed[order(passed$time), , drop = FALSE]
   rownames(passed) <- NULL
   new_landscape_run(x, results[names(x$patches)], passed, method)
+}
+
+## The names of the transitions any patch of a landscape has.
+landscape_transitions <- function(x) {
+  if (!is.list(x$patches)) {
+    return(character(0))
+  }
+  unique(unlist(lapply(x$patches, function(sc) {
+    vapply(scenario_transitions(sc), `[[`, character(1), "name")
+  })))
+}
+
+## What both of the landscape's solvers ask of a landscape with transitions or
+## seed coupling, refused by name.
+check_landscape_model <- function(x, method) {
+  check_landscape(x$patches, x$flows)
+  if (!is.null(x[["layout"]])) {
+    check_layout(x$layout)
+    if (!setequal(as.vector(x$layout), names(x$patches))) {
+      stop("The landscape's `layout` names patches other than its own",
+           call. = FALSE)
+    }
+  }
+  if (!is.null(x[["seed"]])) {
+    if (!inherits(x$seed, "plant_seed_coupling")) {
+      stop("A landscape's `seed` is what seed_coupling() gives, or NULL",
+           call. = FALSE)
+    }
+    check_seed_coupling(x$seed, x$patches)
+  }
+  for (patch in names(x$patches)) {
+    p <- x$patches[[patch]]$p
+    if (length(scenario_transitions(x$patches[[patch]])) > 0L &&
+        !identical(p$fitness_weighting, "none")) {
+      stop("Patch \"", patch, "\" has transitions, so its fitness weighting ",
+           "must be \"none\", and it is \"", p$fitness_weighting, "\": its ",
+           "transitions carry disturbance, which the patch-age weighting ",
+           "would count again. Set p$fitness_weighting <- \"none\"",
+           call. = FALSE)
+    }
+  }
+  if (identical(method, "stochastic")) {
+    stop("The landscape's solvers take method = \"deterministic\" only, for ",
+         "now", call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 ## A landscape's result: its patches' results, what passed between them, and
@@ -587,7 +797,7 @@ landscape_scores <- function(landscape, results) {
            return(sum(ratios[i, ] * share))
          }
          next_generation <- shares %*% diag(ratios[i, ], nrow = ncol(ratios))
-         max(Re(eigen(next_generation, only.values = TRUE)$values))
+         dominant_eigenvalue(next_generation)
        }, numeric(1)))
 }
 
@@ -611,18 +821,27 @@ offspring_shares <- function(flows, area) {
   shares
 }
 
+## The strategies of `p` as the species they are: each one's class and
+## fields, less its birth rate, what a run records and its control. Two
+## patches whose strategies differ only in those hold the same species: a
+## birth rate is how much seed arrives, not what grows from it, and a
+## strategy's control is replaced by its patch's when the patch is built.
+species_of <- function(p) {
+  not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                       "collect_all_auxiliary", "control")
+  lapply(p$strategies, function(s) {
+    list(class(s), unclass(s)[setdiff(names(s), not_the_species)])
+  })
+}
+
 ## Whether every patch's result is of the same strategies, in the same order,
 ## under the same fitness weighting. Birth rates may differ: a patch's ratio
 ## is per seed arriving, and its seed output is what it is at its own rate.
 ## So may what a run records, which changes no result.
 same_species_scored_alike <- function(results) {
-  not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
-                       "collect_all_auxiliary")
   scored <- lapply(results, function(r) {
     p <- r$mutants %||% r$scenario$p
-    list(lapply(p$strategies, function(s) {
-           list(class(s), unclass(s)[setdiff(names(s), not_the_species)])
-         }),
+    list(species_of(p),
          p$fitness_weighting, p$fitness_window_start, p$fitness_window_end,
          p$fitness_window_weight_x, p$fitness_window_weight_y)
   })
@@ -634,6 +853,9 @@ same_species_scored_alike <- function(results) {
 ## nothing that flows. run_mutant() uses a patch's result up, so every patch is
 ## checked before any is touched.
 run_mutant_landscape <- function(resident, p, constant) {
+  if (is_finite_patches_run(resident)) {
+    return(run_mutant_finite(resident, p, constant))
+  }
   if (!is.null(resident$mutants)) {
     stop("`resident` must be a resident landscape's run, as run() returns",
          call. = FALSE)
@@ -745,6 +967,9 @@ transfers_out_of <- function(patch, result, flows, kinds, area) {
 
 ##' @export
 print.plant_landscape_run <- function(x, ...) {
+  if (is_finite_patches_run(x)) {
+    return(print_finite_patches(x))
+  }
   cat(sprintf("<plant_landscape_run> %d patch(es)%s%s, %d transfer(s) between them\n",
               length(x$patches),
               if (identical(x$method, "stochastic")) " (stochastic)" else "",
@@ -766,5 +991,8 @@ print.plant_landscape_run <- function(x, ...) {
 ##' @rdname tidy.plant_run
 ##' @export
 tidy.plant_landscape_run <- function(x, ...) {
+  if (is_finite_patches_run(x)) {
+    return(tidy_finite_patches(x))
+  }
   lapply(x$patches, tidy, ...)
 }

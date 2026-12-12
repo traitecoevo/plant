@@ -46,6 +46,7 @@
 #include <plant/community/species.h>
 #include <plant/community/patch.h>
 #include <plant/solvers/deterministic_patch_runner.h>
+#include <plant/solvers/patch_engine.h>
 
 // Stochastic model
 #include <plant/community/stochastic_species.h>

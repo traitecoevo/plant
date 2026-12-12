@@ -154,8 +154,56 @@ test_that("implausibly dense initial conditions are rejected", {
   # many large plants at very high density -> exploding density rates
   state <- make_initial_state(p1, heights = seq(8, 12, length.out = 20),
                               densities = rep(50, 20))
-  expect_error(DeterministicPatchRunner(x, e)(set_initial_state(p1, state), env, empty_events(), ctrl),
-               "non-finite densities")
+  # Refused as a run begins: through run(), and by a runner built directly.
+  expect_error(run(set_initial_state(p1, state), env, ctrl), "non-finite densities")
+  solver <- DeterministicPatchRunner(x, e)(set_initial_state(p1, state), env,
+                                           empty_events(), ctrl)
+  expect_true(solver$check_initial_state)
+  expect_error(solver$run(), "non-finite densities")
+})
+
+test_that("a state exported after a large seed release resumes", {
+  ## 556.5 seeds per m2 released over 0.1 yr on bare ground: three years on,
+  ## the youngest of the dense first cohorts thin faster than the check on a
+  ## state written by hand allows. The export is a state the run was
+  ## integrating, and resumes; the same state not marked by the export is
+  ## taken to be written by hand, and refused.
+  p <- testing_parameters("FF16")
+  p$fitness_weighting <- "none"
+  p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
+  tt <- p$node_schedule_times[[1]]
+  solver <- DeterministicPatchRunner("FF16", "FF16_Env")(
+    p, Environment("FF16"), empty_events(), Control())
+  solver$extend(c(0.1, min(tt[tt > 0.1])), list(c(20 + 5565, 20)))
+  solver$run_to(2.65)
+  sp <- solver$patch$species[[1]]
+  rows <- length(sp$new_node$ode_names)
+  rates <- matrix(sp$ode_rates[seq_len(rows * sp$size)], nrow = rows,
+                  dimnames = list(sp$new_node$ode_names, NULL))
+  expect_true(any(rates["log_density", ] < -100))
+
+  state <- export_patch_state(solver)
+  expect_true(state$exported)
+  resumed <- run(p, from = state, until = 5)
+  expect_true(is.finite(resumed$offspring_production))
+  # Its result runs again from its scenario, as a result read back does.
+  expect_true(isTRUE(attr(resumed$scenario, "exported_initial_state")))
+  again <- run(resumed$scenario, until = 5)
+  expect_identical(again$offspring_production, resumed$offspring_production)
+  # A runner built from Parameters carrying the export, as the patch engine
+  # builds one, resumes once told the state is exported.
+  q <- set_initial_state(p, state)
+  direct <- DeterministicPatchRunner("FF16", "FF16_Env")(
+    q, Environment("FF16"), state$events, Control())
+  expect_error(direct$run_to(5), "non-finite densities")
+  direct$check_initial_state <- !initial_state_exported(q)
+  direct$run_to(5)
+  expect_identical(direct$time, resumed$time)
+
+  state$exported <- NULL
+  expect_error(run(p, from = state, until = 5),
+               "Rates of initial node densities exceed ~1e43 and will likely produce non-finite densities",
+               fixed = TRUE)
 })
 
 test_that("seeded runs work with tidy outputs", {

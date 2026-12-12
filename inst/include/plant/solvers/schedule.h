@@ -179,6 +179,17 @@ public:
   // the schedule, where add_action() searches it for each event, so a grid of
   // thousands of points costs what the schedule's length does.
   void replace_actions(EventType type, const std::vector<Event>& events_);
+  // Every species introduced at each of `times`, ascending and all after the
+  // last instant the walk has taken, joined to the schedule WITHOUT moving the
+  // walk: what a running patch is extended by
+  // (DeterministicPatchRunner::extend). A species already introduced at one of
+  // the times is left as it is. The end of the run rises to the last time where
+  // it is below it. Refused on a schedule holding a recording, whose last step
+  // is the end of the run.
+  void extend(const std::vector<double>& times);
+  // Whether a run walking this schedule stops exactly at `t` from where the
+  // walk is: at an instant not yet taken, or at the end of the run.
+  bool stops_at(double t) const;
   void reset();
 
   // Where the walk is, where its interval ends, and moving past it. `next()`
