@@ -739,13 +739,14 @@ graph_structure <- function(nodes, arrows, merge) {
        starts = graph_starts(nodes))
 }
 
-## Each start point's store and release, one row per start point and one
-## column per species.
+## Each start point's store, release and the part of the release brought in,
+## one row per start point and one column per species.
 graph_starts <- function(nodes) {
   take <- function(what) {
     do.call(rbind, lapply(nodes, function(nd) nd$start[[what]]))
   }
-  list(store = take("store"), release = take("release"))
+  list(store = take("store"), release = take("release"),
+       brought = take("brought"))
 }
 
 ## Hazards along a trajectory's census: each transition's rate `h` at each
@@ -1047,7 +1048,7 @@ graph_brought <- function(g) {
 
 ## Each start point's store and release as its inflow brings them, one row per
 ## start point and one column per species, the release with the seed brought
-## in.
+## in, which is also given alone.
 graph_store_rule <- function(g) {
   nodes <- g$nodes
   n <- length(nodes)
@@ -1062,21 +1063,36 @@ graph_store_rule <- function(g) {
   take <- function(what) {
     matrix(vapply(by_species, function(x) x[[what]][, 1L], numeric(n)), n)
   }
-  list(store = take("carried"), release = take("released") + graph_brought(g))
+  brought <- graph_brought(g)
+  list(store = take("carried"), release = take("released") + brought,
+       brought = brought)
+}
+
+## Start points' stores, releases and seed brought in (`s`) as the parts the
+## stores settle on: the store, and the store's part of the release, the
+## release less the seed brought in.
+graph_store_parts <- function(s) {
+  list(store = s$store, stored = s$release - s$brought)
 }
 
 ## How far the start points' stores and releases lie from what their inflow
 ## brings, each relative to itself, down to a millionth of its species'
-## largest.
+## largest. A release is measured by its store's part, on the stores' scale,
+## and by the seed brought in, on its own, so that a store's release small
+## beside the seed brought in with it settles to the tolerance too.
 graph_store_change <- function(used, rule) {
-  largest <- apply(pmax(used$store, used$release, rule$store, rule$release),
-                   2L, max)
-  floor <- matrix(1e-6 * largest, nrow(used$store), length(largest),
-                  byrow = TRUE)
-  relative <- function(a, b) {
-    abs(a - b) / pmax(abs(a), abs(b), floor, .Machine$double.xmin)
+  a <- c(graph_store_parts(used), list(brought = used$brought))
+  b <- c(graph_store_parts(rule), list(brought = rule$brought))
+  relative <- function(what, scale) {
+    largest <- apply(do.call(pmax, c(a[scale], b[scale])), 2L, max)
+    floor <- matrix(1e-6 * largest, nrow(a$store), length(largest),
+                    byrow = TRUE)
+    abs(b[[what]] - a[[what]]) /
+      pmax(abs(b[[what]]), abs(a[[what]]), floor, .Machine$double.xmin)
   }
-  max(0, relative(rule$store, used$store), relative(rule$release, used$release))
+  stores <- c("store", "stored")
+  max(0, relative("store", stores), relative("stored", stores),
+      relative("brought", "brought"))
 }
 
 ## The graph run again on its structure, with each start point's store and
@@ -1131,12 +1147,17 @@ graph_unsettled <- function(g, used, runs) {
 ## The next stores and releases from the last few used and brought, by
 ## Anderson's mixing: the combination of what they brought whose residuals,
 ## measured against each species' largest store, are smallest. A store
-## cannot be negative, so a mixed one below zero is taken as zero.
+## cannot be negative, so a mixed one below zero is taken as zero. What is
+## mixed is the stores and their parts of the releases; each release adds
+## the seed the last inflow brought in.
 graph_anderson <- function(used, brought) {
-  last <- brought[[length(brought)]]
+  newest <- brought[[length(brought)]]
   if (length(used) < 2L) {
-    return(last)
+    return(newest)
   }
+  used <- lapply(used, graph_store_parts)
+  brought <- lapply(brought, graph_store_parts)
+  last <- brought[[length(brought)]]
   scale <- apply(do.call(pmax, c(last, used[[length(used)]])), 2L, max)
   scale <- ifelse(scale > 0, scale, 1)
   flat <- function(s) {
@@ -1150,20 +1171,24 @@ graph_anderson <- function(used, brought) {
                              f[, k]),
                     error = function(e) NULL)
   if (is.null(gamma)) {
-    return(last)
+    return(newest)
   }
   mixed <- y[, k] - (y[, -1L, drop = FALSE] - y[, -k, drop = FALSE]) %*% gamma
   mixed <- pmax(mixed, 0)
   n <- length(last$store)
   shape <- function(v) sweep(matrix(v, nrow(last$store)), 2L, scale, `*`)
-  list(store = shape(mixed[seq_len(n)]), release = shape(mixed[-seq_len(n)]))
+  list(store = shape(mixed[seq_len(n)]),
+       release = shape(mixed[-seq_len(n)]) + newest$brought,
+       brought = newest$brought)
 }
 
 ## Each species' net reproduction ratio: with all its seed dispersed, its
 ## seed output over the seed arriving from outside, its seed rain and the
-## seed resets bring in.
+## seed resets bring in. Each start point's release and seed brought in are
+## those its trajectory was run with.
 graph_ratios <- function(g) {
-  brought <- graph_brought(g)
+  starts <- graph_starts(g$nodes)
+  brought <- starts$brought
   arriving <- g$rain + colSums(g$J * brought)
   plain <- vapply(seq_along(arriving), function(i) {
     arrival_ratio(g$offspring_production[[i]], NULL, arriving[[i]])
@@ -1174,11 +1199,10 @@ graph_ratios <- function(g) {
   nodes <- g$nodes
   own <- which(vapply(nodes, `[[`, integer(1), "on") == seq_along(nodes))
   arrivals <- c("0", as.character(own))
-  release <- matrix(unlist(lapply(nodes, function(nd) nd$start$release)),
-                    length(nodes), length(arriving), byrow = TRUE)
+  release <- starts$release
   ## A start point's release less the seed brought in is its store's.
   stored <- drop_rounding(release - brought)
-  share <- ifelse(release > 0, pmin(brought / release, 1), 0)
+  share <- ifelse(release > 0, brought / release, 0)
   attribution <- vector("list", length(nodes))
   for (j in own) {
     attribution[[j]] <- graph_attribution(nodes[[j]]$pe, j, arrivals, share)

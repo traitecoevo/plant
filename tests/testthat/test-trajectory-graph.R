@@ -643,3 +643,37 @@ test_that("seed brought in to a species dispersing all its seed is not split", {
   expect_equal(res$net_reproduction_ratios, res$offspring_production /
                  (1 + store_balance(res, 1)[["brought"]]), tolerance = 1e-12)
 })
+
+test_that("a store's release small beside the seed brought in with it settles", {
+  ## A release is settled by its store's part, on the stores' scale: a store's
+  ## release a millionth of the seed brought in with it, half what its inflow
+  ## brings, is far from settled.
+  rule <- list(store = matrix(1e-6), release = matrix(2 + 2e-6),
+               brought = matrix(2))
+  used <- list(store = matrix(1e-6), release = matrix(2 + 1e-6),
+               brought = matrix(2))
+  expect_equal(graph_store_change(used, rule), 0.5)
+
+  ## An arrival that fires whether or not the seeder stands releases its
+  ## store and brings seed in at once. The seeder keeps a ten-thousandth of
+  ## its seed, so the store's part of the release is a small share of it;
+  ## that part is what the stores, read from the trajectories, release.
+  p <- landscape_parameters(20, birth_rate = 0, every = 0.25)
+  land <- landscape(
+    scenario(p, events = events(plant:::transition(
+      "arrival", 0.2, plant:::reset(seed = 2)))),
+    seed = plant:::seed_coupling(dispersed = 0.9999, store_lifetime = 10,
+                                 closed = FALSE))
+  res <- run(land, as = plant:::trajectory_graph(firing_ages = 2,
+                                                  max_depth = 2, prune = 0))
+  starts <- res$structure$starts
+  share <- starts$brought / starts$release
+  expect_true(any(share > 0 & share < 1))
+  expect_identical(lapply(res$trajectories, function(tr) tr$start$brought),
+                   lapply(seq_len(nrow(starts$brought)),
+                          function(j) starts$brought[j, ]))
+  balance <- store_balance(res, 0.9999)
+  expect_lt(abs(balance[["left"]] - balance[["carried"]] -
+                  balance[["released"]] + balance[["brought"]]),
+            1e-4 * balance[["intake"]])
+})
