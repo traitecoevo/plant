@@ -181,6 +181,24 @@ test_that("a seeder with no seed rain has a ratio where seed is brought in", {
   expect_lt(abs(patches(0.2, 1 - 1e-6) / patches(0.2, 1) - 1), 1e-4)
 })
 
+test_that("a kind of arrival is left out of the ratio only where no seed comes", {
+  ## Two patches each receiving half of every patch's dispersed seed, the
+  ## first receiving nothing over the window: seed comes into it, so its
+  ## ratio per seed, and the landscape's, is missing.
+  lands <- matrix(0.5, 2, 2)
+  expect_identical(arrival_ratio(lands %*% diag(c(0, 4)), NULL, c(0, 1)),
+                   NA_real_)
+  ## A seeder dispersing none of its seed: no seed comes into the rain, by
+  ## which none arrived, so the ratio is the releases' alone, and is found
+  ## for the seeder brought in.
+  expect_equal(arrival_ratio(matrix(0, 1, 2), matrix(c(0, 3), 1, 2), c(0, 2)),
+               1.5)
+  set.seed(3)
+  res <- run(arrival_landscape(0, n = 2), as = plant:::finite_patches(
+    interval = 1), until = 40)
+  expect_true(is.finite(res$net_reproduction_ratios))
+})
+
 test_that("seed brought in arrives only while its trajectory runs", {
   ## The next transition starts a trajectory with its own release alone, so
   ## the rest of a release still arriving never arrives. With a release

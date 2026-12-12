@@ -617,17 +617,23 @@ split_since_start <- function(split, produced, species, t0) {
 ## columns are the kinds of arrival, the seed that arrived by each being
 ## `arrived`; its rows are the seed each kind gave that arrives again, in the
 ## dispersed rain (`rain_rows`) or in a release (`release_rows`). A kind by
-## which nothing arrived, such as a seed rain of zero, is left out, and with
-## nothing arrived at all there is no ratio: NA.
+## which nothing arrived and into which no seed comes, such as a seed rain
+## of zero where no seed is dispersed, is left out: with its row zero, it
+## adds only a zero eigenvalue. A kind by which nothing arrived and into
+## which seed comes has no ratio per seed, nor has the landscape: NA, as it
+## is with no kind left.
 arrival_ratio <- function(rain_rows, release_rows, arrived) {
   K <- rbind(rain_rows, release_rows)
-  some <- arrived > 0
-  if (!any(some)) {
+  some <- arrived > 0 | rowSums(K != 0 | is.na(K)) > 0
+  if (!all(arrived[some] > 0)) {
     return(NA_real_)
   }
   if (!all(some)) {
     K <- K[some, some, drop = FALSE]
     arrived <- arrived[some]
+  }
+  if (length(arrived) == 0L) {
+    return(NA_real_)
   }
   dominant_eigenvalue(sweep(K, 2L, arrived, `/`))
 }
