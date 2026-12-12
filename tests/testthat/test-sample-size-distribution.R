@@ -51,6 +51,24 @@ test_that("no individual is born before the first cohort", {
   expect_true(all(x$birth_time >= 5))
 })
 
+test_that("a time whose new birth dates carry no density draws none", {
+  ## Every cohort born in (1, 2] failed to establish, as in a closed TF24 stand
+  ## late in a run: the frame at 2 has nothing new to draw, and draws nothing.
+  knots <- list(
+    list(tau = c(0, 0.5, 1), n = c(2, 2, 2), mortality = c(0.1, 0.1, 0.1),
+         log_density_state = log(c(2, 2, 2)), height = c(2, 1, 0.4)),
+    list(tau = c(0, 0.5, 1, 1.5, 2), n = c(2, 2, 0, 0, 0),
+         mortality = c(0.1, 0.1, 0.1, 0.1, 0.1),
+         log_density_state = log(c(2, 2, 0, 0, 0)),
+         height = c(3, 2, 1, 0.6, 0.4)))
+  set.seed(6)
+  x <- sample_species(knots, times = c(1, 2), area = 50, columns = "height")
+  expect_gt(sum(x$time == 1), 0)
+  ## The plants already drawn are still followed through that time.
+  expect_gt(sum(x$time == 2), 0)
+  expect_true(all(x$birth_time <= 1))
+})
+
 test_that("the number sampled is Poisson about the integrated density, at every time", {
   res <- sampling_run()
   ## Dense frames, as an animation uses: individuals reach most of them only by
