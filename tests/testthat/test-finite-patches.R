@@ -13,7 +13,7 @@ finite_columns <- list(
 test_that("uncoupled finite patches give a landscape run with its history", {
   set.seed(427)
   settings <- plant:::finite_patches(interval = 1)
-  land <- landscape(disturbed_scenario(), n = 3)
+  land <- landscape(disturbed_scenario(), n = 3, seed = prescribed_seed())
   res <- run(land, as = settings, until = 10)
   expect_s3_class(res, "plant_landscape_run")
   expect_named(res, c("landscape", "patches", "transfers",
@@ -75,7 +75,8 @@ test_that("uncoupled finite patches give a landscape run with its history", {
 test_that("tidy() of finite patches gives its tables", {
   set.seed(910)
   cells <- matrix(c("a", "b", "c", "d"), 2, 2)
-  res <- run(landscape(disturbed_scenario(), layout = cells),
+  res <- run(landscape(disturbed_scenario(), layout = cells,
+                       seed = prescribed_seed()),
              as = plant:::finite_patches(interval = 2, window = c(4, 10)),
              until = 10)
   td <- tidy(res)
@@ -120,7 +121,7 @@ test_that("tidy() of finite patches gives its tables", {
 })
 
 test_that("a continued run is the run made in one call", {
-  land <- landscape(disturbed_scenario(), n = 2)
+  land <- landscape(disturbed_scenario(), n = 2, seed = prescribed_seed())
   settings <- plant:::finite_patches(interval = 1)
   set.seed(3)
   whole <- run(land, as = settings, until = 8)
@@ -288,7 +289,8 @@ test_that("invaders take no seed a reset brings in, in both solvers", {
 
 test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
-  res <- run(landscape(disturbed_scenario(model = "K93"), n = 2),
+  res <- run(landscape(disturbed_scenario(model = "K93"), n = 2,
+                       seed = prescribed_seed()),
              as = plant:::finite_patches(interval = 2), until = 6)
   expect_setequal(unique(res$history$census$metric),
                   c("height_max", "density", "offspring", "store"))
@@ -305,7 +307,7 @@ test_that("finite patches refuse what they do not take, by name", {
                              lattice_flows(cells, "resource",
                                            elevation = matrix(c(1, 0), 1, 2)))),
                "not resource flows")
-  land <- landscape(sc, n = 2)
+  land <- landscape(sc, n = 2, seed = prescribed_seed())
   expect_error(run(land, as = plant:::finite_patches(patch_threads = 2),
                    until = 2), "patch_threads")
   expect_error(run(land, refine_schedule = TRUE, until = 2), "refine")
@@ -358,7 +360,7 @@ test_that("a patch weighted by patch age runs its regime as a transition", {
 })
 
 test_that("census = \"entries\" keeps every entry and leaves the run as it was", {
-  land <- landscape(disturbed_scenario(), n = 2)
+  land <- landscape(disturbed_scenario(), n = 2, seed = prescribed_seed())
   set.seed(11)
   at_exchanges <- run(land, as = plant:::finite_patches(interval = 5), until = 10)
   set.seed(11)
@@ -380,7 +382,7 @@ test_that("state classes are read off the paths the patches took", {
   sc <- disturbed_scenario(rate = 0.3)
   sc$control$node_density_coordinate <- "birth_date"
   set.seed(24)
-  res <- run(landscape(sc, n = 3),
+  res <- run(landscape(sc, n = 3, seed = prescribed_seed()),
              as = plant:::finite_patches(interval = 5, census = "entries"),
              until = 20)
   expect_gt(nrow(res$history$transitions), 0)
@@ -444,8 +446,8 @@ test_that("state classes are read off the paths the patches took", {
 
   ## At exchange times only, each row's class holds over the interval after it.
   set.seed(24)
-  coarse <- run(landscape(sc, n = 3), as = plant:::finite_patches(interval = 1),
-                until = 20)
+  coarse <- run(landscape(sc, n = 3, seed = prescribed_seed()),
+                as = plant:::finite_patches(interval = 1), until = 20)
   expect_equal(sum(plant:::class_shares(coarse, by_leaf)$share), 1)
 
   expect_error(plant:::class_shares(res, by_leaf, window = c(10, 30)),
@@ -458,7 +460,7 @@ test_that("state classes are read off the paths the patches took", {
 test_that("invaders ride the residents' run and leave it as it was", {
   sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
   sc$control$node_density_coordinate <- "birth_date"
-  land <- landscape(sc, n = 2)
+  land <- landscape(sc, n = 2, seed = prescribed_seed())
   settings <- plant:::finite_patches(interval = 4)
   set.seed(7)
   res <- run(land, as = settings, until = 20)
@@ -521,8 +523,8 @@ test_that("invaders cross a disturbance that does not reset with the residents",
                            partial(0.4, fraction = 0.9),
                            coordinate = "birth_date")
   set.seed(31)
-  res <- run(landscape(sc, n = 2), as = plant:::finite_patches(interval = 4),
-             until = 16)
+  res <- run(landscape(sc, n = 2, seed = prescribed_seed()),
+             as = plant:::finite_patches(interval = 4), until = 16)
   expect_true("harvest" %in% res$history$transitions$outcome)
   inv <- run_mutant(res, add_mutant(sc$p, trait_matrix(c(0.0825, 0.07), "lma"),
                                     birth_rate = c(1, 1)))
@@ -561,7 +563,7 @@ test_that("a trajectory run again from its recipe is the residents' run", {
                            partial(0.3, fraction = 0.9),
                            coordinate = "birth_date")
   set.seed(5)
-  res <- run(landscape(sc, n = 2),
+  res <- run(landscape(sc, n = 2, seed = prescribed_seed()),
              as = plant:::finite_patches(interval = 6, census = "entries"),
              until = 12)
   census <- plant:::census_wide(res$history$census)

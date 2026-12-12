@@ -273,11 +273,12 @@ test_that("coupled finite patches refuse what they do not take, by name", {
   expect_s3_class(run(landscape(list(a = sc, b = sparse),
                                 seed = plant:::seed_coupling()), until = 2),
                   "plant_landscape_run")
-  ## Patches that pass no seed, joined only by a transition flow, may hold
-  ## different species.
+  ## Patches that pass no seed, under a prescribed rain and joined only by a
+  ## transition flow, may hold different species.
   joined <- landscape(list(a = sc, b = other),
                       flow("a", "b", "transition", weight = 0.5,
-                           transition = "stand-replacing"))
+                           transition = "stand-replacing"),
+                      seed = prescribed_seed())
   expect_s3_class(run(joined, until = 2), "plant_landscape_run")
 })
 

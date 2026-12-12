@@ -186,10 +186,11 @@ test_that("run(landscape) is unchanged without transitions or seed coupling", {
 })
 
 test_that("finite_patches() given runs finite patches, whatever the landscape", {
-  ## No transitions and no seed coupling: each patch runs from bare ground
+  ## No transitions, at a prescribed rain: each patch runs from bare ground
   ## and is reset only at its lifetime.
   settings <- plant:::finite_patches(interval = 1)
-  land <- landscape(scenario(landscape_parameters(5)), n = 2)
+  land <- landscape(scenario(landscape_parameters(5)), n = 2,
+                    seed = prescribed_seed())
   res <- run(land, as = settings, until = 8)
   expect_identical(res$settings, settings)
   expect_identical(res$time, 8)
@@ -201,7 +202,8 @@ test_that("finite_patches() given runs finite patches, whatever the landscape", 
   weighted <- landscape_parameters(5)
   weighted$fitness_weighting <- "patch_age"
   set.seed(1)
-  res <- run(landscape(scenario(weighted), n = 2), as = settings, until = 5)
+  res <- run(landscape(scenario(weighted), n = 2, seed = prescribed_seed()),
+             as = settings, until = 5)
   expect_identical(res$settings, settings)
   expect_identical(res$landscape$patches[[1]]$p$fitness_weighting, "none")
   expect_true(all(res$history$transitions$transition == "stand-replacing"))
@@ -395,14 +397,16 @@ test_that("a state hazard reads a species' census metric in the graph and finite
   p <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)
   gated <- plant:::transition("disturbance", plant:::hazard_state(
     function(s) 0.2 * (s$mass_above_ground_1 > 0.5 * s$mass_above_ground), 0.2))
-  land <- landscape(scenario(p, events = events(gated)))
+  land <- landscape(scenario(p, events = events(gated)),
+                    seed = prescribed_seed())
   g <- run(land, as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
   expect_gt(nrow(g$transitions), 0)
   census <- tidy(g)$census
   expect_setequal(census$species[census$metric == "mass_above_ground"],
                   c(NA, "1", "2"))
   set.seed(2)
-  fp <- run(landscape(scenario(p, events = events(gated)), n = 2),
+  fp <- run(landscape(scenario(p, events = events(gated)), n = 2,
+                      seed = prescribed_seed()),
             as = plant:::finite_patches(interval = 1), until = 30)
   expect_gt(nrow(fp$history$transitions), 0)
   census <- tidy(fp)$census

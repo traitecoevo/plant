@@ -23,6 +23,13 @@ landscape_parameters <- function(lifetime = NULL, model = "FF16",
   p
 }
 
+## Seed rain prescribed from outside the landscape, at each patch's birth
+## rate, with all seed dispersed. A landscape given no seed coupling is
+## closed instead: its seed rain is its own dispersed seed.
+prescribed_seed <- function() {
+  plant:::seed_coupling(closed = FALSE)
+}
+
 stand_replacing <- function(hazard = plant:::hazard_weibull(30, 2), ...) {
   plant:::transition("stand-replacing", hazard, ...)
 }

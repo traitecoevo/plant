@@ -9,7 +9,8 @@
 disturbed_graph <- function(...) {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1),
-                                                partial(0.15))))
+                                                partial(0.15))),
+                    seed = prescribed_seed())
   run(land, as = plant:::trajectory_graph(...))
 }
 disturbed <- once(function() disturbed_graph(firing_ages = 2, max_depth = 1))
@@ -108,7 +109,8 @@ test_that("plant's patch-age weighting is one stand-replacing transition", {
   regime <- Weibull_Disturbance_Regime(p$max_patch_lifetime)
   both <- function(p) {
     sc <- scenario(p, control = control(node_density_coordinate = "birth_date"))
-    list(ref = run(sc), res = run(landscape(sc), as = "graph"))
+    list(ref = run(sc), res = run(landscape(sc, seed = prescribed_seed()),
+                                  as = "graph"))
   }
   coarse <- both(p)
   expect_equal(coarse$res$offspring_production,
@@ -152,7 +154,8 @@ test_that("plant's patch-age weighting is one stand-replacing transition", {
     plant:::weibull_hazard(weibull, "rate", a)
   }))
   again <- run(landscape(scenario(carried$p, control = carried$control,
-                                  events = events(by_age))), as = "graph")
+                                  events = events(by_age)),
+                       seed = prescribed_seed()), as = "graph")
   expect_equal(again$offspring_production, res$offspring_production,
                tolerance = 1e-10)
 })
@@ -260,11 +263,13 @@ test_that("a partial disturbance that removes nothing changes nothing", {
   ## where they left it, so the graph runs that trajectory alone; what is left
   ## is the firing ages' quadrature, which falls as they are refined.
   p <- landscape_parameters(20, every = 0.5)
-  reset_only <- run(landscape(scenario(p, events = events(stand_replacing(0.05)))),
+  reset_only <- run(landscape(scenario(p, events = events(stand_replacing(0.05))),
+                              seed = prescribed_seed()),
                     as = plant:::trajectory_graph(firing_ages = 4))
   noop <- plant:::transition("partial", 0.1,
                              harvest(fraction = 0, size_max = 2))
-  forked <- landscape(scenario(p, events = events(stand_replacing(0.05), noop)))
+  forked <- landscape(scenario(p, events = events(stand_replacing(0.05), noop)),
+                      seed = prescribed_seed())
   error <- vapply(c(4, 16), function(k) {
     res <- run(forked, as = plant:::trajectory_graph(firing_ages = k))
     expect_identical(res$cost$trajectories, 1L)
@@ -560,13 +565,15 @@ test_that("the graph refuses by name what it does not take", {
   timed <- scenario(p, events = events(harvest(time = 2, fraction = 0.5),
                                        stand_replacing(0.1)))
   expect_error(run(landscape(timed), as = "graph"), "fixed times")
-  res <- run(landscape(sc), as = plant:::trajectory_graph(firing_ages = 4))
+  res <- run(landscape(sc, seed = prescribed_seed()),
+             as = plant:::trajectory_graph(firing_ages = 4))
   expect_error(run(res), "no time to continue")
 })
 
 test_that("a scenario with no transitions is one trajectory, reset at its end", {
   p <- landscape_parameters(5)
-  res <- run(landscape(scenario(p)), as = plant:::trajectory_graph(firing_ages = 4))
+  res <- run(landscape(scenario(p), seed = prescribed_seed()),
+             as = plant:::trajectory_graph(firing_ages = 4))
   expect_identical(res$transitions$transition, "max_patch_lifetime")
   expect_identical(res$transitions$probability, 1)
   expect_identical(res$max_patch_lifetime_share, 1)
@@ -577,10 +584,12 @@ test_that("a scenario with no transitions is one trajectory, reset at its end", 
                census$offspring_1[[nrow(census)]] / 5, tolerance = 1e-12)
 })
 
+
 test_that("the graph runs a model that declares no census metrics", {
   p <- landscape_parameters(10, model = "K93", every = 0.5)
   res <- run(landscape(scenario(p, events = events(stand_replacing(0.2),
-                                                   partial(0.2)))),
+                                                   partial(0.2))),
+                       seed = prescribed_seed()),
              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
   expect_named(res$trajectories[[1]]$census,
                c("time", "age", "height_max", "height_max_1", "density_1",
@@ -673,8 +682,9 @@ test_that("seed brought in to a species dispersing all its seed is not split", {
                                                     plant:::reset(seed = 2))))
   local_mocked_bindings(graph_attribute = function(...) stop("split"),
                         .package = "plant")
-  res <- run(landscape(sc), as = plant:::trajectory_graph(
-    firing_ages = 2, max_depth = 2, prune = 0))
+  res <- run(landscape(sc, seed = prescribed_seed()),
+             as = plant:::trajectory_graph(firing_ages = 2, max_depth = 2,
+                                           prune = 0))
   expect_true(res$releasing)
   expect_false(res$kept)
   expect_equal(res$net_reproduction_ratios, res$offspring_production /
