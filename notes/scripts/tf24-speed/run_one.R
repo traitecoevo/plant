@@ -16,7 +16,8 @@ arms <- list(
   R2   = list(eta = 1,   odelia = "0.12.9", ctrl = list()),
   R3   = list(eta = 1,   odelia = "0.12.9", ctrl = list(ode_tol_scale_soil = 3)),
   R4   = list(eta = 1,   odelia = "0.12.7", ctrl = list(ode_tol_scale_soil = 3)),
-  ## The same four with the soil substepped, where odelia 0.12.9 acts.
+  ## The same four with ode_soil_substep on. odelia substeps the soil on a step
+  ## that spans a driver knot either way; this also substeps it where it is stiff.
   S1   = list(eta = 1,   odelia = "0.12.7", ctrl = list(ode_soil_substep = TRUE)),
   S2   = list(eta = 1,   odelia = "0.12.9", ctrl = list(ode_soil_substep = TRUE)),
   S3   = list(eta = 1,   odelia = "0.12.9", ctrl = list(ode_soil_substep = TRUE, ode_tol_scale_soil = 3)),
