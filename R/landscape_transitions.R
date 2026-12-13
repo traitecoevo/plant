@@ -25,10 +25,16 @@
 ##'   \code{"lose"} destroys it, so that nothing is carried and nothing
 ##'   released. \code{NULL}, the default, releases it on a reset and keeps it
 ##'   otherwise.
+##' @param to,from For a declared graph only (\code{trajectory_graph(
+##'   start_points = )}): the name of the start point the transition leads
+##'   to, and the names of the start points on whose trajectories it can
+##'   occur (\code{NULL}, every one). Finite patches and the emergent graph
+##'   ignore both and make the start point from the outcome.
 ##' @return A \code{plant_transition}: a list with \code{name}, \code{hazard},
-##'   \code{outcome} and \code{store}.
+##'   \code{outcome}, \code{store}, \code{to} and \code{from}.
 ##' @noRd
-transition <- function(name, hazard, outcome = reset(), store = NULL) {
+transition <- function(name, hazard, outcome = reset(), store = NULL,
+                       to = NULL, from = NULL) {
   if (missing(name) || !is.character(name) || length(name) != 1L ||
       is.na(name) || name == "") {
     stop("A transition's `name` is one string", call. = FALSE)
@@ -63,8 +69,16 @@ transition <- function(name, hazard, outcome = reset(), store = NULL) {
     stop("Transition \"", name, "\": `store` is \"release\", \"keep\", ",
          "\"lose\" or NULL", call. = FALSE)
   }
+  names_ok <- function(x, n) {
+    is.null(x) || (is.character(x) && length(x) %in% n && !anyNA(x) &&
+                     all(nzchar(x)))
+  }
+  if (!names_ok(to, 1L) || !names_ok(from, seq_len(max(1L, length(from))))) {
+    stop("Transition \"", name, "\": `to` is one start point's name and ",
+         "`from` one or more, or NULL", call. = FALSE)
+  }
   structure(list(name = name, hazard = hazard, outcome = outcome,
-                 store = store),
+                 store = store, to = to, from = from),
             class = "plant_transition")
 }
 
@@ -212,6 +226,57 @@ hazard_state <- function(f, max) {
   }
   structure(list(kind = "state", f = f, max = as.numeric(max)),
             class = c("plant_hazard_state", "plant_hazard"))
+}
+
+##' A hazard in age that occurs only on one side of a threshold
+##'
+##' One branch of a fork: the event's hazard \code{hazard}, a function of age
+##' alone, where the census column \code{column} lies below \code{threshold}
+##' (\code{side = "below"}) or at or above it (\code{"above"}). Two such
+##' hazards with the same event and opposite sides divide it between two
+##' destinations. To finite patches and the emergent graph it is a
+##' \code{hazard_state()}; a declared graph reads the gate and places the
+##' crossing between recorded entries by linear interpolation of the column,
+##' so that the hazard's integral is exact on either side of it.
+##' @param hazard A number (a constant rate), \code{hazard_weibull()} or
+##'   \code{hazard_age()}.
+##' @param column A column of the patch census, such as \code{"store_1"}.
+##' @param threshold The value of \code{column} at which the gate opens.
+##' @param side \code{"below"} or \code{"above"}.
+##' @param max The largest rate, per year, as \code{hazard_state()} takes it;
+##'   for a constant hazard, the rate by default.
+##' @noRd
+hazard_gated <- function(hazard, column, threshold, side = c("below", "above"),
+                         max = NULL) {
+  side <- match.arg(side)
+  if (is.numeric(hazard) && !inherits(hazard, "plant_hazard")) {
+    hazard <- hazard_constant(hazard)
+  }
+  if (!inherits(hazard, "plant_hazard") ||
+      !(hazard$kind %in% c("constant", "weibull", "age"))) {
+    stop("hazard_gated()'s `hazard` is a hazard in age: a number, ",
+         "hazard_weibull() or hazard_age()", call. = FALSE)
+  }
+  if (!is.character(column) || length(column) != 1L || is.na(column)) {
+    stop("hazard_gated()'s `column` is one column of the patch census",
+         call. = FALSE)
+  }
+  threshold <- check_scalar(threshold, "hazard_gated()", "threshold",
+                            is.finite, "one finite number")
+  if (is.null(max)) {
+    if (!identical(hazard$kind, "constant")) {
+      stop("hazard_gated() needs `max` for a hazard that is not constant",
+           call. = FALSE)
+    }
+    max <- hazard$rate
+  }
+  open <- function(x) if (side == "below") x < threshold else x >= threshold
+  out <- hazard_state(function(s) {
+    hazard_rate(hazard, s) * open(s[[column]])
+  }, max)
+  out$gate <- list(hazard = hazard, column = column, threshold = threshold,
+                   open = open)
+  out
 }
 
 ## Rates as a hazard must give them: `n` finite numbers, zero or more.
@@ -582,11 +647,50 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 ##' @param patch_threads Trajectories run at once: the trajectories made and
 ##'   not yet run, and the start points one trajectory's transitions make,
 ##'   which are begun together. The result is the same for every number.
+##' @param start_points For a declared graph: a named list, one entry per
+##'   start point, each the seed per unit area released into bare ground
+##'   there, per species. Each transition then names the start point it leads
+##'   to (\code{transition(to = )}), and nothing is discovered or merged, so
+##'   the settings of the emergent graph above are refused. \code{NULL}, the
+##'   default, is the emergent graph.
+##' @param end For a declared graph: where the patches still on a trajectory
+##'   at \code{max_patch_lifetime} go, a start point's name for each start
+##'   point (a named character vector); by default each returns to its own.
 ##' @noRd
 trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
                              merge_tolerance = 0.05, prune = 1e-3,
                              max_depth = 3, tolerance = 1e-4,
-                             patch_threads = 1) {
+                             patch_threads = 1, start_points = NULL,
+                             end = NULL) {
+  if (!is.null(start_points)) {
+    given <- c(firing_ages = !missing(firing_ages),
+               merge_on = !missing(merge_on),
+               merge_tolerance = !missing(merge_tolerance),
+               prune = !missing(prune), max_depth = !missing(max_depth),
+               patch_threads = !missing(patch_threads))
+    given <- names(given)[given]
+    if (length(given) > 0L) {
+      stop("A declared graph (start_points given) discovers and merges ",
+           "nothing, so it takes no ", paste0("`", given, "`", collapse = ", "),
+           call. = FALSE)
+    }
+    ok <- is.list(start_points) && length(start_points) > 0L &&
+      !is.null(names(start_points)) && all(nzchar(names(start_points))) &&
+      !anyDuplicated(names(start_points)) &&
+      all(vapply(start_points, function(r) {
+        is.numeric(r) && length(r) > 0L && all(is.finite(r)) && all(r >= 0)
+      }, logical(1)))
+    if (!ok) {
+      stop("trajectory_graph()'s `start_points` is a list of releases, each ",
+           "named once and each the seed per unit area released, zero or ",
+           "more, per species", call. = FALSE)
+    }
+    if (!is.null(end) && (!is.character(end) || is.null(names(end)))) {
+      stop("trajectory_graph()'s `end` is a named character vector: for a ",
+           "start point, the start point its trajectory's survivors go to",
+           call. = FALSE)
+    }
+  }
   firing_ages <- check_count(firing_ages, "firing_ages")
   if (!is.null(merge_on) &&
       (!is.character(merge_on) || length(merge_on) == 0L || anyNA(merge_on))) {
@@ -608,7 +712,8 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
     tolerance = scalar(tolerance, "tolerance",
                        function(x) is.finite(x) && x > 0,
                        "one positive number"),
-    patch_threads = check_count(patch_threads, "patch_threads")),
+    patch_threads = check_count(patch_threads, "patch_threads"),
+    start_points = start_points, end = end),
     class = c("plant_graph_settings", "plant_landscape_solver"))
 }
 

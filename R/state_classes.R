@@ -43,6 +43,9 @@ class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
   if (is_finite_patches_run(res)) {
     return(finite_class_shares(res, classify, window, by_time))
   }
+  if (inherits(res, "plant_declared_graph")) {
+    return(declared_class_shares(res, classify))
+  }
   check_class_result(res, "class_shares", window, by_time)
   iv <- graph_intervals(res, classify)
   shares <- tapply(iv$mass, iv$class, sum)

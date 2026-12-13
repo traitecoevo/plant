@@ -69,6 +69,9 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   started <- proc.time()[["elapsed"]]
   check_graph_landscape(x, settings, until, from, record, refine_schedule,
                         method)
+  if (!is.null(settings$start_points)) {
+    return(run_declared_graph(x, settings, threads))
+  }
   sc <- x$patches[[1L]]
   seed <- x[["seed"]]
   prescribed <- prescribed_rain(sc$p)
