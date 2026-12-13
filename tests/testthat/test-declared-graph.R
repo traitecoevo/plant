@@ -42,21 +42,56 @@ test_that("Levins' metapopulation is a graph whose hazard reads the landscape", 
 
 test_that("a gate's crossing is placed between entries, not at them", {
   ## A rate of 1 while x < 2.3, with x = age on entries a whole year apart:
-  ## the cumulative hazard is 2.3 exactly, whereas the trapezium on the
-  ## entries puts the crossing half an interval out.
+  ## the crossing is found at 2.3, and the cumulative hazard there is 2.3
+  ## exactly, whereas the trapezium on the entries puts it half an interval
+  ## out.
   d <- data.frame(age = 0:6, x = 0:6)
   gated <- plant:::transition("fork", plant:::hazard_gated(1, "x", 2.3),
                               to = "A")
-  H <- plant:::declared_cumulative(gated, d)
+  expect_equal(plant:::gate_crossings(gated, d), 2.3)
+  at <- sort(c(d$age, 2.3))
+  H <- plant:::declared_cumulative(gated, d, at)
   expect_equal(H[length(H)], 2.3, tolerance = 1e-12)
   plain <- plant:::transition("fork", plant:::hazard_state(
     function(s) 1 * (s$x < 2.3), 1), to = "A")
-  expect_equal(plant:::declared_cumulative(plain, d)[length(H)], 2.5)
+  expect_equal(plant:::declared_cumulative(plain, d)[nrow(d)], 2.5)
   ## The two branches of a fork divide the event's hazard between them.
   above <- plant:::transition("on", plant:::hazard_gated(1, "x", 2.3, "above"),
                               to = "B")
-  both <- H + plant:::declared_cumulative(above, d)
-  expect_equal(both, d$age, tolerance = 1e-12)
+  expect_equal(H + plant:::declared_cumulative(above, d, at), at,
+               tolerance = 1e-12)
+})
+
+test_that("a fork's probability is exact wherever the entries fall", {
+  ## The same event at rate 1 forks to A before x reaches 2.3 and to B after:
+  ## the probability of A is 1 - exp(-2.3), on entries a year apart and on a
+  ## single interval holding the crossing, because the trajectory is solved
+  ## with the crossing as an entry of its own.
+  fork <- list(
+    plant:::transition("early", plant:::hazard_gated(1, "x", 2.3), to = "A"),
+    plant:::transition("late", plant:::hazard_gated(1, "x", 2.3, "above"),
+                       to = "B"))
+  for (ages in list(0:20, c(0, 20))) {
+    d <- data.frame(age = ages, x = ages)
+    g <- plant:::declared_solve(list(A = d, B = d), fork)
+    early <- g$arrows$from == "A" & g$arrows$transition == "early"
+    expect_equal(g$arrows$probability[early], 1 - exp(-2.3), tolerance = 1e-12)
+    expect_equal(sum(g$P["A", ]), 1, tolerance = 1e-12)
+  }
+})
+
+test_that("the seed a released store brings is its mean where patches leave", {
+  ## A store growing as the age, released by a constant hazard r back to
+  ## the same start point: the mean store released is the mean age at which
+  ## patches leave, 1 / r, over a trajectory long enough to end.
+  r <- 0.1
+  d <- data.frame(age = seq(0, 300, by = 0.01))
+  d$store_1 <- d$age
+  fire <- plant:::transition("fire", r, to = "A")
+  g <- plant:::declared_solve(list(A = d), list(fire))
+  g$census <- list(A = d)
+  released <- plant:::declared_released(g, list(fire), 1L)
+  expect_equal(released[["A", 1]], 1 / r, tolerance = 1e-6)
 })
 
 test_that("a gated hazard is a state hazard to the other solvers", {
@@ -107,10 +142,22 @@ test_that("a declared graph refuses what it cannot place", {
   expect_error(run(landscape(sc, seed = prescribed_seed()),
                    as = plant:::trajectory_graph(start_points = list(bare = 0))),
                "not a declared start point")
+  sc <- landscape_scenario(landscape_parameters(10),
+                           stand_replacing(0.2, to = "bare"))
+  expect_error(run(landscape(sc, seed = prescribed_seed()),
+                   as = plant:::trajectory_graph(start_points = list(bare = 0),
+                                                 end = c(bare = "nowhere"))),
+               "`end` names \"nowhere\"")
   expect_error(plant:::trajectory_graph(start_points = list(bare = 0),
                                         firing_ages = 4),
                "takes no `firing_ages`")
   expect_error(plant:::trajectory_graph(start_points = list(0)), "named once")
+  expect_error(plant:::trajectory_graph(end = c(a = "b")), "give `start_points`")
+  sc <- landscape_scenario(landscape_parameters(10), plant:::transition(
+    "partial", 0.1, harvest(fraction = 0.5, size_max = 2), to = "bare"))
+  expect_error(run(landscape(sc, seed = prescribed_seed()),
+                   as = plant:::trajectory_graph(start_points = list(bare = 0))),
+               "other than as bare ground")
 })
 
 test_that("a seeder returns by arrival, and the released seed is reported", {
@@ -151,4 +198,38 @@ test_that("a seeder returns by arrival, and the released seed is reported", {
                                                 "bare"))
   expect_equal(seeded$share[seeded$class == "seeded"],
                sp$share[sp$start_point == "seeded"], tolerance = 0.1)
+})
+
+test_that("closed seed rain settles where the emergent graph's does", {
+  ## One start point and a constant stand-replacing hazard, closed: both
+  ## graphs run the same trajectory to the same fixed point in seed rain.
+  ## The scenario of the emergent graph's own test of closed seed rain.
+  emergent <- run(landscape(landscape_scenario(
+    landscape_parameters(), stand_replacing(), coordinate = "birth_date")),
+    as = "graph")
+  declared <- run(landscape(landscape_scenario(
+    landscape_parameters(), stand_replacing(to = "bare"),
+    coordinate = "birth_date")),
+    as = plant:::trajectory_graph(start_points = list(bare = 0)))
+  expect_true(declared$fixed_point$converged)
+  expect_equal(declared$seed_rain, emergent$seed_rain, tolerance = 1e-3)
+  expect_equal(declared$offspring_production, emergent$offspring_production,
+               tolerance = 1e-3)
+})
+
+test_that("class shares of a declared graph sum to its shares", {
+  sc <- landscape_scenario(landscape_parameters(10),
+                           stand_replacing(0.2, to = "bare"))
+  g <- run(landscape(sc, seed = prescribed_seed()),
+           as = plant:::trajectory_graph(start_points = list(bare = 0)))
+  cs <- class_shares(g, function(d) ifelse(d$age < 3, "young", "old"))
+  expect_equal(sum(cs$share), 1, tolerance = 1e-12)
+  ## Leaving at a constant 0.2 per year over a lifetime of 10 years, the
+  ## stationary ages fall as exp(-0.2 a) on [0, 10], so a stand is younger
+  ## than 3 with probability (1 - exp(-0.6)) / (1 - exp(-2)).
+  expect_equal(cs$share[cs$class == "young"],
+               (1 - exp(-0.6)) / (1 - exp(-2)), tolerance = 1e-3)
+  expect_error(class_shares(g, function(d) "young"), "one label per row")
+  expect_error(class_shares(g, function(d) rep("a", nrow(d)), by_time = TRUE),
+               "takes no `window` or `by_time`")
 })

@@ -70,6 +70,10 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   check_graph_landscape(x, settings, until, from, record, refine_schedule,
                         method)
   if (!is.null(settings$start_points)) {
+    if (length(record) > 0L) {
+      stop("A declared graph keeps each trajectory's census, not its ",
+           "steps: it takes no `record`", call. = FALSE)
+    }
     return(run_declared_graph(x, settings, threads))
   }
   sc <- x$patches[[1L]]

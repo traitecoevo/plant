@@ -44,6 +44,10 @@ class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
     return(finite_class_shares(res, classify, window, by_time))
   }
   if (inherits(res, "plant_declared_graph")) {
+    if (!is.null(window) || isTRUE(by_time)) {
+      stop("A declared graph is stationary: class_shares() takes no ",
+           "`window` or `by_time` for it", call. = FALSE)
+    }
     return(declared_class_shares(res, classify))
   }
   check_class_result(res, "class_shares", window, by_time)

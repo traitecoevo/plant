@@ -675,7 +675,8 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
            call. = FALSE)
     }
     ok <- is.list(start_points) && length(start_points) > 0L &&
-      !is.null(names(start_points)) && all(nzchar(names(start_points))) &&
+      !is.null(names(start_points)) && !anyNA(names(start_points)) &&
+      all(nzchar(names(start_points))) &&
       !anyDuplicated(names(start_points)) &&
       all(vapply(start_points, function(r) {
         is.numeric(r) && length(r) > 0L && all(is.finite(r)) && all(r >= 0)
@@ -690,6 +691,10 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
            "start point, the start point its trajectory's survivors go to",
            call. = FALSE)
     }
+  }
+  if (is.null(start_points) && !is.null(end)) {
+    stop("trajectory_graph()'s `end` is for a declared graph: give ",
+         "`start_points` too", call. = FALSE)
   }
   firing_ages <- check_count(firing_ages, "firing_ages")
   if (!is.null(merge_on) &&
