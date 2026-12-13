@@ -1,6 +1,6 @@
-## Finite patches, uncoupled: a landscape whose patches do not interact during
-## the run (each patch's dispersed seed rain prescribed, by
-## seed_coupling(closed = FALSE), and no flows), each patch on the patch engine
+## Finite patches: a landscape whose patches do not interact during the run
+## (each patch's seed rain prescribed, by seed_coupling(closed = FALSE), and no
+## flows that pass anything during the run), each patch on the patch engine
 ## through its own history of transitions. The patches are stepped exchange
 ## time by exchange time, each in turn, so that the transition times are drawn
 ## in one order whether a run is made in one call or continued, and a
@@ -36,9 +36,22 @@ check_finite_until <- function(until, interval, from_time) {
   until
 }
 
-## Whether a landscape is one that finite patches can run uncoupled, and if
-## not, why not, by name.
-check_uncoupled <- function(settings, from, refine_schedule, record) {
+## Whether a landscape is one that finite patches can run, and if not, why not,
+## by name. Patches that exchange seed in lockstep (a closed seed coupling) are
+## not built here: they are on the branch `landscape-910-parked-coupled`.
+check_uncoupled <- function(x, settings, from, refine_schedule, record) {
+  if (isTRUE(x$seed$closed)) {
+    stop("Finite patches are independent: each takes a prescribed seed rain ",
+         "and passes no seed to the others. Give seed_coupling(closed = ",
+         "FALSE). Patches that exchange seed in lockstep, under a closed seed ",
+         "rain, are on the branch `landscape-910-parked-coupled`",
+         call. = FALSE)
+  }
+  if (any(x$flows$type == "resource")) {
+    stop("Finite patches take no resource flows between patches: they run ",
+         "independently, and a flow that passes something during the run is ",
+         "refused", call. = FALSE)
+  }
   check_finite_run(from, refine_schedule, record)
   if (settings$patch_threads > 1L) {
     stop("Uncoupled finite patches advance one patch at a time: their ",
@@ -159,10 +172,6 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
     stop("A landscape's run is continued to a time: give `until`", call. = FALSE)
   }
   until <- check_finite_until(until, x$settings$interval, x$time)
-  if (!is.null(state$coupled)) {
-    return(advance_coupled_patches(x$landscape, x$settings, state, x$time,
-                                   until))
-  }
   advance_finite_patches(x$landscape, x$settings, state, x$time, until)
 }
 
@@ -236,10 +245,8 @@ new_finite_patches_run <- function(land, settings, state, until) {
   engines <- state$engines
   ## Each trajectory's recipe, kept with the result so that invaders can ride
   ## the patches of a result read back from disk.
-  if (is.null(state$coupled)) {
-    for (pe in engines) {
-      pe$recipes <- pe$engine$recipes_data
-    }
+  for (pe in engines) {
+    pe$recipes <- pe$engine$recipes_data
   }
   share <- landscape_shares(land)
   patches <- lapply(engines, function(pe) engine_plant_run(pe, state$record))
@@ -667,7 +674,7 @@ print_finite_patches <- function(x) {
 
 ## ---- invaders ------------------------------------------------------------------
 
-## Invaders against uncoupled finite patches ride each patch's history one
+## Invaders against finite patches ride each patch's history one
 ## trajectory at a time: its residents are run again from the trajectory's
 ## recipe, and the invaders run in the field that run records, which they do
 ## not move. They cross every transition with the residents, from their own
@@ -682,15 +689,6 @@ run_mutant_finite <- function(resident, p, constant) {
   if (isTRUE(constant)) {
     refuse("Invaders on finite patches read the field the residents ",
            "recorded; `constant` has no meaning for them")
-  }
-  if (!is.null(state$coupled)) {
-    refuse("Invaders on finite patches whose patches interact are not ",
-           "built: their seed rain would be their own output, exchanged ",
-           "between patches as they run, and a run in a recorded field takes ",
-           "its seed rain whole when it starts. A landscape given no seed ",
-           "coupling is closed; for invaders at a prescribed seed rain, run ",
-           "the residents with seed = seed_coupling(closed = FALSE)",
-           if (nrow(resident$landscape$flows) > 0L) " and no flows")
   }
   engines <- state$engines
   if (!inherits(p, "Parameters") ||
@@ -824,4 +822,13 @@ ride_patch <- function(pe, p, rate, coupling, until, exchanges, ledger) {
   sc$p <- runner$parameters
   list(rows = rows, run = new_plant_run(runner, sc, character(0), mutants = p),
        ledger = ledger)
+}
+
+## A patch's own transition of a name.
+named_transition <- function(pe, name) {
+  for (tr in scenario_transitions(pe$scenario)) {
+    if (identical(tr$name, name)) return(tr)
+  }
+  stop("Patch \"", pe$name, "\" has no transition named \"", name, "\"",
+       call. = FALSE)
 }

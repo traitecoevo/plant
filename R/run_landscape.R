@@ -57,8 +57,8 @@
 ##'   and so on. Or one scenario, copied as \code{n} or \code{layout} says.
 ##' @param ... For \code{landscape}, the flows between the patches, as
 ##'   \code{flow} returns them, or none for patches that run side by side
-##'   unlinked. For \code{flow}, further values that its kind takes: a
-##'   transition flow takes \code{transition}, and the others take none.
+##'   unlinked. For \code{flow}, further values that its kind takes; a
+##'   resource flow takes none.
 ##' @param area The patches' areas, or any numbers in proportion to them,
 ##'   since only their ratios are read: one per patch, in the patches' order or
 ##'   named as they are. By default the patches are equal.
@@ -254,7 +254,6 @@ check_landscape <- function(patches, flows) {
          ", which is not a patch of this landscape (",
          paste(names(patches), collapse = ", "), ")", call. = FALSE)
   }
-  check_spreading(patches, flows)
   landscape_order(names(patches), flows_during_run(flows))
   invisible(TRUE)
 }
@@ -343,9 +342,7 @@ flow_kinds <- function() {
                        leaving = resource_leaving,
                        arriving = resource_arriving),
        offspring = list(columns = character(0),
-                        check = offspring_flow_check),
-       transition = list(columns = "transition",
-                         check = transition_flow_check))
+                        check = offspring_flow_check))
 }
 
 ## The flows that pass something during the run, which order the patches.
@@ -400,49 +397,6 @@ offspring_flow_check <- function(flows) {
                "the seed the patch produces")
 }
 
-## A transition undergone in one patch spreads to another with a probability:
-## the weight. It is read by finite patches run in lockstep, at each exchange
-## of seed, so it may form any graph, but a patch does not spread to itself.
-transition_flow_check <- function(flows) {
-  if (is.null(flows$transition) || !is.character(flows$transition) ||
-      anyNA(flows$transition) || any(flows$transition == "")) {
-    stop("A transition flow names the transition that spreads by it: give ",
-         "`transition`, the name of a transition of both patches", call. = FALSE)
-  }
-  if (any(flows$from == flows$to)) {
-    stop("A transition spreads between two patches; \"",
-         flows$from[flows$from == flows$to][[1L]],
-         "\" cannot spread to itself", call. = FALSE)
-  }
-  if (any(flows$out_of != 1L) || any(flows$into != 1L)) {
-    stop("A transition flow joins two patches as wholes; it takes no ",
-         "`out_of` or `into`", call. = FALSE)
-  }
-  if (any(flows$weight > 1)) {
-    stop("A transition flow's `weight` is the probability that the transition ",
-         "spreads, between 0 and 1", call. = FALSE)
-  }
-  invisible(TRUE)
-}
-
-## Transition flows name transitions both patches they join have.
-check_spreading <- function(patches, flows) {
-  flows <- flows[flows$type == "transition", , drop = FALSE]
-  for (i in seq_len(nrow(flows))) {
-    for (patch in c(flows$from[[i]], flows$to[[i]])) {
-      own <- vapply(scenario_transitions(patches[[patch]]), `[[`, character(1),
-                    "name")
-      if (!(flows$transition[[i]] %in% own)) {
-        stop("A transition flow from \"", flows$from[[i]], "\" to \"",
-             flows$to[[i]], "\" spreads \"", flows$transition[[i]],
-             "\", which patch \"", patch, "\" has no transition of that name",
-             call. = FALSE)
-      }
-    }
-  }
-  invisible(TRUE)
-}
-
 ## What each pulse into the pool shed: the amount its pool could not hold, at
 ## the pulses that shed any.
 resource_leaving <- function(result, flow) {
@@ -465,7 +419,7 @@ resource_arriving <- function(scenario, arrivals) {
 ##' @param from,to The names of the patch the flow leaves and the patch it
 ##'   reaches.
 ##' @param type The kind of flow, which says what it carries:
-##'   \code{"resource"}, \code{"offspring"} or \code{"transition"}.
+##'   \code{"resource"} or \code{"offspring"}.
 ##' @param out_of Which part of \code{from}'s patch the flow comes out of, an
 ##'   index that its kind reads. For a resource flow, a resource pool of the
 ##'   environment, as \code{\link{resource_pulse}} counts them: TF24's are its
@@ -519,27 +473,16 @@ resource_arriving <- function(scenario, arrivals) {
 ##'   no offspring flow out of it loses all its seed, and \code{landscape}
 ##'   warns of one.
 ##'
-##'   On a landscape run patch by patch, each whole, they do not pass seed
-##'   between patches during the run. Each patch's residents arrive at the
-##'   birth rates its own \code{Parameters} give, a prescribed rain, and
+##'   They do not pass seed between patches during a run, whether the
+##'   landscape is run patch by patch, each whole, or as finite patches. Each
+##'   patch's residents arrive at the birth rates its own \code{Parameters}
+##'   give, a prescribed rain, and
 ##'   finding the birth rates that the residents' own seed would supply is
 ##'   left to whatever calls \code{run}. A share is of a patch's whole seed
 ##'   output, so between patches of unequal area the seed arriving per unit
 ##'   area of \code{to} is the share, times the seed produced per unit area of
 ##'   \code{from}, times the area of \code{from} over the area of \code{to}.
 ##'
-##'   Patches run as finite patches under closed seed coupling (\code{seed =
-##'   seed_coupling()}, which a landscape given no seed coupling has there)
-##'   do pass seed by these flows: at every exchange, the dispersed share of
-##'   each patch's seed output lands by them.
-##' @section Transition flows:
-##'   A transition flow, \code{flow(from, to, "transition", weight = 0.3,
-##'   transition = "stand-replacing")}, is the probability \code{weight} that
-##'   the named transition, undergone in \code{from}, spreads to \code{to} at
-##'   the next exchange of seed between finite patches. Both patches must have
-##'   a transition of that name; \code{to} undergoes its own. A transition
-##'   that spreads spreads on at the same instant, so a disturbance reaches
-##'   every patch it will at one exchange.
 ##' @rdname landscape
 ##' @export
 flow <- function(from, to, type, out_of = 1L, into = out_of, weight = 1, ...) {
@@ -662,11 +605,7 @@ run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
   }
   if (modelled) {
     check_landscape_model(x, method)
-    if (coupled_landscape(x)) {
-      check_coupled(x, solver, from, refine_schedule, record)
-      return(run_coupled_patches(x, solver, until, record, threads))
-    }
-    check_uncoupled(solver, from, refine_schedule, record)
+    check_uncoupled(x, solver, from, refine_schedule, record)
     return(run_finite_patches(x, solver, until, record, threads))
   }
   if (!is.null(until) || !is.null(from)) {

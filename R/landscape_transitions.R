@@ -471,12 +471,11 @@ check_transitions <- function(transitions) {
 ##' \code{bank_lifetime} before it arrives as seed rain. With \code{closed =
 ##' TRUE} the seed rain is the landscape's own dispersed output, and no seed
 ##' comes from outside the landscape: each species' birth rate is only where
-##' the solver starts, the first step of the graph's fixed point or the seed
-##' landing over the finite patches' first exchange interval. With
+##' the solver starts, the first step of the graph's fixed point. With
 ##' \code{FALSE} the seed rain is each patch's birth rate, prescribed from
-##' outside, and the store is still the patch's own. The landscape's solvers
-##' run a landscape given no seed coupling as \code{seed_coupling()}, closed
-##' and all seed dispersed.
+##' outside, and the store is still the patch's own. The trajectory graph
+##' runs a landscape given no seed coupling as \code{seed_coupling()}, closed
+##' and all seed dispersed; finite patches refuse a closed seed rain.
 ##'
 ##' @param dispersed,store_lifetime,bank_lifetime,release_period Each one
 ##'   value, or one per species.
@@ -552,12 +551,11 @@ seed_per_species <- function(seed, n) {
 ##' which the landscape's values are averaged, by default the second half of
 ##' the run. \code{patch_threads} advances that many patches at once.
 ##'
-##' Under closed seed coupling, which a landscape given none has, each
-##' patch's seed rain is the landscape's own dispersed output, landing at
-##' every exchange, and each patch's birth rates are the seed landing in it
-##' over the first interval only; the patches then run in lockstep. Under
-##' \code{seed_coupling(closed = FALSE)} each patch's seed rain is its birth
-##' rate, prescribed, and with no flows the patches run one at a time.
+##' Finite patches are independent: each patch's seed rain is its birth rate,
+##' prescribed, as \code{seed_coupling(closed = FALSE)} gives it, and the
+##' patches run one at a time. Closed seed coupling, which a landscape given
+##' none has, is refused: patches that exchange seed in lockstep are on the
+##' branch \code{landscape-910-parked-coupled}.
 ##' @noRd
 finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
                            census = c("exchanges", "entries")) {

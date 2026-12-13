@@ -53,15 +53,12 @@ invaders alive at a transition that does not reset cross it with the
 residents. Their fitness is computed again at half that rain, and the
 relative change is reported as \code{mutants$halved}.
 
-Against finite patches whose patches do not interact, the invaders ride
+Against finite patches, the invaders ride
 each patch's history one trajectory at a time, in the field the residents
 recorded on it, at a seed rain that is their birth rate. They cross every
 transition with the residents, carrying the cohorts a transition that does
 not reset leaves, and keep seed in the patch as the residents do. The
-residents' result is left as it was, and can still be continued. Invaders
-on finite patches whose patches interact, which a landscape given no seed
-coupling does, are refused until they are built: run the residents with
-\code{seed_coupling(closed = FALSE)} for invaders at a prescribed rain.
+residents' result is left as it was, and can still be continued.
 
 Invaders meet every event of the resident's run: its pulses,
   harvests and climate extremes. On the birth-date coordinate a cohort's

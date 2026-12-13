@@ -207,7 +207,8 @@ test_that("finite_patches() given runs finite patches, whatever the landscape", 
   expect_identical(res$settings, settings)
   expect_identical(res$landscape$patches[[1]]$p$fitness_weighting, "none")
   expect_true(all(res$history$transitions$transition == "stand-replacing"))
-  expect_error(run(landscape(scenario(fitness_window(weighted, 1, 4))),
+  expect_error(run(landscape(scenario(fitness_window(weighted, 1, 4)),
+                             seed = prescribed_seed()),
                    as = settings, until = 5), "must be \"none\"")
 })
 
@@ -215,15 +216,16 @@ test_that("run(landscape) runs finite patches and refuses the rest by name", {
   p <- landscape_parameters(5)
   disturbed <- scenario(p, events = events(stand_replacing(0.1)))
   set.seed(1)
-  expect_s3_class(run(landscape(disturbed, n = 2)), "plant_landscape_run")
-  ## A closed seed rain couples the patches, which run in lockstep.
-  closed <- run(landscape(scenario(p), n = 2,
-                          seed = plant:::seed_coupling(dispersed = 0.5)),
-                until = 1)
-  expect_false(is.null(attr(closed, "finite_patches")$coupled))
-  expect_error(run(landscape(disturbed, n = 2), method = "stochastic"),
-               "deterministic")
-  expect_error(run(landscape(disturbed, n = 2), as = "trees"), "`as`")
+  open <- landscape(disturbed, n = 2, seed = prescribed_seed())
+  expect_s3_class(run(open), "plant_landscape_run")
+  ## A closed seed rain couples the patches, which finite patches refuse.
+  expect_error(run(landscape(disturbed, n = 2)),
+               "independent.*landscape-910-parked-coupled")
+  expect_error(run(landscape(scenario(p), n = 2,
+                             seed = plant:::seed_coupling(dispersed = 0.5)),
+                   until = 1), "independent")
+  expect_error(run(open, method = "stochastic"), "deterministic")
+  expect_error(run(open, as = "trees"), "`as`")
 
   weighted <- p
   weighted$fitness_weighting <- "patch_age"

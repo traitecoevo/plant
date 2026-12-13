@@ -158,19 +158,12 @@ print.plant_scenario <- function(x, ...) {
 ##' landscape-wide values are means over the window, by default the second half
 ##' of the run.
 ##'
-##' A landscape whose patches interact, through a closed seed rain (the default,
-##' \code{seed_coupling()}), offspring flows or transition flows, is run the
-##' same way with its patches in lockstep: at every exchange time the dispersed
-##' share of each patch's seed output over the interval lands by the offspring
-##' flows (evenly by area where there are none), passes through each patch's
-##' pool in the soil, and is its seed rain over the next interval; the seed
-##' landing over the first interval is each patch's birth rate. A transition
-##' carried by a transition flow spreads at the exchange. The patches are
-##' advanced between exchanges together, on \code{patch_threads} threads, which
-##' changes no number. Resource flows are refused. Seed carries only its species
-##' and grows under the strategy of the patch it lands in, so under a closed
-##' seed rain every patch must hold the same strategies, in the same order,
-##' differing only in birth rate.
+##' Finite patches are independent: each takes a prescribed seed rain and
+##' passes no seed to the others, so a landscape given no seed coupling, which
+##' is closed, is refused by \code{as = finite_patches()} (give
+##' \code{seed_coupling(closed = FALSE)}). Patches run in lockstep, exchanging
+##' seed at every exchange time, are on the branch
+##' \code{landscape-910-parked-coupled}, not here.
 ##'
 ##' @param x What to run: a scenario, a \code{Parameters} object, a
 ##'   \code{plant_run} to continue, an \code{Individual}, or a landscape.
@@ -692,15 +685,12 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' residents. Their fitness is computed again at half that rain, and the
 ##' relative change is reported as \code{mutants$halved}.
 ##'
-##' Against finite patches whose patches do not interact, the invaders ride
+##' Against finite patches, the invaders ride
 ##' each patch's history one trajectory at a time, in the field the residents
 ##' recorded on it, at a seed rain that is their birth rate. They cross every
 ##' transition with the residents, carrying the cohorts a transition that does
 ##' not reset leaves, and keep seed in the patch as the residents do. The
-##' residents' result is left as it was, and can still be continued. Invaders
-##' on finite patches whose patches interact, which a landscape given no seed
-##' coupling does, are refused until they are built: run the residents with
-##' \code{seed_coupling(closed = FALSE)} for invaders at a prescribed rain.
+##' residents' result is left as it was, and can still be continued.
 ##'
 ##' @param resident A complete \code{plant_run} of the resident, a
 ##'   landscape's run, finite patches, or a trajectory graph.

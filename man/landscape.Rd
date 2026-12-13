@@ -16,8 +16,8 @@ and so on. Or one scenario, copied as \code{n} or \code{layout} says.}
 
 \item{...}{For \code{landscape}, the flows between the patches, as
 \code{flow} returns them, or none for patches that run side by side
-unlinked. For \code{flow}, further values that its kind takes: a
-transition flow takes \code{transition}, and the others take none.}
+unlinked. For \code{flow}, further values that its kind takes; a
+resource flow takes none.}
 
 \item{area}{The patches' areas, or any numbers in proportion to them,
 since only their ratios are read: one per patch, in the patches' order or
@@ -47,7 +47,7 @@ prescribed.}
 reaches.}
 
 \item{type}{The kind of flow, which says what it carries:
-\code{"resource"}, \code{"offspring"} or \code{"transition"}.}
+\code{"resource"} or \code{"offspring"}.}
 
 \item{out_of}{Which part of \code{from}'s patch the flow comes out of, an
 index that its kind reads. For a resource flow, a resource pool of the
@@ -166,30 +166,15 @@ a flow can be changed in place.
   no offspring flow out of it loses all its seed, and \code{landscape}
   warns of one.
 
-  On a landscape run patch by patch, each whole, they do not pass seed
-  between patches during the run. Each patch's residents arrive at the
-  birth rates its own \code{Parameters} give, a prescribed rain, and
+  They do not pass seed between patches during a run, whether the
+  landscape is run patch by patch, each whole, or as finite patches. Each
+  patch's residents arrive at the birth rates its own \code{Parameters}
+  give, a prescribed rain, and
   finding the birth rates that the residents' own seed would supply is
   left to whatever calls \code{run}. A share is of a patch's whole seed
   output, so between patches of unequal area the seed arriving per unit
   area of \code{to} is the share, times the seed produced per unit area of
   \code{from}, times the area of \code{from} over the area of \code{to}.
-
-  Patches run as finite patches under closed seed coupling (\code{seed =
-  seed_coupling()}, which a landscape given no seed coupling has there)
-  do pass seed by these flows: at every exchange, the dispersed share of
-  each patch's seed output lands by them.
-}
-
-\section{Transition flows}{
-
-  A transition flow, \code{flow(from, to, "transition", weight = 0.3,
-  transition = "stand-replacing")}, is the probability \code{weight} that
-  the named transition, undergone in \code{from}, spreads to \code{to} at
-  the next exchange of seed between finite patches. Both patches must have
-  a transition of that name; \code{to} undergoes its own. A transition
-  that spreads spreads on at the same instant, so a disturbance reaches
-  every patch it will at one exchange.
 }
 
 \examples{
