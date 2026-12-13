@@ -165,7 +165,8 @@ tf24w_storage <- function(solver, dz = 0.3) {
   share <- share / max(1, cover)
   bare <- max(0, 1 - cover)
   list(total = sum(share * colSums(water) * dz) + bare * sum(cols$bare * dz),
-       cover = cover)
+       cover = cover, columns_mean = drop(water %*% share) / sum(share),
+       bare = cols$bare)
 }
 
 test_that("the water budget closes over births, growth, death and pulses", {
@@ -205,19 +206,24 @@ test_that("the bare ground's column stays in range when a thinning stand uncover
   # With fine roots spread down the profile (root_depth_shape_eta = 1, as
   # fieldtrial's sets run) this stand closes its canopy, cover reaching 1.3,
   # and then thins back through cover 1 near t = 6.49 with its shares shrinking
-  # at about 5 per year. While cover is above 1 the bare column owns no ground
-  # and its content is stale (0.25 against the columns' 0.12); as the ground
-  # reopens it relaxes toward the released land's content at bare' / bare,
-  # which is unbounded as bare -> 0, and the run used to stop at the minimum
-  # step with the bare column's layer 1 at 3.8e6 (#931). Above cover 1 the
-  # budget closes only to the ODE tolerance, hence 1e-4 here.
+  # at about 5 per year. As the ground reopens the bare column relaxes toward
+  # the released land's content at bare' / bare, which is unbounded as
+  # bare -> 0, so any gap it carries then is multiplied without bound. Left
+  # alone while it owns no ground, its content went stale (0.25 against the
+  # columns' 0.12) and the run stopped at the minimum step with its layer 1 at
+  # 3.8e6 (#931). It now follows the columns' mean while the ground is
+  # covered; a relaxation toward the mean against the column's own rain and
+  # drainage left a gap of 2e-3 here, and more under heavier rain. Above
+  # cover 1 the budget closes only to the ODE tolerance, hence 1e-4 here.
   solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20,
                         root_depth_shape_eta = 1)
   start <- sum(solver$patch$environment$get_soil_water_state() * 0.3)
   # 6.3 lands on a rain pulse already in the schedule, so the steps are the
   # plain run's.
   solver$run_to(6.3)
-  expect_gt(tf24w_storage(solver)$cover, 1)
+  closed <- tf24w_storage(solver)
+  expect_gt(closed$cover, 1)
+  expect_lt(max(abs(closed$bare - closed$columns_mean)), 1e-4)
   err <- tryCatch({
     solver$run()
     NULL
