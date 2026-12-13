@@ -145,9 +145,10 @@ patch_start <- function(pe, t0, start = NULL, seed_rain = NULL, draw = TRUE) {
 }
 
 ## Trajectories started on the patches `pes`, all of one model, the j-th from
-## starts[[j]] at its time, as patch_start() starts one without draws, and on
-## `patch_threads` threads.
-patches_start <- function(pes, starts, seed_rain, patch_threads) {
+## starts[[j]] at its time, as patch_start() starts one without draws. Every
+## start point is read before any trajectory begins, so one may be a state
+## that another of the patches leaves.
+patches_start <- function(pes, starts, seed_rain) {
   r <- Map(function(pe, start) {
     patch_recipe(pe, start$time, start, seed_rain, FALSE)
   }, pes, starts)
@@ -160,7 +161,7 @@ patches_start <- function(pes, starts, seed_rain, patch_threads) {
     take("outcome"), take("store"), take("release"), take("rain"),
     lapply(r, function(x) x$draws$time),
     vapply(r, `[[`, character(1), "made_by"),
-    vapply(starts, `[[`, numeric(1), "time"), patch_threads)
+    vapply(starts, `[[`, numeric(1), "time"))
   Map(patch_seated, pes, r)
   invisible(pes)
 }
@@ -203,11 +204,10 @@ patch_seated <- function(pe, r) {
 }
 
 ## The patches `pes`, all of one model with no transition to draw on the way,
-## each stepped to its own time to[[j]] with its census at every entry, on
-## `patch_threads` threads.
-patches_advance <- function(pes, to, patch_threads) {
-  pes[[1L]]$engine$advance_each(lapply(pes, `[[`, "engine"), as.numeric(to),
-                                patch_threads)
+## each stepped to its own time to[[j]] with its census at every entry, one
+## after another.
+patches_advance <- function(pes, to) {
+  pes[[1L]]$engine$advance_each(lapply(pes, `[[`, "engine"), as.numeric(to))
   invisible(pes)
 }
 

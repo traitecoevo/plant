@@ -146,10 +146,8 @@ test_that("seed_coupling(), finite_patches() and trajectory_graph() check settin
 
   fp <- plant:::finite_patches(interval = 1, window = c(100, 200))
   expect_s3_class(fp, "plant_finite_patches")
-  expect_identical(fp$patch_threads, 1L)
   expect_error(plant:::finite_patches(interval = 0), "interval")
   expect_error(plant:::finite_patches(window = c(5, 1)), "window")
-  expect_error(plant:::finite_patches(patch_threads = 0), "patch_threads")
 
   tg <- plant:::trajectory_graph(merge_on = "leaf_area")
   expect_s3_class(tg, "plant_graph_settings")

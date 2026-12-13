@@ -605,7 +605,7 @@ run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
   }
   if (modelled) {
     check_landscape_model(x, method)
-    check_uncoupled(x, solver, from, refine_schedule, record)
+    check_uncoupled(x, from, refine_schedule, record)
     return(run_finite_patches(x, solver, until, record, threads))
   }
   if (!is.null(until) || !is.null(from)) {

@@ -5299,24 +5299,16 @@ std::vector<double> PatchEngine___FF16__FF16_Env__release_ramp_ends(plant::RcppR
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-Rcpp::List PatchEngine___FF16__FF16_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, int patch_threads) {
-  return obj_->advance_together(engines, time, rain, times, patch_threads);
-}
-// [[Rcpp::export]]
-Rcpp::List PatchEngine___FF16__FF16_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines) {
-  return obj_->seed_accounts(engines);
-}
-// [[Rcpp::export]]
-void PatchEngine___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
-  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+void PatchEngine___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void PatchEngine___FF16__FF16_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   obj_->discard();
 }
 // [[Rcpp::export]]
-void PatchEngine___FF16__FF16_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
-  obj_->advance_each(engines, to, patch_threads);
+void PatchEngine___FF16__FF16_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to) {
+  obj_->advance_each(engines, to);
 }
 // [[Rcpp::export]]
 Rcpp::NumericVector PatchEngine___FF16__FF16_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index k) {
@@ -5498,24 +5490,16 @@ std::vector<double> PatchEngine___TF24__TF24_Env__release_ramp_ends(plant::RcppR
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, int patch_threads) {
-  return obj_->advance_together(engines, time, rain, times, patch_threads);
-}
-// [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
-  return obj_->seed_accounts(engines);
-}
-// [[Rcpp::export]]
-void PatchEngine___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
-  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+void PatchEngine___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void PatchEngine___TF24__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   obj_->discard();
 }
 // [[Rcpp::export]]
-void PatchEngine___TF24__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
-  obj_->advance_each(engines, to, patch_threads);
+void PatchEngine___TF24__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to) {
+  obj_->advance_each(engines, to);
 }
 // [[Rcpp::export]]
 Rcpp::NumericVector PatchEngine___TF24__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
@@ -5697,24 +5681,16 @@ std::vector<double> PatchEngine___TF24f__TF24_Env__release_ramp_ends(plant::Rcpp
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24f__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, int patch_threads) {
-  return obj_->advance_together(engines, time, rain, times, patch_threads);
-}
-// [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24f__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
-  return obj_->seed_accounts(engines);
-}
-// [[Rcpp::export]]
-void PatchEngine___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
-  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+void PatchEngine___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void PatchEngine___TF24f__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   obj_->discard();
 }
 // [[Rcpp::export]]
-void PatchEngine___TF24f__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
-  obj_->advance_each(engines, to, patch_threads);
+void PatchEngine___TF24f__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to) {
+  obj_->advance_each(engines, to);
 }
 // [[Rcpp::export]]
 Rcpp::NumericVector PatchEngine___TF24f__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
@@ -5896,24 +5872,16 @@ std::vector<double> PatchEngine___TF24t__TF24_Env__release_ramp_ends(plant::Rcpp
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24t__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, int patch_threads) {
-  return obj_->advance_together(engines, time, rain, times, patch_threads);
-}
-// [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24t__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
-  return obj_->seed_accounts(engines);
-}
-// [[Rcpp::export]]
-void PatchEngine___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
-  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+void PatchEngine___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void PatchEngine___TF24t__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   obj_->discard();
 }
 // [[Rcpp::export]]
-void PatchEngine___TF24t__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
-  obj_->advance_each(engines, to, patch_threads);
+void PatchEngine___TF24t__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to) {
+  obj_->advance_each(engines, to);
 }
 // [[Rcpp::export]]
 Rcpp::NumericVector PatchEngine___TF24t__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
@@ -6095,24 +6063,16 @@ std::vector<double> PatchEngine___TF24w__TF24_Env__release_ramp_ends(plant::Rcpp
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24w__TF24_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, int patch_threads) {
-  return obj_->advance_together(engines, time, rain, times, patch_threads);
-}
-// [[Rcpp::export]]
-Rcpp::List PatchEngine___TF24w__TF24_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines) {
-  return obj_->seed_accounts(engines);
-}
-// [[Rcpp::export]]
-void PatchEngine___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
-  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+void PatchEngine___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void PatchEngine___TF24w__TF24_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   obj_->discard();
 }
 // [[Rcpp::export]]
-void PatchEngine___TF24w__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
-  obj_->advance_each(engines, to, patch_threads);
+void PatchEngine___TF24w__TF24_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List engines, std::vector<double> to) {
+  obj_->advance_each(engines, to);
 }
 // [[Rcpp::export]]
 Rcpp::NumericVector PatchEngine___TF24w__TF24_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k) {
@@ -6294,24 +6254,16 @@ std::vector<double> PatchEngine___K93__K93_Env__release_ramp_ends(plant::RcppR6:
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-Rcpp::List PatchEngine___K93__K93_Env__advance_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, double time, Rcpp::List rain, Rcpp::List times, int patch_threads) {
-  return obj_->advance_together(engines, time, rain, times, patch_threads);
-}
-// [[Rcpp::export]]
-Rcpp::List PatchEngine___K93__K93_Env__seed_accounts(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines) {
-  return obj_->seed_accounts(engines);
-}
-// [[Rcpp::export]]
-void PatchEngine___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0, int patch_threads) {
-  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0, patch_threads);
+void PatchEngine___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(engines, from, rows, outcomes, store, release, rain, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void PatchEngine___K93__K93_Env__discard(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_) {
   obj_->discard();
 }
 // [[Rcpp::export]]
-void PatchEngine___K93__K93_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, std::vector<double> to, int patch_threads) {
-  obj_->advance_each(engines, to, patch_threads);
+void PatchEngine___K93__K93_Env__advance_each(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List engines, std::vector<double> to) {
+  obj_->advance_each(engines, to);
 }
 // [[Rcpp::export]]
 Rcpp::NumericVector PatchEngine___K93__K93_Env__row(plant::RcppR6::RcppR6<plant::PatchEngine<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k) {

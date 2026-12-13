@@ -10,7 +10,6 @@
 #include <vector>
 #include <odelia/ode_interface.hpp>
 #include <plant/gradients/census.h>
-#include <plant/parallel.h>
 #include <plant/solvers/deterministic_patch_runner.h>
 #include <plant/solvers/events.h>
 
@@ -194,11 +193,7 @@ public:
     : base(p), environment(e), actions(actions), control(c),
       dispersed(dispersed), store_lifetime(store_lifetime),
       release_period(release_period), rain_edge(rain_edge),
-      time_tolerance(time_tolerance), trade_off(base.hyperpar) {
-    // The runners are built without the trade-off closure, which no run
-    // reads, so that building, copying or destroying one never calls R; the
-    // copies handed to R get it back.
-    base.hyperpar = R_NilValue;
+      time_tolerance(time_tolerance) {
     if (base.fitness_weighting != "none") {
       util::stop("PatchEngine: the scenario's fitness weighting must be \"none\"");
     }
@@ -308,12 +303,6 @@ public:
   // otherwise arrives at `to` ("arrived"). Where it stops only, each stop is
   // the next decision time, the trajectory's end, or `to`.
   std::string advance(double to, bool every_entry) {
-    return advance_on(to, every_entry, false);
-  }
-
-  // advance(), each step run as on a thread that is not R's where
-  // `off_main_thread`.
-  std::string advance_on(double to, bool every_entry, bool off_main_thread) {
     while (r_time() < to) {
       if (runner().complete()) {
         return "complete";
@@ -334,7 +323,7 @@ public:
           e = std::min(e, *next);
         }
       }
-      step_to(e, off_main_thread);
+      step_to(e);
       if (std::binary_search(decisions_.begin(), decisions_.end(), e)) {
         return "due";
       }
@@ -424,36 +413,14 @@ public:
     attributing = true;
   }
 
-  // The engines listed, all of this model and none twice, taken to `time`
-  // together: each first given the seed rain rain[j] over the stretch to
-  // `time` (extend(), with times[j]), unless `rain` is empty;
-  // then each that has no decision time ahead up to `time` and a trajectory
-  // that reaches it, run on to `time`, which must be a schedule entry ahead
-  // of it, and its census recorded there. On more than one patch thread each
-  // engine's extension, run and census are on one thread with its cohorts in
-  // the plain loop; the result is the same, bit for bit, for every thread
-  // count. Below -1 the engines are dealt over that many slots on R's
-  // thread, the last first. A failure names the lowest-numbered engine that
-  // failed. Returns `advanced`, which ran, and `rows`, each one's census row
-  // at `time`, named (NULL where it did not run).
-  Rcpp::List advance_together(Rcpp::List engines, double time, Rcpp::List rain,
-                              Rcpp::List times, int patch_threads);
-
-  // The seed account of each engine listed, all of this model: `time`,
-  // `complete`, and per species (one row per engine) `produced`, `arrived`
-  // and `store`, as r_seed_account() gives them.
-  Rcpp::List seed_accounts(Rcpp::List engines);
-
   // Trajectories begun on the engines listed, all of this model and none
   // twice: the j-th from census row rows[j] of engine from[j] with
   // outcomes[j] at its first instant, or where from[j] is NULL from bare
   // ground at t0[j]; with its store, release, rain, drawn times and the
   // transition that made it, as start() and start_from() take them. The
-  // states and histories they start from are read first, on R's thread; on
-  // more than one patch thread each engine's runner is then built, seated
-  // and censused on one thread, and the result is the same, bit for bit, for
-  // every thread count. A failure names the lowest-numbered engine that
-  // failed.
+  // states and histories they start from are all read before any engine
+  // begins, so a start point may be one that another engine here leaves. A
+  // failure names the engine that failed.
   void start_together(Rcpp::List engines, Rcpp::List from, std::vector<int> rows,
                       std::vector<Events> outcomes,
                       std::vector<std::vector<double>> store,
@@ -461,25 +428,20 @@ public:
                       std::vector<std::vector<double>> rain,
                       std::vector<std::vector<double>> draws,
                       std::vector<std::string> transition,
-                      std::vector<double> t0, int patch_threads);
+                      std::vector<double> t0);
 
   // The engines listed, all of this model and none twice, each stepped on to
   // its own time to[j] with its census recorded at every schedule entry, as
   // advance(to[j], true) steps it, and arriving there: none may meet a
-  // decision time or its trajectory's end on the way. On more than one patch
-  // thread each engine runs on one thread with its cohorts in the plain loop;
-  // the result is the same, bit for bit, for every thread count. A failure
-  // names the lowest-numbered engine that failed.
-  void advance_each(Rcpp::List engines, std::vector<double> to,
-                    int patch_threads);
+  // decision time or its trajectory's end on the way. A failure names the
+  // engine that failed.
+  void advance_each(Rcpp::List engines, std::vector<double> to);
 
   // Trajectory `k` (1-based, over the past ones and then the current one)
   // run again from its recipe to `end`, keeping its states: bit for bit the
   // run the patch had, up to `end`.
   runner_type replay(util::index k, double end) {
-    runner_type ret = run_again(recipe_at(k), end);
-    ret.set_hyperpar(trade_off);
-    return ret;
+    return run_again(recipe_at(k), end);
   }
 
   // Invaders `p` carried through trajectory `k` up to `end`, in the field its
@@ -706,7 +668,6 @@ public:
     if (!history) {
       runner().history = std::move(kept);
     }
-    ret.set_hyperpar(trade_off);
     return ret;
   }
   // The runner of the last ride, copied, as the invaders' run.
@@ -717,11 +678,7 @@ public:
     return *ridden;
   }
   const patch_type& r_patch() const { return runner().r_patch(); }
-  parameters_type r_parameters() const {
-    parameters_type p = runner().r_parameters();
-    p.hyperpar = trade_off;
-    return p;
-  }
+  parameters_type r_parameters() const { return runner().r_parameters(); }
   EventLog r_event_log() const { return runner().r_event_log(); }
   Rcpp::List r_birth_rate_appended() const {
     return runner().r_birth_rate_appended();
@@ -800,7 +757,7 @@ private:
 
   // The trajectory the patch is on ends where it stands, its seed joining
   // the patch's account, and the next begins from recipe `r`.
-  void begin(recipe r, bool off_main_thread = false) {
+  void begin(recipe r) {
     const size_t n = n_species();
     util::check_length(r.store.size(), n);
     util::check_length(r.release.size(), n);
@@ -822,14 +779,7 @@ private:
     runner_->threads = threads;
     runner_->check_initial_state = !r.state.has_value();
     // Begins the run, which seats the start point's state, without a step.
-    if (off_main_thread) {
-      const std::string why = runner_->run_to_off_main_thread(r.t0);
-      if (!why.empty()) {
-        util::stop(why);
-      }
-    } else {
-      runner_->run_to(r.t0);
-    }
+    runner_->run_to(r.t0);
     t0_ = r.t0;
     horizon_ = horizon;
     curves = std::move(made);
@@ -1226,15 +1176,8 @@ private:
 
   // The current trajectory run on to `t`, a schedule entry, and its census
   // recorded there.
-  void step_to(double t, bool off_main_thread = false) {
-    if (off_main_thread) {
-      const std::string why = runner().run_to_off_main_thread(t);
-      if (!why.empty()) {
-        util::stop(why);
-      }
-    } else {
-      runner().run_to(t);
-    }
+  void step_to(double t) {
+    runner().run_to(t);
     if (!util::identical(runner().time(), t)) {
       util::stop("PatchEngine: the runner stopped at t = " +
                  util::format_double(runner().time()) + " on its way to the "
@@ -1367,91 +1310,6 @@ private:
     return ret;
   }
 
-  // begin() on a thread that is not R's, as one of a set of engines started
-  // together: a failure is handed back as its message.
-  std::string begin_off_main_thread(recipe r) {
-    return off_main_thread([&]() { begin(std::move(r), true); });
-  }
-
-  // Whether for_each_engine() runs `n` engines on threads.
-  static bool on_threads(size_t n, int patch_threads) {
-    return patch_threads < -1 ||
-      (patch_threads > 1 && n > 1 && parallel::threads_available());
-  }
-
-  // `one(j, off_main_thread)` for engines 0 to n - 1, each returning why it
-  // failed, or nothing: in order on R's thread, stopping at the first failure,
-  // or on `patch_threads` threads (dealt over that many slots on R's thread
-  // below -1), where a failure is raised once every engine is done, the
-  // lowest-numbered first: the one a loop in order would have met first.
-  template <class F>
-  static void for_each_engine(size_t n, int patch_threads,
-                              const std::string& entry, F&& one) {
-    if (!on_threads(n, patch_threads)) {
-      for (size_t j = 0; j < n; ++j) {
-        std::string why;
-        try {
-          why = one(j, false);
-        } catch (const std::exception& e) {
-          why = e.what();
-        }
-        if (!why.empty()) {
-          util::stop(entry + ": " + engine_name(j) + ": " + why);
-        }
-      }
-      return;
-    }
-    std::vector<std::string> failed(n);
-    auto body = [&](size_t first, size_t last, size_t) -> void {
-      for (size_t j = first; j < last; ++j) {
-        failed[j] = one(j, true);
-      }
-    };
-    if (!parallel::for_each_range(n, patch_threads, 1, body)) {
-      util::stop(entry + ": a thread failed outside an engine");
-    }
-    for (size_t j = 0; j < n; ++j) {
-      if (!failed[j].empty()) {
-        util::stop(entry + ": " + engine_name(j) + ": " + failed[j]);
-      }
-    }
-  }
-
-  // Where for_each_engine() runs on threads, an engine that goes (go[j]) and
-  // copies its patch at every step is refused, by name.
-  static void refuse_copies_off_main_thread(const std::vector<PatchEngine*>& ptrs,
-                                            const std::vector<bool>& go,
-                                            int patch_threads,
-                                            const std::string& entry) {
-    if (!on_threads(ptrs.size(), patch_threads)) {
-      return;
-    }
-    for (size_t j = 0; j < ptrs.size(); ++j) {
-      const std::string why = go[j] ? ptrs[j]->runner().refusal_off_main_thread() : "";
-      if (!why.empty()) {
-        util::stop(entry + ": " + engine_name(j) + " cannot be advanced off R's thread: " + why +
-                   ". Advance with patch_threads = 1");
-      }
-    }
-  }
-
-  // `f` run as on a thread that is not R's, through run_as_worker(). Nothing
-  // it reaches may count a clamp, since no tally here is folded back into the
-  // patch.
-  template <class F>
-  std::string off_main_thread(F&& f) {
-    util::worker_context context;
-    std::string why = run_as_worker(context, std::forward<F>(f));
-    const auto counted = [](const std::vector<size_t>& v) {
-      return std::any_of(v.begin(), v.end(), [](size_t c) { return c > 0; });
-    };
-    if (why.empty() &&
-        (counted(context.environment_clamps) || counted(context.light_clamps))) {
-      why = "a clamp was counted off R's thread, where it would go uncounted";
-    }
-    return why;
-  }
-
   parameters_type base;
   environment_type environment;
   Events actions;
@@ -1461,7 +1319,6 @@ private:
   std::vector<double> release_period;
   double rain_edge;
   double time_tolerance;
-  RObjectHandle trade_off;
   double max_age = 0.0;
   std::vector<std::vector<double>> schedule;
   std::vector<std::string> columns_;
@@ -1505,103 +1362,6 @@ private:
 };
 
 template <typename T, typename E>
-Rcpp::List PatchEngine<T, E>::advance_together(Rcpp::List engines, double time,
-                                               Rcpp::List rain, Rcpp::List times,
-                                               int patch_threads) {
-  // Every R object is read here, on R's thread, before any other starts.
-  const size_t n = static_cast<size_t>(engines.size());
-  const std::vector<PatchEngine*> ptrs = engines_of(engines, "advance_together");
-  if (std::isnan(time)) {
-    util::stop("advance_together: the time is NaN");
-  }
-  const bool extending = rain.size() > 0;
-  std::vector<std::vector<double>> rains, extra;
-  if (extending) {
-    util::check_length(static_cast<size_t>(rain.size()), n);
-    util::check_length(static_cast<size_t>(times.size()), n);
-    for (size_t j = 0; j < n; ++j) {
-      rains.push_back(Rcpp::as<std::vector<double>>(rain[static_cast<R_xlen_t>(j)]));
-      extra.push_back(Rcpp::as<std::vector<double>>(times[static_cast<R_xlen_t>(j)]));
-    }
-  }
-  // Which run on: none with a decision time ahead up to `time`, none whose
-  // trajectory ends before it.
-  std::vector<bool> go(n);
-  for (size_t j = 0; j < n; ++j) {
-    const PatchEngine& e = *ptrs[j];
-    const double now = e.r_time();
-    const auto next = std::upper_bound(e.decisions_.begin(), e.decisions_.end(), now);
-    const bool decided = next != e.decisions_.end() && *next <= time;
-    go[j] = !decided && !(e.horizon_ < time);
-  }
-  // One engine's share: its extension, then, if it goes, its run and census.
-  // run_to() stops at the first entry at or past the time, so an engine with
-  // no entry there would stand somewhere else from the others.
-  auto one = [&](size_t j, bool off_main_thread) -> std::string {
-    PatchEngine& e = *ptrs[j];
-    auto share = [&]() {
-      if (extending) {
-        e.extend(time, rains[j], extra[j]);
-      }
-      if (!go[j]) {
-        return;
-      }
-      if (!e.runner().stops_at(time)) {
-        util::stop("no schedule entry at t = " + util::format_double(time) +
-                   " ahead of it (it stands at t = " +
-                   util::format_double(e.r_time()) + "), so it would not stop "
-                   "there; extend() it with that time first");
-      }
-      e.step_to(time, off_main_thread);
-    };
-    if (off_main_thread) {
-      return e.off_main_thread(share);
-    }
-    share();
-    return "";
-  };
-  refuse_copies_off_main_thread(ptrs, go, patch_threads, "advance_together");
-  for_each_engine(n, patch_threads, "advance_together", one);
-  Rcpp::List rows(static_cast<R_xlen_t>(n));
-  for (size_t j = 0; j < n; ++j) {
-    if (go[j]) {
-      rows[static_cast<R_xlen_t>(j)] = ptrs[j]->r_row(util::index(ptrs[j]->n_rows - 1));
-    }
-  }
-  Rcpp::LogicalVector advanced(go.begin(), go.end());
-  return Rcpp::List::create(Rcpp::_["advanced"] = advanced, Rcpp::_["rows"] = rows);
-}
-
-template <typename T, typename E>
-Rcpp::List PatchEngine<T, E>::seed_accounts(Rcpp::List engines) {
-  const std::vector<PatchEngine*> ptrs = engines_of(engines, "seed_accounts");
-  const size_t n = ptrs.size();
-  const size_t m = n_species();
-  std::vector<double> time(n);
-  std::vector<bool> complete(n);
-  Rcpp::NumericMatrix produced(static_cast<int>(n), static_cast<int>(m));
-  Rcpp::NumericMatrix arrived(static_cast<int>(n), static_cast<int>(m));
-  Rcpp::NumericMatrix store(static_cast<int>(n), static_cast<int>(m));
-  for (size_t j = 0; j < n; ++j) {
-    const PatchEngine& e = *ptrs[j];
-    util::check_length(e.n_species(), m);
-    time[j] = e.r_time();
-    complete[j] = e.r_complete();
-    const std::vector<std::vector<double>> a = e.account();
-    for (size_t i = 0; i < m; ++i) {
-      produced(j, i) = a[0][i];
-      arrived(j, i) = a[1][i];
-      store(j, i) = a[2][i];
-    }
-  }
-  return Rcpp::List::create(Rcpp::_["time"] = time,
-                            Rcpp::_["complete"] = Rcpp::LogicalVector(complete.begin(), complete.end()),
-                            Rcpp::_["produced"] = produced,
-                            Rcpp::_["arrived"] = arrived,
-                            Rcpp::_["store"] = store);
-}
-
-template <typename T, typename E>
 void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
                                        std::vector<int> rows,
                                        std::vector<Events> outcomes,
@@ -1610,8 +1370,7 @@ void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
                                        std::vector<std::vector<double>> rain,
                                        std::vector<std::vector<double>> draws,
                                        std::vector<std::string> transition,
-                                       std::vector<double> t0,
-                                       int patch_threads) {
+                                       std::vector<double> t0) {
   const size_t n = static_cast<size_t>(engines.size());
   for (size_t size : {static_cast<size_t>(from.size()), rows.size(), outcomes.size(),
                       store.size(), release.size(), rain.size(), draws.size(),
@@ -1641,41 +1400,33 @@ void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
     r.draws = draws[j];
     r.transition = transition[j];
   }
-  for_each_engine(n, patch_threads, "start_together",
-                  [&](size_t j, bool off_main_thread) -> std::string {
-    if (off_main_thread) {
-      return ptrs[j]->begin_off_main_thread(std::move(recipes[j]));
+  for (size_t j = 0; j < n; ++j) {
+    try {
+      ptrs[j]->begin(std::move(recipes[j]));
+    } catch (const std::exception& e) {
+      util::stop("start_together: " + engine_name(j) + ": " + e.what());
     }
-    ptrs[j]->begin(std::move(recipes[j]));
-    return "";
-  });
+  }
 }
 
 template <typename T, typename E>
-void PatchEngine<T, E>::advance_each(Rcpp::List engines, std::vector<double> to,
-                                     int patch_threads) {
+void PatchEngine<T, E>::advance_each(Rcpp::List engines, std::vector<double> to) {
   const size_t n = static_cast<size_t>(engines.size());
   util::check_length(to.size(), n);
   const std::vector<PatchEngine*> ptrs = engines_of(engines, "advance_each");
-  refuse_copies_off_main_thread(ptrs, std::vector<bool>(n, true), patch_threads,
-                                "advance_each");
-  for_each_engine(n, patch_threads, "advance_each",
-                  [&](size_t j, bool off_main_thread) -> std::string {
+  for (size_t j = 0; j < n; ++j) {
     PatchEngine& e = *ptrs[j];
-    auto go = [&]() {
-      const std::string status = e.advance_on(to[j], true, off_main_thread);
+    try {
+      const std::string status = e.advance(to[j], true);
       if (status != "arrived") {
         util::stop("it stopped at t = " + util::format_double(e.r_time()) +
                    " (" + status + ") on its way to t = " +
                    util::format_double(to[j]));
       }
-    };
-    if (off_main_thread) {
-      return e.off_main_thread(go);
+    } catch (const std::exception& ex) {
+      util::stop("advance_each: " + engine_name(j) + ": " + ex.what());
     }
-    go();
-    return "";
-  });
+  }
 }
 
 template <typename T, typename E>

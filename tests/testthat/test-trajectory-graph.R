@@ -379,32 +379,6 @@ test_that("a store carried across a transition that does not reset is conserved"
   }
 })
 
-test_that("the graph is the same on every number of patch threads", {
-  ## Each start point's candidates are begun together and the trajectories
-  ## made are run together, on threads; decisions are taken in the same order
-  ## after, so no number moves. The stores settle by running the graph again
-  ## on its structure, in waves.
-  solve <- function(patch_threads) {
-    res <- if (patch_threads == 1L) carried() else
-      run(carried_landscape(), as = plant:::trajectory_graph(
-        firing_ages = 3, max_depth = 1, patch_threads = patch_threads))
-    c(unclass(res)[c("start_points", "transitions", "P", "arrows",
-                     "offspring_production", "net_reproduction_ratios",
-                     "seed_rain", "fixed_point", "forced_merge_share")],
-      cost = list(res$cost[c("trajectories", "restarts")]),
-      trajectories = list(lapply(res$trajectories, function(tr) {
-        tr$start$from <- NULL
-        tr[c("census", "hazards", "start")]
-      })))
-  }
-  reference <- solve(1L)
-  expect_gt(reference$cost$restarts, reference$cost$trajectories)
-  for (patch_threads in c(2L, 4L)) {
-    expect_identical(solve(patch_threads), reference,
-                     info = paste("patch_threads", patch_threads))
-  }
-})
-
 test_that("stores that do not settle are an error that keeps the last run", {
   ## A heavy rain beside stores that grow with each run.
   p <- landscape_parameters(20, every = 0.5)
@@ -543,8 +517,6 @@ test_that("the graph refuses by name what it does not take", {
   expect_error(run(land, as = "graph", refine_schedule = TRUE),
                "refine_schedule")
   expect_error(run(land, as = "graph", record = "states"), "`record`")
-  expect_error(run(land, as = plant:::trajectory_graph(patch_threads = 2),
-                   record = "steps"), "patch_threads")
   cells <- matrix(c("a", "b"), 1, 2)
   expect_error(run(landscape(sc, layout = cells,
                              lattice_flows(cells, "offspring", stay = 0.5)),

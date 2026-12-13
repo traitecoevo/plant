@@ -69,29 +69,6 @@ void clear_recorded_refusal(Patch& patch) {
   }
 }
 
-// `f` called as on a thread that is not R's, with `context` the thread's
-// worker context: util::stop() throws a plain exception there, handed back as
-// its message (empty on success), and the environment and its light field
-// count their clamps into `context`, zeroed first. The thread's own context
-// is put back after.
-template <class F>
-std::string run_as_worker(util::worker_context& context, F&& f) {
-  context.environment_clamps.assign(CLAMP_SITE_COUNT, 0);
-  context.light_clamps.assign(CLAMP_SITE_COUNT, 0);
-  util::worker_context* const outer = util::current_worker();
-  util::set_current_worker(&context);
-  std::string why;
-  try {
-    f();
-  } catch (const std::exception& e) {
-    why = e.what();
-  } catch (...) {
-    why = "an exception that is not a std::exception";
-  }
-  util::set_current_worker(outer);
-  return why;
-}
-
 // DeterministicPatchRunner: plant's deterministic solver, which integrates the
 // size-density PDE by
 // the method of characteristics.
@@ -171,18 +148,6 @@ public:
   // for a runner never extended.
   Rcpp::List r_birth_rate_appended() const;
 
-  // run_to(t), on a thread that is not R's, as one of a set of runners
-  // advanced together (PatchEngine::advance_together()), through
-  // run_as_worker(): nothing on such a thread may raise an R error (hazard
-  // 19). The cohorts are rated in the plain loop for the call, whatever
-  // `threads` says: the runners are what is shared out, and the cohort loop's
-  // own workers would clear this thread's worker context on leaving it.
-  // Neither changes a number.
-  std::string run_to_off_main_thread(double t);
-  // Why this runner cannot be advanced off R's thread, or empty: `collect`
-  // copies the patch at each step, and a copy of its Parameters preserves the
-  // R closure they carry, which only R's thread may do.
-  std::string refusal_off_main_thread() const;
   // Whether run_to(t) lands exactly on `t`: an entry not yet taken, or the end.
   bool stops_at(double t) const { return schedule.stops_at(t); }
 
@@ -259,11 +224,6 @@ public:
   // made, which is one a run was already integrating, and keeps it for a
   // state written by hand.
   bool check_initial_state = true;
-  // The trade-off closure the parameters carry (Parameters::hyperpar), which no
-  // run reads. A patch engine builds its runners without it, so that building,
-  // copying and destroying one calls no R, and gives it back to the copies it
-  // hands to R.
-  void set_hyperpar(SEXP f) { parameters.hyperpar = f; }
   // Whether run_mutant() takes invaders that start from a state of their own,
   // p.initial_state. Off, such a state is refused as one add_mutant() kept
   // from a resident's export. Invaders that cross a disturbance that does not
@@ -1280,45 +1240,6 @@ Rcpp::List DeterministicPatchRunner<T, E>::r_birth_rate_appended() const {
         Rcpp::_["birth_rate"] = s.birth_rate_appended);
   }
   return ret;
-}
-
-template <typename T, typename E>
-std::string DeterministicPatchRunner<T, E>::refusal_off_main_thread() const {
-  if (collect) {
-    return "it collects the patch at every step (collect = TRUE), and a copy "
-           "of a patch preserves the R closure its parameters carry, which only "
-           "R's thread may do";
-  }
-  return "";
-}
-
-template <typename T, typename E>
-std::string DeterministicPatchRunner<T, E>::run_to_off_main_thread(double t) {
-  // The clamps counted into the context are added back below, so a tally
-  // reads what a run on R's thread leaves.
-  util::worker_context context;
-  const int cohort_threads = threads;
-  threads = 1;
-  solver.get_system_ref().set_cohort_workers(1);
-  const std::string why = run_as_worker(context, [&]() { run_to(t); });
-  threads = cohort_threads;
-  solver.get_system_ref().set_cohort_workers(cohort_threads);
-  patch.set_cohort_workers(cohort_threads);
-  // Into the live patch, and into the copy run_to() took of it when it
-  // finished, which a failed run_to() did not take.
-  auto add_counts = [&context](const patch_type& p) -> void {
-    for (size_t s = 0; s < static_cast<size_t>(CLAMP_SITE_COUNT); ++s) {
-      p.light_field_clamps().forward[s] += context.light_clamps[s];
-      if constexpr (requires(const environment_type& e) { e.clamps; }) {
-        p.environment_clamps().forward[s] += context.environment_clamps[s];
-      }
-    }
-  };
-  add_counts(solver.get_system_ref());
-  if (why.empty()) {
-    add_counts(patch);
-  }
-  return why;
 }
 
 template <typename T, typename E> void DeterministicPatchRunner<T, E>::begin() {

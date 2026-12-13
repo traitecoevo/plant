@@ -39,7 +39,7 @@ check_finite_until <- function(until, interval, from_time) {
 ## Whether a landscape is one that finite patches can run, and if not, why not,
 ## by name. Patches that exchange seed in lockstep (a closed seed coupling) are
 ## not built here: they are on the branch `landscape-910-parked-coupled`.
-check_uncoupled <- function(x, settings, from, refine_schedule, record) {
+check_uncoupled <- function(x, from, refine_schedule, record) {
   if (isTRUE(x$seed$closed)) {
     stop("Finite patches are independent: each takes a prescribed seed rain ",
          "and passes no seed to the others. Give seed_coupling(closed = ",
@@ -53,11 +53,6 @@ check_uncoupled <- function(x, settings, from, refine_schedule, record) {
          "refused", call. = FALSE)
   }
   check_finite_run(from, refine_schedule, record)
-  if (settings$patch_threads > 1L) {
-    stop("Uncoupled finite patches advance one patch at a time: their ",
-         "census is read from R at every entry, so `patch_threads` above 1 ",
-         "is not taken", call. = FALSE)
-  }
   invisible(TRUE)
 }
 

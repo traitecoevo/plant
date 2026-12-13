@@ -145,8 +145,8 @@ declared_trajectory <- function(release, sc, seed, rain, threads = 1L) {
                                      pe$engine$release_ramp_ends(0))))
   }
   patches_start(list(pe), list(start_point(0, store = rep(0, n),
-                                           release = release)), rain, 1L)
-  patches_advance(list(pe), pe$engine$horizon, 1L)
+                                           release = release)), rain)
+  patches_advance(list(pe), pe$engine$horizon)
   census <- patch_census(pe)
   census <- census[!(census$time %in% pe$engine$stops), , drop = FALSE]
   rownames(census) <- NULL

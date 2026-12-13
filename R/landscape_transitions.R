@@ -549,7 +549,7 @@ seed_per_species <- function(seed, n) {
 ##' \code{interval} years, and the exchange times enter every patch's
 ##' introduction schedule. \code{window} is the stretch of calendar time over
 ##' which the landscape's values are averaged, by default the second half of
-##' the run. \code{patch_threads} advances that many patches at once.
+##' the run.
 ##'
 ##' Finite patches are independent: each patch's seed rain is its birth rate,
 ##' prescribed, as \code{seed_coupling(closed = FALSE)} gives it, and the
@@ -557,7 +557,7 @@ seed_per_species <- function(seed, n) {
 ##' none has, is refused: patches that exchange seed in lockstep are on the
 ##' branch \code{landscape-910-parked-coupled}.
 ##' @noRd
-finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
+finite_patches <- function(interval = 0.5, window = NULL,
                            census = c("exchanges", "entries")) {
   ## "entries" keeps the census at every schedule entry a patch reaches, so a
   ## time average over patches can be taken exactly with a long interval: the
@@ -573,7 +573,6 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
   }
   structure(list(interval = interval,
                  window = if (is.null(window)) NULL else as.numeric(window),
-                 patch_threads = check_count(patch_threads, "patch_threads"),
                  census = census),
             class = c("plant_finite_patches", "plant_landscape_solver"))
 }
@@ -589,7 +588,6 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 ##' none has, the seed rain is found by an outer fixed point to
 ##' \code{tolerance}, starting from each species' birth rate, and under
 ##' \code{seed_coupling(closed = FALSE)} it is the birth rate, prescribed.
-##' \code{patch_threads} runs that many trajectories at once.
 ##'
 ##' A transition's firing ages cut its probability along a trajectory into
 ##' \code{firing_ages} consecutive stretches of equal probability; each
@@ -642,9 +640,6 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 ##'   may lie.
 ##' @param tolerance The largest relative difference between each species'
 ##'   dispersed output and its seed rain at the fixed point.
-##' @param patch_threads Trajectories run at once: the trajectories made and
-##'   not yet run, and the start points one trajectory's transitions make,
-##'   which are begun together. The result is the same for every number.
 ##' @param start_points For a declared graph: a named list, one entry per
 ##'   start point, each the seed per unit area released into bare ground
 ##'   there, per species. Each transition then names the start point it leads
@@ -658,14 +653,12 @@ finite_patches <- function(interval = 0.5, window = NULL, patch_threads = 1,
 trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
                              merge_tolerance = 0.05, prune = 1e-3,
                              max_depth = 3, tolerance = 1e-4,
-                             patch_threads = 1, start_points = NULL,
-                             end = NULL) {
+                             start_points = NULL, end = NULL) {
   if (!is.null(start_points)) {
     given <- c(firing_ages = !missing(firing_ages),
                merge_on = !missing(merge_on),
                merge_tolerance = !missing(merge_tolerance),
-               prune = !missing(prune), max_depth = !missing(max_depth),
-               patch_threads = !missing(patch_threads))
+               prune = !missing(prune), max_depth = !missing(max_depth))
     given <- names(given)[given]
     if (length(given) > 0L) {
       stop("A declared graph (start_points given) discovers and merges ",
@@ -715,7 +708,6 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
     tolerance = scalar(tolerance, "tolerance",
                        function(x) is.finite(x) && x > 0,
                        "one positive number"),
-    patch_threads = check_count(patch_threads, "patch_threads"),
     start_points = start_points, end = end),
     class = c("plant_graph_settings", "plant_landscape_solver"))
 }

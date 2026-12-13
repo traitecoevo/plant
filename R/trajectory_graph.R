@@ -124,11 +124,6 @@ check_graph_landscape <- function(x, settings, until, from, record,
     stop("The graph keeps every step of every trajectory; `record` takes ",
          "\"steps\" or nothing", call. = FALSE)
   }
-  if ("steps" %in% record && settings$patch_threads > 1L) {
-    stop("With record = \"steps\" each trajectory keeps a copy of its patch at ",
-         "every step, which a trajectory run off R's thread cannot do: give ",
-         "patch_threads = 1", call. = FALSE)
-  }
   if (nrow(x$flows) > 0L) {
     kinds <- unique(x$flows$type)
     named <- c(offspring = paste0(
@@ -239,7 +234,6 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   ages <- sort(unique(unlist(validate(sc$p)$node_schedule_times)))
   before <- if (forks) ages[ages > 2 * engine_rain_edge] - engine_rain_edge else
     numeric(0)
-  patch_threads <- settings$patch_threads
   ## The trajectories begun at `starts`, together: each stopped at the first
   ## entry after its start point, where an outcome other than a reset has
   ## been applied, which is what the merging distance reads. froms[[j]] is
@@ -262,7 +256,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
       }
       pe
     }, starts, froms)
-    patches_start(pes, starts, rain, patch_threads)
+    patches_start(pes, starts, rain)
     counts[["restarts"]] <<- counts[["restarts"]] + length(pes)
     second <- vapply(pes, function(pe) {
       entries <- pe$engine$entries
@@ -270,7 +264,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
     }, numeric(1))
     on <- !is.na(second)
     if (any(on)) {
-      patches_advance(pes[on], second[on], patch_threads)
+      patches_advance(pes[on], second[on])
     }
     pes
   }
@@ -281,7 +275,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   finish <- function(nodes) {
     pes <- lapply(nodes, `[[`, "pe")
     patches_advance(pes, vapply(pes, function(pe) pe$engine$horizon,
-                                numeric(1)), patch_threads)
+                                numeric(1)))
     counts[["trajectories"]] <<- counts[["trajectories"]] + length(nodes)
     lapply(nodes, function(node) {
       census <- patch_census(node$pe)

@@ -314,8 +314,6 @@ test_that("finite patches refuse what they do not take, by name", {
                              seed = prescribed_seed())),
                "no resource flows")
   land <- landscape(sc, n = 2, seed = prescribed_seed())
-  expect_error(run(land, as = plant:::finite_patches(patch_threads = 2),
-                   until = 2), "patch_threads")
   expect_error(run(land, refine_schedule = TRUE, until = 2), "refine")
   expect_error(run(land, record = "states", until = 2), "states")
   expect_error(run(land, until = 1.3), "exchange time")
