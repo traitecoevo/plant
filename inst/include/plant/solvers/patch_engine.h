@@ -147,7 +147,6 @@ struct recipe {
   std::vector<double> stops;
   std::string transition;
   double end = std::numeric_limits<double>::quiet_NaN();
-  bool extended = false;
 };
 
 }  // namespace patch_engine
@@ -280,12 +279,8 @@ public:
     curves = {};
     entries_ = {};
     decisions_ = {};
-    segment_to = {};
-    segment_rate = {};
     rain_curves = {};
     release_curves = {};
-    segment_rain = {};
-    segment_release = {};
     census_ = {};
     forks_ = {};
     attribution_ = {};
@@ -329,67 +324,6 @@ public:
       }
     }
     return "arrived";
-  }
-
-  // The dispersed seed rain set over the stretch from where the patch stands
-  // to `to`: every species is introduced at each knot the stretch adds, and
-  // the rate over the stretch a knot closes is the rain, plus the trajectory's
-  // release while it lasts. The knots are `times`, `to`, the end of the
-  // release, and one rain_edge after where the patch stands, so that a step in
-  // the rain spreads over that width; a knot at or past the end is not added,
-  // and the last rate holds on to it.
-  void extend(double to, std::vector<double> rain, std::vector<double> times) {
-    util::check_length(rain.size(), n_species());
-    const size_t n = n_species();
-    const double now = r_time();
-    current.rain = rain;
-    current.extended = true;
-    std::vector<double> knots{now + rain_edge};
-    for (size_t i = 0; i < n; ++i) {
-      knots.push_back(t0_ + release_period[i]);
-    }
-    knots.insert(knots.end(), times.begin(), times.end());
-    knots.push_back(to);
-    knots.erase(std::remove_if(knots.begin(), knots.end(), [&](double k) {
-      return !(k > now && k < horizon_);
-    }), knots.end());
-    knots = patch_engine::sorted_unique(knots);
-    if (knots.empty()) {
-      return;
-    }
-    std::vector<std::vector<double>> rates(n, std::vector<double>(knots.size()));
-    for (size_t i = 0; i < n; ++i) {
-      const double release_end = t0_ + release_period[i];
-      const double release_rate = current.release[i] / release_period[i];
-      for (size_t k = 0; k < knots.size(); ++k) {
-        rates[i][k] = rain[i] + (knots[k] <= release_end ? release_rate : 0.0);
-      }
-    }
-    runner().extend(knots, rates);
-    // The segments as the runner holds them: where the last rate has held
-    // since its end, it holds on up to now.
-    if (segment_to.empty()) {
-      segment_from = now;
-    } else if (segment_to.back() < now) {
-      segment_to.push_back(now);
-      segment_rate.push_back(segment_rate.back());
-      segment_rain.push_back(segment_rain.back());
-      segment_release.push_back(segment_release.back());
-    }
-    for (size_t k = 0; k < knots.size(); ++k) {
-      segment_to.push_back(knots[k]);
-      std::vector<double> row(n), released(n);
-      for (size_t i = 0; i < n; ++i) {
-        row[i] = rates[i][k];
-        released[i] = knots[k] <= t0_ + release_period[i] ?
-          current.release[i] / release_period[i] : 0.0;
-      }
-      segment_rate.push_back(row);
-      segment_rain.push_back(rain);
-      segment_release.push_back(released);
-    }
-    entries_.insert(entries_.end(), knots.begin(), knots.end());
-    entries_ = patch_engine::sorted_unique(entries_);
   }
 
   // Every species' ends of the ramp by which a release into a trajectory
@@ -554,7 +488,7 @@ public:
         Rcpp::_["params"] = r.outcome.params);
       Rcpp::List one = Rcpp::List::create(
         Rcpp::_["t0"] = r.t0, Rcpp::_["end"] = r.end,
-        Rcpp::_["transition"] = r.transition, Rcpp::_["extended"] = r.extended,
+        Rcpp::_["transition"] = r.transition,
         Rcpp::_["store"] = r.store, Rcpp::_["release"] = r.release,
         Rcpp::_["rain"] = r.rain, Rcpp::_["draws"] = r.draws,
         Rcpp::_["stops"] = r.stops);
@@ -580,7 +514,6 @@ public:
       r.t0 = Rcpp::as<double>(one["t0"]);
       r.end = Rcpp::as<double>(one["end"]);
       r.transition = Rcpp::as<std::string>(one["transition"]);
-      r.extended = Rcpp::as<bool>(one["extended"]);
       r.store = Rcpp::as<std::vector<double>>(one["store"]);
       r.release = Rcpp::as<std::vector<double>>(one["release"]);
       r.rain = Rcpp::as<std::vector<double>>(one["rain"]);
@@ -618,24 +551,6 @@ public:
     loaded = true;
   }
 
-  // What extend() appended to the current trajectory: `from`, each segment's
-  // end `to`, and its `rate`, one row per segment and one column per species;
-  // NULL before any extension.
-  SEXP r_segments() const {
-    if (segment_to.empty()) {
-      return R_NilValue;
-    }
-    Rcpp::NumericMatrix rate(static_cast<int>(segment_to.size()),
-                             static_cast<int>(n_species()));
-    for (size_t k = 0; k < segment_to.size(); ++k) {
-      for (size_t i = 0; i < n_species(); ++i) {
-        rate(k, i) = segment_rate[k][i];
-      }
-    }
-    return Rcpp::List::create(Rcpp::_["from"] = segment_from,
-                              Rcpp::_["to"] = segment_to,
-                              Rcpp::_["rate"] = rate);
-  }
   // Per species, the split seed output at each census row: a column for the
   // rain, then one for the release into this trajectory and into each it
   // inherits from; empty unless attribute() was called.
@@ -680,9 +595,6 @@ public:
   const patch_type& r_patch() const { return runner().r_patch(); }
   parameters_type r_parameters() const { return runner().r_parameters(); }
   EventLog r_event_log() const { return runner().r_event_log(); }
-  Rcpp::List r_birth_rate_appended() const {
-    return runner().r_birth_rate_appended();
-  }
 
 private:
   size_t n_species() const { return dispersed.size(); }
@@ -799,11 +711,6 @@ private:
                   entries.end());
     entries_ = entries;
     set_decisions(r.draws);
-    segment_from = std::numeric_limits<double>::quiet_NaN();
-    segment_to.clear();
-    segment_rate.clear();
-    segment_rain.clear();
-    segment_release.clear();
     rain_curves.clear();
     release_curves.clear();
     for (size_t i = 0; i < n; ++i) {
@@ -1011,10 +918,6 @@ private:
   // A trajectory's residents run again from recipe `r` to `end`, keeping the
   // field they make.
   runner_type run_again(const recipe& r, double end) const {
-    if (r.extended) {
-      util::stop("A trajectory given its seed rain stretch by stretch is not "
-                 "run again from its recipe");
-    }
     std::vector<rain_curve> made;
     parameters_type p = trajectory_parameters(r, r.t0 + max_age, made);
     p.max_patch_lifetime = end;
@@ -1079,78 +982,27 @@ private:
   }
 
   // Per species, the seed rain the current trajectory's cohorts were born
-  // under up to `time`, as a curve: the trajectory's own, and past the start
-  // of what extend() appended, each segment's rate from just after its start
-  // to its end. A cohort reads the rain at its birth date, and an
-  // introduction falls at each segment's end, or rain_edge after its start, so
-  // the curve gives every cohort the rate it was born under. With
-  // `part`, of that rate the dispersed rain or the releases alone.
+  // under up to `time`, as a curve. With `part`, of that rate the dispersed
+  // rain or the releases alone.
   enum class rate_part { total, rain, release };
   std::vector<rain_curve> rain_history(double time,
                                        rate_part part = rate_part::total) const {
     const std::vector<rain_curve>& own = part == rate_part::rain ? rain_curves :
       part == rate_part::release ? release_curves : curves;
-    const std::vector<std::vector<double>>& rates =
-      part == rate_part::rain ? segment_rain :
-      part == rate_part::release ? segment_release : segment_rate;
     std::vector<rain_curve> ret;
     for (size_t i = 0; i < n_species(); ++i) {
-      const rain_curve& c = own[i];
-      if (segment_to.empty() || !(time > segment_from)) {
-        ret.push_back(patch_engine::curve_history(c, time));
-        continue;
-      }
-      rain_curve h;
-      for (size_t k = 0; k < c.x.size(); ++k) {
-        if (c.x[k] < segment_from) {
-          h.x.push_back(c.x[k]);
-          h.y.push_back(c.y[k]);
-        }
-      }
-      h.x.push_back(segment_from);
-      h.y.push_back(patch_engine::curve_value(c, segment_from));
-      for (size_t k = 0; k <= segment_to.size(); ++k) {
-        const double from = k == 0 ? segment_from : segment_to[k - 1];
-        if (!(from < time)) continue;
-        const double to = k < segment_to.size() ? segment_to[k] :
-          std::numeric_limits<double>::infinity();
-        const double rate = rates[std::min(k, segment_to.size() - 1)][i];
-        const double end = std::min(to, time);
-        if (from + rain_edge < end) {
-          h.x.push_back(from + rain_edge);
-          h.y.push_back(rate);
-        }
-        h.x.push_back(end);
-        h.y.push_back(rate);
-      }
-      ret.push_back(h);
+      ret.push_back(patch_engine::curve_history(own[i], time));
     }
     return ret;
   }
 
   // The seed that has arrived on the current trajectory, per species, from
-  // its start to where it stands: its curve's integral up to the start of
-  // what extend() appended, and the segments' after, the last rate holding
-  // past the last segment's end.
+  // its start to where it stands: its curve's integral.
   std::vector<double> trajectory_arrived() const {
     const double now = r_time();
     std::vector<double> ret(n_species());
     for (size_t i = 0; i < n_species(); ++i) {
-      if (segment_to.empty()) {
-        ret[i] = patch_engine::curve_integral(curves[i], t0_, now);
-        continue;
-      }
-      long double total = 0.0;
-      for (size_t k = 0; k <= segment_to.size(); ++k) {
-        const double from = k == 0 ? segment_from : segment_to[k - 1];
-        const double to = k < segment_to.size() ? segment_to[k] :
-          std::numeric_limits<double>::infinity();
-        const double width = std::max(0.0, std::min(to, now) - from);
-        total += width * segment_rate[std::min(k, segment_to.size() - 1)][i];
-      }
-      ret[i] = patch_engine::curve_integral(curves[i], t0_,
-                                            std::min(now, segment_from)) +
-        static_cast<double>(total);
+      ret[i] = patch_engine::curve_integral(curves[i], t0_, now);
     }
     return ret;
   }
@@ -1250,21 +1102,12 @@ private:
     t0s.insert(t0s.end(), lineage_t0.begin(), lineage_t0.end());
     return split_by_arrival(
       patch, t0s,
-      [&](size_t i, double t) { return rate_at(rain_curves[i], segment_rain, i, t); },
       [&](size_t i, double t) {
-        return rate_at(release_curves[i], segment_release, i, t);
+        return patch_engine::curve_value(rain_curves[i], t);
+      },
+      [&](size_t i, double t) {
+        return patch_engine::curve_value(release_curves[i], t);
       });
-  }
-
-  // A species' seed rate at birth date `t`: the curve, or past the start of
-  // what extend() appended, the segment's rate, as the runner reads it.
-  double rate_at(const rain_curve& curve,
-                 const std::vector<std::vector<double>>& segments, size_t i,
-                 double t) const {
-    if (segment_to.empty() || !(t > segment_from)) {
-      return patch_engine::curve_value(curve, t);
-    }
-    return segments[util::segment_at(segment_to, t)][i];
   }
 
   // split_seed_output() for cohorts born at the dispersed rain `rain(i, t)`
@@ -1334,14 +1177,9 @@ private:
   std::vector<rain_curve> curves;
   std::vector<double> entries_;
   std::vector<double> decisions_;
-  double segment_from = std::numeric_limits<double>::quiet_NaN();
-  std::vector<double> segment_to;
-  std::vector<std::vector<double>> segment_rate;
-  // The curves and segments taken apart: the dispersed rain, and the releases.
+  // The curves taken apart: the dispersed rain, and the releases.
   std::vector<rain_curve> rain_curves;
   std::vector<rain_curve> release_curves;
-  std::vector<std::vector<double>> segment_rain;
-  std::vector<std::vector<double>> segment_release;
   std::vector<double> offspring0;
   std::vector<double> store_;
   std::vector<double> produced_;

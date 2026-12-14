@@ -172,16 +172,13 @@ With `run(threads = )` above 1, `Patch::rate_cohorts_on_workers` rates a patch's
 
 The worker copies are assigned from the live strategy at every evaluation and are not kept, because trait differences write parameters into the live strategy between evaluations. A cohort is rated on workers only at `double`: an active scalar records onto one tape. The threads are RcppParallel's and are named in one file, `src/parallel.cpp`, behind `plant/parallel.h`; a process forked from the one that loaded them rates on one thread, since TBB's threads do not survive a fork.
 
-## Patches on threads, and patches extended
+## Patches on threads, and patches extended (both moved to landscape-910-parked-coupled)
 
 ### 20. Resolved: patches on threads
 
 Resolved. The patch-level threading this hazard described (`PatchEngine::advance_together()`, the off-main-thread `run_to_off_main_thread()` and `begin_off_main_thread()`, the clearing of `Parameters::hyperpar` for the copies a thread makes, the fold of clamp tallies back from a worker) is not on this branch; it moved to the branch `landscape-910-parked-coupled`, where its five conditions are written out. `start_together()` and `advance_each()` remain as plain loops on R's thread, and cohort workers (`run(threads = )`, hazard 19) are unchanged. The number is kept, as hazards keep theirs for life.
 
-### 21. An appended birth rate is read before everything else
+### 21. Resolved: an appended birth rate
 
-`DeterministicPatchRunner::extend()` writes a piecewise-constant, left-continuous birth rate onto the strategies the species run (`Model::birth_rate_appended_from`, `_to`, `birth_rate_appended`), and every model's `birth_rate_at()` reads it first, so every reader of the birth rate sees it: the inflow condition at each rate evaluation, the cohort an introduction pushes, the insertion map a replay applies, offspring production, the top layer's birth weight and the zero-rate refusal at an introduction. Three things keep it right.
+Resolved. The appended birth rate this hazard described (`DeterministicPatchRunner::extend()`, `Model::birth_rate_appended_*` and the read-first branch in every model's `birth_rate_at()`, the copy in `assign_from`, `PatchEngine::extend()`) is not on this branch; it moved to the branch `landscape-910-parked-coupled`, with its three conditions. `birth_rate_at()` and `assign_from` are as on `develop`, so hazard 5 needs no extra line. The number is kept, as hazards keep theirs for life.
 
-- **A segment starts no earlier than the time the patch has read up to**, which is the solver's time or the live patch's, a leg's final stage being able to leave the patch an ulp past it. Left-continuity is what lets a segment start at the current time: it changes the rate only after it, so an extended run is the run given the whole rate up front, bit for bit (`test-patch-extension.R`). A right-continuous segment set at the current time would change the rate the patch read at the end of the last leg, where the boundary node the next introduction pushes was formed.
-- **It lives on the strategy objects the species hold**, which the runner's patch and the solver's share and a reset keeps, and not on the parameters' copies, which R sees and a rebuild starts from. So `run()` repeats an extended run, and `run_mutant()`, which replaces the species, drops it. It is not a field R sees.
-- **A rebind carries it** (`assign_from` in FF16 and TF24, hazard 5). Without that line the sweep's rebound patch would read the rate before the appended stretch, and a gradient of an extended run would be finite and wrong.

@@ -3541,10 +3541,6 @@ DeterministicPatchRunner___FF16__FF16_Env__run_to <- function(obj_, time) {
     invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__run_to', PACKAGE = 'plant', obj_, time))
 }
 
-DeterministicPatchRunner___FF16__FF16_Env__extend <- function(obj_, times, birth_rate) {
-    invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__extend', PACKAGE = 'plant', obj_, times, birth_rate))
-}
-
 DeterministicPatchRunner___FF16__FF16_Env__run_mutant <- function(obj_, p) {
     invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__run_mutant', PACKAGE = 'plant', obj_, p))
 }
@@ -3701,10 +3697,6 @@ DeterministicPatchRunner___FF16__FF16_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-DeterministicPatchRunner___FF16__FF16_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 DeterministicPatchRunner___TF24__TF24_Env__ctor <- function(parameters, environment, events, control) {
     .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, events, control)
 }
@@ -3715,10 +3707,6 @@ DeterministicPatchRunner___TF24__TF24_Env__run <- function(obj_) {
 
 DeterministicPatchRunner___TF24__TF24_Env__run_to <- function(obj_, time) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__run_to', PACKAGE = 'plant', obj_, time))
-}
-
-DeterministicPatchRunner___TF24__TF24_Env__extend <- function(obj_, times, birth_rate) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__extend', PACKAGE = 'plant', obj_, times, birth_rate))
 }
 
 DeterministicPatchRunner___TF24__TF24_Env__run_mutant <- function(obj_, p) {
@@ -3877,10 +3865,6 @@ DeterministicPatchRunner___TF24__TF24_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-DeterministicPatchRunner___TF24__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 DeterministicPatchRunner___TF24f__TF24_Env__ctor <- function(parameters, environment, events, control) {
     .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, events, control)
 }
@@ -3891,10 +3875,6 @@ DeterministicPatchRunner___TF24f__TF24_Env__run <- function(obj_) {
 
 DeterministicPatchRunner___TF24f__TF24_Env__run_to <- function(obj_, time) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__run_to', PACKAGE = 'plant', obj_, time))
-}
-
-DeterministicPatchRunner___TF24f__TF24_Env__extend <- function(obj_, times, birth_rate) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__extend', PACKAGE = 'plant', obj_, times, birth_rate))
 }
 
 DeterministicPatchRunner___TF24f__TF24_Env__run_mutant <- function(obj_, p) {
@@ -4053,10 +4033,6 @@ DeterministicPatchRunner___TF24f__TF24_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-DeterministicPatchRunner___TF24f__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 DeterministicPatchRunner___TF24t__TF24_Env__ctor <- function(parameters, environment, events, control) {
     .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, events, control)
 }
@@ -4067,10 +4043,6 @@ DeterministicPatchRunner___TF24t__TF24_Env__run <- function(obj_) {
 
 DeterministicPatchRunner___TF24t__TF24_Env__run_to <- function(obj_, time) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__run_to', PACKAGE = 'plant', obj_, time))
-}
-
-DeterministicPatchRunner___TF24t__TF24_Env__extend <- function(obj_, times, birth_rate) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__extend', PACKAGE = 'plant', obj_, times, birth_rate))
 }
 
 DeterministicPatchRunner___TF24t__TF24_Env__run_mutant <- function(obj_, p) {
@@ -4229,10 +4201,6 @@ DeterministicPatchRunner___TF24t__TF24_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-DeterministicPatchRunner___TF24t__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 DeterministicPatchRunner___TF24w__TF24_Env__ctor <- function(parameters, environment, events, control) {
     .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, events, control)
 }
@@ -4243,10 +4211,6 @@ DeterministicPatchRunner___TF24w__TF24_Env__run <- function(obj_) {
 
 DeterministicPatchRunner___TF24w__TF24_Env__run_to <- function(obj_, time) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__run_to', PACKAGE = 'plant', obj_, time))
-}
-
-DeterministicPatchRunner___TF24w__TF24_Env__extend <- function(obj_, times, birth_rate) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__extend', PACKAGE = 'plant', obj_, times, birth_rate))
 }
 
 DeterministicPatchRunner___TF24w__TF24_Env__run_mutant <- function(obj_, p) {
@@ -4405,10 +4369,6 @@ DeterministicPatchRunner___TF24w__TF24_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-DeterministicPatchRunner___TF24w__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 DeterministicPatchRunner___K93__K93_Env__ctor <- function(parameters, environment, events, control) {
     .Call('_plant_DeterministicPatchRunner___K93__K93_Env__ctor', PACKAGE = 'plant', parameters, environment, events, control)
 }
@@ -4419,10 +4379,6 @@ DeterministicPatchRunner___K93__K93_Env__run <- function(obj_) {
 
 DeterministicPatchRunner___K93__K93_Env__run_to <- function(obj_, time) {
     invisible(.Call('_plant_DeterministicPatchRunner___K93__K93_Env__run_to', PACKAGE = 'plant', obj_, time))
-}
-
-DeterministicPatchRunner___K93__K93_Env__extend <- function(obj_, times, birth_rate) {
-    invisible(.Call('_plant_DeterministicPatchRunner___K93__K93_Env__extend', PACKAGE = 'plant', obj_, times, birth_rate))
 }
 
 DeterministicPatchRunner___K93__K93_Env__run_mutant <- function(obj_, p) {
@@ -4581,10 +4537,6 @@ DeterministicPatchRunner___K93__K93_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___K93__K93_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-DeterministicPatchRunner___K93__K93_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___K93__K93_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___FF16__FF16_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
 }
@@ -4603,10 +4555,6 @@ PatchEngine___FF16__FF16_Env__advance <- function(obj_, to, every_entry) {
 
 PatchEngine___FF16__FF16_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__set_decisions', PACKAGE = 'plant', obj_, times))
-}
-
-PatchEngine___FF16__FF16_Env__extend <- function(obj_, to, rain, times) {
-    invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___FF16__FF16_Env__attribute <- function(obj_, t0s) {
@@ -4725,10 +4673,6 @@ PatchEngine___FF16__FF16_Env__recipes_data__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___FF16__FF16_Env__segments__get <- function(obj_) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__segments__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___FF16__FF16_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
@@ -4749,10 +4693,6 @@ PatchEngine___FF16__FF16_Env__event_log__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___FF16__FF16_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
 }
@@ -4771,10 +4711,6 @@ PatchEngine___TF24__TF24_Env__advance <- function(obj_, to, every_entry) {
 
 PatchEngine___TF24__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
-}
-
-PatchEngine___TF24__TF24_Env__extend <- function(obj_, to, rain, times) {
-    invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24__TF24_Env__attribute <- function(obj_, t0s) {
@@ -4893,10 +4829,6 @@ PatchEngine___TF24__TF24_Env__recipes_data__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24__TF24_Env__segments__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__segments__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
@@ -4917,10 +4849,6 @@ PatchEngine___TF24__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24f__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
 }
@@ -4939,10 +4867,6 @@ PatchEngine___TF24f__TF24_Env__advance <- function(obj_, to, every_entry) {
 
 PatchEngine___TF24f__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
-}
-
-PatchEngine___TF24f__TF24_Env__extend <- function(obj_, to, rain, times) {
-    invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24f__TF24_Env__attribute <- function(obj_, t0s) {
@@ -5061,10 +4985,6 @@ PatchEngine___TF24f__TF24_Env__recipes_data__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24f__TF24_Env__segments__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__segments__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24f__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
@@ -5085,10 +5005,6 @@ PatchEngine___TF24f__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24f__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24t__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
 }
@@ -5107,10 +5023,6 @@ PatchEngine___TF24t__TF24_Env__advance <- function(obj_, to, every_entry) {
 
 PatchEngine___TF24t__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
-}
-
-PatchEngine___TF24t__TF24_Env__extend <- function(obj_, to, rain, times) {
-    invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24t__TF24_Env__attribute <- function(obj_, t0s) {
@@ -5229,10 +5141,6 @@ PatchEngine___TF24t__TF24_Env__recipes_data__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24t__TF24_Env__segments__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__segments__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24t__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
@@ -5253,10 +5161,6 @@ PatchEngine___TF24t__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24t__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24w__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
 }
@@ -5275,10 +5179,6 @@ PatchEngine___TF24w__TF24_Env__advance <- function(obj_, to, every_entry) {
 
 PatchEngine___TF24w__TF24_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__set_decisions', PACKAGE = 'plant', obj_, times))
-}
-
-PatchEngine___TF24w__TF24_Env__extend <- function(obj_, to, rain, times) {
-    invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___TF24w__TF24_Env__attribute <- function(obj_, t0s) {
@@ -5397,10 +5297,6 @@ PatchEngine___TF24w__TF24_Env__recipes_data__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24w__TF24_Env__segments__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__segments__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24w__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
@@ -5421,10 +5317,6 @@ PatchEngine___TF24w__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24w__TF24_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___K93__K93_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
     .Call('_plant_PatchEngine___K93__K93_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
 }
@@ -5443,10 +5335,6 @@ PatchEngine___K93__K93_Env__advance <- function(obj_, to, every_entry) {
 
 PatchEngine___K93__K93_Env__set_decisions <- function(obj_, times) {
     invisible(.Call('_plant_PatchEngine___K93__K93_Env__set_decisions', PACKAGE = 'plant', obj_, times))
-}
-
-PatchEngine___K93__K93_Env__extend <- function(obj_, to, rain, times) {
-    invisible(.Call('_plant_PatchEngine___K93__K93_Env__extend', PACKAGE = 'plant', obj_, to, rain, times))
 }
 
 PatchEngine___K93__K93_Env__attribute <- function(obj_, t0s) {
@@ -5565,10 +5453,6 @@ PatchEngine___K93__K93_Env__recipes_data__get <- function(obj_) {
     .Call('_plant_PatchEngine___K93__K93_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___K93__K93_Env__segments__get <- function(obj_) {
-    .Call('_plant_PatchEngine___K93__K93_Env__segments__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___K93__K93_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___K93__K93_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
@@ -5587,10 +5471,6 @@ PatchEngine___K93__K93_Env__parameters__get <- function(obj_) {
 
 PatchEngine___K93__K93_Env__event_log__get <- function(obj_) {
     .Call('_plant_PatchEngine___K93__K93_Env__event_log__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___K93__K93_Env__birth_rate_appended__get <- function(obj_) {
-    .Call('_plant_PatchEngine___K93__K93_Env__birth_rate_appended__get', PACKAGE = 'plant', obj_)
 }
 
 StochasticSpecies___FF16__FF16_Env__ctor <- function(strategy) {

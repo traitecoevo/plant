@@ -887,11 +887,6 @@ DeterministicPatchRunner:
     run_to:
       args: [time: double]
       return_type: void
-    # Introductions at future times, with each species' birth rate over the
-    # stretch they close: one vector per species, one rate per time.
-    extend:
-      args: [times: "std::vector<double>", birth_rate: "std::vector<std::vector<double> >"]
-      return_type: void
     run_mutant:
       args: [p: "plant::Parameters<T,E>"]
       return_type: void
@@ -991,8 +986,6 @@ DeterministicPatchRunner:
     # entry per snapshot, with tidy_snapshots() to flatten it.
     snapshot_interval: {type: double, access: field}
     snapshots: {type: "Rcpp::List", access: member, name_cpp: r_snapshots}
-    # What extend() appended, per species: from, to and birth_rate.
-    birth_rate_appended: {type: "Rcpp::List", access: member, name_cpp: r_birth_rate_appended}
 
 PatchEngine:
   name_cpp: "plant::PatchEngine<T,E>"
@@ -1032,10 +1025,6 @@ PatchEngine:
       return_type: "std::string"
     set_decisions:
       args: [times: "std::vector<double>"]
-      return_type: void
-    # The dispersed seed rain over the stretch to `to`.
-    extend:
-      args: [to: double, rain: "std::vector<double>", times: "std::vector<double>"]
       return_type: void
     # Split each census row's seed output by arrival, for a lineage of starts.
     attribute:
@@ -1096,14 +1085,12 @@ PatchEngine:
     seed_account: {type: "Rcpp::List", access: member, name_cpp: r_seed_account}
     recipes: {type: "Rcpp::List", access: member, name_cpp: r_recipes}
     recipes_data: {type: "Rcpp::List", access: member, name_cpp: r_recipes_data}
-    segments: {type: SEXP, access: member, name_cpp: r_segments}
     attribution: {type: "Rcpp::List", access: member, name_cpp: r_attribution}
     ride_runner: {type: "plant::DeterministicPatchRunner<T,E>", access: member, name_cpp: r_ride_runner}
     # What a result reads of the current runner.
     patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
     event_log: {type: "plant::EventLog", access: member, name_cpp: r_event_log}
-    birth_rate_appended: {type: "Rcpp::List", access: member, name_cpp: r_birth_rate_appended}
 
 StochasticSpecies:
   name_cpp: "plant::StochasticSpecies<T,E>"

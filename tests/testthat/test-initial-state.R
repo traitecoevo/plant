@@ -170,11 +170,12 @@ test_that("a state exported after a large seed release resumes", {
   ## taken to be written by hand, and refused.
   p <- testing_parameters("FF16")
   p$fitness_weighting <- "none"
+  ## The release is a birth rate of 5585 over the first 0.1 yr, 20 after.
+  released <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = list(
+    list(x = c(0, 0.1, 0.1001, 1000), y = c(5585, 5585, 20, 20))))
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
-  tt <- p$node_schedule_times[[1]]
   solver <- DeterministicPatchRunner("FF16", "FF16_Env")(
-    p, Environment("FF16"), empty_events(), Control())
-  solver$extend(c(0.1, min(tt[tt > 0.1])), list(c(20 + 5565, 20)))
+    released, Environment("FF16"), empty_events(), Control())
   solver$run_to(2.65)
   sp <- solver$patch$species[[1]]
   rows <- length(sp$new_node$ode_names)
