@@ -3,6 +3,7 @@
 #define PLANT_PLANT_UTIL_H_
 
 #include <stddef.h> // size_t
+#include <algorithm> // sorted_unique
 #include <atomic> // shared_flag
 #include <mutex> // fill_lock
 #include <RcppCommon.h> // as/wrap/SEXP
@@ -109,6 +110,14 @@ bool is_decreasing(ForwardIterator first, ForwardIterator last) {
     ++first;
   }
   return true;
+}
+
+// The distinct values of `x`, in increasing order.
+template <typename T>
+std::vector<T> sorted_unique(std::vector<T> x) {
+  std::sort(x.begin(), x.end());
+  x.erase(std::unique(x.begin(), x.end()), x.end());
+  return x;
 }
 
 // Wraps Rcpp::stop, which throws and never returns; the attribute lets the

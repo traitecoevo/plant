@@ -10,6 +10,7 @@
 #include <vector>
 #include <odelia/ode_interface.hpp>
 #include <plant/gradients/census.h>
+#include <plant/numerics/linear_curve.h>
 #include <plant/solvers/deterministic_patch_runner.h>
 #include <plant/solvers/events.h>
 
@@ -19,68 +20,6 @@ template <typename T> class RcppR6;
 }
 
 namespace landscape_patch_runner {
-
-// A seed rain over calendar time, as the knots of a piecewise-linear curve.
-struct rain_curve {
-  std::vector<double> x;
-  std::vector<double> y;
-};
-
-// The curve's value at `v`, between knots linearly and constant beyond its
-// ends, as R's approx(rule = 2, ties = "ordered") reads it.
-inline double curve_value(const rain_curve& c, double v) {
-  const std::vector<double>& x = c.x;
-  const std::vector<double>& y = c.y;
-  if (x.size() < 2) {
-    util::stop("A seed-rain curve needs at least two knots");
-  }
-  size_t i = 0, j = x.size() - 1;
-  if (v < x[i]) return y[i];
-  if (v > x[j]) return y[j];
-  while (i + 1 < j) {
-    const size_t ij = (i + j) / 2;
-    if (v < x[ij]) j = ij; else i = ij;
-  }
-  if (v == x[j]) return y[j];
-  if (v == x[i]) return y[i];
-  return y[i] + (y[j] - y[i]) * ((v - x[i]) / (x[j] - x[i]));
-}
-
-// The curve's integral from `from` to `to`, the seed that arrived, by the
-// trapezium on its knots; summed in long double, as R's sum() is.
-inline double curve_integral(const rain_curve& c, double from, double to) {
-  if (!(to > from)) {
-    return 0.0;
-  }
-  std::vector<double> x = {from};
-  for (double k : c.x) {
-    if (k > from && k < to) x.push_back(k);
-  }
-  x.push_back(to);
-  long double total = 0.0;
-  double before = curve_value(c, x[0]);
-  for (size_t k = 1; k < x.size(); ++k) {
-    const double after = curve_value(c, x[k]);
-    total += (x[k] - x[k - 1]) * (before + after) / 2;
-    before = after;
-  }
-  return static_cast<double>(total);
-}
-
-// The curve up to `time`, as the history a trajectory resumed there is
-// scored by.
-inline rain_curve curve_history(const rain_curve& c, double time) {
-  rain_curve ret;
-  for (size_t k = 0; k < c.x.size(); ++k) {
-    if (c.x[k] < time) {
-      ret.x.push_back(c.x[k]);
-      ret.y.push_back(c.y[k]);
-    }
-  }
-  ret.x.push_back(time);
-  ret.y.push_back(curve_value(c, time));
-  return ret;
-}
 
 // The share of a store that `dt` years leave, seed in it lasting `lifetime`
 // years on average.
@@ -97,12 +36,6 @@ inline double store_after(double store, double produced, double dt,
   const double k = dt / lifetime;
   const double kept = k > 0 ? -std::expm1(-k) / k : 1.0;
   return store * store_kept(dt, lifetime) + input * kept;
-}
-
-inline std::vector<double> sorted_unique(std::vector<double> x) {
-  std::sort(x.begin(), x.end());
-  x.erase(std::unique(x.begin(), x.end()), x.end());
-  return x;
 }
 
 // The state a trajectory resumes from: what export_patch_state() reads of a
@@ -125,7 +58,7 @@ struct recipe {
   std::vector<double> release;
   std::vector<double> rain;
   // Per species, the seed rain the state's cohorts were born under.
-  std::vector<rain_curve> history;
+  std::vector<util::linear_curve> history;
   std::vector<double> draws;
   std::vector<double> stops;
   std::string transition;
@@ -159,7 +92,6 @@ public:
   typedef typename runner_type::parameters_type     parameters_type;
   typedef typename runner_type::patch_type          patch_type;
   typedef E                                         environment_type;
-  typedef landscape_patch_runner::rain_curve                  rain_curve;
   typedef landscape_patch_runner::fork_state                  fork_state;
   typedef landscape_patch_runner::recipe                      recipe;
 
@@ -268,7 +200,7 @@ public:
 
   // The times at which the patch runner stops and hands the patch to R.
   void set_decisions(std::vector<double> times) {
-    decisions_ = landscape_patch_runner::sorted_unique(times);
+    decisions_ = util::sorted_unique(times);
   }
 
   // The current trajectory stepped on to `to`, its census recorded at every
@@ -314,7 +246,7 @@ public:
       ret.push_back(before);
       ret.push_back(after);
     }
-    return landscape_patch_runner::sorted_unique(ret);
+    return util::sorted_unique(ret);
   }
 
   // Trajectories begun on the patch runners listed, all of this model and none
@@ -558,7 +490,7 @@ private:
     }
     r.stops = stops;
     const double horizon = r.t0 + max_age;
-    std::vector<rain_curve> made;
+    std::vector<util::linear_curve> made;
     parameters_type p = trajectory_parameters(r, horizon, made);
     runner_.emplace(p, environment,
                     trajectory_events(r.t0, horizon, r.outcome), control);
@@ -580,7 +512,7 @@ private:
       }
     }
     entries.push_back(horizon);
-    entries = landscape_patch_runner::sorted_unique(entries);
+    entries = util::sorted_unique(entries);
     entries.erase(std::remove_if(entries.begin(), entries.end(),
                                  [&](double t) { return t < r.t0; }),
                   entries.end());
@@ -601,7 +533,7 @@ private:
   // (the stops, its drawn times and the seed-rain curve's steps), and each
   // species' seed rain as its birth rate. The curves are written to `made`.
   parameters_type trajectory_parameters(const recipe& r, double horizon,
-                                        std::vector<rain_curve>& made) const {
+                                        std::vector<util::linear_curve>& made) const {
     const size_t n = n_species();
     made.clear();
     std::vector<double> must;
@@ -620,7 +552,7 @@ private:
                                      knots));
       must.insert(must.end(), knots.begin(), knots.end());
     }
-    must = landscape_patch_runner::sorted_unique(must);
+    must = util::sorted_unique(must);
 
     parameters_type p = base;
     if (r.state) {
@@ -675,7 +607,7 @@ private:
       if (!near) ret.push_back(t);
     }
     ret.insert(ret.end(), must.begin(), must.end());
-    return landscape_patch_runner::sorted_unique(ret);
+    return util::sorted_unique(ret);
   }
 
   // Where a release over `period` from `t0` ramps down to the rain: centred
@@ -694,9 +626,9 @@ private:
   // A trapezium over birth dates then integrates the curve exactly, and the
   // seed released is the store, to rounding. The knots after t0 that need an
   // introduction are written to `knots`.
-  rain_curve seed_rain_curve(double t0, double horizon, double rain,
+  util::linear_curve seed_rain_curve(double t0, double horizon, double rain,
                              double release, double period,
-                             const rain_curve* history,
+                             const util::linear_curve* history,
                              std::vector<double>& knots) const {
     const double edge = rain_edge;
     if (horizon <= t0 + period + edge) {
@@ -704,7 +636,7 @@ private:
                  "release period");
     }
     const double top = rain + release / period;
-    rain_curve c;
+    util::linear_curve c;
     if (history) {
       for (size_t k = 0; k < history->x.size(); ++k) {
         if (history->x[k] < t0 - edge) {
@@ -713,7 +645,7 @@ private:
         }
       }
       c.x.push_back(t0 - edge);
-      c.y.push_back(landscape_patch_runner::curve_value(*history, t0 - edge));
+      c.y.push_back(history->value(t0 - edge));
     }
     c.x.push_back(t0);
     c.y.push_back(top);
@@ -734,7 +666,7 @@ private:
   // A strategy given a seed-rain curve as its birth rate: one number where
   // the curve is flat, else the curve, which the model reads through a
   // monotone spline that passes through every knot.
-  static void with_seed_rain(T& strategy, const rain_curve& c) {
+  static void with_seed_rain(T& strategy, const util::linear_curve& c) {
     const bool flat = std::all_of(c.y.begin(), c.y.end(),
                                   [&](double y) { return y == c.y[0]; });
     if (flat) {
@@ -780,7 +712,7 @@ private:
   // A trajectory's residents run again from recipe `r` to `end`, keeping the
   // field they make.
   runner_type run_again(const recipe& r, double end) const {
-    std::vector<rain_curve> made;
+    std::vector<util::linear_curve> made;
     parameters_type p = trajectory_parameters(r, r.t0 + max_age, made);
     p.max_patch_lifetime = end;
     for (std::vector<double>& times : p.node_schedule_times) {
@@ -843,10 +775,10 @@ private:
 
   // Per species, the seed rain the current trajectory's cohorts were born
   // under up to `time`, as a curve.
-  std::vector<rain_curve> rain_history(double time) const {
-    std::vector<rain_curve> ret;
+  std::vector<util::linear_curve> rain_history(double time) const {
+    std::vector<util::linear_curve> ret;
     for (size_t i = 0; i < n_species(); ++i) {
-      ret.push_back(landscape_patch_runner::curve_history(curves[i], time));
+      ret.push_back(curves[i].up_to(time));
     }
     return ret;
   }
@@ -857,7 +789,7 @@ private:
     const double now = r_time();
     std::vector<double> ret(n_species());
     for (size_t i = 0; i < n_species(); ++i) {
-      ret[i] = landscape_patch_runner::curve_integral(curves[i], t0_, now);
+      ret[i] = curves[i].integral(t0_, now);
     }
     return ret;
   }
@@ -936,7 +868,7 @@ private:
   std::vector<recipe> past;
   double t0_ = 0.0;
   double horizon_ = 0.0;
-  std::vector<rain_curve> curves;
+  std::vector<util::linear_curve> curves;
   std::vector<double> entries_;
   std::vector<double> decisions_;
   std::vector<double> offspring0;
