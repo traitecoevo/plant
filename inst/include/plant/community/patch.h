@@ -1946,24 +1946,32 @@ void Patch<T,E>::private_water_aggregates() {
 // environment's water_mixing_rate; the private columns added their own term in
 // compute_rates, and the bare column's is added here.
 //
-// The bare column under a closed canopy. While the bare fraction is below the
-// 1e-6 at which the land transfer and the mixing treat it as none, the column
-// counts for nothing, but it is the content the ground takes when it reopens:
-// the land transfer then relaxes it toward the released land at bare'/bare,
-// which multiplies whatever gap the column carries. So while the ground is
-// covered the column follows the columns' mean M. It moves with M's rate
-// scaled by its own room against M's -- room to saturation while M rises, to
-// zero while M falls -- which is M's rate where the column is at M and makes
-// saturation and zero barriers it cannot cross; and it relaxes toward M at
-// bare_hold_rate to close the gap it had when the canopy closed. Following
-// M's rate, rather than relaxing toward M against the column's own rain and
-// drainage, leaves no gap that grows with the rain or the columns' uptake.
-// A rain pulse still gives it what it accepts itself, and a pulse that fills
-// some columns gains their mean less than it gains a column at the mean, so
-// pulses leave gaps for the relaxation to close: at 100 per year it closes
-// one between pulses arriving tens of times a year, where 10 per year let
-// them build up to 3e-2. The rate is also the column's stiffness, which a
-// closed canopy under constant rain pays in steps.
+// The floor on the bare fraction. Below bare_floor the land transfer and the
+// mixing treat the bare ground as none. Above it the transfer relaxes the bare
+// column toward the released land at bare'/bare, and the ground reopens fast:
+// crowns shedding leaves drop the cover by 2 to 6 a year, so at the floor that
+// rate is a few times 1e5 a year. An explicit step is stable on it only while
+// step * rate stays below about 3.7 (Cash-Karp), and Control's default minimum
+// step is 1e-6 years, so a floor of 1e-5 holds the minimum step stable until
+// the cover falls by about 37 a year. With a floor of 1e-6 the minimum step
+// itself was unstable, whatever gap the column carried was amplified, and the
+// run stopped with a soil layer near 1e6.
+//
+// The bare column under a closed canopy. Below the floor the column counts for
+// nothing, but it holds the content the ground takes when it reopens, and left
+// to its own rain and drainage it drifts from the rooted columns (with no roots
+// it ends about 0.1 wetter). So below the floor it follows the columns' mean
+// M. It moves with M's rate scaled by its own room against M's -- room to
+// saturation while M rises, to zero while M falls -- which is M's rate where
+// the column is at M and makes saturation and zero barriers it cannot cross;
+// and it relaxes toward M at bare_hold_rate, to close the gap it brings in
+// from bare ground each time the canopy closes, and what a rain pulse gives it
+// beyond what the mean gains. Following M's rate rather than relaxing toward M
+// against the column's own fluxes leaves no gap that grows with the rain or
+// the columns' uptake, and spares the solver the soil dynamics of a column
+// with no ground. The relaxation bounds the step at about 3.7 / bare_hold_rate
+// years: at 10 a year that is longer than the steps the columns take, and it
+// closes a closure's gap within half a year.
 //
 // The accumulators the environment keeps (infiltration, drainage, uptake) are
 // overwritten with the area-weighted totals over every column, so a water
@@ -1977,6 +1985,7 @@ void Patch<T,E>::private_water_exchange(const std::vector<value_type>& resource_
   const double scale = 1.0 / std::max(1.0, cover);
   const double bare = env.private_water_bare();
   const double m = env.water_mixing_rate;
+  constexpr double bare_floor = 1e-5;
 
   struct column {
     typename species_type::individual_type* ind;
@@ -2066,10 +2075,10 @@ void Patch<T,E>::private_water_exchange(const std::vector<value_type>& resource_
         }
       }
     }
-    // A bare fraction below 1e-6 is treated as none: the relaxation rate
+    // A bare fraction below the floor is treated as none: the relaxation rate
     // bare'/bare it would carry is unbounded there, and the water involved is
     // not.
-    if (bare_dt > 0.0 && bare >= 1e-6) {
+    if (bare_dt > 0.0 && bare >= bare_floor) {
       const double rel = bare_dt / bare;
       for (size_t i = 0; i < n; ++i) {
         env.add_to_rate(i, value_type((released[i] - to_passive(env.vars.state(i))) * rel));
@@ -2077,7 +2086,7 @@ void Patch<T,E>::private_water_exchange(const std::vector<value_type>& resource_
     }
   }
   // The bare column's mixing term; the private columns carry their own.
-  if (m > 0.0 && bare >= 1e-6) {
+  if (m > 0.0 && bare >= bare_floor) {
     for (size_t i = 0; i < n; ++i) {
       env.add_to_rate(i, value_type(m * (env.private_water_mean(i) - to_passive(env.vars.state(i)))));
     }
@@ -2098,10 +2107,10 @@ void Patch<T,E>::private_water_exchange(const std::vector<value_type>& resource_
   // read from every column's finished rate; S is 1 above cover 1 and the
   // cover below it. The column's own fluxes are replaced, while the
   // accumulators below still book them weighted by the bare fraction, so the
-  // budget moves by at most 1e-6 of the fluxes replaced, and by nothing while
-  // the ground is wholly covered.
-  if (bare < 1e-6 && !cols.empty()) {
-    constexpr double bare_hold_rate = 1e2;  // per year
+  // budget moves by at most bare_floor of the fluxes replaced, and by nothing
+  // while the ground is wholly covered.
+  if (bare < bare_floor && !cols.empty()) {
+    constexpr double bare_hold_rate = 10.0;  // per year
     double total = 0.0, total_dt = 0.0;
     for (const column& c : cols) {
       total += c.share;
