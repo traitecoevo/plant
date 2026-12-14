@@ -678,22 +678,12 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' patch's result is used up, as a single resident's is; if a patch refuses
 ##' the invaders after others have run them, the landscape must be run again.
 ##'
-##' Against a landscape solved as a trajectory graph, the invaders are carried
-##' as residents at a vanishing seed rain along every trajectory of the
-##' residents' graph, at its seed rain and on its start points, so that
-##' invaders alive at a transition that does not reset cross it with the
-##' residents. Their fitness is computed again at half that rain, and the
-##' relative change is reported as \code{mutants$halved}.
+##' Against a landscape solved as a trajectory graph, or run as finite
+##' patches, \code{run_mutant()} refuses: invader fitness on those is on the
+##' branch \code{landscape-910-parked-invaders}.
 ##'
-##' Against finite patches, the invaders ride
-##' each patch's history one trajectory at a time, in the field the residents
-##' recorded on it, at a seed rain that is their birth rate. They cross every
-##' transition with the residents, carrying the cohorts a transition that does
-##' not reset leaves, and keep seed in the patch as the residents do. The
-##' residents' result is left as it was, and can still be continued.
-##'
-##' @param resident A complete \code{plant_run} of the resident, a
-##'   landscape's run, finite patches, or a trajectory graph.
+##' @param resident A complete \code{plant_run} of the resident, or a
+##'   landscape's run of independent patches.
 ##' @param p The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 ##'   them. For a landscape, either one \code{Parameters}, whose strategies
 ##'   invade every patch under that patch's own \code{Parameters} (its fitness
@@ -716,17 +706,11 @@ tidy.plant_individual_run <- function(x, ...) {
 ##'   shares the resident's solver, which now holds the invaders, so the
 ##'   resident's result is refused from here on (see \code{\link{run}}). For
 ##'   a landscape, a \code{plant_landscape_run} of the invaders, its patches
-##'   each such a result. For a trajectory graph, a graph whose
-##'   \code{offspring_production} and \code{net_reproduction_ratios} are the
-##'   invaders'; the residents' graph is left as it was. For finite patches,
-##'   a result whose \code{offspring_production}, \code{net_reproduction_ratios},
-##'   \code{seed_rain} and \code{history$seed} are the invaders', over the
-##'   residents' window, and whose census and transitions are the residents';
-##'   it is not continued.
+##'   each such a result.
 ##' @export
 run_mutant <- function(resident, p, constant = FALSE) {
   if (inherits(resident, "plant_trajectory_graph")) {
-    return(run_mutant_graph(resident, p, constant))
+    stop(parked_invaders_message("a trajectory graph"), call. = FALSE)
   }
   if (inherits(resident, "plant_landscape_run")) {
     return(run_mutant_landscape(resident, p, constant))

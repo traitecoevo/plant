@@ -1349,7 +1349,6 @@ graph_fixed_point_rows <- function(iteration, rain, g, change) {
 ## ---- the result ------------------------------------------------------------------
 
 new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
-                                 mutants = NULL, ratios = graph_ratios(g),
                                  record = character(0)) {
   nodes <- g$nodes
   n <- length(nodes)
@@ -1391,11 +1390,11 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
     landscape = landscape, settings = settings, start_points = start_points,
     trajectories = trajectories, transitions = transitions, P = g$P,
     offspring_production = g$offspring_production,
-    net_reproduction_ratios = ratios, seed_rain = g$rain,
+    net_reproduction_ratios = graph_ratios(g), seed_rain = g$rain,
     fixed_point = fixed_point,
     max_patch_lifetime_share = sum(transitions$flux[end]) / sum(g$J),
     forced_merge_share = sum(transitions$flux[forced]) / sum(g$J),
-    mutants = mutants, method = "deterministic", cost = cost, record = record,
+    method = "deterministic", cost = cost, record = record,
     arrows = arrows, structure = g$structure, kept = g$kept,
     releasing = g$releasing),
     class = "plant_trajectory_graph")
@@ -1407,10 +1406,9 @@ print.plant_trajectory_graph <- function(x, ...) {
   sc <- x$landscape$patches[[1L]]
   model <- extract_RcppR6_template_types(sc$p, "Parameters")[[1L]]
   n_species <- length(x$seed_rain)
-  cat(sprintf(paste0("<plant_trajectory_graph> %s, %d species%s: %d start ",
+  cat(sprintf(paste0("<plant_trajectory_graph> %s, %d species: %d start ",
                      "point(s), %d arrow(s), %d trajectory run(s)\n"),
               model, n_species,
-              if (is.null(x$mutants)) "" else " with invaders",
               nrow(x$start_points), nrow(x$transitions),
               x$cost$trajectories))
   fp <- x$fixed_point
@@ -1480,95 +1478,4 @@ run.plant_trajectory_graph <- function(x, ...) {
   stop("A trajectory graph is the stationary landscape, which has no time ",
        "to continue to: run its landscape again to change anything",
        call. = FALSE)
-}
-
-## ---- invaders --------------------------------------------------------------------
-
-## The share of the residents' seed rain at which invaders are carried: small
-## enough that they move the residents by a negligible amount, and halved
-## once to check it.
-graph_invader_share <- 1e-6
-
-##' Invaders across a trajectory graph
-##'
-##' The invaders are carried as residents at a vanishing seed rain in every
-##' trajectory of the residents' graph, on its structure and at its seed rain,
-##' so that cohorts alive at a transition that does not reset cross it with
-##' the residents. Their invasion fitness is their seed output per unit of
-##' landscape per year over their seed rain. It is computed again at half
-##' that rain, and the result's \code{mutants$halved} is the relative change,
-##' which should be negligible.
-##' @noRd
-run_mutant_graph <- function(resident, p, constant = FALSE) {
-  if (!is.null(resident$mutants)) {
-    stop("`resident` must be the residents' graph, as run() returns it",
-         call. = FALSE)
-  }
-  if (isTRUE(constant)) {
-    stop("A graph's invaders are carried with the residents along every ",
-         "trajectory; `constant` has no meaning for it", call. = FALSE)
-  }
-  sc <- resident$landscape$patches[[1L]]
-  if (!inherits(p, "Parameters") || !identical(class(p), class(sc$p))) {
-    stop("The invaders are Parameters of the residents' model, as ",
-         "add_mutant() builds them", call. = FALSE)
-  }
-  seed <- resident$landscape[["seed"]]
-  check_invader_seed(seed)
-  n_residents <- length(sc$p$strategies)
-  n_invaders <- length(p$strategies)
-  carried <- sc
-  carried$p$strategies <- c(sc$p$strategies, p$strategies)
-  times <- unique(sort(unlist(sc$p$node_schedule_times)))
-  carried$p$node_schedule_times <- c(sc$p$node_schedule_times,
-                                     rep(list(times), n_invaders))
-  base <- graph_invader_share * mean(resident$seed_rain)
-  invaders <- n_residents + seq_len(n_invaders)
-  ## A reset that brings the residents seed brings the invaders none.
-  transitions <- scenario_transitions(sc)
-  if (any(vapply(transitions, function(tr) !is.null(tr$outcome$seed),
-                 logical(1)))) {
-    attr(carried$events, "transitions") <- lapply(transitions, function(tr) {
-      if (!is.null(tr$outcome$seed)) {
-        tr$outcome$seed <- c(tr$outcome$seed, rep(0, n_invaders))
-      }
-      tr
-    })
-  }
-  starts <- if (isTRUE(resident$releasing)) {
-    lapply(resident$structure$starts, function(x) {
-      cbind(x, matrix(NA_real_, nrow(x), n_invaders))
-    })
-  }
-  solve_at <- function(rate) {
-    solve <- function(structure, starts) {
-      graph_solve(carried, seed, resident$settings,
-                  c(resident$seed_rain, rep(rate, n_invaders)), structure,
-                  starts = starts)
-    }
-    graph_settle(solve, solve(resident$structure, starts),
-                 resident$settings$tolerance)
-  }
-  started <- proc.time()[["elapsed"]]
-  g <- solve_at(base)
-  half <- solve_at(base / 2)
-  ratios <- graph_ratios(g)
-  fitness <- ratios[invaders]
-  fitness_half <- graph_ratios(half)[invaders]
-  res <- new_trajectory_graph(
-    resident$landscape, resident$settings, g, resident$fixed_point,
-    list(elapsed = proc.time()[["elapsed"]] - started,
-         trajectories = g$counts[["trajectories"]] +
-           half$counts[["trajectories"]],
-         restarts = g$counts[["restarts"]] + half$counts[["restarts"]]),
-    mutants = list(p = p, seed_rain = base,
-                   halved = fitness_half / fitness - 1),
-    ratios = ratios, record = resident$record)
-  res$offspring_production <- g$offspring_production[invaders]
-  res$net_reproduction_ratios <- fitness
-  res$seed_rain <- rep(base, n_invaders)
-  res$residents <- list(seed_rain = resident$seed_rain,
-                        offspring_production =
-                          g$offspring_production[seq_len(n_residents)])
-  res
 }

@@ -412,9 +412,6 @@ test_that("with seed held in the patch the ratio is the eigenvalue over arrivals
   ## dispersed output and the releases, to the fixed point's tolerance.
   expect_true(res$fixed_point$converged)
   expect_lt(abs(res$net_reproduction_ratios - 1), res$settings$tolerance)
-  invaded <- run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma")))
-  expect_lt(abs(invaded$net_reproduction_ratios - 1), res$settings$tolerance)
-  expect_lt(abs(invaded$mutants$halved), res$settings$tolerance)
 
   ## As the store vanishes the ratio meets seed output over seed rain, which
   ## it is with every seed dispersed.
@@ -480,7 +477,7 @@ test_that("a transition occurs only at entries bounding intervals where it can",
   }
 })
 
-test_that("invaders at a resident's own strategy have fitness 1 at the fixed point", {
+test_that("a closed graph is at its fixed point, and refuses invaders by name", {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1))),
                     seed = plant:::seed_coupling())
@@ -493,17 +490,9 @@ test_that("invaders at a resident's own strategy have fitness 1 at the fixed poi
   expect_lt(table$change[[nrow(table)]], tolerance)
   expect_equal(res$seed_rain, table$seed_rain[[nrow(table)]])
 
-  invaded <- run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma")))
-  expect_s3_class(invaded, "plant_trajectory_graph")
-  expect_false(is.null(invaded$mutants))
-  expect_lt(abs(invaded$net_reproduction_ratios - 1), tolerance)
-  ## Halving the invaders' rain changes nothing that matters.
-  expect_lt(abs(invaded$mutants$halved), tolerance)
-  expect_output(print(invaded), "with invaders")
-  expect_error(run_mutant(invaded, add_mutant(p, trait_matrix(0.1, "lma"))),
-               "residents' graph")
-  expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.1, "lma")),
-                          constant = TRUE), "`constant`")
+  ## Invader fitness on a graph is on a parked branch.
+  expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma"))),
+               "landscape-910-parked-invaders")
 })
 
 test_that("the graph refuses by name what it does not take", {

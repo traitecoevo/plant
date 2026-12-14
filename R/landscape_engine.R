@@ -563,7 +563,7 @@ store_split <- function(store, how) {
 ## patch of `n` species, per species: a reset's `seed`, and none for any
 ## other outcome. This is the one check of an outcome's `seed`, which only a
 ## reset carries, one amount per species; patch_engine() runs it on every
-## transition before a patch starts, and the graph's invaders are given none.
+## transition before a patch starts.
 outcome_seed <- function(outcome, n, transition) {
   seed <- outcome$seed
   if (is.null(seed)) {

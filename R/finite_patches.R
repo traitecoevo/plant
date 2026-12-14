@@ -141,10 +141,6 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
   if (...length() > 0L) {
     stop("A landscape's run is continued with `until` alone", call. = FALSE)
   }
-  if (is_finite_patches_run(x) && !is.null(x$mutants)) {
-    stop("This is the invaders' result: continue the residents' run, then ",
-         "run the invaders in it again", call. = FALSE)
-  }
   state <- attr(x, "finite_patches", exact = TRUE)
   if (is.null(state)) {
     stop("A landscape run patch by patch is not continued; run the landscape ",
@@ -273,7 +269,6 @@ new_finite_patches_run <- function(land, settings, state, until) {
     transfers = empty_transfers(),
     offspring_production = scores$offspring_production,
     net_reproduction_ratios = scores$net_reproduction_ratios,
-    mutants = NULL,
     method = "deterministic",
     time = until,
     complete = TRUE,
@@ -650,11 +645,10 @@ tidy_finite_patches <- function(x) {
 print_finite_patches <- function(x) {
   log <- x$history$transitions
   reached <- length(unique(log$patch[log$transition == "max_patch_lifetime"]))
-  cat(sprintf(paste0("<plant_landscape_run> %d patch(es) as finite patches%s, ",
+  cat(sprintf(paste0("<plant_landscape_run> %d patch(es) as finite patches, ",
                      "at t = %g; %d transition(s); %d patch(es) reached ",
                      "max_patch_lifetime\n"),
-              length(x$patches), if (is.null(x$mutants)) "" else ", invaded",
-              x$time, nrow(log), reached))
+              length(x$patches), x$time, nrow(log), reached))
   if (!is.null(x$offspring_production)) {
     window <- finite_window(x$settings, x$time)
     cat(sprintf("  over t in (%g, %g]: offspring_production %s; seed_rain %s; ",
@@ -665,165 +659,4 @@ print_finite_patches <- function(x) {
         paste(format(x$net_reproduction_ratios, digits = 4), collapse = " "), "\n")
   }
   invisible(x)
-}
-
-## ---- invaders ------------------------------------------------------------------
-
-## Invaders against finite patches ride each patch's history one
-## trajectory at a time: its residents are run again from the trajectory's
-## recipe, and the invaders run in the field that run records, which they do
-## not move. They cross every transition with the residents, from their own
-## state where it does not reset, and keep seed in the patch as the residents
-## do. Their seed rain is their birth rate.
-run_mutant_finite <- function(resident, p, constant) {
-  refuse <- function(...) stop(..., call. = FALSE)
-  state <- attr(resident, "finite_patches", exact = TRUE)
-  if (!is.null(resident$mutants) || is.null(state$engines)) {
-    refuse("`resident` must be the residents' run, as run() returns it")
-  }
-  if (isTRUE(constant)) {
-    refuse("Invaders on finite patches read the field the residents ",
-           "recorded; `constant` has no meaning for them")
-  }
-  engines <- state$engines
-  if (!inherits(p, "Parameters") ||
-      !all(vapply(engines, function(pe) identical(class(p),
-                                                  class(pe$scenario$p)),
-                  logical(1)))) {
-    refuse("The invaders are Parameters of the residents' model, as ",
-           "add_mutant() builds them")
-  }
-  rate <- vapply(p$strategies, function(s) {
-    if (isTRUE(s$is_variable_birth_rate)) NA_real_ else s$birth_rate_y[[1L]]
-  }, numeric(1))
-  if (length(rate) == 0L || anyNA(rate) || any(!(rate > 0))) {
-    refuse("Each invader's seed rain is its birth rate, one positive number")
-  }
-  land <- resident$landscape
-  check_invader_seed(land[["seed"]])
-  m <- length(rate)
-  coupling <- seed_per_species(land[["seed"]], m)
-  p$fitness_weighting <- "none"
-  started <- proc.time()[["elapsed"]]
-  until <- resident$time
-  exchanges <- sort(unique(resident$history$seed$time))
-  engines <- lapply(engines, engine_to_ride)
-  ledger <- arrival_ledger(coupling, m, resident$settings$interval)
-  rides <- lapply(names(engines), function(patch) {
-    tryCatch(ride_patch(engines[[patch]], p, rate, coupling, until, exchanges,
-                        ledger),
-             error = function(e) {
-      refuse("Patch \"", patch, "\": ", conditionMessage(e))
-    })
-  })
-  names(rides) <- names(engines)
-  seed <- do.call(rbind, lapply(names(rides), function(patch) {
-    seed_rows(rides[[patch]]$rows, patch, m)
-  }))
-  rownames(seed) <- NULL
-  scores <- window_scores(seed, resident$settings, until,
-                          landscape_shares(land), land, m,
-                          lapply(rides, `[[`, "ledger"))
-  out <- resident
-  out$patches <- lapply(rides, `[[`, "run")
-  out$offspring_production <- scores$offspring_production
-  out$net_reproduction_ratios <- scores$net_reproduction_ratios
-  out$seed_rain <- scores$seed_rain
-  out$mutants <- p
-  out$history$seed <- seed[names(resident$history$seed)]
-  out$cost$elapsed <- proc.time()[["elapsed"]] - started
-  attr(out, "finite_patches") <- list(landscape_rain = seed$rain)
-  out
-}
-
-## A patch's engine for invaders to ride: its own, or, for a result read
-## back from disk, whose engines are gone, a fresh one holding the recipes of
-## its trajectories.
-engine_to_ride <- function(pe) {
-  if (engine_alive(pe)) {
-    return(pe)
-  }
-  fresh <- patch_engine(pe$scenario, seed = pe$seed, name = pe$name)
-  fresh$engine$load_recipes(pe$recipes)
-  fresh
-}
-
-## The invaders through one patch's history up to `until`: their seed over
-## each exchange interval, as rows for seed_rows(), and their run on the last
-## trajectory. Each trajectory's residents are run again from its recipe and
-## the invaders carried through it (the engine's ride()); their store is
-## carried from row to row of each trajectory and released, kept or lost, as the
-## transition that ends it does the residents'. With seed held in the patch
-## their `ledger` is kept as the residents' is.
-ride_patch <- function(pe, p, rate, coupling, until, exchanges, ledger) {
-  m <- length(rate)
-  produced <- arrived <- store <- rep(0, m)
-  at <- list(c(0, produced, arrived, store))
-  recipes <- pe$engine$recipes
-  ridden <- FALSE
-  for (k in which(recipes$t0 < until)) {
-    t0 <- recipes$t0[[k]]
-    end <- min(if (is.na(recipes$end[[k]])) until else recipes$end[[k]], until)
-    if (!(end > t0)) {
-      next
-    }
-    made_by <- recipes$transition[[k]]
-    how <- if (is.na(made_by)) "keep" else if (made_by == "max_patch_lifetime")
-      "release" else named_transition(pe, made_by)$store
-    split <- store_split(store, how)
-    release <- split$released
-    store <- split$carried
-    resumed <- ridden && recipes$resumed[[k]]
-    if (!is.null(ledger)) {
-      ledger <- ledger_open(ledger, as.character(k), t0, store, release,
-                            rep(0, m), resumed)
-    }
-    wanted <- c(exchanges[exchanges > t0 & exchanges < end], end)
-    out <- pe$engine$ride(k, end, p, rate, release, store, resumed, wanted,
-                          coupling$dispersed, coupling$store_lifetime,
-                          coupling$release_period,
-                          if (is.null(ledger)) numeric(0) else ledger$lineage$t0)
-    if (!is.null(ledger)) {
-      ledger <- ledger_close(ledger, out$entries, out$produced_at_entries,
-                             out$split, out$store[nrow(out$store), ])
-    }
-    ridden <- TRUE
-    for (x in seq_along(wanted)) {
-      at[[length(at) + 1L]] <- c(wanted[[x]], produced + out$produced[x, ],
-                                 arrived + out$arrived[x, ], out$store[x, ])
-    }
-    last <- at[[length(at)]]
-    produced <- last[1L + seq_len(m)]
-    arrived <- last[1L + m + seq_len(m)]
-    store <- last[1L + 2L * m + seq_len(m)]
-  }
-  at <- do.call(rbind, at)
-  ## At a time one trajectory ends and the next starts, the two agree.
-  at <- at[!duplicated(at[, 1L], fromLast = TRUE), , drop = FALSE]
-  at <- at[match(c(0, exchanges), at[, 1L]), -1L, drop = FALSE]
-  if (anyNA(at)) {
-    stop("the invaders' runs do not reach every exchange time")
-  }
-  column <- function(k) at[, (k - 1L) * m + seq_len(m), drop = FALSE]
-  rate_over <- function(x) diff(x) / diff(c(0, exchanges))
-  arriving <- rate_over(column(2L))
-  produced <- rate_over(column(1L))
-  held <- column(3L)
-  rows <- lapply(seq_along(exchanges), function(i) {
-    c(exchanges[[i]], arriving[i, ], produced[i, ], held[i + 1L, ], rate)
-  })
-  runner <- pe$engine$ride_runner
-  sc <- pe$scenario
-  sc$p <- runner$parameters
-  list(rows = rows, run = new_plant_run(runner, sc, character(0), mutants = p),
-       ledger = ledger)
-}
-
-## A patch's own transition of a name.
-named_transition <- function(pe, name) {
-  for (tr in scenario_transitions(pe$scenario)) {
-    if (identical(tr$name, name)) return(tr)
-  }
-  stop("Patch \"", pe$name, "\" has no transition named \"", name, "\"",
-       call. = FALSE)
 }

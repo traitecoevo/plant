@@ -18,12 +18,11 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   expect_s3_class(res, "plant_landscape_run")
   expect_named(res, c("landscape", "patches", "transfers",
                       "offspring_production", "net_reproduction_ratios",
-                      "mutants", "method", "time", "complete", "seed_rain",
+                      "method", "time", "complete", "seed_rain",
                       "history", "settings", "cost"))
   expect_identical(res$landscape, land)
   expect_identical(res$settings, settings)
   expect_identical(res$time, 10)
-  expect_null(res$mutants)
   expect_identical(nrow(res$transfers), 0L)
   expect_output(print(res), "3 patch\\(es\\) as finite patches, at t = 10")
 
@@ -259,34 +258,6 @@ test_that("a reset releasing a store and bringing seed in splits the release", {
   expect_true(any(shares > 0 & shares < 1))
 })
 
-test_that("invaders take no seed a reset brings in, in both solvers", {
-  ## A reset brings the second resident's seed in and none of the first's, so
-  ## an invader with the first's traits, given none either, has its ratio.
-  p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
-  p <- add_strategies(p, trait_matrix(0.1, "lma"), birth_rate = 1)
-  sc <- scenario(p, control = control(node_density_coordinate = "birth_date"),
-                 events = events(plant:::transition(
-                   "arrival", 0.2, plant:::reset(seed = c(0, 2))),
-                   stand_replacing(0.1)))
-  land <- landscape(sc, seed = plant:::seed_coupling(
-    dispersed = 0.5, store_lifetime = 10, closed = FALSE))
-  first <- add_mutant(p, trait_matrix(0.0825, "lma"), birth_rate = 1)
-  graph <- run(land, as = plant:::trajectory_graph(firing_ages = 2,
-                                                   max_depth = 2, prune = 0))
-  invaded <- run_mutant(graph, first)
-  expect_true(is.finite(invaded$net_reproduction_ratios))
-  expect_lt(abs(invaded$net_reproduction_ratios /
-                  graph$net_reproduction_ratios[[1]] - 1), 1e-4)
-  set.seed(8)
-  patches <- run(landscape(sc, n = 2, seed = land$seed),
-                 as = plant:::finite_patches(interval = 1), until = 40)
-  expect_true("arrival" %in% patches$history$transitions$transition)
-  invaded <- run_mutant(patches, first)
-  expect_true(is.finite(invaded$net_reproduction_ratios))
-  expect_lt(abs(invaded$net_reproduction_ratios /
-                  patches$net_reproduction_ratios[[1]] - 1), 1e-9)
-})
-
 test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
   res <- run(landscape(disturbed_scenario(model = "K93"), n = 2,
@@ -461,103 +432,6 @@ test_that("state classes are read off the paths the patches took", {
                "finite-patches result")
 })
 
-test_that("invaders ride the residents' run and leave it as it was", {
-  sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
-  sc$control$node_density_coordinate <- "birth_date"
-  land <- landscape(sc, n = 2, seed = prescribed_seed())
-  settings <- plant:::finite_patches(interval = 4)
-  set.seed(7)
-  res <- run(land, as = settings, until = 20)
-  expect_gt(nrow(res$history$transitions), 0)
-  kept <- serialize(res[setdiff(names(res), "patches")], NULL)
-  p <- add_mutant(sc$p, trait_matrix(c(0.0825, 0.12), "lma"),
-                  birth_rate = c(2, 2))
-  inv <- run_mutant(res, p)
-  expect_identical(serialize(res[setdiff(names(res), "patches")], NULL), kept)
-
-  expect_s3_class(inv, "plant_landscape_run")
-  expect_identical(inv$mutants$strategies, p$strategies)
-  expect_output(print(inv), "invaded")
-  ## The residents' environment, the invaders' seed.
-  expect_identical(inv$history$census, res$history$census)
-  expect_identical(inv$history$transitions, res$history$transitions)
-  expect_named(inv$history$seed, names(res$history$seed))
-  expect_identical(nrow(inv$history$seed), 2L * nrow(res$history$seed))
-  expect_equal(inv$history$seed$arriving, rep(2, nrow(inv$history$seed)))
-  expect_equal(inv$seed_rain, c(2, 2))
-  expect_named(tidy(inv), names(finite_columns))
-  ## An invader with the residents' traits has their ratio of seed produced to
-  ## seed arriving, read in the field they made.
-  ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
-  expect_lt(abs(ratio[[1]] - 1), 1e-9)
-  expect_gt(abs(ratio[[2]] - 1), 1e-3)
-  expect_s3_class(inv$patches[[1]], "plant_run")
-  expect_identical(inv$patches[[1]]$time, 20)
-
-  ## Each trajectory is run again from what it started from, which a result
-  ## read back from disk keeps.
-  saved <- tempfile(fileext = ".rds")
-  saveRDS(res, saved)
-  expect_identical(run_mutant(readRDS(saved), p)$net_reproduction_ratios,
-                   inv$net_reproduction_ratios)
-  unlink(saved)
-
-  ## The residents' run continues; the invaders' result does not.
-  expect_error(run(inv, until = 24), "invaders' result")
-  expect_identical(run(res, until = 24)$time, 24)
-
-  expect_error(run_mutant(res, p, constant = TRUE), "`constant`")
-  expect_error(run_mutant(inv, p), "residents' run")
-  expect_error(run_mutant(res, testing_parameters("K93")), "residents' model")
-  per_species <- plant:::seed_coupling(dispersed = c(0.5, 0.5), closed = FALSE)
-  two <- sc
-  two$p <- add_strategies(sc$p, trait_matrix(0.1, "lma"), birth_rate = 20)
-  set.seed(7)
-  expect_error(run_mutant(run(landscape(two, n = 2, seed = per_species),
-                              as = settings, until = 4), p),
-               "values per species")
-})
-
-test_that("invaders cross a disturbance that does not reset with the residents", {
-  sc <- landscape_scenario(landscape_parameters(20), stand_replacing(0.05),
-                           partial(0.4, fraction = 0.9),
-                           coordinate = "birth_date")
-  set.seed(31)
-  res <- run(landscape(sc, n = 2, seed = prescribed_seed()),
-             as = plant:::finite_patches(interval = 4), until = 16)
-  expect_true("harvest" %in% res$history$transitions$outcome)
-  inv <- run_mutant(res, add_mutant(sc$p, trait_matrix(c(0.0825, 0.07), "lma"),
-                                    birth_rate = c(1, 1)))
-  ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
-  expect_lt(abs(ratio[[1]] - 1), 1e-9)
-  expect_gt(abs(ratio[[2]] - 1), 1e-3)
-})
-
-test_that("invaders keep seed in the patch as the residents do", {
-  sc <- disturbed_scenario(lifetime = 20, rate = 0.15)
-  sc$control$node_density_coordinate <- "birth_date"
-  seed <- plant:::seed_coupling(dispersed = 0.4, store_lifetime = 8,
-                                closed = FALSE)
-  set.seed(12)
-  res <- run(landscape(sc, n = 2, seed = seed),
-             as = plant:::finite_patches(interval = 4), until = 24)
-  expect_gt(max(res$history$seed$store), 0)
-  traits <- trait_matrix(c(0.0825, 0.07), "lma")
-  inv <- run_mutant(res, add_mutant(sc$p, traits, birth_rate = c(2, 2)))
-  own <- inv$history$seed[inv$history$seed$species == "1", ]
-  ## At a tenth of the residents' seed rain, the residents' own traits keep a
-  ## tenth of their store, released at the same resets.
-  expect_equal(own$store, res$history$seed$store / 10, tolerance = 1e-9)
-  expect_equal(own$arriving, res$history$seed$arriving / 10, tolerance = 1e-9)
-  ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
-  expect_lt(abs(ratio[[1]] - 1), 1e-9)
-  expect_gt(abs(ratio[[2]] - 1), 1e-3)
-  ## An invader's ratio does not depend on the seed rain it is run at.
-  denser <- run_mutant(res, add_mutant(sc$p, traits, birth_rate = c(6, 6)))
-  expect_equal(denser$net_reproduction_ratios, inv$net_reproduction_ratios,
-               tolerance = 1e-9)
-})
-
 test_that("a trajectory run again from its recipe is the residents' run", {
   sc <- landscape_scenario(landscape_parameters(20), stand_replacing(0.1),
                            partial(0.3, fraction = 0.9),
@@ -584,4 +458,14 @@ test_that("a trajectory run again from its recipe is the residents' run", {
                        unname(unlist(row[1, c("height_max", metrics)])))
     }
   }
+})
+
+test_that("run_mutant() refuses finite patches, naming the parked branch", {
+  sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
+  set.seed(7)
+  res <- run(landscape(sc, n = 2, seed = prescribed_seed()),
+             as = plant:::finite_patches(interval = 4), until = 8)
+  p <- add_mutant(sc$p, trait_matrix(0.0825, "lma"), birth_rate = 2)
+  expect_error(run_mutant(res, p), "landscape-910-parked-invaders")
+  expect_identical(run(res, until = 12)$time, 12)
 })

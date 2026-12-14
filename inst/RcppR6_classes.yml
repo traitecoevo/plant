@@ -973,8 +973,6 @@ DeterministicPatchRunner:
     # Whether a run from an initial state refuses an implausible one; cleared
     # for a state export_patch_state() made.
     check_initial_state: {type: bool, access: field}
-    # Whether run_mutant() takes invaders starting from a state of their own.
-    invaders_from_state: {type: bool, access: field}
     cohorts_rated_on_workers: {type: size_t, access: member, name_cpp: r_cohorts_rated_on_workers}
     # Of the last refine_schedule() call, per species: the nodes it flagged
     # but could not bisect below, their interval's ends being adjacent doubles.
@@ -1065,10 +1063,6 @@ PatchEngine:
     load_recipes:
       args: [data: "Rcpp::List"]
       return_type: void
-    # Invaders carried through trajectory k to `end`.
-    ride:
-      args: [k: "plant::util::index", end: double, parameters: "plant::Parameters<T,E>", rates: "std::vector<double>", release: "std::vector<double>", store: "std::vector<double>", resumed: bool, times: "std::vector<double>", dispersed: "std::vector<double>", lifetime: "std::vector<double>", release_period: "std::vector<double>", lineage: "std::vector<double>"]
-      return_type: "Rcpp::List"
   active:
     stops: {type: "std::vector<double>", access: field}
     collect: {type: bool, access: field}
@@ -1086,7 +1080,6 @@ PatchEngine:
     recipes: {type: "Rcpp::List", access: member, name_cpp: r_recipes}
     recipes_data: {type: "Rcpp::List", access: member, name_cpp: r_recipes_data}
     attribution: {type: "Rcpp::List", access: member, name_cpp: r_attribution}
-    ride_runner: {type: "plant::DeterministicPatchRunner<T,E>", access: member, name_cpp: r_ride_runner}
     # What a result reads of the current runner.
     patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}

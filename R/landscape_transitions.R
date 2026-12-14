@@ -511,19 +511,6 @@ seed_coupling <- function(dispersed = 1, store_lifetime = Inf, bank_lifetime = 0
             class = "plant_seed_coupling")
 }
 
-## Seed coupling that invaders can take: they are none of the residents'
-## species, so it gives one value for every species.
-check_invader_seed <- function(seed) {
-  values <- seed[c("dispersed", "store_lifetime", "bank_lifetime",
-                   "release_period")]
-  if (any(lengths(values) > 1L)) {
-    stop("seed_coupling() gives values per species, and the invaders have ",
-         "none: give one value for every species to run invaders",
-         call. = FALSE)
-  }
-  invisible(TRUE)
-}
-
 ## Seed coupling as one value per species, for `n` species.
 seed_per_species <- function(seed, n) {
   out <- seed

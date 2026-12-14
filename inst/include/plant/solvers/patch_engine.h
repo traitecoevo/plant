@@ -271,9 +271,6 @@ public:
   // when its collector runs, which the size of an engine does not prompt.
   void discard() {
     runner_.reset();
-    ridden.reset();
-    ridden_curves = {};
-    ridden_releases = {};
     current = recipe();
     past = {};
     curves = {};
@@ -377,25 +374,6 @@ public:
   runner_type replay(util::index k, double end) {
     return run_again(recipe_at(k), end);
   }
-
-  // Invaders `p` carried through trajectory `k` up to `end`, in the field its
-  // residents make, which they do not move. Their seed rain is `rates` plus
-  // `release` over the release period, and their store starts at `store`
-  // and follows `dispersed` and `lifetime`. With `resumed` they start from
-  // where the last ride left them, and are scored by the rain they were born
-  // under. Returns, at each of `times`, their seed produced since the
-  // trajectory's start, the seed that arrived and the store held; and at
-  // every entry, its time (`entries`) and per species the seed produced
-  // since the start (`produced_at_entries`) and the split of their seed
-  // output by arrival (`split`), as attribute() gives it, for trajectories
-  // inherited begun at `lineage` (latest first).
-  Rcpp::List ride(util::index k, double end, parameters_type p,
-                  std::vector<double> rates, std::vector<double> release,
-                  std::vector<double> store, bool resumed,
-                  std::vector<double> times, std::vector<double> dispersed,
-                  std::vector<double> lifetime,
-                  std::vector<double> release_period,
-                  std::vector<double> lineage);
 
   // * R interface
   double r_time() const { return runner().time(); }
@@ -584,13 +562,6 @@ public:
       runner().history = std::move(kept);
     }
     return ret;
-  }
-  // The runner of the last ride, copied, as the invaders' run.
-  runner_type r_ride_runner() const {
-    if (!ridden) {
-      util::stop("PatchEngine: no invaders have ridden this patch");
-    }
-    return *ridden;
   }
   const patch_type& r_patch() const { return runner().r_patch(); }
   parameters_type r_parameters() const { return runner().r_parameters(); }
@@ -1192,11 +1163,6 @@ private:
   // Per row, per species, the split seed output.
   std::vector<std::vector<std::vector<double>>> attribution_;
   size_t n_rows = 0;
-
-  // The invaders' last ride: its runner and their seed-rain curves.
-  std::optional<runner_type> ridden;
-  std::vector<rain_curve> ridden_curves;
-  std::vector<rain_curve> ridden_releases;
 };
 
 template <typename T, typename E>
@@ -1265,154 +1231,6 @@ void PatchEngine<T, E>::advance_each(Rcpp::List engines, std::vector<double> to)
       util::stop("advance_each: " + engine_name(j) + ": " + ex.what());
     }
   }
-}
-
-template <typename T, typename E>
-Rcpp::List PatchEngine<T, E>::ride(util::index k, double end, parameters_type p,
-                                   std::vector<double> rates,
-                                   std::vector<double> release,
-                                   std::vector<double> store, bool resumed,
-                                   std::vector<double> times,
-                                   std::vector<double> dispersed,
-                                   std::vector<double> lifetime,
-                                   std::vector<double> release_period,
-                                   std::vector<double> lineage) {
-  const size_t m = p.strategies.size();
-  util::check_length(rates.size(), m);
-  util::check_length(release.size(), m);
-  util::check_length(store.size(), m);
-  util::check_length(dispersed.size(), m);
-  util::check_length(lifetime.size(), m);
-  util::check_length(release_period.size(), m);
-  const recipe& r = recipe_at(k);
-  if (resumed && !ridden) {
-    util::stop("PatchEngine: the invaders resume from a ride, and none has been "
-               "made");
-  }
-  std::vector<rain_curve> made, releases;
-  for (size_t i = 0; i < m; ++i) {
-    std::vector<double> knots;
-    rain_curve history, released;
-    if (resumed) {
-      history = patch_engine::curve_history(ridden_curves[i], r.t0);
-      released = patch_engine::curve_history(ridden_releases[i], r.t0);
-    }
-    made.push_back(seed_rain_curve(r.t0, r.t0 + max_age, rates[i], release[i],
-                                   release_period[i],
-                                   resumed ? &history : nullptr, knots));
-    releases.push_back(seed_rain_curve(r.t0, r.t0 + max_age, 0.0, release[i],
-                                       release_period[i],
-                                       resumed ? &released : nullptr, knots));
-  }
-  std::optional<fork_state> from;
-  if (resumed) {
-    from = fork_of(ridden->r_patch());
-  }
-  runner_type runner = run_again(r, end);
-  if (from) {
-    seat_state(p, *from);
-    runner.invaders_from_state = true;
-    runner.check_initial_state = false;
-  }
-  p.initial_time = r.t0;
-  p.max_patch_lifetime = end;
-  std::vector<double> all;
-  for (const std::vector<double>& t : runner.r_parameters().node_schedule_times) {
-    all.insert(all.end(), t.begin(), t.end());
-  }
-  all = patch_engine::sorted_unique(all);
-  p.node_schedule_times.assign(m, all);
-  for (size_t i = 0; i < m; ++i) {
-    with_seed_rain(p.strategies[i], made[i]);
-  }
-  runner.run_mutant(p);
-  runner.reset();
-
-  // The invaders' run read entry by entry.
-  std::vector<double> entries = runner.r_events().time;
-  entries.push_back(end);
-  entries = patch_engine::sorted_unique(entries);
-  entries.erase(std::remove_if(entries.begin(), entries.end(), [&](double t) {
-    return !(t > r.t0 && t <= end);
-  }), entries.end());
-  entries.insert(entries.begin(), r.t0);
-  std::vector<double> t0s = {r.t0};
-  t0s.insert(t0s.end(), lineage.begin(), lineage.end());
-  std::vector<double> at(entries.size());
-  std::vector<std::vector<double>> gained(entries.size());
-  Rcpp::List split(m);
-  for (size_t i = 0; i < m; ++i) {
-    split[i] = Rcpp::NumericMatrix(static_cast<int>(entries.size()),
-                                   static_cast<int>(t0s.size() + 1));
-  }
-  for (size_t j = 0; j < entries.size(); ++j) {
-    runner.run_to(entries[j]);
-    at[j] = runner.time();
-    gained[j] = offspring_now(runner.r_patch());
-    const std::vector<std::vector<double>> by = split_by_arrival(
-      runner.r_patch(), t0s, [&](size_t i, double) { return rates[i]; },
-      [&](size_t i, double t) {
-        return patch_engine::curve_value(releases[i], t);
-      });
-    for (size_t i = 0; i < m; ++i) {
-      Rcpp::NumericMatrix s = split[i];
-      for (size_t c = 0; c < by[i].size(); ++c) {
-        s(static_cast<int>(j), static_cast<int>(c)) = by[i][c];
-      }
-    }
-  }
-  const std::vector<double> first = gained[0];
-  for (size_t j = 0; j < entries.size(); ++j) {
-    for (size_t i = 0; i < m; ++i) {
-      gained[j][i] = gained[j][i] - first[i];
-    }
-  }
-  std::vector<std::vector<double>> held(entries.size(), store);
-  for (size_t i = 0; i < m; ++i) {
-    std::vector<double> produced(entries.size());
-    for (size_t j = 0; j < entries.size(); ++j) {
-      produced[j] = gained[j][i];
-    }
-    const std::vector<double> along = patch_engine::store_along(
-      at, produced, store[i], dispersed[i], lifetime[i]);
-    for (size_t j = 0; j < entries.size(); ++j) {
-      held[j][i] = along[j];
-    }
-  }
-  Rcpp::NumericMatrix produced_at(static_cast<int>(times.size()), static_cast<int>(m));
-  Rcpp::NumericMatrix arrived_at(static_cast<int>(times.size()), static_cast<int>(m));
-  Rcpp::NumericMatrix held_at(static_cast<int>(times.size()), static_cast<int>(m));
-  for (size_t x = 0; x < times.size(); ++x) {
-    size_t found = entries.size();
-    for (size_t j = 0; j < entries.size(); ++j) {
-      if (std::abs(at[j] - times[x]) <= time_tolerance) found = j;
-    }
-    if (found == entries.size()) {
-      util::stop("the invaders' run has no entry at the exchange at t = " +
-                 util::format_double(times[x]));
-    }
-    for (size_t i = 0; i < m; ++i) {
-      produced_at(x, i) = gained[found][i];
-      arrived_at(x, i) = patch_engine::curve_integral(made[i], r.t0, times[x]);
-      held_at(x, i) = held[found][i];
-    }
-  }
-  Rcpp::NumericMatrix produced_at_entries(static_cast<int>(entries.size()),
-                                          static_cast<int>(m));
-  for (size_t j = 0; j < entries.size(); ++j) {
-    for (size_t i = 0; i < m; ++i) {
-      produced_at_entries(j, i) = gained[j][i];
-    }
-  }
-  ridden.emplace(std::move(runner));
-  ridden_curves = std::move(made);
-  ridden_releases = std::move(releases);
-  return Rcpp::List::create(Rcpp::_["produced"] = produced_at,
-                            Rcpp::_["arrived"] = arrived_at,
-                            Rcpp::_["store"] = held_at,
-                            Rcpp::_["entries"] = at,
-                            Rcpp::_["produced_at_entries"] = produced_at_entries,
-                            Rcpp::_["split"] = split);
 }
 
 }  // namespace plant

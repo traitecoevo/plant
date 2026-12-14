@@ -799,13 +799,21 @@ same_species_scored_alike <- function(results) {
   all(vapply(scored[-1L], identical, logical(1), scored[[1L]]))
 }
 
+## What run_mutant() says to a result whose solver keeps invaders on another
+## branch.
+parked_invaders_message <- function(what) {
+  paste0("run_mutant() does not run invaders against ", what, ". Invader ",
+         "fitness on a landscape, and fitness by arrival when seed is held in ",
+         "the patch, are on the branch `landscape-910-parked-invaders`")
+}
+
 ## Invaders against a resident landscape: in each patch they run in what that
 ## patch's resident recorded, what flowed into it included, and they change
 ## nothing that flows. run_mutant() uses a patch's result up, so every patch is
 ## checked before any is touched.
 run_mutant_landscape <- function(resident, p, constant) {
   if (is_finite_patches_run(resident)) {
-    return(run_mutant_finite(resident, p, constant))
+    stop(parked_invaders_message("finite patches"), call. = FALSE)
   }
   if (!is.null(resident$mutants)) {
     stop("`resident` must be a resident landscape's run, as run() returns",

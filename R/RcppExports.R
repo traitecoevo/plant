@@ -3665,14 +3665,6 @@ DeterministicPatchRunner___FF16__FF16_Env__check_initial_state__set <- function(
     invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__check_initial_state__set', PACKAGE = 'plant', obj_, value))
 }
 
-DeterministicPatchRunner___FF16__FF16_Env__invaders_from_state__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__invaders_from_state__get', PACKAGE = 'plant', obj_)
-}
-
-DeterministicPatchRunner___FF16__FF16_Env__invaders_from_state__set <- function(obj_, value) {
-    invisible(.Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__invaders_from_state__set', PACKAGE = 'plant', obj_, value))
-}
-
 DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
@@ -3831,14 +3823,6 @@ DeterministicPatchRunner___TF24__TF24_Env__check_initial_state__get <- function(
 
 DeterministicPatchRunner___TF24__TF24_Env__check_initial_state__set <- function(obj_, value) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__check_initial_state__set', PACKAGE = 'plant', obj_, value))
-}
-
-DeterministicPatchRunner___TF24__TF24_Env__invaders_from_state__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__invaders_from_state__get', PACKAGE = 'plant', obj_)
-}
-
-DeterministicPatchRunner___TF24__TF24_Env__invaders_from_state__set <- function(obj_, value) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__invaders_from_state__set', PACKAGE = 'plant', obj_, value))
 }
 
 DeterministicPatchRunner___TF24__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
@@ -4001,14 +3985,6 @@ DeterministicPatchRunner___TF24f__TF24_Env__check_initial_state__set <- function
     invisible(.Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__check_initial_state__set', PACKAGE = 'plant', obj_, value))
 }
 
-DeterministicPatchRunner___TF24f__TF24_Env__invaders_from_state__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__invaders_from_state__get', PACKAGE = 'plant', obj_)
-}
-
-DeterministicPatchRunner___TF24f__TF24_Env__invaders_from_state__set <- function(obj_, value) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__invaders_from_state__set', PACKAGE = 'plant', obj_, value))
-}
-
 DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
@@ -4167,14 +4143,6 @@ DeterministicPatchRunner___TF24t__TF24_Env__check_initial_state__get <- function
 
 DeterministicPatchRunner___TF24t__TF24_Env__check_initial_state__set <- function(obj_, value) {
     invisible(.Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__check_initial_state__set', PACKAGE = 'plant', obj_, value))
-}
-
-DeterministicPatchRunner___TF24t__TF24_Env__invaders_from_state__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__invaders_from_state__get', PACKAGE = 'plant', obj_)
-}
-
-DeterministicPatchRunner___TF24t__TF24_Env__invaders_from_state__set <- function(obj_, value) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__invaders_from_state__set', PACKAGE = 'plant', obj_, value))
 }
 
 DeterministicPatchRunner___TF24t__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
@@ -4337,14 +4305,6 @@ DeterministicPatchRunner___TF24w__TF24_Env__check_initial_state__set <- function
     invisible(.Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__check_initial_state__set', PACKAGE = 'plant', obj_, value))
 }
 
-DeterministicPatchRunner___TF24w__TF24_Env__invaders_from_state__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__invaders_from_state__get', PACKAGE = 'plant', obj_)
-}
-
-DeterministicPatchRunner___TF24w__TF24_Env__invaders_from_state__set <- function(obj_, value) {
-    invisible(.Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__invaders_from_state__set', PACKAGE = 'plant', obj_, value))
-}
-
 DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
@@ -4505,14 +4465,6 @@ DeterministicPatchRunner___K93__K93_Env__check_initial_state__set <- function(ob
     invisible(.Call('_plant_DeterministicPatchRunner___K93__K93_Env__check_initial_state__set', PACKAGE = 'plant', obj_, value))
 }
 
-DeterministicPatchRunner___K93__K93_Env__invaders_from_state__get <- function(obj_) {
-    .Call('_plant_DeterministicPatchRunner___K93__K93_Env__invaders_from_state__get', PACKAGE = 'plant', obj_)
-}
-
-DeterministicPatchRunner___K93__K93_Env__invaders_from_state__set <- function(obj_, value) {
-    invisible(.Call('_plant_DeterministicPatchRunner___K93__K93_Env__invaders_from_state__set', PACKAGE = 'plant', obj_, value))
-}
-
 DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___K93__K93_Env__cohorts_rated_on_workers__get', PACKAGE = 'plant', obj_)
 }
@@ -4591,10 +4543,6 @@ PatchEngine___FF16__FF16_Env__replay <- function(obj_, k, end) {
 
 PatchEngine___FF16__FF16_Env__load_recipes <- function(obj_, data) {
     invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
-PatchEngine___FF16__FF16_Env__ride <- function(obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__ride', PACKAGE = 'plant', obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage)
 }
 
 PatchEngine___FF16__FF16_Env__stops__get <- function(obj_) {
@@ -4677,10 +4625,6 @@ PatchEngine___FF16__FF16_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___FF16__FF16_Env__ride_runner__get <- function(obj_) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__ride_runner__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___FF16__FF16_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4747,10 +4691,6 @@ PatchEngine___TF24__TF24_Env__replay <- function(obj_, k, end) {
 
 PatchEngine___TF24__TF24_Env__load_recipes <- function(obj_, data) {
     invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
-PatchEngine___TF24__TF24_Env__ride <- function(obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__ride', PACKAGE = 'plant', obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage)
 }
 
 PatchEngine___TF24__TF24_Env__stops__get <- function(obj_) {
@@ -4833,10 +4773,6 @@ PatchEngine___TF24__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24__TF24_Env__ride_runner__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__ride_runner__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4903,10 +4839,6 @@ PatchEngine___TF24f__TF24_Env__replay <- function(obj_, k, end) {
 
 PatchEngine___TF24f__TF24_Env__load_recipes <- function(obj_, data) {
     invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
-PatchEngine___TF24f__TF24_Env__ride <- function(obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__ride', PACKAGE = 'plant', obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage)
 }
 
 PatchEngine___TF24f__TF24_Env__stops__get <- function(obj_) {
@@ -4989,10 +4921,6 @@ PatchEngine___TF24f__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24f__TF24_Env__ride_runner__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__ride_runner__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24f__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5059,10 +4987,6 @@ PatchEngine___TF24t__TF24_Env__replay <- function(obj_, k, end) {
 
 PatchEngine___TF24t__TF24_Env__load_recipes <- function(obj_, data) {
     invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
-PatchEngine___TF24t__TF24_Env__ride <- function(obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__ride', PACKAGE = 'plant', obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage)
 }
 
 PatchEngine___TF24t__TF24_Env__stops__get <- function(obj_) {
@@ -5145,10 +5069,6 @@ PatchEngine___TF24t__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24t__TF24_Env__ride_runner__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__ride_runner__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24t__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5215,10 +5135,6 @@ PatchEngine___TF24w__TF24_Env__replay <- function(obj_, k, end) {
 
 PatchEngine___TF24w__TF24_Env__load_recipes <- function(obj_, data) {
     invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
-PatchEngine___TF24w__TF24_Env__ride <- function(obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__ride', PACKAGE = 'plant', obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage)
 }
 
 PatchEngine___TF24w__TF24_Env__stops__get <- function(obj_) {
@@ -5301,10 +5217,6 @@ PatchEngine___TF24w__TF24_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__attribution__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24w__TF24_Env__ride_runner__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__ride_runner__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24w__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5371,10 +5283,6 @@ PatchEngine___K93__K93_Env__replay <- function(obj_, k, end) {
 
 PatchEngine___K93__K93_Env__load_recipes <- function(obj_, data) {
     invisible(.Call('_plant_PatchEngine___K93__K93_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
-PatchEngine___K93__K93_Env__ride <- function(obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage) {
-    .Call('_plant_PatchEngine___K93__K93_Env__ride', PACKAGE = 'plant', obj_, k, end, parameters, rates, release, store, resumed, times, dispersed, lifetime, release_period, lineage)
 }
 
 PatchEngine___K93__K93_Env__stops__get <- function(obj_) {
@@ -5455,10 +5363,6 @@ PatchEngine___K93__K93_Env__recipes_data__get <- function(obj_) {
 
 PatchEngine___K93__K93_Env__attribution__get <- function(obj_) {
     .Call('_plant_PatchEngine___K93__K93_Env__attribution__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___K93__K93_Env__ride_runner__get <- function(obj_) {
-    .Call('_plant_PatchEngine___K93__K93_Env__ride_runner__get', PACKAGE = 'plant', obj_)
 }
 
 PatchEngine___K93__K93_Env__patch__get <- function(obj_) {
