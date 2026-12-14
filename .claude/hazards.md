@@ -172,16 +172,15 @@ With `run(threads = )` above 1, `Patch::rate_cohorts_on_workers` rates a patch's
 
 The worker copies are assigned from the live strategy at every evaluation and are not kept, because trait differences write parameters into the live strategy between evaluations. A cohort is rated on workers only at `double`: an active scalar records onto one tape. The threads are RcppParallel's and are named in one file, `src/parallel.cpp`, behind `plant/parallel.h`; a process forked from the one that loaded them rates on one thread, since TBB's threads do not survive a fork.
 
-## Patches on threads, and patches extended (both moved to landscape-910-parked-coupled)
+## Patches on threads, and patches extended
 
 ### 20. Resolved: patches on threads
 
-Resolved. The patch-level threading this hazard described (`LandscapePatchRunner::advance_together()`, the off-main-thread `run_to_off_main_thread()` and `begin_off_main_thread()`, the clearing of `Parameters::hyperpar` for the copies a thread makes, the fold of clamp tallies back from a worker) is not on this branch; it moved to the branch `landscape-910-parked-coupled`, where its five conditions are written out. `start_together()` and `advance_each()` remain as plain loops on R's thread, and cohort workers (`run(threads = )`, hazard 19) are unchanged. The number is kept, as hazards keep theirs for life.
+Patch-level threading is not in plant; it is parked, with the five conditions it needs, on the branch `landscape-910-parked-coupled`. Cohort workers (hazard 19) are unaffected.
 
 ### 21. Resolved: an appended birth rate
 
-Resolved. The appended birth rate this hazard described (`DeterministicPatchRunner::extend()`, `Model::birth_rate_appended_*` and the read-first branch in every model's `birth_rate_at()`, the copy in `assign_from`, `LandscapePatchRunner::extend()`) is not on this branch; it moved to the branch `landscape-910-parked-coupled`, with its three conditions. `birth_rate_at()` and `assign_from` are as on `develop`, so hazard 5 needs no extra line. The number is kept, as hazards keep theirs for life.
-
+The appended birth rate is not in plant; it is parked, with its three conditions, on `landscape-910-parked-coupled`, so `birth_rate_at()` and `assign_from` are as before and hazard 5 needs no extra line. Both numbers are kept, as hazards keep theirs for life.
 
 ## The declared graph
 
