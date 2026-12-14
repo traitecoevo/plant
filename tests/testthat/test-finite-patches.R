@@ -6,7 +6,7 @@ finite_columns <- list(
   events    = c("patch", "time", "age", "transition", "outcome", "trajectory",
                 "source"),
   offspring = c("time", "patch", "species", "arriving", "produced", "store"),
-  landscape = c("time", "species", "seed_rain", "offspring_production"),
+  landscape = c("time", "species", "birth_rate", "offspring_production"),
   patches   = c("patch", "area", "row", "col"),
   cost      = c("solver", "elapsed", "patch_years", "restarts"))
 
@@ -18,7 +18,7 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   expect_s3_class(res, "plant_landscape_run")
   expect_named(res, c("landscape", "patches", "transfers",
                       "offspring_production", "net_reproduction_ratios",
-                      "method", "time", "complete", "seed_rain",
+                      "method", "time", "complete", "birth_rate",
                       "history", "settings", "cost"))
   expect_identical(res$landscape, land)
   expect_identical(res$settings, settings)
@@ -63,7 +63,7 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   in_window <- offspring$time > 5
   expect_equal(res$offspring_production,
                mean(offspring$produced[in_window]), tolerance = 1e-12)
-  expect_identical(res$seed_rain, 20)
+  expect_identical(res$birth_rate, 20)
   expect_equal(res$net_reproduction_ratios, res$offspring_production / 20,
                tolerance = 1e-12)
   expect_identical(res$cost$patch_years, 30)
@@ -111,7 +111,7 @@ test_that("tidy() of finite patches gives its tables", {
   per <- tapply(td$offspring$produced, td$offspring$time, mean)
   expect_equal(td$landscape$offspring_production, unname(as.vector(per)),
                tolerance = 1e-12)
-  expect_equal(td$landscape$seed_rain, rep(20, 5))
+  expect_equal(td$landscape$birth_rate, rep(20, 5))
   ## The window (4, 10] holds the intervals ending at 6, 8 and 10.
   expect_equal(res$offspring_production, mean(per[c("6", "8", "10")]),
                tolerance = 1e-12)
@@ -159,7 +159,7 @@ test_that("a patch's store fills and is released into it at a reset", {
                  plant:::patch_seed_account(lpr)$arrived, tolerance = 1e-12)
     expect_gte(released, 0)
   }
-  expect_identical(res$seed_rain, 20)
+  expect_identical(res$birth_rate, 20)
 })
 
 test_that("a seeder holding seed has no ratio, one dispersing all of it has", {

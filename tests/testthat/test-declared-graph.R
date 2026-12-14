@@ -212,7 +212,7 @@ test_that("closed seed rain settles where the emergent graph's does", {
     coordinate = "birth_date")),
     as = plant:::trajectory_graph(start_points = list(bare = 0)))
   expect_true(declared$fixed_point$converged)
-  expect_equal(declared$seed_rain, emergent$seed_rain, tolerance = 1e-3)
+  expect_equal(declared$birth_rate, emergent$birth_rate, tolerance = 1e-3)
   expect_equal(declared$offspring_production, emergent$offspring_production,
                tolerance = 1e-3)
 })

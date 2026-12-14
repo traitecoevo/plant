@@ -262,7 +262,7 @@ new_finite_patches_run <- function(land, settings, state, until) {
     method = "deterministic",
     time = until,
     complete = TRUE,
-    seed_rain = scores$seed_rain,
+    birth_rate = scores$birth_rate,
     history = list(census = census, transitions = transitions,
                    offspring = offspring[c("time", "patch", "species", "arriving",
                                  "produced", "store")]),
@@ -316,7 +316,7 @@ window_scores <- function(offspring, settings, until, share, land, n_species) {
 ## `landscape-910-parked-invaders`.
 finite_scores <- function(offspring, share, land, n_species) {
   none <- list(offspring_production = NULL, net_reproduction_ratios = NULL,
-               seed_rain = NULL)
+               birth_rate = NULL)
   if (nrow(offspring) == 0L) {
     return(none)
   }
@@ -345,12 +345,12 @@ finite_scores <- function(offspring, share, land, n_species) {
     }
     c(offspring_production = sum(share * produced),
       net_reproduction_ratios = nrr,
-      seed_rain = sum(share * per("rain", s)))
+      birth_rate = sum(share * per("rain", s)))
   })
   out <- do.call(rbind, out)
   list(offspring_production = unname(out[, "offspring_production"]),
        net_reproduction_ratios = unname(out[, "net_reproduction_ratios"]),
-       seed_rain = unname(out[, "seed_rain"]))
+       birth_rate = unname(out[, "birth_rate"]))
 }
 
 ## A patch's current trajectory as a plant_run: a copy of its runner, with
@@ -400,7 +400,7 @@ tidy_finite_patches <- function(x) {
     rows <- offspring[i, , drop = FALSE]
     w <- share[rows$patch]
     data.frame(time = rows$time[[1L]], species = rows$species[[1L]],
-               seed_rain = sum(w * rain[i]),
+               birth_rate = sum(w * rain[i]),
                offspring_production = sum(w * rows$produced),
                stringsAsFactors = FALSE)
   }))
@@ -432,10 +432,10 @@ print_finite_patches <- function(x) {
               length(x$patches), x$time, nrow(log), reached))
   if (!is.null(x$offspring_production)) {
     window <- finite_window(x$settings, x$time)
-    cat(sprintf("  over t in (%g, %g]: offspring_production %s; seed_rain %s; ",
+    cat(sprintf("  over t in (%g, %g]: offspring_production %s; birth_rate %s; ",
                 window[[1L]], window[[2L]],
                 paste(format(x$offspring_production, digits = 4), collapse = " "),
-                paste(format(x$seed_rain, digits = 4), collapse = " ")),
+                paste(format(x$birth_rate, digits = 4), collapse = " ")),
         "net_reproduction_ratios",
         paste(format(x$net_reproduction_ratios, digits = 4), collapse = " "), "\n")
   }

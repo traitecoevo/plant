@@ -152,7 +152,7 @@ print.plant_scenario <- function(x, ...) {
 ##' carrying over from the stand before. A transition whose outcome is not a
 ##' reset resumes the patch where it stood, environment included, so soil water
 ##' carries over it. The result carries, besides the fields of a landscape's
-##' run, \code{time}, \code{complete}, \code{seed_rain}, \code{history} (the
+##' run, \code{time}, \code{complete}, \code{birth_rate}, \code{history} (the
 ##' census of every patch at every exchange time, every transition, and the seed
 ##' of every patch over every interval), \code{settings} and \code{cost}; its
 ##' landscape-wide values are means over the window, by default the second half

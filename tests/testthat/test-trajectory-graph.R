@@ -176,9 +176,9 @@ test_that("tidy() gives the tables of the specification", {
                                       "store_1"))
   expect_named(tables$transitions, c("from", "to", "transition", "firing_age",
                                      "probability", "flux"))
-  expect_named(tables$landscape, c("time", "species", "seed_rain",
+  expect_named(tables$landscape, c("time", "species", "birth_rate",
                                    "offspring_production"))
-  expect_named(tables$fixed_point, c("iteration", "species", "seed_rain",
+  expect_named(tables$fixed_point, c("iteration", "species", "birth_rate",
                                      "offspring_production", "change"))
   expect_named(tables$cost, c("solver", "elapsed", "trajectories", "restarts"))
 
@@ -420,7 +420,7 @@ test_that("a species holding seed has no ratio, and the stores still settle", {
   everything <- run(landscape(sc, dispersal = plant:::offspring_dispersal(arrivals = "prescribed")),
                     as = plant:::trajectory_graph(firing_ages = 3))
   expect_identical(everything$net_reproduction_ratios,
-                   everything$offspring_production / everything$seed_rain)
+                   everything$offspring_production / everything$birth_rate)
 })
 
 test_that("the graph refuses drivers that vary in time, and takes constant ones", {
@@ -476,7 +476,7 @@ test_that("a closed graph is at its fixed point, and refuses invaders by name", 
   expect_lt(abs(res$net_reproduction_ratios - 1), tolerance)
   table <- res$fixed_point$table
   expect_lt(table$change[[nrow(table)]], tolerance)
-  expect_equal(res$seed_rain, table$seed_rain[[nrow(table)]])
+  expect_equal(res$birth_rate, table$birth_rate[[nrow(table)]])
 
   ## Invader fitness on a graph is on a parked branch.
   expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma"))),
@@ -541,16 +541,16 @@ test_that("a landscape given no dispersal is closed, from its birth rate", {
   expect_identical(default$landscape, closed$landscape)
   values <- function(g) {
     tables <- tidy(g)
-    c(g[c("seed_rain", "offspring_production", "net_reproduction_ratios")],
+    c(g[c("birth_rate", "offspring_production", "net_reproduction_ratios")],
       tables[setdiff(names(tables), "cost")])
   }
   expect_identical(values(default), values(closed))
   ## The fixed point starts at the birth rate and settles where the
   ## landscape's own seed is its rain.
   expect_true(default$fixed_point$converged)
-  expect_identical(default$fixed_point$table$seed_rain[[1]], 20)
-  expect_gt(abs(default$seed_rain - 20), 1)
-  expect_equal(default$offspring_production, default$seed_rain,
+  expect_identical(default$fixed_point$table$birth_rate[[1]], 20)
+  expect_gt(abs(default$birth_rate - 20), 1)
+  expect_equal(default$offspring_production, default$birth_rate,
                tolerance = 1e-4)
 })
 

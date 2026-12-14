@@ -500,7 +500,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   colnames(m$production) <- NULL
   structure(c(m, list(
     landscape = x, settings = settings, rung = if (stepped) "B" else "A",
-    census = census, seed_rain = rain,
+    census = census, birth_rate = rain,
     offspring_production = m$production,
     dispersed_output = sweep(m$production, 2L, dispersal$dispersed, `*`),
     cost = list(elapsed = proc.time()[["elapsed"]] - started,
@@ -769,7 +769,7 @@ new_declared_graph <- function(g, releases) {
     census = g$census, survival = g$survival, grid = g$grid,
     grid_survival = g$grid_survival, leaving = g$leaving,
     offspring_production = g$offspring_production,
-    dispersed_output = g$dispersed_output, seed_rain = g$rain,
+    dispersed_output = g$dispersed_output, birth_rate = g$rain,
     fixed_point = g$fixed_point,
     max_patch_lifetime_share = sum(g$arrows$flux[end]) / sum(g$J),
     cost = g$cost), class = "plant_declared_graph")

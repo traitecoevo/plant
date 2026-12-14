@@ -122,17 +122,17 @@ landscape_patch_runner <- function(scenario,
 ##' @param start Where it starts, from \code{start_point()} or
 ##'   \code{patch_start_point()}; \code{NULL} is bare ground with an empty
 ##'   store.
-##' @param seed_rain The dispersed seed rain over the stretch, per species
-##'   (seed per unit area per year). \code{NULL} keeps the rain the patch has,
-##'   or for a patch not yet started the prescribed birth rates; under a
-##'   closed seed rain it must be given.
+##' @param birth_rate The dispersed seed rain over the stretch, per species
+##'   (offspring arriving per unit area per year). \code{NULL} keeps the rain
+##'   the patch has, or for a patch not yet started the prescribed birth
+##'   rates; under a closed seed rain it must be given.
 ##' @param draw Whether to draw the trajectory's transition times. Without,
 ##'   no transition occurs and the trajectory runs to its end, as the graph
 ##'   runs one.
 ##' @return The patch, invisibly, standing at \code{t0} with one census row.
 ##' @noRd
-patch_start <- function(lpr, t0, start = NULL, seed_rain = NULL, draw = TRUE) {
-  r <- patch_recipe(lpr, t0, start, seed_rain, draw)
+patch_start <- function(lpr, t0, start = NULL, birth_rate = NULL, draw = TRUE) {
+  r <- patch_recipe(lpr, t0, start, birth_rate, draw)
   ## The trajectory the patch was on, if any, ends here, and its seed joins
   ## the patch's account.
   if (is.null(r$start$from)) {
@@ -148,9 +148,9 @@ patch_start <- function(lpr, t0, start = NULL, seed_rain = NULL, draw = TRUE) {
 ## starts[[j]] at its time, as patch_start() starts one without draws. Every
 ## start point is read before any trajectory begins, so one may be a state
 ## that another of the patches leaves.
-patches_start <- function(lprs, starts, seed_rain) {
+patches_start <- function(lprs, starts, birth_rate) {
   r <- Map(function(lpr, start) {
-    patch_recipe(lpr, start$time, start, seed_rain, FALSE)
+    patch_recipe(lpr, start$time, start, birth_rate, FALSE)
   }, lprs, starts)
   take <- function(what) lapply(r, `[[`, what)
   from <- lapply(r, function(x) x$start$from)
@@ -169,13 +169,13 @@ patches_start <- function(lprs, starts, seed_rain) {
 ## What patch_start() starts a trajectory from, checked: the start point, its
 ## store and release, the seed rain, the draws, the outcome at its first
 ## instant and the transition that made it.
-patch_recipe <- function(lpr, t0, start, seed_rain, draw) {
+patch_recipe <- function(lpr, t0, start, birth_rate, draw) {
   check_patch(lpr)
   if (!is.numeric(t0) || length(t0) != 1L || !is.finite(t0)) {
     stop("Patch \"", lpr$name, "\": `t0` is one calendar time", call. = FALSE)
   }
   n <- lpr$n_species
-  rain <- patch_seed_rain(lpr, seed_rain)
+  rain <- patch_birth_rate(lpr, birth_rate)
   if (is.null(start)) {
     start <- start_point(t0, store = rep(0, n), release = rep(0, n))
   }
@@ -443,7 +443,7 @@ end_trajectory <- function(lpr, name, outcome, store, source = "own") {
     time = time, age = time - lpr$cpp$t0, transition = name,
     outcome = outcome$type, trajectory = lpr$trajectory + 1L,
     source = source, stringsAsFactors = FALSE))
-  patch_start(lpr, time, start, seed_rain = lpr$rain)
+  patch_start(lpr, time, start, birth_rate = lpr$rain)
 }
 
 empty_transition_log <- function() {
@@ -453,24 +453,24 @@ empty_transition_log <- function() {
 }
 
 ## The dispersed seed rain a trajectory is started with, per species.
-patch_seed_rain <- function(lpr, seed_rain) {
+patch_birth_rate <- function(lpr, birth_rate) {
   n <- lpr$n_species
-  if (is.null(seed_rain)) {
+  if (is.null(birth_rate)) {
     if (lpr$started) {
       return(lpr$rain)
     }
     if (closed_arrivals(lpr$dispersal)) {
       stop("Patch \"", lpr$name, "\": with a closed seed rain its seed rain ",
-           "is the landscape's, so give `seed_rain`", call. = FALSE)
+           "is the landscape's, so give `birth_rate`", call. = FALSE)
     }
     return(lpr$prescribed)
   }
-  if (!is.numeric(seed_rain) || length(seed_rain) != n || anyNA(seed_rain) ||
-      !all(is.finite(seed_rain)) || any(seed_rain < 0)) {
-    stop("Patch \"", lpr$name, "\": `seed_rain` is ", n, " finite rate(s), one ",
+  if (!is.numeric(birth_rate) || length(birth_rate) != n || anyNA(birth_rate) ||
+      !all(is.finite(birth_rate)) || any(birth_rate < 0)) {
+    stop("Patch \"", lpr$name, "\": `birth_rate` is ", n, " finite rate(s), one ",
          "per species, zero or more", call. = FALSE)
   }
-  as.numeric(seed_rain)
+  as.numeric(birth_rate)
 }
 
 ## ---- the census ----------------------------------------------------------------

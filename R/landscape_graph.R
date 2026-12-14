@@ -1242,7 +1242,7 @@ graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
 graph_fixed_point_rows <- function(iteration, rain, g, change) {
   n <- length(rain)
   data.frame(iteration = rep(as.integer(iteration), n),
-             species = as.character(seq_len(n)), seed_rain = rain,
+             species = as.character(seq_len(n)), birth_rate = rain,
              offspring_production = g$offspring_production, change = change,
              stringsAsFactors = FALSE)
 }
@@ -1291,7 +1291,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
     landscape = landscape, settings = settings, start_points = start_points,
     trajectories = trajectories, transitions = transitions, P = g$P,
     offspring_production = g$offspring_production,
-    net_reproduction_ratios = graph_ratios(g), seed_rain = g$rain,
+    net_reproduction_ratios = graph_ratios(g), birth_rate = g$rain,
     fixed_point = fixed_point,
     max_patch_lifetime_share = sum(transitions$flux[end]) / sum(g$J),
     forced_merge_share = sum(transitions$flux[forced]) / sum(g$J),
@@ -1306,7 +1306,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
 print.plant_trajectory_graph <- function(x, ...) {
   sc <- x$landscape$patches[[1L]]
   model <- extract_RcppR6_template_types(sc$p, "Parameters")[[1L]]
-  n_species <- length(x$seed_rain)
+  n_species <- length(x$birth_rate)
   cat(sprintf(paste0("<plant_trajectory_graph> %s, %d species: %d start ",
                      "point(s), %d arrow(s), %d trajectory run(s)\n"),
               model, n_species,
@@ -1320,7 +1320,7 @@ print.plant_trajectory_graph <- function(x, ...) {
   } else {
     "prescribed"
   }
-  cat("  seed_rain (", rain, "): ", format(x$seed_rain, digits = 4), "\n",
+  cat("  birth_rate (", rain, "): ", format(x$birth_rate, digits = 4), "\n",
       sep = "")
   cat("  offspring_production:", format(x$offspring_production, digits = 4),
       "\n")
@@ -1359,10 +1359,10 @@ tidy.plant_trajectory_graph <- function(x, ...) {
                transition = rep(colnames(hz$h), each = n),
                hazard = as.vector(hz$h), stringsAsFactors = FALSE)
   }))
-  n_species <- length(x$seed_rain)
+  n_species <- length(x$birth_rate)
   landscape <- data.frame(time = NA_real_,
                           species = as.character(seq_len(n_species)),
-                          seed_rain = x$seed_rain,
+                          birth_rate = x$birth_rate,
                           offspring_production = x$offspring_production,
                           stringsAsFactors = FALSE)
   cost <- data.frame(solver = "graph", elapsed = x$cost$elapsed,
