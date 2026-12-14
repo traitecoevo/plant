@@ -192,7 +192,7 @@ hazard_weibull <- function(mean_interval = 30, shape = 2) {
 }
 
 ## A Weibull hazard's rate, cumulative hazard or its inverse at `x`.
-weibull_hazard <- function(hazard, what, x) {
+weibull_at <- function(hazard, what, x) {
   weibull_hazard_cpp(hazard$mean_interval, hazard$shape, what, as.numeric(x))
 }
 
@@ -226,8 +226,8 @@ hazard_age <- function(f) {
 ## Whether a hazard reads calendar time: a timed hazard_age(), or a gate on
 ## one. A hazard on the state may read the census's `time` column, and is
 ## treated as reading it.
-hazard_timed <- function(hazard) {
-  if (!is.null(hazard$gate)) hazard_timed(hazard$gate$hazard)
+is_timed_hazard <- function(hazard) {
+  if (!is.null(hazard$gate)) is_timed_hazard(hazard$gate$hazard)
   else identical(hazard$kind, "state") || isTRUE(hazard$timed)
 }
 
@@ -322,7 +322,7 @@ hazard_rate <- function(hazard, census, name = "a transition") {
   n <- nrow(census)
   rates <- switch(hazard$kind,
     constant = rep(hazard$rate, n),
-    weibull = weibull_hazard(hazard, "rate", census$age),
+    weibull = weibull_at(hazard, "rate", census$age),
     age = check_rates(age_rate(hazard, census$age, census$time), n,
                       paste0("Transition \"", name, "\"'s hazard")),
     state = check_rates(hazard$f(census), n,
@@ -344,7 +344,7 @@ hazard_rate <- function(hazard, census, name = "a transition") {
 hazard_cumulative <- function(hazard, age, t0 = 0) {
   switch(hazard$kind,
     constant = hazard$rate * age,
-    weibull = weibull_hazard(hazard, "cumulative", age),
+    weibull = weibull_at(hazard, "cumulative", age),
     age = vapply(age, function(a) {
       if (a <= 0) 0 else integrate_age_hazard(hazard, 0, a, t0)
     }, numeric(1)),
@@ -385,7 +385,7 @@ hazard_inverse <- function(hazard, e, horizon, t0 = 0) {
   if (identical(hazard$kind, "constant")) {
     a <- if (hazard$rate > 0) e / hazard$rate else Inf
   } else if (identical(hazard$kind, "weibull")) {
-    a <- weibull_hazard(hazard, "inverse", e)
+    a <- weibull_at(hazard, "inverse", e)
   } else {
     ## Bracketed by doubling from one year, so that the root is sought over a
     ## span near it rather than over the whole trajectory.

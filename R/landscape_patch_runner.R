@@ -385,8 +385,7 @@ patch_census <- function(lpr) {
 ##' One row per transition: \code{time}, \code{age} (on the trajectory it
 ##' ended), \code{transition}, \code{outcome}, \code{trajectory}, the
 ##' count of start points the patch has had, the one this transition made
-##' included, and \code{source}: \code{"own"} for a transition of the patch's
-##' own, \code{"spread"} for one taken through a transition flow.
+##' included.
 ##' @noRd
 patch_transitions <- function(lpr) {
   check_patch(lpr)
@@ -435,22 +434,21 @@ draws_occur <- function(draws, transition, census) {
 
 ## The trajectory the patch is on ends where it stands, by the transition
 ## named, and the patch starts on the next from the start point the outcome
-## makes, under the same seed rain. `source` is "own" for a transition of the
-## patch's own, "spread" for one it took through a transition flow.
-end_trajectory <- function(lpr, name, outcome, store, source = "own") {
+## makes, under the same seed rain.
+end_trajectory <- function(lpr, name, outcome, store) {
   time <- lpr$cpp$time
   start <- patch_start_point(lpr, outcome, store, transition = name)
   lpr$log <- rbind(lpr$log, data.frame(
     time = time, age = time - lpr$cpp$t0, transition = name,
     outcome = outcome$type, trajectory = lpr$trajectory + 1L,
-    source = source, stringsAsFactors = FALSE))
+    stringsAsFactors = FALSE))
   patch_start(lpr, time, start, birth_rate = lpr$rain)
 }
 
 empty_transition_log <- function() {
   data.frame(time = numeric(0), age = numeric(0), transition = character(0),
              outcome = character(0), trajectory = integer(0),
-             source = character(0), stringsAsFactors = FALSE)
+             stringsAsFactors = FALSE)
 }
 
 ## The dispersed seed rain a trajectory is started with, per species.

@@ -222,7 +222,7 @@ test_that("run(landscape) runs finite patches and refuses the rest by name", {
   expect_s3_class(run(open), "plant_landscape_run")
   ## A closed seed rain couples the patches, which finite patches refuse.
   expect_error(run(landscape(disturbed, n = 2)),
-               "independent.*landscape-910-parked-coupled")
+               "independent.*not built")
   expect_error(run(landscape(scenario(p), n = 2,
                              dispersal = plant:::offspring_dispersal(dispersed = 0.5)),
                    until = 1), "independent")
@@ -429,7 +429,7 @@ test_that("transition times are drawn with the right distributions", {
   expect_lt(abs(mean(ages) - 30), 4 * sd_weibull / sqrt(n))
 
   ## The same regime written as a rate in age, drawn by numerical inversion.
-  rate <- function(a) plant:::weibull_hazard(weibull$hazard, "rate", a)
+  rate <- function(a) plant:::weibull_at(weibull$hazard, "rate", a)
   by_age <- plant:::transition("disturbance", plant:::hazard_age(rate))
   m <- 400
   ages <- vapply(seq_len(m), function(i) {

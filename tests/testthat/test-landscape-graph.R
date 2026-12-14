@@ -151,7 +151,7 @@ test_that("plant's patch-age weighting is one stand-replacing transition", {
 
   ## The same hazard written as a rate in age, cumulated numerically.
   by_age <- stand_replacing(plant:::hazard_age(function(a) {
-    plant:::weibull_hazard(weibull, "rate", a)
+    plant:::weibull_at(weibull, "rate", a)
   }))
   again <- run(landscape(scenario(carried$p, control = carried$control,
                                   events = events(by_age)),
@@ -409,7 +409,7 @@ test_that("a species holding seed has no ratio, and the stores still settle", {
   releases <- vapply(res$trajectories, function(t) t$start$release, numeric(1))
   expect_gt(sum(releases > 0), 0)
   expect_true(res$fixed_point$converged)
-  ## The ratio with a store is on a parked branch: the graph reports none.
+  ## The ratio with a store is not built: the graph reports none.
   expect_identical(res$net_reproduction_ratios, NA_real_)
   open <- landscape(sc, dispersal = plant:::offspring_dispersal(
     dispersed = 1 - 1e-6, store_lifetime = 10, arrivals = "prescribed"))
@@ -478,9 +478,9 @@ test_that("a closed graph is at its fixed point, and refuses invaders by name", 
   expect_lt(table$change[[nrow(table)]], tolerance)
   expect_equal(res$birth_rate, table$birth_rate[[nrow(table)]])
 
-  ## Invader fitness on a graph is on a parked branch.
+  ## Invader fitness on a graph is not built.
   expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma"))),
-               "landscape-910-parked-invaders")
+               "trajectory graph.*not built")
 })
 
 test_that("the graph refuses by name what it does not take", {
@@ -610,7 +610,7 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
 
   ## With all its seed dispersed the seeder's ratio is its output over the
   ## seed arriving from outside: its rain, here none, and the seed brought in
-  ## that arrives. Holding any share it has none, which is on a parked branch.
+  ## that arrives. Holding any share it has none, which is not built.
   dispersing <- function(dispersed) {
     run(arrival_landscape(dispersed), as = plant:::trajectory_graph(
       n_fork_ages = 2, max_depth = 2, prune = 0))

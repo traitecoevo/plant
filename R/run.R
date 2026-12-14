@@ -693,8 +693,8 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' the invaders after others have run them, the landscape must be run again.
 ##'
 ##' Against a landscape solved as a trajectory graph, or run as finite
-##' patches, \code{run_mutant()} refuses: invader fitness on those is on the
-##' branch \code{landscape-910-parked-invaders}.
+##' patches, \code{run_mutant()} refuses: invader fitness on those is not
+##' built.
 ##'
 ##' @param resident A complete \code{plant_run} of the resident, or a
 ##'   landscape's run of independent patches.
@@ -725,7 +725,7 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' @export
 run_mutant <- function(resident, p, constant = FALSE) {
   if (inherits(resident, "plant_trajectory_graph")) {
-    stop(parked_invaders_message("a trajectory graph"), call. = FALSE)
+    stop(unbuilt_invaders_message("a trajectory graph"), call. = FALSE)
   }
   if (inherits(resident, "plant_landscape_run")) {
     return(run_mutant_landscape(resident, p, constant))

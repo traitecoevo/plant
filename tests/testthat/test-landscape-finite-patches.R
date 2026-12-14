@@ -3,8 +3,8 @@
 
 finite_columns <- list(
   census    = c("patch", "time", "age", "metric", "species", "value"),
-  events    = c("patch", "time", "age", "transition", "outcome", "trajectory",
-                "source"),
+  events    = c("patch", "time", "age", "transition", "outcome",
+                "trajectory"),
   offspring = c("time", "patch", "species", "arriving", "produced", "store"),
   landscape = c("time", "species", "birth_rate", "offspring_production"),
   patches   = c("patch", "area", "row", "col"),
@@ -163,7 +163,7 @@ test_that("a patch's store fills and is released into it at a reset", {
 })
 
 test_that("a seeder holding seed has no ratio, one dispersing all of it has", {
-  ## With seed held in the patch the ratio is on a parked branch: NA, in both
+  ## With seed held in the patch the ratio is not built: NA, in both
   ## solvers. With every seed dispersed the ratio is the output over the seed
   ## arriving from outside, which a seeder with no seed rain has where seed
   ## is brought in.
@@ -404,12 +404,12 @@ test_that("a trajectory run again from its recipe is the residents' run", {
   }
 })
 
-test_that("run_mutant() refuses finite patches, naming the parked branch", {
+test_that("run_mutant() refuses finite patches", {
   sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
   set.seed(7)
   res <- run(landscape(sc, n = 2, dispersal = prescribed_arrivals()),
              as = plant:::finite_patches(census_interval = 4), until = 8)
   p <- add_mutant(sc$p, trait_matrix(0.0825, "lma"), birth_rate = 2)
-  expect_error(run_mutant(res, p), "landscape-910-parked-invaders")
+  expect_error(run_mutant(res, p), "finite patches.*not built")
   expect_identical(run(res, until = 12)$time, 12)
 })

@@ -108,7 +108,7 @@ test_that("a gated hazard is a state hazard to the other solvers", {
   expect_identical(h$kind, "state")
   s <- data.frame(age = c(5, 5), store_1 = c(0.5, 2))
   expect_equal(plant:::hazard_rate(h, s),
-               c(plant:::weibull_hazard(h$gate$hazard, "rate", 5), 0))
+               c(plant:::weibull_at(h$gate$hazard, "rate", 5), 0))
   expect_error(plant:::hazard_gated(plant:::hazard_age(function(a) a), "x", 1),
                "needs `max`")
 })
@@ -346,7 +346,7 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
   }
   a <- run(land, as = graph(time_step = 2), until = 20)
   expect_s3_class(a, "plant_declared_march")
-  expect_identical(a$rung, "A")
+  expect_false(a$run_at_start_dates)
   expect_identical(a$cost$trajectories, 1L)
   expect_equal(unname(a$share[, "bare"]), rep(1, 11), tolerance = 1e-12)
   ## The stationary graph at time 0 is the march's start: a constant hazard
@@ -356,7 +356,7 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
   ## Under constant drivers, runs at start dates 50 years apart interpolated
   ## at fixed age repeat the one run.
   b <- run(land, as = graph(time_step = 2, start_dates = 50), until = 20)
-  expect_identical(b$rung, "B")
+  expect_true(b$run_at_start_dates)
   expect_gt(b$cost$trajectories, 1L)
   expect_equal(b$inflow, a$inflow, tolerance = 1e-8)
   expect_equal(b$offspring_production, a$offspring_production,
@@ -397,11 +397,11 @@ test_that("a gated fork on short trajectories stays stationary", {
 })
 
 test_that("a hazard reads calendar time only through an argument for it", {
-  expect_false(plant:::hazard_timed(plant:::hazard_age(function(age) 0.1 + 0 * age)))
-  expect_false(plant:::hazard_timed(plant:::hazard_age(
+  expect_false(plant:::is_timed_hazard(plant:::hazard_age(function(age) 0.1 + 0 * age)))
+  expect_false(plant:::is_timed_hazard(plant:::hazard_age(
     function(age, k = 2) 0.01 * age^k)))
-  expect_true(plant:::hazard_timed(plant:::hazard_age(function(a, t) 0.1 + 0 * a)))
-  expect_true(plant:::hazard_timed(plant:::hazard_age(
+  expect_true(plant:::is_timed_hazard(plant:::hazard_age(function(a, t) 0.1 + 0 * a)))
+  expect_true(plant:::is_timed_hazard(plant:::hazard_age(
     function(age, time = 0) 0.1 + 0 * age)))
 })
 

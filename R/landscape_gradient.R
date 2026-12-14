@@ -229,7 +229,7 @@ declared_crossings <- function(d, on) {
 declared_base_rate <- function(hazard, a) {
   switch(hazard$kind,
     constant = hazard$rate,
-    weibull = weibull_hazard(hazard, "rate", a),
+    weibull = weibull_at(hazard, "rate", a),
     age = age_rate(hazard, a, 0),
     stop("Not a hazard in age", call. = FALSE))
 }

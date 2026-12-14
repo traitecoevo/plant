@@ -137,10 +137,7 @@ check_graph_landscape <- function(x, settings, until, from, record,
     kinds <- unique(x$flows$type)
     named <- c(offspring = paste0(
                  "offspring flows: its seed is spread evenly over the ",
-                 "landscape or held in the patch"),
-               transition = paste0(
-                 "transition flows: its transitions are independent between ",
-                 "patches"))
+                 "landscape or held in the patch"))
     says <- ifelse(kinds %in% names(named), named[kinds],
                    paste0("\"", kinds, "\" flows: its patches are not ",
                           "linked"))
@@ -1157,8 +1154,8 @@ graph_unsettled <- function(g, used, runs) {
 ## trajectory was run with. A species that holds seed in the patch (dispersing
 ## less than all of it) has no ratio here, NA: a seed then arrives in the rain
 ## or in a release of the store, and the ratio of a store is the dominant
-## eigenvalue of the next-generation matrix over those arrivals, which is on
-## the branch `landscape-910-parked-invaders`.
+## eigenvalue of the next-generation matrix over those arrivals, which is not
+## built.
 graph_ratios <- function(g) {
   starts <- graph_starts(g$nodes)
   arriving <- g$rain + colSums(g$J * graph_brought_arrived(g, starts$brought))

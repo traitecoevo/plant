@@ -313,8 +313,7 @@ window_scores <- function(offspring, settings, until, share, land, n_species) {
 ## which with seed landing evenly is the patches' ratios weighted by their
 ## shares. A species that holds seed in the patch (dispersing less than all
 ## of it) has no ratio, NA: with a store the ratio is the eigenvalue over the
-## arrivals that produced the seed, which is on the branch
-## `landscape-910-parked-invaders`.
+## arrivals that produced the seed, which is not built.
 finite_scores <- function(offspring, share, land, n_species) {
   none <- list(offspring_production = NULL, net_reproduction_ratios = NULL,
                birth_rate = NULL)
@@ -410,7 +409,7 @@ tidy_finite_patches <- function(x) {
   rownames(landscape) <- NULL
   list(census = x$history$census,
        events = x$history$transitions[c("patch", "time", "age", "transition",
-                                        "outcome", "trajectory", "source")],
+                                        "outcome", "trajectory")],
        offspring = offspring,
        landscape = landscape,
        patches = data.frame(

@@ -252,7 +252,7 @@ declared_solve <- function(census, transitions, end = NULL) {
 ##'   points, per year), \code{share} (step ends by start points),
 ##'   \code{flux} (steps by arrows, per year), \code{arrows}, \code{branches}
 ##'   (each branch's probability by start date), \code{production},
-##'   \code{cohorts} and, per start point, the survival of every cohort at
+##'   \code{patch_cohorts} and, per start point, the survival of every cohort at
 ##'   the ends of the steps it lives through (\code{survival}).
 ##' @noRd
 declared_march_solve <- function(census, transitions, end = NULL, time_step,
@@ -270,7 +270,7 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
   to_end[names(end)] <- end
   on <- lapply(stats::setNames(points, points), transitions_from,
                transitions = transitions)
-  timed <- vapply(transitions, function(tr) hazard_timed(tr$hazard),
+  timed <- vapply(transitions, function(tr) is_timed_hazard(tr$hazard),
                   logical(1))
   ## The arrows, in the order of each trajectory's leaving table: its
   ## transitions, then the end of the trajectory.
@@ -438,7 +438,7 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
   list(time = t0 + seq(0, M) * dt, inflow = inflow, share = share,
        flux = flux / dt, arrows = arrows,
        branches = do.call(rbind, branches),
-       production = made / dt, cohorts = cohorts, survival = survival,
+       production = made / dt, patch_cohorts = cohorts, survival = survival,
        t0 = t0, time_step = dt)
 }
 
@@ -502,7 +502,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
                             production = offspring)
   colnames(m$production) <- NULL
   structure(c(m, list(
-    landscape = x, settings = settings, rung = if (stepped) "B" else "A",
+    landscape = x, settings = settings, run_at_start_dates = stepped,
     census = census, birth_rate = rain,
     offspring_production = m$production,
     dispersed_output = sweep(m$production, 2L, dispersal$dispersed, `*`),
@@ -588,10 +588,12 @@ declared_march_class_shares <- function(res, classify) {
 ##' @export
 ##' @noRd
 print.plant_declared_march <- function(x, ...) {
-  cat("A declared trajectory graph marched from t =", x$time[[1L]], "to",
-      x$time[[length(x$time)]], "in steps of", x$time_step, "(rung", x$rung,
-      "):", x$cost$trajectories, "trajectories run in",
-      round(x$cost$elapsed, 1), "s\n")
+  cat(sprintf(paste0("<plant_declared_march> from t = %g to %g in steps of ",
+                     "%g: %d trajectory run(s)%s, %.1f s\n"),
+              x$time[[1L]], x$time[[length(x$time)]], x$time_step,
+              x$cost$trajectories,
+              if (x$run_at_start_dates) " at start dates" else "",
+              x$cost$elapsed))
   print(cbind(time = x$time, x$share)[unique(round(seq(1, length(x$time),
                                                        length.out = 6))), ],
         digits = 4)
@@ -801,9 +803,9 @@ declared_class_shares <- function(res, classify) {
 ##' @export
 ##' @noRd
 print.plant_declared_graph <- function(x, ...) {
-  cat("A declared trajectory graph:", nrow(x$start_points), "start points,",
-      x$cost$trajectories, "trajectories run in",
-      round(x$cost$elapsed, 1), "s\n")
+  cat(sprintf(paste0("<plant_declared_graph> %d start point(s): %d ",
+                     "trajectory run(s), %.1f s\n"),
+              nrow(x$start_points), x$cost$trajectories, x$cost$elapsed))
   print(x$start_points, digits = 4, row.names = FALSE)
   cat("Share reaching max_patch_lifetime:",
       signif(x$max_patch_lifetime_share, 3), "\n")
