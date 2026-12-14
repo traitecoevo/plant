@@ -156,6 +156,17 @@ compares across the two.
   of its own: the outcome of a transition, applied at the instant the
   transition occurs, as \code{harvest(fraction = 0.999, size_max = 2)} is a
   partial disturbance that kills stems below 2 m.
+A harvest or a climate extreme kills part of a cohort standing at
+  it and spares one born just after, so a cohort's lifetime seed output
+  jumps at that birth date; after a removal of almost everything the first
+  cohorts grow up in the open, as a new patch's do. So the deterministic
+  solver introduces each species whose introductions span a removal just
+  before it (by \code{1e-6} years), at it, and then as the default schedule
+  introduces it from a patch's birth, for as long as that is finer than the
+  species' own schedule there. Without them seed arriving before the removal
+  was scored as if it had arrived after. A run's schedule, and its
+  parameters' \code{node_schedule_times}, therefore hold more introductions
+  than were asked for; running them again adds none.
 
 \code{census} changes nothing: it is a time the run lands on, so
   the run's recorded steps hold the stand there, which

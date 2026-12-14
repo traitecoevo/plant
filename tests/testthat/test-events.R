@@ -334,8 +334,13 @@ test_that("an events list naming no introduction takes p's", {
   expect_identical(harvest_only$events$time, with_default$events$time)
 })
 
-total_density <- function(solver) {
-  sum(exp(solver$patch$species[[1]]$log_densities))
+## Over the nodes born at `born`, by default all of them: a removal adds
+## introductions around it, so runs with and without one are compared over the
+## nodes they share.
+total_density <- function(solver, born = NULL) {
+  sp <- solver$patch$species[[1]]
+  d <- exp(sp$log_densities)
+  sum(if (is.null(born)) d else d[sp$node_times %in% born])
 }
 
 test_that("harvest removes a fraction of the standing density", {
@@ -348,7 +353,8 @@ test_that("harvest removes a fraction of the standing density", {
   ## into an existing cohort, so the removal is still visible at the end of the
   ## run. (Fitness is not the thing to test: at these patch ages it is ~1e-12,
   ## and harvest also relieves competition, so the two effects fight.)
-  expect_lt(total_density(thinned), total_density(base))
+  born <- base$patch$species[[1]]$node_times
+  expect_lt(total_density(thinned, born), total_density(base, born))
 
   ## And the removal is recorded, with what was asked and what was done.
   log <- thinned$event_log
@@ -384,6 +390,55 @@ test_that("harvest respects its size band", {
   expect_gt(all_sizes$event_log$applied[[1]][[2]],
             tops_only$event_log$applied[[1]][[2]])
   expect_lt(total_density(all_sizes), total_density(tops_only))
+})
+
+test_that("a removal is scored where it falls, not over the intervals beside it", {
+  ## A harvest of almost every small stem kills a cohort standing at it and
+  ## spares one born just after, which then grows up in the open, as the first
+  ## cohort of a new patch does. Lifetime output jumps at that birth date and
+  ## falls steeply after it. Each species is introduced just before the
+  ## harvest, at it, and then as the default schedule introduces it from a
+  ## patch's birth. Without them a vanishing-rain invader here scored 4.9e-5,
+  ## where a schedule eight times as fine gives 1.0e-5, from seed that arrived
+  ## before the harvest and was killed.
+  p <- testing_parameters("FF16")
+  p$max_patch_lifetime <- 20
+  p$node_schedule_times <- list()
+  p$fitness_weighting <- "none"
+  p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
+  p <- add_strategies(p, trait_matrix(0.07, "lma"), birth_rate = 1e-4)
+  ctrl <- Control(node_density_coordinate = "birth_date")
+  times <- p$node_schedule_times[[1]]
+  on <- times[which.min(abs(times - 0.875))]
+  cut <- function(p, t) {
+    run(p, events = events(harvest(time = t, fraction = 0.999, size_max = 2)),
+        control = ctrl)
+  }
+  scheduled <- cut(p, on)
+
+  added <- setdiff(scheduled$solver$parameters$node_schedule_times[[2]], times)
+  expect_equal(added[1:2], c(on - 1e-6, on + 1e-5))
+  expect_true(all(added > on - 2e-6 & added < on + 2))
+
+  fine <- p
+  for (i in 1:3) {
+    fine$node_schedule_times <- lapply(fine$node_schedule_times, function(x) {
+      sort(c(x, (head(x, -1) + tail(x, -1)) / 2))
+    })
+  }
+  ## Each species against itself: a pooled tolerance would let the resident's
+  ## output hide the invader's.
+  off_by <- function(a, b) max(abs(a$offspring_production / b$offspring_production - 1))
+  expect_lt(off_by(scheduled, cut(fine, on)), 0.05)
+
+  ## Where the harvest falls against the schedule hardly matters.
+  expect_lt(off_by(cut(p, on + (times[match(on, times) + 1] - on) / 2), scheduled),
+            0.1)
+
+  ## The run's own schedule already holds them, so running it again adds none.
+  q <- scheduled$solver$parameters
+  expect_identical(cut(q, on)$solver$parameters$node_schedule_times,
+                   q$node_schedule_times)
 })
 
 test_that("removing an entire cohort is refused rather than silently infinite", {
@@ -675,8 +730,12 @@ test_that("collected results carry the events and the log", {
   expect_identical(out$event_log$type, solver$event_log$type)
   expect_identical(out$event_log$applied, solver$event_log$applied)
 
-  ## The whole requested schedule comes back, not just the interventions.
-  expect_equal(length(out$events$time), length(ev$time))
+  ## The whole requested schedule comes back, not just the interventions,
+  ## with the introductions the harvest added around it.
+  requested <- paste(ev$time, ev$type)
+  returned <- paste(out$events$time, out$events$type)
+  expect_true(all(requested %in% returned))
+  expect_true(all(out$events$type[!returned %in% requested] == "node_introduction"))
   ## And the log holds exactly the non-introduction events.
   expect_equal(out$event_log$type, "harvest")
 
@@ -761,9 +820,13 @@ test_that("simultaneous events keep their type order and their input order", {
 
   ## And the object agrees with the queue that will run it. This is the guard
   ## against R's idea of the order drifting from the C++ enum's.
+  ## Less the introductions the removals added.
   solver <- DeterministicPatchRunner("FF16", "FF16_Env")(p, Environment("FF16"), ev, control())
-  expect_identical(solver$events$type, ev$type)
-  expect_identical(solver$events$time, ev$time)
+  ran <- solver$events
+  asked <- ran$type != "node_introduction" |
+    ran$time %in% ev$time[ev$type == "node_introduction"]
+  expect_identical(ran$type[asked], ev$type)
+  expect_identical(ran$time[asked], ev$time)
 
   ## Within one type at one time, input order is preserved. It matters: two
   ## pulses at an instant are capped in sequence against the same pool, so the

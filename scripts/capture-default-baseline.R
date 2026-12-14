@@ -11,7 +11,9 @@
 ## through run(), so the capture needs a build that has it (#428 onwards). All
 ## six cases were last captured at TF24's scientific version 18, in the batch
 ## NEWS lists (chiefly the stem's gravitational head turned on); that moved the TF24 case deliberately and left the other
-## five bit-identical.
+## five bit-identical. The harvest case was captured again when removals gained
+## introductions around them, which moved its offspring production by 1e-6
+## and left the other five bit-identical.
 
 args <- commandArgs(trailingOnly = TRUE)
 out <- if (length(args) > 0) args[[1]] else

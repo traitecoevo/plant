@@ -220,6 +220,9 @@ spline_segments <- function(f, x) {
 ## breakpoints `x`, by segment and then by rejection: pchip() keeps each segment
 ## monotone, so its larger end value bounds it.
 draw_birth_dates <- function(f, x, n) {
+  ## Where no cohort established, every weight is zero and none is drawn;
+  ## sample.int() refuses all-zero weights even for no draws.
+  if (n == 0) return(numeric(0))
   ## A density's segment integrals are non-negative; the floor only absorbs
   ## rounding, which sample.int() would refuse as a negative weight.
   seg <- sample.int(length(x) - 1, n, replace = TRUE,

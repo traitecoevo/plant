@@ -3617,6 +3617,10 @@ DeterministicPatchRunner___FF16__FF16_Env__ode_step_sizes__get <- function(obj_)
     .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_step_sizes__get', PACKAGE = 'plant', obj_)
 }
 
+DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_rejections__get', PACKAGE = 'plant', obj_)
+}
+
 DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___FF16__FF16_Env__ode_soil_input_slopes__get', PACKAGE = 'plant', obj_)
 }
@@ -3775,6 +3779,10 @@ DeterministicPatchRunner___TF24__TF24_Env__ode_times__get <- function(obj_) {
 
 DeterministicPatchRunner___TF24__TF24_Env__ode_step_sizes__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_step_sizes__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24__TF24_Env__ode_rejections__get', PACKAGE = 'plant', obj_)
 }
 
 DeterministicPatchRunner___TF24__TF24_Env__ode_soil_input_slopes__get <- function(obj_) {
@@ -3937,6 +3945,10 @@ DeterministicPatchRunner___TF24f__TF24_Env__ode_step_sizes__get <- function(obj_
     .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_step_sizes__get', PACKAGE = 'plant', obj_)
 }
 
+DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_rejections__get', PACKAGE = 'plant', obj_)
+}
+
 DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24f__TF24_Env__ode_soil_input_slopes__get', PACKAGE = 'plant', obj_)
 }
@@ -4095,6 +4107,10 @@ DeterministicPatchRunner___TF24t__TF24_Env__ode_times__get <- function(obj_) {
 
 DeterministicPatchRunner___TF24t__TF24_Env__ode_step_sizes__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_step_sizes__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24t__TF24_Env__ode_rejections__get', PACKAGE = 'plant', obj_)
 }
 
 DeterministicPatchRunner___TF24t__TF24_Env__ode_soil_input_slopes__get <- function(obj_) {
@@ -4257,6 +4273,10 @@ DeterministicPatchRunner___TF24w__TF24_Env__ode_step_sizes__get <- function(obj_
     .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_step_sizes__get', PACKAGE = 'plant', obj_)
 }
 
+DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_rejections__get', PACKAGE = 'plant', obj_)
+}
+
 DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___TF24w__TF24_Env__ode_soil_input_slopes__get', PACKAGE = 'plant', obj_)
 }
@@ -4415,6 +4435,10 @@ DeterministicPatchRunner___K93__K93_Env__ode_times__get <- function(obj_) {
 
 DeterministicPatchRunner___K93__K93_Env__ode_step_sizes__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___K93__K93_Env__ode_step_sizes__get', PACKAGE = 'plant', obj_)
+}
+
+DeterministicPatchRunner___K93__K93_Env__ode_rejections__get <- function(obj_) {
+    .Call('_plant_DeterministicPatchRunner___K93__K93_Env__ode_rejections__get', PACKAGE = 'plant', obj_)
 }
 
 DeterministicPatchRunner___K93__K93_Env__ode_soil_input_slopes__get <- function(obj_) {

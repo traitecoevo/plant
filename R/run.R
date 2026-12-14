@@ -246,7 +246,21 @@ print.plant_scenario <- function(x, ...) {
 ##'   \code{event_log} (what each event did), \code{mutants} (the invaders'
 ##'   \code{Parameters} for a \code{\link{run_mutant}} result, else \code{NULL}),
 ##'   \code{method}, and \code{solver}, the live
-##'   \code{DeterministicPatchRunner}. A stochastic
+##'   \code{DeterministicPatchRunner}. The solver's \code{ode_times} are its
+##'   start and the times of the steps it accepted, and its
+##'   \code{ode_rejections} the step attempts it rejected and retried smaller,
+##'   each costing a step's rate evaluations, so a run not pinned to ODE times
+##'   attempted \code{length(ode_times) - 1 + ode_rejections} steps; under
+##'   \code{fixed_time_step} none is rejected. A run pinned to its own steps
+##'   rejects none of them. Both describe the solver's last run from its start:
+##'   with \code{refine_schedule}, the run of the refined schedule and none of
+##'   the passes before it; for a resumed run, the part after the export; for
+##'   a result continued with \code{run(res)}, the whole run so far; after
+##'   \code{run_mutant()}, the invaders' run, pinned to the residents' steps,
+##'   or with \code{constant = TRUE} adaptive on their own schedule. A finished
+##'   run that kept no states is run again to keep them by a gradient, and by
+##'   \code{run_mutant()} on its own steps; either takes the steps the run
+##'   took, and leaves both as they were. A stochastic
 ##'   result's fitness values are \code{NULL}, its \code{event_log} holds what
 ##'   its events did (a removal reports individuals drawn for, and those removed
 ##'   per unit area), its
@@ -693,7 +707,8 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' @param constant Hold the field the resident stands in now, rather than
 ##'   replay the one it recorded.
 ##' @details Invaders meet every event of the resident's run: its pulses,
-##'   harvests and climate extremes. On the birth-date coordinate a cohort's
+##'   harvests and climate extremes, and are introduced around a harvest or
+##'   climate extreme as the residents were (see \code{\link{events}}). On the birth-date coordinate a cohort's
 ##'   density carries establishment averaged over the intervals beside it, and
 ##'   an invader species' first cohort has none before it. A
 ##'   \code{\link{fitness_window}} that weights an invader's first cohort born

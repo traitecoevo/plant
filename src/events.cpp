@@ -265,6 +265,82 @@ void require_partial_harvests(const std::vector<ScheduleEvent>& events) {
   }
 }
 
+bool event_type_removes(EventType type) {
+  return type == EventType::Harvest || type == EventType::ClimateExtreme;
+}
+
+std::vector<std::vector<double>>
+introductions_at_removals(std::vector<std::vector<double>> times,
+                          const std::vector<ScheduleEvent>& events) {
+  for (const ScheduleEvent& e : events) {
+    if (!event_type_removes(e.type)) {
+      continue;
+    }
+    const double t = e.time_introduction();
+    const double edge = t - removal_edge;
+    for (std::vector<double>& ti : times) {
+      // A species introduced only before the removal, or only after it, has
+      // no interval across it.
+      const auto at = std::lower_bound(ti.begin(), ti.end(), t);
+      if (at == ti.begin() || at == ti.end()) {
+        continue;
+      }
+      const bool has_at = *at == t;
+      const bool has_edge = *(at - 1) >= edge;
+      if (!has_at) {
+        ti.insert(at, t);
+      }
+      if (!has_edge) {
+        ti.insert(std::lower_bound(ti.begin(), ti.end(), t), edge);
+      }
+      // Then the default schedule's start, from the removal, for as long as it
+      // is finer than the schedule it falls in. Each gap is read off the
+      // schedule as it stood before this removal's restart, so a schedule
+      // already holding the restart takes nothing more.
+      const std::vector<double> before = ti;
+      const std::vector<double> ages = node_schedule_times_default(ti.back() - t);
+      for (size_t k = 1; k < ages.size(); ++k) {
+        const double s = t + ages[k];
+        const auto next = std::upper_bound(before.begin(), before.end(), s);
+        if (next == before.end() ||
+            !(ages[k] - ages[k - 1] < *next - *(next - 1))) {
+          break;
+        }
+        if (*(next - 1) != s) {
+          ti.insert(std::upper_bound(ti.begin(), ti.end(), s), s);
+        }
+      }
+    }
+  }
+  return times;
+}
+
+void introduce_at_removals(Schedule& schedule) {
+  const std::vector<std::vector<double>> times = schedule.get_times();
+  const std::vector<std::vector<double>> with =
+    introductions_at_removals(times, schedule.get_events());
+  if (with != times) {
+    schedule.set_times(with);
+  }
+}
+
+std::vector<double> removal_times(const std::vector<ScheduleEvent>& events) {
+  std::vector<double> ret;
+  for (const ScheduleEvent& e : events) {
+    if (event_type_removes(e.type)) {
+      ret.push_back(e.time_introduction());
+    }
+  }
+  std::sort(ret.begin(), ret.end());
+  return ret;
+}
+
+bool is_removal_edge(double before, double node,
+                     const std::vector<double>& removals) {
+  return before >= node - removal_edge &&
+         std::binary_search(removals.begin(), removals.end(), node);
+}
+
 void validate_event_horizon(const Events& events, double max_time) {
   // An event past the end of the run is not a no-op to be dropped: it usually
   // means a time-unit slip, a truncated run, or a forcing record reused at the

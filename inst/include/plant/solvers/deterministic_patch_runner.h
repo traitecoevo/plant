@@ -858,6 +858,7 @@ private:
     }
     require_partial_harvests(events);
     x.set_start_time(parameters.initial_time);
+    introduce_at_removals(x);
   }
   void schedule_changed() {}
 
@@ -925,6 +926,10 @@ private:
 
   // run() without leaving an invasion: the schedule as it is now.
   void run_schedule();
+  // run_schedule() keeping the states, pinned to the steps the run took or
+  // free to take them again. A finished run, repeated, takes the steps it
+  // took, so it keeps its count of rejected attempts.
+  void rerun_keeping_states(bool pinned);
   // Everything run() does before its loop: put the run at its start and record
   // what a start records. run_to() calls it once, run() every time.
   void begin();
@@ -991,12 +996,13 @@ DeterministicPatchRunner<T, E>::DeterministicPatchRunner(parameters_type p, envi
       control(c) {
 
   parameters.validate();
-  // Events that name introductions replace p's; the parameters then say so,
-  // as a schedule set from R makes them, since reset() hands their times to
-  // the patch, and a result's parameters are read as the schedule it ran.
+  prepare_schedule(schedule);
+  // Events that name introductions replace p's, and a removal adds its own;
+  // the parameters then say so, as a schedule set from R makes them, since
+  // reset() hands their times to the patch, and a result's parameters are read
+  // as the schedule it ran.
   parameters.node_schedule_times = schedule.get_times();
   check_fitness_window();
-  require_partial_harvests(schedule.get_events());
 
   collect = false;
   collect_refinement_errors = false;
@@ -1083,6 +1089,24 @@ template <typename T, typename E> void DeterministicPatchRunner<T, E>::run_sched
   }
   // Expose the final state through the `patch` accessor after the loop.
   patch = solver.get_system_ref();
+}
+
+// A free rerun takes the run's steps again, rejections and all, and a pinned
+// one takes them rejecting none: either way the count stays the run's. A run
+// not finished is completed instead, which is a different run. Whether it
+// finished is asked before pinning, which puts the schedule back at its start.
+template <typename T, typename E>
+void DeterministicPatchRunner<T, E>::rerun_keeping_states(bool pinned) {
+  const bool finished = complete();
+  const std::size_t rejected = this->ode_rejections();
+  if (pinned) {
+    schedule.set_ode_steps(solver.steps_taken());
+  }
+  keep_states = true;
+  run_schedule();
+  if (finished) {
+    this->keep_ode_rejections(rejected);
+  }
 }
 
 template <typename T, typename E> void DeterministicPatchRunner<T, E>::run_to(double t) {
@@ -1346,10 +1370,8 @@ void DeterministicPatchRunner<T, E>::run_mutant(parameters_type p) {
       util::stop("Run a resident first to generate a competitive landscape");
     }
     if (entry_fields.empty()) {
-      schedule.set_ode_steps(solver.steps_taken());
       const bool kept = keep_states;
-      keep_states = true;
-      run_schedule();
+      rerun_keeping_states(true);
       keep_states = kept;
     }
     // Every action of the residents' run, pulses included. A pulse moves only
@@ -1434,10 +1456,29 @@ void DeterministicPatchRunner<T, E>::run_mutant(parameters_type p) {
       introduced.push_back(row.time);
     }
   }
+  auto residents_introduced = [&introduced](double t) {
+    return std::any_of(introduced.begin(), introduced.end(),
+                       [t](double u) { return util::identical(u, t); });
+  };
+  // The invaders are introduced at the residents' removals as the residents
+  // were, wherever the residents had a cohort to share the field with.
+  for (std::vector<double>& times : p.node_schedule_times) {
+    std::sort(times.begin(), times.end());
+  }
+  std::vector<std::vector<double>> with =
+    introductions_at_removals(p.node_schedule_times, invaded_actions);
+  for (size_t i = 0; i < with.size(); ++i) {
+    const std::vector<double>& own = p.node_schedule_times[i];
+    with[i].erase(std::remove_if(with[i].begin(), with[i].end(), [&](double t) {
+                    return !std::binary_search(own.begin(), own.end(), t) &&
+                           !residents_introduced(t);
+                  }),
+                  with[i].end());
+  }
+  p.node_schedule_times = with;
   for (size_t i = 0; i < p.node_schedule_times.size(); ++i) {
     for (const double t : p.node_schedule_times[i]) {
-      if (std::none_of(introduced.begin(), introduced.end(),
-                       [t](double u) { return util::identical(u, t); })) {
+      if (!residents_introduced(t)) {
         util::stop("run_mutant: species " + util::to_string(i + 1) +
                    " is introduced at t = " + util::to_string(t) +
                    ", where the resident introduced nothing");
@@ -1504,8 +1545,7 @@ typename DeterministicPatchRunner<T, E>::recording DeterministicPatchRunner<T, E
   // Asked of this flag and not of the solver: run() is what sets the solver's
   // from this one, so asking the solver is asking it what it was just told.
   if (!keep_states) {
-    keep_states = true;
-    run_schedule();
+    rerun_keeping_states(false);
   }
 
   // Handed back as the solver holds it. The state, the time it was reached at and
@@ -1552,6 +1592,12 @@ void DeterministicPatchRunner<T, E>::refine_schedule() {
     // then one per time, so its last times.size() errors are the schedule's.
     // A node's interval reaches back to the node before, so the first
     // scheduled node has none here to bisect.
+    // A removal's jump falls between its edge and its own node. The removal's
+    // node is never flagged, as that would bisect the edge, which no width
+    // settles. The edge node's own error straddles the jump too, so it is
+    // judged by the error of the node below it, whose points end at the edge
+    // and cover the interval a flag on the edge node bisects.
+    const std::vector<double> removals = removal_times(schedule.get_events());
     std::vector<std::vector<bool>> split(node_error.size());
     bool any = false;
     for (size_t i = 0; i < node_error.size(); ++i) {
@@ -1562,7 +1608,12 @@ void DeterministicPatchRunner<T, E>::refine_schedule() {
       const size_t held = node_error[i].size() - times[i].size();
       split[i].assign(times[i].size(), false);
       for (size_t j = 1; j < times[i].size(); ++j) {
-        if (node_error[i][held + j] > eps) {
+        const std::vector<double>& t = times[i];
+        if (is_removal_edge(t[j - 1], t[j], removals)) {
+          continue;
+        }
+        const bool edge = j + 1 < t.size() && is_removal_edge(t[j], t[j + 1], removals);
+        if (node_error[i][held + j - (edge ? 1 : 0)] > eps) {
           split[i][j] = true;
           any = true;
         }
