@@ -8,13 +8,16 @@
 tf24w_stand <- function(type, mixing = 0, years = 6, birth_rate = 5,
                         rainfall_pulses = TRUE, absorb = 0, seed = 1,
                         schedule = seq(0, years - 1, by = 1), lma = 0.0825,
-                        a_pl0 = 0) {
+                        a_pl0 = 0, root_depth_shape_eta = NULL) {
   p <- testing_parameters(type)
   p$fitness_weighting <- "none"
   p$max_patch_lifetime <- years
   p <- add_strategies(p, trait_matrix(lma, "lma"), hyperpar = default_hyperpar(type),
                       birth_rate = birth_rate)
   p$strategies[[1]]$pars$a_pl0 <- a_pl0
+  if (!is.null(root_depth_shape_eta)) {
+    p$strategies[[1]]$pars$root_depth_shape_eta <- root_depth_shape_eta
+  }
   p$node_schedule_times <- list(schedule)
   env <- Environment(type)
   env$extrinsic_drivers_set_constant("rainfall", 0)
@@ -162,7 +165,8 @@ tf24w_storage <- function(solver, dz = 0.3) {
   share <- share / max(1, cover)
   bare <- max(0, 1 - cover)
   list(total = sum(share * colSums(water) * dz) + bare * sum(cols$bare * dz),
-       cover = cover)
+       cover = cover, columns_mean = drop(water %*% share) / sum(share),
+       bare = cols$bare)
 }
 
 test_that("the water budget closes over births, growth, death and pulses", {
@@ -196,6 +200,45 @@ test_that("the water budget closes with flexible allometry on", {
   st <- tf24w_storage(solver)
   budget <- (st$total - start) - (flux[[2]] - flux[[3]] - flux[[4]])
   expect_lt(abs(budget), 1e-6 * flux[[2]])
+})
+
+test_that("the bare ground's column stays in range when a thinning stand uncovers it", {
+  # With fine roots spread down the profile (root_depth_shape_eta = 1, as
+  # fieldtrial's sets run) this stand closes its canopy at t = 2.56, cover
+  # reaching 1.3, and thins back through cover 1 near t = 3.08 and again near
+  # t = 6.49, the cover falling at about 4.5 per year as crowns shed leaves. As
+  # the ground reopens the bare column relaxes toward the released land's
+  # content at bare' / bare, about 4.5e6 per year at a floor of 1e-6, which the
+  # solver's minimum step of 1e-6 years could not integrate stably: the gap the
+  # column carried (0.13, as rootless soil left to its own rain and drainage)
+  # was amplified and the run stopped with its layer 1 at 3.8e6 (#931). The
+  # floor is now 1e-5, and while the ground is covered the column follows the
+  # columns' mean, here to within 1.2e-3 by t = 3, 0.44 years after the canopy
+  # closed. Above cover 1 the budget closes only to the ODE tolerance, hence
+  # 1e-4 here.
+  solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20,
+                        root_depth_shape_eta = 1)
+  start <- sum(solver$patch$environment$get_soil_water_state() * 0.3)
+  # 3 is an introduction, so the steps are the plain run's.
+  solver$run_to(3)
+  closed <- tf24w_storage(solver)
+  expect_gt(closed$cover, 1)
+  expect_lt(max(abs(closed$bare - closed$columns_mean)), 5e-3)
+  err <- tryCatch({
+    solver$run()
+    NULL
+  }, error = conditionMessage)
+  expect_null(err)
+  if (!is.null(err)) {
+    return(invisible())
+  }
+  st <- tf24w_storage(solver)
+  expect_lt(st$cover, 1)
+  cols <- tf24w_columns(solver)
+  expect_true(all(cols$bare >= 0 & cols$bare <= 0.428))
+  flux <- solver$patch$environment$get_soil_water_state_cumulative_flux()
+  budget <- (st$total - start) - (flux[[2]] - flux[[3]] - flux[[4]])
+  expect_lt(abs(budget), 1e-4 * flux[[2]])
 })
 
 test_that("TF24w's invaders are refused", {
