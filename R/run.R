@@ -132,17 +132,17 @@ print.plant_scenario <- function(x, ...) {
 ##' and each patch's seed rain is then its birth rate, prescribed.
 ##'
 ##' Anywhere else, a landscape given no dispersal is run as
-##' \code{offspring_dispersal()}: closed, its seed rain its own dispersed seed, with
-##' none from outside it, and each species' birth rate only where the solver
-##' starts. Seed rain prescribed from outside, at each patch's birth rate, is
+##' \code{offspring_dispersal()}: closed, its seed rain its own dispersed
+##' offspring, with none from outside it, and each species' birth rate only
+##' where the solver starts. Seed rain prescribed from outside, at each patch's birth rate, is
 ##' asked for with \code{offspring_dispersal(arrivals = "prescribed")}.
 ##'
 ##' A landscape whose patches have transitions, or hold seed in a store, with
-##' each patch's seed rain prescribed (\code{offspring_dispersal(arrivals = "prescribed")}) and
-##' no flows between patches, is run under \code{as = "patches"} as finite
+##' each patch's seed rain prescribed (\code{offspring_dispersal(arrivals =
+##' "prescribed")}) and no flows between patches, is run under \code{as = "patches"} as finite
 ##' patches: each patch from bare ground at time 0 through its own history of
-##' transitions, stopping at every exchange time to record its census and seed,
-##' to \code{until}, an exchange time (by default the patches'
+##' transitions, stopping at every census time to record its census and seed,
+##' to \code{until}, a census time (by default the patches'
 ##' \code{max_patch_lifetime}). \code{run(res, until = )} continues it, giving
 ##' the run made in one call. A patch runs on calendar time, so its
 ##' environment's drivers are read at the date, whatever the patch's age. Each
@@ -153,17 +153,16 @@ print.plant_scenario <- function(x, ...) {
 ##' reset resumes the patch where it stood, environment included, so soil water
 ##' carries over it. The result carries, besides the fields of a landscape's
 ##' run, \code{time}, \code{complete}, \code{birth_rate}, \code{history} (the
-##' census of every patch at every exchange time, every transition, and the seed
-##' of every patch over every interval), \code{settings} and \code{cost}; its
+##' census of every patch at every census time, every transition, and the
+##' offspring of every patch over every census interval), \code{settings} and \code{cost}; its
 ##' landscape-wide values are means over the window, by default the second half
 ##' of the run.
 ##'
 ##' Finite patches are independent: each takes a prescribed seed rain and
-##' passes no seed to the others, so a landscape given no dispersal, which
-##' is closed, is refused by \code{as = finite_patches()} (give
-##' \code{offspring_dispersal(arrivals = "prescribed")}). Patches run in lockstep, exchanging
-##' seed at every exchange time, are on the branch
-##' \code{landscape-910-parked-coupled}, not here.
+##' passes no offspring to the others, so a landscape given no dispersal,
+##' which is closed, is refused by \code{as = finite_patches()} (give
+##' \code{offspring_dispersal(arrivals = "prescribed")}). Patches that pass
+##' offspring to each other during the run are not built.
 ##'
 ##' @param x What to run: a scenario, a \code{Parameters} object, a
 ##'   \code{plant_run} to continue, an \code{Individual}, or a landscape.

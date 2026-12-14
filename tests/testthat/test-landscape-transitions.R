@@ -148,9 +148,9 @@ test_that("offspring_dispersal(), finite_patches() and trajectory_graph() check 
   expect_error(plant:::offspring_dispersal(arrivals = NA), "closed.*prescribed")
   expect_error(plant:::offspring_dispersal(arrivals = "open"), "should be one of")
 
-  fp <- plant:::finite_patches(interval = 1, window = c(100, 200))
+  fp <- plant:::finite_patches(census_interval = 1, window = c(100, 200))
   expect_s3_class(fp, "plant_finite_patches")
-  expect_error(plant:::finite_patches(interval = 0), "interval")
+  expect_error(plant:::finite_patches(census_interval = 0), "interval")
   expect_error(plant:::finite_patches(window = c(5, 1)), "window")
 
   tg <- plant:::trajectory_graph(merge_on = "leaf_area")
@@ -190,7 +190,7 @@ test_that("run(landscape) is unchanged without transitions or dispersal", {
 test_that("finite_patches() given runs finite patches, whatever the landscape", {
   ## No transitions, at a prescribed rain: each patch runs from bare ground
   ## and is reset only at its lifetime.
-  settings <- plant:::finite_patches(interval = 1)
+  settings <- plant:::finite_patches(census_interval = 1)
   land <- landscape(scenario(landscape_parameters(5)), n = 2,
                     dispersal = prescribed_arrivals())
   res <- run(land, as = settings, until = 8)
@@ -411,7 +411,7 @@ test_that("a state hazard reads a species' census metric in the graph and finite
   set.seed(2)
   fp <- run(landscape(scenario(p, events = events(gated)), n = 2,
                       dispersal = prescribed_arrivals()),
-            as = plant:::finite_patches(interval = 1), until = 30)
+            as = plant:::finite_patches(census_interval = 1), until = 30)
   expect_gt(nrow(fp$history$transitions), 0)
   census <- tidy(fp)$census
   expect_setequal(census$species[census$metric == "mass_above_ground"],

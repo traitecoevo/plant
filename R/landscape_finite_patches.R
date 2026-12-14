@@ -2,13 +2,13 @@
 ## (each patch's seed rain prescribed, by offspring_dispersal(arrivals = "prescribed"), and no
 ## flows that pass anything during the run), each patch on the landscape patch
 ## runner through its own history of transitions. The patches are stepped
-## exchange time by exchange time, each in turn, so that the transition times
+## census time by census time, each in turn, so that the transition times
 ## are drawn in one order whether a run is made in one call or continued, and a
 ## continued run is the run made in one call.
 
-## The exchange times of a run from 0: whole multiples of `interval`, up to and
+## The census times of a run from 0: whole multiples of `interval`, up to and
 ## including `until`.
-exchange_times <- function(interval, until) {
+census_times <- function(interval, until) {
   n <- round(until / interval)
   if (n < 1) {
     return(numeric(0))
@@ -16,7 +16,7 @@ exchange_times <- function(interval, until) {
   interval * seq_len(n)
 }
 
-## `until` as finite patches take it: one time on the exchange grid, ahead of
+## `until` as finite patches take it: one time on the census grid, ahead of
 ## where the landscape stands.
 check_finite_until <- function(until, interval, from_time) {
   if (!is.numeric(until) || length(until) != 1L || !is.finite(until)) {
@@ -24,8 +24,8 @@ check_finite_until <- function(until, interval, from_time) {
   }
   k <- round(until / interval)
   if (k < 1 || !isTRUE(all.equal(until, interval * k, tolerance = 1e-12))) {
-    stop("Finite patches stop at an exchange time, a whole multiple of the ",
-         "interval (", format(interval), "); `until` is ", format(until),
+    stop("Finite patches stop at a census time, a whole multiple of the ",
+         "census interval (", format(interval), "); `until` is ", format(until),
          call. = FALSE)
   }
   until <- interval * k
@@ -39,7 +39,7 @@ check_finite_until <- function(until, interval, from_time) {
 ## Whether a landscape is one that finite patches can run, and if not, why not,
 ## by name. Patches that pass offspring to each other during the run (a closed
 ## seed rain) are not built.
-check_uncoupled <- function(x, from, refine_schedule, record) {
+check_independent <- function(x, from, refine_schedule, record) {
   if (closed_arrivals(x[["dispersal"]])) {
     stop("Finite patches are independent: each takes a prescribed seed rain ",
          "and passes no offspring to the others. Give ",
@@ -89,11 +89,11 @@ run_finite_patches <- function(x, settings, until, record, threads) {
 }
 
 ## The patches of a finite-patches run, not yet started, each on a patch runner
-## that stops at the exchange times its first trajectory reaches; their areas;
+## that stops at the census times its first trajectory reaches; their areas;
 ## and the time the run stops at,
-## `until` or else the first patch's lifetime, on the exchange grid.
+## `until` or else the first patch's lifetime, on the census grid.
 finite_patch_runners <- function(x, settings, until, record, threads) {
-  interval <- settings$interval
+  interval <- settings$census_interval
   lifetimes <- vapply(x$patches, function(sc) sc$p$max_patch_lifetime, numeric(1))
   if (is.null(until)) {
     until <- interval * max(1, round(lifetimes[[1L]] / interval))
@@ -102,7 +102,7 @@ finite_patch_runners <- function(x, settings, until, record, threads) {
   patch_runners <- lapply(names(x$patches), function(patch) {
     lpr <- tryCatch(
       landscape_patch_runner(x$patches[[patch]], dispersal = x[["dispersal"]],
-                   stops = exchange_times(interval, until + lifetimes[[patch]]),
+                   stops = census_times(interval, until + lifetimes[[patch]]),
                    name = patch, keep_steps = "steps" %in% record,
                    threads = threads),
       error = function(e) stop(conditionMessage(e), call. = FALSE))
@@ -123,17 +123,17 @@ finite_state <- function(setup, record, started) {
        elapsed = proc.time()[["elapsed"]] - started)
 }
 
-## The exchange times after `from` up to `until`, with every runner each patch
-## starts from here on set to stop at the exchange times its span reaches.
-finite_exchanges <- function(patch_runners, interval, from, until) {
+## The census times after `from` up to `until`, with every runner each patch
+## starts from here on set to stop at the census times its span reaches.
+finite_census_times <- function(patch_runners, interval, from, until) {
   for (lpr in patch_runners) {
-    lpr$cpp$stops <- exchange_times(interval, until + lpr$max_age)
+    lpr$cpp$stops <- census_times(interval, until + lpr$max_age)
   }
-  times <- exchange_times(interval, until)
+  times <- census_times(interval, until)
   times[times > from]
 }
 
-## Continue a finite-patches run to a later exchange time.
+## Continue a finite-patches run to a later census time.
 ##' @export
 ##' @noRd
 run.plant_landscape_run <- function(x, ..., until = NULL) {
@@ -161,17 +161,17 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
   if (is.null(until)) {
     stop("A landscape's run is continued to a time: give `until`", call. = FALSE)
   }
-  until <- check_finite_until(until, x$settings$interval, x$time)
+  until <- check_finite_until(until, x$settings$census_interval, x$time)
   advance_finite_patches(x$landscape, x$settings, state, x$time, until)
 }
 
-## Step every patch from `from` to `until`, exchange time by exchange time,
-## recording each patch's census at every exchange time and its seed over
+## Step every patch from `from` to `until`, census time by census time,
+## recording each patch's census at every census time and its seed over
 ## every interval, and return the landscape's result.
 advance_finite_patches <- function(land, settings, state, from, until) {
   started <- proc.time()[["elapsed"]]
-  interval <- settings$interval
-  times <- finite_exchanges(state$patch_runners, interval, from, until)
+  interval <- settings$census_interval
+  times <- finite_census_times(state$patch_runners, interval, from, until)
   before <- lapply(state$patch_runners, patch_seed_account)
   for (t in times) {
     for (patch in names(state$patch_runners)) {
@@ -287,10 +287,10 @@ is_finite_patches_run <- function(res) {
 }
 
 ## The window the landscape's values are averaged over: as given, or the
-## second half of the run, in either case on the exchange grid.
+## second half of the run, in either case on the census grid.
 finite_window <- function(settings, until) {
   window <- settings$window %||% c(until / 2, until)
-  interval <- settings$interval
+  interval <- settings$census_interval
   c(interval * ceiling(window[[1L]] / interval - 1e-9),
     interval * floor(window[[2L]] / interval + 1e-9))
 }

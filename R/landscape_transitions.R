@@ -599,33 +599,40 @@ dispersal_per_species_fields <- c("dispersed", "store_lifetime",
 ##' Finite patches: the solver settings
 ##'
 ##' The patches of a landscape run side by side on one calendar clock, each
-##' with its own history of transitions. Seed is exchanged every
-##' \code{interval} years, and the exchange times enter every patch's
-##' introduction schedule. \code{window} is the stretch of calendar time over
-##' which the landscape's values are averaged, by default the second half of
-##' the run.
+##' with its own history of transitions. Each patch's census and the
+##' offspring it produced are recorded every \code{census_interval} years, and
+##' these census times enter every patch's introduction schedule.
+##' \code{window} is the stretch of calendar time over which the landscape's
+##' values are averaged, by default the second half of the run.
 ##'
 ##' Finite patches are independent: each patch's seed rain is its birth rate,
-##' prescribed, as \code{offspring_dispersal(arrivals = "prescribed")} gives it, and the
-##' patches run one at a time. A closed seed rain, which a landscape given
-##' none has, is refused: patches that exchange seed in lockstep are on the
-##' branch \code{landscape-910-parked-coupled}.
+##' prescribed, as \code{offspring_dispersal(arrivals = "prescribed")} gives
+##' it, and the patches run one at a time. A closed seed rain, which a
+##' landscape given no dispersal has, is refused: patches that pass offspring
+##' to each other during the run are not built.
+##'
+##' @param census_interval The years between census times.
+##' @param window Two calendar times, the stretch the landscape's values are
+##'   averaged over; \code{NULL} for the second half of the run.
+##' @param census \code{"interval"}, the census at the census times only, or
+##'   \code{"entries"}, at every schedule entry a patch reaches, so that a
+##'   time average over patches can be taken exactly with a long census
+##'   interval (each census time enters the schedule and moves the patch's
+##'   steps).
 ##' @noRd
-finite_patches <- function(interval = 0.5, window = NULL,
-                           census = c("exchanges", "entries")) {
-  ## "entries" keeps the census at every schedule entry a patch reaches, so a
-  ## time average over patches can be taken exactly with a long interval: the
-  ## exchange times enter the schedule, and each one moves the patch's steps.
+finite_patches <- function(census_interval = 0.5, window = NULL,
+                           census = c("interval", "entries")) {
   census <- match.arg(census)
-  interval <- check_scalar(interval, "finite_patches()", "interval",
-                           function(x) is.finite(x) && x > 0,
-                           "one positive number of years")
+  census_interval <- check_scalar(census_interval, "finite_patches()",
+                                  "census_interval",
+                                  function(x) is.finite(x) && x > 0,
+                                  "one positive number of years")
   if (!is.null(window) && !is_window(window)) {
     stop("finite_patches()'s `window` is two times, the start and end of the ",
          "stretch averaged over, or NULL for the second half of the run",
          call. = FALSE)
   }
-  structure(list(interval = interval,
+  structure(list(census_interval = census_interval,
                  window = if (is.null(window)) NULL else as.numeric(window),
                  census = census),
             class = c("plant_finite_patches", "plant_landscape_solver"))

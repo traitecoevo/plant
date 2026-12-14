@@ -12,7 +12,7 @@ finite_columns <- list(
 
 test_that("uncoupled finite patches give a landscape run with its history", {
   set.seed(427)
-  settings <- plant:::finite_patches(interval = 1)
+  settings <- plant:::finite_patches(census_interval = 1)
   land <- landscape(disturbed_scenario(), n = 3, dispersal = prescribed_arrivals())
   res <- run(land, as = settings, until = 10)
   expect_s3_class(res, "plant_landscape_run")
@@ -37,7 +37,7 @@ test_that("uncoupled finite patches give a landscape run with its history", {
                      state$patch_runners[[patch]]$cpp$patch$ode_state)
   }
 
-  ## The history: the census at every exchange time, every transition, and
+  ## The history: the census at every census time, every transition, and
   ## the seed of every interval.
   history <- res$history
   expect_named(history, c("census", "transitions", "seed"))
@@ -76,7 +76,7 @@ test_that("tidy() of finite patches gives its tables", {
   cells <- matrix(c("a", "b", "c", "d"), 2, 2)
   res <- run(landscape(disturbed_scenario(), layout = cells,
                        dispersal = prescribed_arrivals()),
-             as = plant:::finite_patches(interval = 2, window = c(4, 10)),
+             as = plant:::finite_patches(census_interval = 2, window = c(4, 10)),
              until = 10)
   td <- tidy(res)
   expect_named(td, names(finite_columns))
@@ -121,7 +121,7 @@ test_that("tidy() of finite patches gives its tables", {
 
 test_that("a continued run is the run made in one call", {
   land <- landscape(disturbed_scenario(), n = 2, dispersal = prescribed_arrivals())
-  settings <- plant:::finite_patches(interval = 1)
+  settings <- plant:::finite_patches(census_interval = 1)
   set.seed(3)
   whole <- run(land, as = settings, until = 8)
   set.seed(3)
@@ -134,7 +134,7 @@ test_that("a continued run is the run made in one call", {
   expect_identical(continued$time, 8)
   ## The half-way result has moved on with its patches.
   expect_error(run(half, until = 10), "moved on")
-  expect_error(run(continued, until = 9.5), "exchange time")
+  expect_error(run(continued, until = 9.5), "census time")
   expect_error(run(continued, until = 6), "at or past")
   expect_error(run(continued), "give `until`")
   expect_error(run(continued, until = 10, record = "steps"), "`until` alone")
@@ -144,7 +144,7 @@ test_that("a patch's store fills and is released into it at a reset", {
   set.seed(5)
   dispersal <- plant:::offspring_dispersal(dispersed = 0.5, arrivals = "prescribed")
   res <- run(landscape(disturbed_scenario(rate = 0.3), n = 2, dispersal = dispersal),
-             as = plant:::finite_patches(interval = 1), until = 10)
+             as = plant:::finite_patches(census_interval = 1), until = 10)
   offspring_table <- res$history$offspring
   expect_gt(max(offspring_table$store), 0)
   ## Each patch's account closes: what arrived over the run is the dispersed
@@ -174,7 +174,7 @@ test_that("a seeder holding seed has no ratio, one dispersing all of it has", {
   patches <- function(dispersed, arrival) {
     set.seed(3)
     run(arrival_landscape(dispersed, arrival, n = 2),
-        as = plant:::finite_patches(interval = 1),
+        as = plant:::finite_patches(census_interval = 1),
         until = 40)$net_reproduction_ratios
   }
   expect_identical(graph(0.5, 0.2), NA_real_)
@@ -203,7 +203,7 @@ test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
   res <- run(landscape(disturbed_scenario(model = "K93"), n = 2,
                        dispersal = prescribed_arrivals()),
-             as = plant:::finite_patches(interval = 2), until = 6)
+             as = plant:::finite_patches(census_interval = 2), until = 6)
   expect_setequal(unique(res$history$census$metric),
                   c("height_max", "density", "offspring", "store"))
   expect_identical(unique(res$history$census$metric[is.na(res$history$census$species)]),
@@ -227,7 +227,7 @@ test_that("finite patches refuse what they do not take, by name", {
   land <- landscape(sc, n = 2, dispersal = prescribed_arrivals())
   expect_error(run(land, refine_schedule = TRUE, until = 2), "refine")
   expect_error(run(land, record = "states", until = 2), "states")
-  expect_error(run(land, until = 1.3), "exchange time")
+  expect_error(run(land, until = 1.3), "census time")
   expect_error(run(land, method = "stochastic"), "deterministic")
   set.seed(1)
   res <- run(land, until = 2)
@@ -277,17 +277,17 @@ test_that("a patch weighted by patch age runs its regime as a transition", {
 test_that("census = \"entries\" keeps every entry and leaves the run as it was", {
   land <- landscape(disturbed_scenario(), n = 2, dispersal = prescribed_arrivals())
   set.seed(11)
-  at_exchanges <- run(land, as = plant:::finite_patches(interval = 5), until = 10)
+  at_census_times <- run(land, as = plant:::finite_patches(census_interval = 5), until = 10)
   set.seed(11)
-  at_entries <- run(land, as = plant:::finite_patches(interval = 5,
+  at_entries <- run(land, as = plant:::finite_patches(census_interval = 5,
                                                       census = "entries"),
                     until = 10)
-  a <- tidy(at_exchanges)
+  a <- tidy(at_census_times)
   b <- tidy(at_entries)
   expect_identical(a$offspring, b$offspring)
   expect_identical(a$events, b$events)
   expect_gt(nrow(b$census), nrow(a$census))
-  ## Every exchange-time row is among the entries, with the same values.
+  ## Every census-time row is among the entries, with the same values.
   key <- function(x) paste(x$patch, x$time, x$age, x$metric, x$species, x$value)
   expect_true(all(key(a$census) %in% key(b$census)))
   expect_error(plant:::finite_patches(census = "steps"), "should be one of")
@@ -298,7 +298,7 @@ test_that("state classes are read off the paths the patches took", {
   sc$control$node_density_coordinate <- "birth_date"
   set.seed(24)
   res <- run(landscape(sc, n = 3, dispersal = prescribed_arrivals()),
-             as = plant:::finite_patches(interval = 5, census = "entries"),
+             as = plant:::finite_patches(census_interval = 5, census = "entries"),
              until = 20)
   expect_gt(nrow(res$history$transitions), 0)
   by_leaf <- function(census) {
@@ -359,10 +359,10 @@ test_that("state classes are read off the paths the patches took", {
   }
   expect_true(any(grepl(":2$", plant:::landscape_class_chain(res, by_leaf, stages = 2)$classes)))
 
-  ## At exchange times only, each row's class holds over the interval after it.
+  ## At census times only, each row's class holds over the interval after it.
   set.seed(24)
   coarse <- run(landscape(sc, n = 3, dispersal = prescribed_arrivals()),
-                as = plant:::finite_patches(interval = 1), until = 20)
+                as = plant:::finite_patches(census_interval = 1), until = 20)
   expect_equal(sum(plant:::landscape_class_shares(coarse, by_leaf)$share), 1)
 
   expect_error(plant:::landscape_class_shares(res, by_leaf, window = c(10, 30)),
@@ -378,7 +378,7 @@ test_that("a trajectory run again from its recipe is the residents' run", {
                            coordinate = "birth_date")
   set.seed(5)
   res <- run(landscape(sc, n = 2, dispersal = prescribed_arrivals()),
-             as = plant:::finite_patches(interval = 6, census = "entries"),
+             as = plant:::finite_patches(census_interval = 6, census = "entries"),
              until = 12)
   census <- plant:::census_wide(res$history$census)
   for (patch in names(res$patches)) {
@@ -408,7 +408,7 @@ test_that("run_mutant() refuses finite patches, naming the parked branch", {
   sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
   set.seed(7)
   res <- run(landscape(sc, n = 2, dispersal = prescribed_arrivals()),
-             as = plant:::finite_patches(interval = 4), until = 8)
+             as = plant:::finite_patches(census_interval = 4), until = 8)
   p <- add_mutant(sc$p, trait_matrix(0.0825, "lma"), birth_rate = 2)
   expect_error(run_mutant(res, p), "landscape-910-parked-invaders")
   expect_identical(run(res, until = 12)$time, 12)

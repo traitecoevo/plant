@@ -17,7 +17,7 @@
 ## calendar time, each patch weighted by its share of the landscape: a census
 ## row's class holds until the patch's next row. Under finite_patches(census =
 ## "entries") the rows are every schedule entry a patch reached; under
-## "exchanges", the exchange times only.
+## "interval", the census times only.
 
 ##' The share of the landscape in each state class
 ##'
@@ -34,7 +34,7 @@
 ##'   averages its values over: \code{finite_patches()}'s \code{window}, or
 ##'   the second half of the run.
 ##' @param by_time Finite patches only: \code{TRUE} gives the shares over each
-##'   exchange interval inside \code{window} rather than over the whole of it.
+##'   census interval inside \code{window} rather than over the whole of it.
 ##' @return A data frame with \code{class} and \code{share}; with
 ##'   \code{by_time}, \code{time} (the end of each interval), \code{class} and
 ##'   \code{share}, every class seen in the window at every time.
@@ -386,7 +386,7 @@ finite_class_shares <- function(res, classify, window, by_time) {
   classes <- sort(unique(rows$class[held > 0]))
   out <- lapply(ends, function(t) {
     held <- rows$area *
-      held_in(rows, c(max(t - res$settings$interval, window[[1L]]), t))
+      held_in(rows, c(max(t - res$settings$census_interval, window[[1L]]), t))
     shares <- vapply(classes, function(cl) sum(held[rows$class == cl]),
                      numeric(1))
     data.frame(time = rep(t, length(classes)), class = classes,
