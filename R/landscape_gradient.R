@@ -1,21 +1,21 @@
-## Gradients of a declared graph's stationary landscape with respect to
-## traits, on its held structure: the start points, the transitions and their
+## Gradients of a declared graph's stationary landscape with respect to traits,
+## on its held structure: the start points, the transitions and their
 ## destinations, each trajectory's recorded entries, and which entries bracket
-## each gate's crossing are held; what moves with a trait is each
-## trajectory's census, and through it the crossing ages, survival, the
-## arrows' probabilities, the inflows, the shares and seed produced.
+## each gate's crossing are held; what moves with a trait is each trajectory's
+## census, and through it the crossing ages, survival, the arrows'
+## probabilities, the inflows, the shares and seed produced.
 ##
 ## The stand's part is exact, by one reverse sweep of each trajectory
-## (trajectory_census_seeded_sweep()), seeded with what each output reads of
-## its census. What an output reads is found here: through seed produced, by
-## the trapezium that weights it by survival, and through each crossing, by
-## the tangent of the solve in the crossing's age and the crossing's own
-## dependence on the gated column at the two entries either side. A gate on a
-## species' store reads seed produced at every engine row before it, through
-## the store's recurrence, which is linear in seed produced with coefficients
-## that hold no trait, and is run backwards here. A hazard on the state other
-## than a gate is held as recorded: its derivative through the census is not
-## taken, and the gradient refuses one whose rate moves with the census
+## (trajectory_census_seeded_sweep()), seeded with what each output reads of its
+## census. What an output reads is found here: through seed produced, by the
+## trapezium that weights it by survival, and through each crossing, by the
+## tangent of the solve in the crossing's age and the crossing's own dependence
+## on the gated column at the two entries either side. A gate on a species'
+## store reads seed produced at every patch runner row before it, through the
+## store's recurrence, which is linear in seed produced with coefficients that
+## hold no trait, and is run backwards here. A hazard on the state other than a
+## gate is held as recorded: its derivative through the census is not taken, and
+## the gradient refuses one whose rate moves with the census
 ## (declared_check_state_hazards()).
 
 ##' How a landscape's outputs change with species' traits
@@ -76,20 +76,20 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   seed <- seed_per_species(res$landscape[["seed"]], length(sc$p$strategies))
   g <- declared_held(res, transitions, classify)
   fulls <- lapply(res$census, function(d) {
-    pe <- attr(d, "engine")
-    if (is.null(pe)) {
-      stop("This declared graph kept no engine for a trajectory", call. = FALSE)
+    lpr <- attr(d, "patch_runner")
+    if (is.null(lpr)) {
+      stop("This declared graph kept no patch runner for a trajectory", call. = FALSE)
     }
-    patch_census(pe)
+    patch_census(lpr)
   })
   seeds <- declared_seeds(g, fulls, seed)
   sweeps <- lapply(names(res$census), function(i) {
     s <- seeds[[i]]
-    pe <- attr(res$census[[i]], "engine")
+    lpr <- attr(res$census[[i]], "patch_runner")
     expected <- fulls[[i]][s$rows, colnames(s$seeds[[1L]]), drop = FALSE]
-    if (by_default) declared_census_sweep(pe, s$seeds, s$times, traits,
+    if (by_default) declared_census_sweep(lpr, s$seeds, s$times, traits,
                                           expected = expected)
-    else declared_census_sweep(pe, s$seeds, s$times, traits, hyperpar,
+    else declared_census_sweep(lpr, s$seeds, s$times, traits, hyperpar,
                                expected)
   })
   gradient <- Reduce(`+`, lapply(sweeps, `[[`, "gradient"))
@@ -271,10 +271,10 @@ declared_crossing_tangent <- function(lv, on, d, p) {
   list(dS = dS, dpi = dpi, da = da)
 }
 
-## What each output reads of each trajectory's census, as seeds for the
-## sweep: per trajectory, the engine rows it reads (its census rows and, for
-## a gate on a store, every row before), and per output a matrix of those
-## rows by the census's state columns.
+## What each output reads of each trajectory's census, as seeds for the sweep:
+## per trajectory, the patch runner rows it reads (its census rows and, for a
+## gate on a store, every row before), and per output a matrix of those rows by
+## the census's state columns.
 declared_seeds <- function(g, fulls, seed) {
   outs <- names(g$value)
   lapply(stats::setNames(g$points, g$points), function(i) {
@@ -330,10 +330,10 @@ declared_seeds <- function(g, fulls, seed) {
   })
 }
 
-## A seed on a species' store at the engine's rows, carried back onto its
-## seed produced at those rows: the store's recurrence
-## store_r = store_{r-1} e^{-k} + (1 - dispersed) (c_r - c_{r-1}) (1 - e^{-k}) / k,
-## k = (t_r - t_{r-1}) / lifetime, run backwards (PatchEngine's store_after()).
+## A seed on a species' store at the patch runner's rows, carried back onto its
+## seed produced at those rows: the store's recurrence store_r = store_{r-1}
+## e^{-k} + (1 - dispersed) (c_r - c_{r-1}) (1 - e^{-k}) / k, k = (t_r -
+## t_{r-1}) / lifetime, run backwards (LandscapePatchRunner's store_after()).
 declared_store_seed <- function(full, on, dispersed, lifetime) {
   n <- nrow(full)
   out <- numeric(n)
@@ -349,13 +349,12 @@ declared_store_seed <- function(full, on, dispersed, lifetime) {
   out
 }
 
-## The trait gradient of sum(seed * census state columns) along the
-## trajectory of engine `pe`, for each seed (rows at `times`), by one reverse
-## sweep of the trajectory as its engine replays it.
-declared_census_sweep <- function(pe, seeds, times, traits = NULL, hyperpar,
+## The trait gradient of sum(seed * census state columns) along the trajectory
+## of patch runner `lpr`, for each seed (rows at `times`), by one reverse sweep
+## of the trajectory as its patch runner replays it.
+declared_census_sweep <- function(lpr, seeds, times, traits = NULL, hyperpar,
                                   expected = NULL) {
-  engine <- pe$engine
-  runner <- engine$replay(1L, max(times))
+  runner <- lpr$cpp$replay(1L, max(times))
   b <- census_backend(runner)
   model <- extract_RcppR6_template_types(runner, "DeterministicPatchRunner")[[1L]]
   if (missing(hyperpar)) {

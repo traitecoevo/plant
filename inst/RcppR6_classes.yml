@@ -991,8 +991,8 @@ DeterministicPatchRunner:
     snapshot_interval: {type: double, access: field}
     snapshots: {type: "Rcpp::List", access: member, name_cpp: r_snapshots}
 
-PatchEngine:
-  name_cpp: "plant::PatchEngine<T,E>"
+LandscapePatchRunner:
+  name_cpp: "plant::LandscapePatchRunner<T,E>"
   templates:
     parameters: [T, E]
     concrete:
@@ -1018,7 +1018,7 @@ PatchEngine:
     start:
       args: [t0: double, store: "std::vector<double>", release: "std::vector<double>", rain: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
       return_type: void
-    # A trajectory from a census row of an engine, with an outcome at its start.
+    # A trajectory from a census row of a patch runner, with an outcome at its start.
     start_from:
       args: [from: SEXP, row: "plant::util::index", outcome: "plant::Events", store: "std::vector<double>", release: "std::vector<double>", rain: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
       return_type: void
@@ -1027,24 +1027,21 @@ PatchEngine:
     advance:
       args: [to: double, every_entry: bool]
       return_type: "std::string"
-    set_decisions:
-      args: [times: "std::vector<double>"]
-      return_type: void
     # Where a release into a trajectory begun at t0 ramps down, per species.
     release_ramp_ends:
       args: [t0: double]
       return_type: "std::vector<double>"
-    # Trajectories begun on the engines listed, together.
+    # Trajectories begun on the patch runners listed, together.
     start_together:
-      args: [engines: "Rcpp::List", from: "Rcpp::List", rows: "std::vector<int>", outcomes: "std::vector<plant::Events>", store: "std::vector<std::vector<double> >", release: "std::vector<std::vector<double> >", rain: "std::vector<std::vector<double> >", draws: "std::vector<std::vector<double> >", transition: "std::vector<std::string>", t0: "std::vector<double>"]
+      args: [patch_runners: "Rcpp::List", from: "Rcpp::List", rows: "std::vector<int>", outcomes: "std::vector<plant::Events>", store: "std::vector<std::vector<double> >", release: "std::vector<std::vector<double> >", rain: "std::vector<std::vector<double> >", draws: "std::vector<std::vector<double> >", transition: "std::vector<std::string>", t0: "std::vector<double>"]
       return_type: void
-    # Every trajectory and kept state freed, for an engine not read again.
+    # Every trajectory and kept state freed, for a patch runner not read again.
     discard:
       args: []
       return_type: void
-    # The engines listed, each stepped to its own time, one after another.
+    # The patch runners listed, each stepped to its own time, one after another.
     advance_each:
-      args: [engines: "Rcpp::List", to: "std::vector<double>"]
+      args: [patch_runners: "Rcpp::List", to: "std::vector<double>"]
       return_type: void
     # One census row of the current trajectory, 1-based.
     row:
@@ -1062,8 +1059,8 @@ PatchEngine:
       return_type: "plant::DeterministicPatchRunner<T,E>"
   active:
     stops: {type: "std::vector<double>", access: field}
-    collect: {type: bool, access: field}
-    steps: {type: bool, access: field}
+    keep_states: {type: bool, access: field}
+    keep_steps: {type: bool, access: field}
     threads: {type: int, access: field}
     time: {type: double, access: member, name_cpp: r_time}
     complete: {type: bool, access: member, name_cpp: r_complete}

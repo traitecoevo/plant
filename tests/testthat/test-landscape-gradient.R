@@ -33,8 +33,9 @@ test_that("the solve's tangent in a crossing age matches a difference", {
 })
 
 test_that("a gate on a store reads seed produced through the store's recurrence", {
-  ## The store follows the engine's recurrence from seed produced; the seeds
-  ## on seed produced against differences of the outputs in it, row by row.
+  ## The store follows the patch runner's recurrence from seed produced; the
+  ## seeds on seed produced against differences of the outputs in it, row by
+  ## row.
   ages <- seq(0, 60, by = 0.5)
   dispersed <- 0.3
   lifetime <- 10

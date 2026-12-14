@@ -191,8 +191,8 @@ test_that("a state exported after a large seed release resumes", {
   expect_true(isTRUE(attr(resumed$scenario, "exported_initial_state")))
   again <- run(resumed$scenario, until = 5)
   expect_identical(again$offspring_production, resumed$offspring_production)
-  # A runner built from Parameters carrying the export, as the patch engine
-  # builds one, resumes once told the state is exported.
+  # A runner built from Parameters carrying the export, as the landscape patch
+  # runner builds one, resumes once told the state is exported.
   q <- set_initial_state(p, state)
   direct <- DeterministicPatchRunner("FF16", "FF16_Env")(
     q, Environment("FF16"), state$events, Control())

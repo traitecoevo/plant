@@ -1,4 +1,4 @@
-# The reverse sweep over a patch-engine trajectory's census row.
+# The reverse sweep over a landscape-patch-runner trajectory's census row.
 
 test_that("a trajectory's census row is swept at several entries at once", {
   ## A declared trajectory of two species on the birth-date coordinate, which
@@ -34,10 +34,10 @@ test_that("a trajectory's census row is swept at several entries at once", {
                                 plant:::prescribed_rain(sc$p))
   }
   census <- trajectory()
-  pe <- attr(census, "engine")
-  expect_false(is.null(pe))
+  lpr <- attr(census, "patch_runner")
+  expect_false(is.null(lpr))
   census <- as.data.frame(census)
-  attr(census, "engine") <- NULL
+  attr(census, "patch_runner") <- NULL
 
   ## The columns the state sets, which the store and the clock are not.
   state <- setdiff(colnames(census), c("time", "age", grep("^store_", colnames(census),
@@ -55,7 +55,7 @@ test_that("a trajectory's census row is swept at several entries at once", {
                density = one("density_1", a),
                offspring = one("offspring_1", c(0, 0, 1)))
 
-  runner <- pe$engine$replay(1L, times[[3L]])
+  runner <- lpr$cpp$replay(1L, times[[3L]])
   model <- plant:::extract_RcppR6_template_types(
     runner, "DeterministicPatchRunner")[[1L]]
   res <- plant:::trajectory_census_seeded_sweep(runner, model, seed, times,

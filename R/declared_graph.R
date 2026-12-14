@@ -1,21 +1,21 @@
 ## The declared trajectory graph: the stationary landscape solved on start
 ## points and transitions that the user names, as the trajectory-and-transition
-## framework states it. Each start point is bare ground with a declared
-## release of seed, and has one trajectory, run once by the patch engine. Each
-## transition names the start point it leads to. Along trajectory i, with
-## S_i(a) = exp(-sum_k H_ik(a)), the probability of leaving by transition k is
-## the drop in survival split by each transition's share of the cumulative
-## hazard, interval by interval; P_ij sums those that lead to j, the inflows
-## solve J = t(P) J, and the share of patches on trajectory i is J_i int S_i.
+## framework states it. Each start point is bare ground with a declared release
+## of seed, and has one trajectory, run once by the landscape patch runner. Each
+## transition names the start point it leads to. Along trajectory i, with S_i(a)
+## = exp(-sum_k H_ik(a)), the probability of leaving by transition k is the drop
+## in survival split by each transition's share of the cumulative hazard,
+## interval by interval; P_ij sums those that lead to j, the inflows solve J =
+## t(P) J, and the share of patches on trajectory i is J_i int S_i.
 ##
 ## Nothing is discovered, merged or pruned. A release that varies continuously
 ## (a store released at a fire) is binned by declaring more than one start
-## point, and the result reports, beside each declared release, the mean
-## release the transitions entering it actually bring, so that the user can
-## see what the bin costs. A fork is two transitions sharing an event with
-## opposite gates (hazard_gated()); the crossing of a gate is placed between
-## recorded entries by interpolation, so the fork's probability does not
-## depend on where the schedule's entries fall.
+## point, and the result reports, beside each declared release, the mean release
+## the transitions entering it actually bring, so that the user can see what the
+## bin costs. A fork is two transitions sharing an event with opposite gates
+## (hazard_gated()); the crossing of a gate is placed between recorded entries
+## by interpolation, so the fork's probability does not depend on where the
+## schedule's entries fall.
 
 ##' Run a landscape as a declared trajectory graph
 ##'
@@ -138,21 +138,21 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
 declared_trajectory <- function(release, sc, seed, rain, threads = 1L,
                                 start = 0) {
   n <- length(release)
-  pe <- patch_engine(sc, seed, name = "declared graph", threads = threads)
+  lpr <- landscape_patch_runner(sc, seed, name = "declared graph", threads = threads)
   if (any(release > 0)) {
     ## As the emergent graph does: the trajectory stops where the release
     ## ramps down, and those stops are not recorded entries.
-    pe$engine$stops <- sort(unique(c(pe$engine$stops,
-                                     pe$engine$release_ramp_ends(start))))
+    lpr$cpp$stops <- sort(unique(c(lpr$cpp$stops,
+                                     lpr$cpp$release_ramp_ends(start))))
   }
-  patches_start(list(pe), list(start_point(start, store = rep(0, n),
+  patches_start(list(lpr), list(start_point(start, store = rep(0, n),
                                            release = release)), rain)
-  patches_advance(list(pe), pe$engine$horizon)
-  census <- patch_census(pe)
-  census <- census[!(census$time %in% pe$engine$stops), , drop = FALSE]
+  patches_advance(list(lpr), lpr$cpp$horizon)
+  census <- patch_census(lpr)
+  census <- census[!(census$time %in% lpr$cpp$stops), , drop = FALSE]
   rownames(census) <- NULL
-  ## The engine is kept for a replay of the trajectory.
-  attr(census, "engine") <- pe
+  ## The patch runner is kept for a replay of the trajectory.
+  attr(census, "patch_runner") <- lpr
   census
 }
 
@@ -477,8 +477,8 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
     runs <- length(census)
   } else {
     dates <- declared_start_dates(settings, until, sc)
-    ## The engine runs from time zero on, so every run is made on a calendar
-    ## moved on by `shift`, with the drivers' series moved with it.
+    ## The patch runner runs from time zero on, so every run is made on a
+    ## calendar moved on by `shift`, with the drivers' series moved with it.
     shift <- max(0, -min(dates))
     moved <- declared_shifted(sc, shift, min(dates), max(dates) +
                                 sc$p$max_patch_lifetime + settings$time_step)

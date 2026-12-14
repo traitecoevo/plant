@@ -342,7 +342,7 @@ finite_class_rows <- function(res, classify) {
   ## A transition starts the patch's age again from 0, so the patch stays on
   ## its trajectory only where its age grows by the time between two rows.
   continues <- same_patch &
-    abs(c(0, diff(wide$age)) - c(0, diff(wide$time))) <= engine_time_tolerance
+    abs(c(0, diff(wide$age)) - c(0, diff(wide$time))) <= patch_time_tolerance
   run <- run_ids(labels, !continues)
   data.frame(patch = wide$patch, time = wide$time, class = labels, end = end,
              area = unname(landscape_shares(res$landscape)[wide$patch]),

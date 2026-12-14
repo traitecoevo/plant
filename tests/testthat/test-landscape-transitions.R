@@ -1,4 +1,5 @@
-# Transitions, seed coupling and the patch engine both landscape solvers share.
+# Transitions, seed coupling and the landscape patch runner both landscape
+# solvers share.
 
 test_that("transition() and the hazards check what they are given", {
   tr <- stand_replacing(0.1)
@@ -28,7 +29,7 @@ test_that("transition() and the hazards check what they are given", {
   expect_error(plant:::reset(seed = NA), "zero or more")
   ## A reset brings one amount of seed per species the patch holds.
   two <- plant:::transition("arrival", 1, plant:::reset(seed = c(1, 2)))
-  expect_error(plant:::patch_engine(scenario(landscape_parameters(5),
+  expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(two))),
                "\"arrival\" brings 2 amount\\(s\\).*holds 1 species: give 1")
   ## The graph refuses it by the same check, before any patch starts.
@@ -39,7 +40,7 @@ test_that("transition() and the hazards check what they are given", {
   thinning <- harvest(fraction = 0.5)
   thinning$seed <- 2
   thin <- plant:::transition("thinning", 1, thinning)
-  expect_error(plant:::patch_engine(scenario(landscape_parameters(5),
+  expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(thin))),
                "\"thinning\": only reset\\(\\) brings seed in")
 
@@ -236,18 +237,18 @@ test_that("a patch started at t0 = 50 runs as one started at 0", {
   ref <- run(sc)
 
   ## From 0, stepping entry by entry is the run itself.
-  pe <- plant:::patch_engine(sc)
-  plant:::patch_start(pe, 0)
-  plant:::patch_advance(pe, pe$engine$horizon)
-  census <- plant:::patch_census(pe)
-  expect_identical(nrow(census), length(pe$engine$entries))
+  lpr <- plant:::landscape_patch_runner(sc)
+  plant:::patch_start(lpr, 0)
+  plant:::patch_advance(lpr, lpr$cpp$horizon)
+  census <- plant:::patch_census(lpr)
+  expect_identical(nrow(census), length(lpr$cpp$entries))
   expect_identical(census$offspring_1[[nrow(census)]], ref$offspring_production)
-  expect_identical(pe$engine$patch$ode_state, ref$solver$patch$ode_state)
+  expect_identical(lpr$cpp$patch$ode_state, ref$solver$patch$ode_state)
 
   ## From 50, on calendar time, to the solver's tolerance.
-  late <- plant:::patch_engine(sc)
+  late <- plant:::landscape_patch_runner(sc)
   plant:::patch_start(late, 50)
-  plant:::patch_advance(late, late$engine$horizon)
+  plant:::patch_advance(late, late$cpp$horizon)
   shifted <- plant:::patch_census(late)
   expect_identical(shifted$time[[1]], 50)
   expect_equal(shifted$age, shifted$time - 50)
@@ -272,9 +273,9 @@ test_that("a patch reads its drivers at calendar time, not at its age", {
   knots <- seq(0, 10, by = 0.5)
   shifted$extrinsic_drivers_set_variable("SWdown", knots, light(knots + 50))
 
-  late <- plant:::patch_engine(scenario(p, env = calendar))
+  late <- plant:::landscape_patch_runner(scenario(p, env = calendar))
   plant:::patch_start(late, 50)
-  plant:::patch_advance(late, late$engine$horizon)
+  plant:::patch_advance(late, late$cpp$horizon)
   census <- plant:::patch_census(late)
   ref <- run(scenario(p, env = shifted))
   expect_equal(census$offspring_1[[nrow(census)]], ref$offspring_production,
@@ -292,22 +293,22 @@ test_that("a trajectory from bare ground starts from the scenario's environment"
   p <- landscape_parameters(3, model = "TF24")
   env <- TF24_Environment()
   initial <- env$get_soil_water_state()
-  pe <- plant:::patch_engine(scenario(p, env = env), stops = 2)
-  plant:::patch_start(pe, 0, draw = FALSE)
-  plant:::patch_advance(pe, 2)
+  lpr <- plant:::landscape_patch_runner(scenario(p, env = env), stops = 2)
+  plant:::patch_start(lpr, 0, draw = FALSE)
+  plant:::patch_advance(lpr, 2)
   expect_false(isTRUE(all.equal(
-    pe$engine$patch$environment$get_soil_water_state(), initial)))
-  plant:::patch_start(pe, 2, draw = FALSE)
-  expect_identical(pe$engine$patch$environment$get_soil_water_state(), initial)
+    lpr$cpp$patch$environment$get_soil_water_state(), initial)))
+  plant:::patch_start(lpr, 2, draw = FALSE)
+  expect_identical(lpr$cpp$patch$environment$get_soil_water_state(), initial)
 })
 
 test_that("the census has its generic columns, and a model's metrics where declared", {
   p <- landscape_parameters(5)
   p2 <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)
-  pe <- plant:::patch_engine(scenario(p2))
-  plant:::patch_start(pe, 0)
-  plant:::patch_advance(pe, pe$engine$horizon)
-  census <- plant:::patch_census(pe)
+  lpr <- plant:::landscape_patch_runner(scenario(p2))
+  plant:::patch_start(lpr, 0)
+  plant:::patch_advance(lpr, lpr$cpp$horizon)
+  census <- plant:::patch_census(lpr)
   expect_named(census, c("time", "age", "height_max", "leaf_area",
                          "mass_above_ground", "area_stem",
                          "height_max_1", "density_1", "offspring_1", "store_1",
@@ -316,28 +317,28 @@ test_that("the census has its generic columns, and a model's metrics where decla
                          "leaf_area_2", "mass_above_ground_2", "area_stem_2"))
   last <- census[nrow(census), ]
   expect_equal(unlist(last[c("leaf_area", "mass_above_ground", "area_stem")]),
-               stand_census(pe$engine$runner(FALSE))[c("leaf_area", "mass_above_ground",
+               stand_census(lpr$cpp$runner(FALSE))[c("leaf_area", "mass_above_ground",
                                                        "area_stem")])
-  species <- pe$engine$patch$species
+  species <- lpr$cpp$patch$species
   expect_identical(c(last$height_max_1, last$height_max_2),
                    vapply(species, function(s) s$height_max, numeric(1)))
   expect_identical(c(last$offspring_1, last$offspring_2),
-                   pe$engine$patch$offspring_production)
+                   lpr$cpp$patch$offspring_production)
   expect_true(all(diff(census$offspring_1) >= 0))
 
   ## The density against the tidied run's integral over size, on the same steps.
   one <- scenario(p)
-  pe1 <- plant:::patch_engine(one)
+  pe1 <- plant:::landscape_patch_runner(one)
   plant:::patch_start(pe1, 0)
-  plant:::patch_advance(pe1, pe1$engine$horizon)
+  plant:::patch_advance(pe1, pe1$cpp$horizon)
   totals <- integrate_over_size_distribution(tidy(run(one, record = "steps"))$species)
   expect_equal(plant:::patch_census(pe1)$density_1[-1], totals$density,
                tolerance = 1e-12)
 
   ## K93 declares no census metrics, so it has the generic columns alone.
-  k93 <- plant:::patch_engine(scenario(landscape_parameters(5, "K93")))
+  k93 <- plant:::landscape_patch_runner(scenario(landscape_parameters(5, "K93")))
   plant:::patch_start(k93, 0)
-  plant:::patch_advance(k93, k93$engine$horizon)
+  plant:::patch_advance(k93, k93$cpp$horizon)
   expect_named(plant:::patch_census(k93),
                c("time", "age", "height_max", "height_max_1", "density_1",
                  "offspring_1", "store_1"))
@@ -350,11 +351,11 @@ three_species <- once(function() {
   p <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)
   p <- add_strategies(p, trait_matrix(0.1, "lma"), birth_rate = 0)
   sc <- scenario(p)
-  pe <- plant:::patch_engine(sc)
-  plant:::patch_start(pe, 0)
-  plant:::patch_advance(pe, pe$engine$horizon)
-  list(scenario = sc, census = plant:::patch_census(pe),
-       metrics = pe$engine$metrics)
+  lpr <- plant:::landscape_patch_runner(sc)
+  plant:::patch_start(lpr, 0)
+  plant:::patch_advance(lpr, lpr$cpp$horizon)
+  list(scenario = sc, census = plant:::patch_census(lpr),
+       metrics = lpr$cpp$metrics)
 })
 
 test_that("a patch's census metric is exactly the sum of its species' columns", {
@@ -506,11 +507,11 @@ test_that("a patch's transitions occur at their draws and start new trajectories
   set.seed(1)
   p <- landscape_parameters(10)
   sc <- scenario(p, events = events(stand_replacing(0.3)))
-  pe <- plant:::patch_engine(sc, stops = 30)
-  plant:::patch_start(pe, 0)
-  drawn <- pe$draws$time
-  out <- plant:::patch_advance(pe, 30)
-  log <- plant:::patch_transitions(pe)
+  lpr <- plant:::landscape_patch_runner(sc, stops = 30)
+  plant:::patch_start(lpr, 0)
+  drawn <- lpr$draws$time
+  out <- plant:::patch_advance(lpr, 30)
+  log <- plant:::patch_transitions(lpr)
   expect_gt(nrow(log), 1)
   expect_true(all(log$transition %in% c("stand-replacing", "max_patch_lifetime")))
   expect_identical(log$trajectory, seq_len(nrow(log)) + 1L)
@@ -525,50 +526,50 @@ test_that("a patch's transitions occur at their draws and start new trajectories
     expect_identical(started$age[[1]], 0)
     expect_identical(started$density_1[[1]], 0)
   }
-  expect_identical(pe$engine$time, 30)
-  expect_error(plant:::patch_advance(pe, 31), "cannot stop")
-  expect_error(plant:::patch_advance(pe, 20), "past `to`")
+  expect_identical(lpr$cpp$time, 30)
+  expect_error(plant:::patch_advance(lpr, 31), "cannot stop")
+  expect_error(plant:::patch_advance(lpr, 20), "past `to`")
 
   ## A state hazard above its max stops the run, naming it.
   hot <- scenario(p, events = events(plant:::transition(
     "partial", plant:::hazard_state(function(state) rep(5, nrow(state)),
                                          max = 2),
     harvest(fraction = 0.5))))
-  pe <- plant:::patch_engine(hot)
-  plant:::patch_start(pe, 0)
-  expect_error(plant:::patch_advance(pe, pe$engine$horizon),
+  lpr <- plant:::landscape_patch_runner(hot)
+  plant:::patch_start(lpr, 0)
+  expect_error(plant:::patch_advance(lpr, lpr$cpp$horizon),
                "\"partial\": its hazard is 5 .* above its max of 2")
 })
 
 test_that("a harvest outcome removes what it should", {
   p <- landscape_parameters(30)
-  pe <- plant:::patch_engine(scenario(p), stops = 20)
-  plant:::patch_start(pe, 0)
-  plant:::patch_advance(pe, 20)
-  before <- pe$engine$patch$species[[1]]
-  arrival <- plant:::patch_census(pe)[pe$engine$rows, ]
-  start <- plant:::patch_start_point(pe, harvest(fraction = 0.999, size_max = 2),
+  lpr <- plant:::landscape_patch_runner(scenario(p), stops = 20)
+  plant:::patch_start(lpr, 0)
+  plant:::patch_advance(lpr, 20)
+  before <- lpr$cpp$patch$species[[1]]
+  arrival <- plant:::patch_census(lpr)[lpr$cpp$rows, ]
+  start <- plant:::patch_start_point(lpr, harvest(fraction = 0.999, size_max = 2),
                                      store = "keep",
                                      transition = "partial")
   expect_identical(start$time, 20)
   expect_identical(start$outcome$type, "harvest")
 
-  plant:::patch_start(pe, 20, start)
+  plant:::patch_start(lpr, 20, start)
   ## The first row is the patch on arrival, before the harvest at its instant.
-  first <- plant:::patch_census(pe)
+  first <- plant:::patch_census(lpr)
   expect_identical(nrow(first), 1L)
   ## The state the new trajectory resumed is the one the patch had on arrival.
   same <- c("time", "height_max", "leaf_area", "height_max_1", "density_1")
   expect_identical(unlist(first[1, same]), unlist(arrival[1, same]))
-  expect_identical(pe$engine$patch$species[[1]]$size, before$size)
-  plant:::patch_advance(pe, pe$engine$entries[[2]])
-  census <- plant:::patch_census(pe)
+  expect_identical(lpr$cpp$patch$species[[1]]$size, before$size)
+  plant:::patch_advance(lpr, lpr$cpp$entries[[2]])
+  census <- plant:::patch_census(lpr)
   expect_lt(census$density_1[[2]], census$density_1[[1]])
 
-  log <- pe$engine$event_log
+  log <- lpr$cpp$event_log
   expect_identical(log$type, "harvest")
   expect_identical(log$time, 20)
-  after <- pe$engine$patch$species[[1]]
+  after <- lpr$cpp$patch$species[[1]]
   old <- seq_len(before$size)
   change <- after$log_densities[old] - before$log_densities
   small <- before$heights < 1.9
@@ -580,24 +581,24 @@ test_that("a harvest outcome removes what it should", {
 
   ## A patch that keeps its states makes a start point at any census row, as
   ## the graph does at a firing age, from the state recorded there.
-  kept <- plant:::patch_engine(scenario(p), collect = TRUE)
+  kept <- plant:::landscape_patch_runner(scenario(p), keep_states = TRUE)
   plant:::patch_start(kept, 0, draw = FALSE)
-  plant:::patch_advance(kept, kept$engine$horizon)
+  plant:::patch_advance(kept, kept$cpp$horizon)
   census <- plant:::patch_census(kept)
   k <- which(census$time >= 20)[[1]]
   start <- plant:::patch_start_point(kept, harvest(fraction = 0.5), "keep",
                                      step = k)
   expect_identical(start$time, census$time[[k]])
   expect_identical(start$from$row, k)
-  child <- plant:::patch_engine(scenario(p))
+  child <- plant:::landscape_patch_runner(scenario(p))
   plant:::patch_start(child, start$time, start, draw = FALSE)
   resumed <- plant:::patch_census(child)
   expect_identical(unlist(resumed[1, same]), unlist(census[k, same]))
-  plant:::patch_advance(child, child$engine$entries[[2]])
-  expect_identical(child$engine$event_log$type, "harvest")
-  expect_error(plant:::patch_start_point(pe, plant:::reset(), "release",
+  plant:::patch_advance(child, child$cpp$entries[[2]])
+  expect_identical(child$cpp$event_log$type, "harvest")
+  expect_error(plant:::patch_start_point(lpr, plant:::reset(), "release",
                                          step = 1),
-               "collect = TRUE")
+               "keep_states = TRUE")
 })
 
 test_that("the store follows its closed form, and a release delivers it", {
@@ -608,10 +609,10 @@ test_that("the store follows its closed form, and a release delivers it", {
   sc <- scenario(p)
   d <- 0.25
   L <- 7
-  decaying <- plant:::patch_engine(sc, seed = plant:::seed_coupling(
+  decaying <- plant:::landscape_patch_runner(sc, seed = plant:::seed_coupling(
     dispersed = d, store_lifetime = L, closed = FALSE))
   plant:::patch_start(decaying, 0)
-  plant:::patch_advance(decaying, decaying$engine$horizon)
+  plant:::patch_advance(decaying, decaying$cpp$horizon)
   census <- plant:::patch_census(decaying)
   dt <- diff(census$age)
   produced <- diff(census$offspring_1)
@@ -625,37 +626,37 @@ test_that("the store follows its closed form, and a release delivers it", {
 
   ## A store that never decays holds the share kept of all that was produced.
   seed <- plant:::seed_coupling(dispersed = d, closed = FALSE)
-  pe <- plant:::patch_engine(sc, seed = seed, stops = c(15, 16))
-  plant:::patch_start(pe, 0)
-  plant:::patch_advance(pe, 15)
-  census <- plant:::patch_census(pe)
+  lpr <- plant:::landscape_patch_runner(sc, seed = seed, stops = c(15, 16))
+  plant:::patch_start(lpr, 0)
+  plant:::patch_advance(lpr, 15)
+  census <- plant:::patch_census(lpr)
   expect_equal(census$store_1, (1 - d) * census$offspring_1, tolerance = 1e-12)
   kept <- census$store_1[[nrow(census)]]
   expect_gt(kept, 0)
 
   ## A transition that does not release carries the store.
-  carried <- plant:::patch_start_point(pe, harvest(fraction = 0.5), "keep")
+  carried <- plant:::patch_start_point(lpr, harvest(fraction = 0.5), "keep")
   expect_identical(carried$store, kept)
   expect_identical(carried$release, 0)
 
   ## A releasing reset empties it into the next trajectory, which receives it
   ## over the release period beside the dispersed rain.
-  account <- plant:::patch_seed_account(pe)
-  start <- plant:::patch_start_point(pe, plant:::reset(), "release")
+  account <- plant:::patch_seed_account(lpr)
+  start <- plant:::patch_start_point(lpr, plant:::reset(), "release")
   expect_identical(start$release, kept)
   expect_identical(start$store, 0)
-  plant:::patch_start(pe, 15, start)
-  expect_identical(plant:::patch_census(pe)$store_1[[1]], 0)
-  plant:::patch_advance(pe, 16)
-  arrived <- plant:::patch_seed_account(pe)$arrived - account$arrived
+  plant:::patch_start(lpr, 15, start)
+  expect_identical(plant:::patch_census(lpr)$store_1[[1]], 0)
+  plant:::patch_advance(lpr, 16)
+  arrived <- plant:::patch_seed_account(lpr)$arrived - account$arrived
   expect_equal(arrived, 20 * 1 + kept, tolerance = 1e-12)
 
   ## Under closed coupling the seed rain is the landscape's, given by the solver.
-  closed <- plant:::patch_engine(sc, seed = plant:::seed_coupling(dispersed = d))
+  closed <- plant:::landscape_patch_runner(sc, seed = plant:::seed_coupling(dispersed = d))
   expect_error(plant:::patch_start(closed, 0), "give `seed_rain`")
   plant:::patch_start(closed, 0, seed_rain = 5)
   expect_identical(closed$rain, 5)
-  expect_identical(closed$engine$parameters$strategies[[1]]$birth_rate_y, 5)
+  expect_identical(closed$cpp$parameters$strategies[[1]]$birth_rate_y, 5)
 })
 
 test_that("seed a reset brings in arrives as a release of the store does", {
@@ -664,25 +665,25 @@ test_that("seed a reset brings in arrives as a release of the store does", {
   p <- landscape_parameters(10)
   a <- 3
   arrival <- plant:::transition("arrival", 1, plant:::reset(seed = a))
-  pe <- plant:::patch_engine(scenario(p, events = events(arrival)), stops = 5)
-  plant:::patch_start(pe, 0, draw = FALSE)
-  plant:::patch_advance(pe, 5)
-  start <- plant:::patch_start_point(pe, arrival$outcome, arrival$store)
+  lpr <- plant:::landscape_patch_runner(scenario(p, events = events(arrival)), stops = 5)
+  plant:::patch_start(lpr, 0, draw = FALSE)
+  plant:::patch_advance(lpr, 5)
+  start <- plant:::patch_start_point(lpr, arrival$outcome, arrival$store)
   expect_identical(start$brought, a)
-  plant:::patch_start(pe, 5, start, draw = FALSE)
-  account <- plant:::patch_seed_account(pe)
-  plant:::patch_advance(pe, pe$engine$horizon)
+  plant:::patch_start(lpr, 5, start, draw = FALSE)
+  account <- plant:::patch_seed_account(lpr)
+  plant:::patch_advance(lpr, lpr$cpp$horizon)
 
-  released <- plant:::patch_engine(scenario(p))
+  released <- plant:::landscape_patch_runner(scenario(p))
   plant:::patch_start(released, 5, plant:::start_point(5, store = 0,
                                                        release = a))
-  plant:::patch_advance(released, released$engine$horizon)
-  expect_identical(plant:::patch_census(pe), plant:::patch_census(released))
+  plant:::patch_advance(released, released$cpp$horizon)
+  expect_identical(plant:::patch_census(lpr), plant:::patch_census(released))
   ## What arrives over the trajectory is the rain and the seed brought in,
   ## and the birth rate it ran under carries both.
-  arrived <- plant:::patch_seed_account(pe)$arrived - account$arrived
+  arrived <- plant:::patch_seed_account(lpr)$arrived - account$arrived
   expect_equal(arrived, 20 * 10 + a, tolerance = 1e-12)
-  rate <- pe$engine$parameters$strategies[[1]]
+  rate <- lpr$cpp$parameters$strategies[[1]]
   expect_equal(trapezium(rate$birth_rate_x, rate$birth_rate_y), 20 * 10 + a,
                tolerance = 1e-10)
 })
@@ -693,16 +694,16 @@ test_that("a store a reset keeps reappears at the next release; a lost one does 
   ## The store held at 15, and the release at 16 after a reset at 15 that
   ## does `store` to it, or (NULL) after a start on bare ground with none.
   next_release <- function(store) {
-    pe <- plant:::patch_engine(scenario(p), seed = seed, stops = c(15, 16))
-    plant:::patch_start(pe, 0)
-    plant:::patch_advance(pe, 15)
-    held <- plant:::patch_seed_account(pe)$store
-    plant:::patch_start(pe, 15, if (!is.null(store)) {
-      plant:::patch_start_point(pe, plant:::reset(), store)
+    lpr <- plant:::landscape_patch_runner(scenario(p), seed = seed, stops = c(15, 16))
+    plant:::patch_start(lpr, 0)
+    plant:::patch_advance(lpr, 15)
+    held <- plant:::patch_seed_account(lpr)$store
+    plant:::patch_start(lpr, 15, if (!is.null(store)) {
+      plant:::patch_start_point(lpr, plant:::reset(), store)
     })
-    plant:::patch_advance(pe, 16)
+    plant:::patch_advance(lpr, 16)
     c(held = held, release = plant:::patch_start_point(
-      pe, plant:::reset(), "release")$release)
+      lpr, plant:::reset(), "release")$release)
   }
   kept <- next_release("keep")
   expect_gt(kept[["held"]], 0)

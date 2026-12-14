@@ -1,42 +1,42 @@
 ## The trajectory graph: the stationary landscape of many patches, solved on
 ## start points and the trajectories that leave them.
 ##
-## Each start point i has one trajectory, run once by the patch engine from
-## that start point to max_patch_lifetime under the landscape's seed rain, its
-## patch census recorded at every schedule entry. Each transition's hazard
+## Each start point i has one trajectory, run once by the landscape patch runner
+## from that start point to max_patch_lifetime under the landscape's seed rain,
+## its patch census recorded at every schedule entry. Each transition's hazard
 ## h_ik(a) is evaluated along that census. With S_i(a) = exp(-sum_k int_0^a
-## h_ik), the stationary density of patches on the trajectory is J_i S_i(a):
-## the age-structured transport equation of patch-age models, applied to each
+## h_ik), the stationary density of patches on the trajectory is J_i S_i(a): the
+## age-structured transport equation of patch-age models, applied to each
 ## trajectory. The inflows solve J_j = sum_i J_i P_ij, where P_ij is the
 ## probability that a patch on trajectory i leaves it for start point j,
-## normalised so that the shares of patches, J_i int S_i, sum to one. This is
-## a multi-type renewal process, and its mathematics is standard.
+## normalised so that the shares of patches, J_i int S_i, sum to one. This is a
+## multi-type renewal process, and its mathematics is standard.
 ##
-## The probabilities are taken interval by interval between recorded entries:
-## a patch leaves in an interval with the probability by which survival drops
-## over it, split between the transitions by their shares of the cumulative
-## hazard there, so that a row of P sums to one by construction. What survives
-## to max_patch_lifetime is reset there, as the transition
-## "max_patch_lifetime". Seed output is scored from the census: the landscape
-## produces sum_i J_i int S_i dC_i per unit area per year, with C_i the seed a
-## stand on trajectory i has produced since its start point.
+## The probabilities are taken interval by interval between recorded entries: a
+## patch leaves in an interval with the probability by which survival drops over
+## it, split between the transitions by their shares of the cumulative hazard
+## there, so that a row of P sums to one by construction. What survives to
+## max_patch_lifetime is reset there, as the transition "max_patch_lifetime".
+## Seed output is scored from the census: the landscape produces sum_i J_i int
+## S_i dC_i per unit area per year, with C_i the seed a stand on trajectory i
+## has produced since its start point.
 ##
-## Four rules keep the set of start points finite. A reset that brings no
-## seed in, along a trajectory that holds no store or by a transition that
-## loses it, leads to bare ground whatever came before, so it is one arrow to
-## the root, pooled over every age. Any other transition, and any other
-## reset, occurs at a few weighted ages: its probability along
-## the trajectory is cut into `firing_ages` consecutive stretches of equal
-## probability, and each stretch occurs at the two recorded entries that bound
-## it, its probability shared between them so that its mean firing age is
-## kept. The start point an outcome makes there joins an existing trajectory
-## where its state lies within `merge_tolerance` of a recorded entry: at the
-## trajectory's start (merging with its start point), or partway along, where
-## it is a start point lying on that trajectory, which needs no run of its own
-## and follows it to its end. Otherwise it is run as a new trajectory, unless
-## it would lie deeper than `max_depth` or weigh less than `prune`, when it
-## joins the nearest entry whatever the distance: a forced merge, whose share
-## of the patches the result reports.
+## Four rules keep the set of start points finite. A reset that brings no seed
+## in, along a trajectory that holds no store or by a transition that loses it,
+## leads to bare ground whatever came before, so it is one arrow to the root,
+## pooled over every age. Any other transition, and any other reset, occurs at a
+## few weighted ages: its probability along the trajectory is cut into
+## `firing_ages` consecutive stretches of equal probability, and each stretch
+## occurs at the two recorded entries that bound it, its probability shared
+## between them so that its mean firing age is kept. The start point an outcome
+## makes there joins an existing trajectory where its state lies within
+## `merge_tolerance` of a recorded entry: at the trajectory's start (merging
+## with its start point), or partway along, where it is a start point lying on
+## that trajectory, which needs no run of its own and follows it to its end.
+## Otherwise it is run as a new trajectory, unless it would lie deeper than
+## `max_depth` or weigh less than `prune`, when it joins the nearest entry
+## whatever the distance: a forced merge, whose share of the patches the result
+## reports.
 ##
 ## Nothing here names a model.
 
@@ -214,7 +214,7 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##'   structure's own stands; NULL for the structure's.
 ##' @param record With \code{"steps"}, each trajectory's runner keeps a copy of
 ##'   its patch at every step, for the result's recorded steps.
-##' @return A list: \code{nodes} (one per start point, with its engine,
+##' @return A list: \code{nodes} (one per start point, with its patch runner,
 ##'   census and hazards), \code{arrows}, \code{P}, \code{J}, \code{mass}
 ##'   (the time a patch spends on each trajectory), \code{produced} and
 ##'   \code{dispersed} (each trajectory's seed output, per species, weighted
@@ -245,48 +245,48 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
     !identical(tr$outcome$type, "reset")
   }, logical(1)))
   ages <- sort(unique(unlist(validate(sc$p)$node_schedule_times)))
-  before <- if (forks) ages[ages > 2 * engine_rain_edge] - engine_rain_edge else
+  before <- if (forks) ages[ages > 2 * patch_rain_edge] - patch_rain_edge else
     numeric(0)
   ## The trajectories begun at `starts`, together: each stopped at the first
   ## entry after its start point, where an outcome other than a reset has
   ## been applied, which is what the merging distance reads.
-  engines <- function(starts) {
-    pes <- lapply(starts, function(start) {
-      pe <- patch_engine(sc, seed, stops = start$time + before,
-                         name = "trajectory graph", collect = TRUE,
-                         steps = "steps" %in% record, threads = threads)
+  patch_runners <- function(starts) {
+    lprs <- lapply(starts, function(start) {
+      lpr <- landscape_patch_runner(sc, seed, stops = start$time + before,
+                         name = "trajectory graph", keep_states = TRUE,
+                         keep_steps = "steps" %in% record, threads = threads)
       if (releasing) {
         ## Every trajectory stops where a release ramps down, so that its
         ## recorded entries do not depend on the release it receives.
-        pe$engine$stops <- sort(unique(c(
-          pe$engine$stops, pe$engine$release_ramp_ends(start$time))))
+        lpr$cpp$stops <- sort(unique(c(
+          lpr$cpp$stops, lpr$cpp$release_ramp_ends(start$time))))
       }
-      pe
+      lpr
     })
-    patches_start(pes, starts, rain)
-    counts[["restarts"]] <<- counts[["restarts"]] + length(pes)
-    second <- vapply(pes, function(pe) {
-      entries <- pe$engine$entries
+    patches_start(lprs, starts, rain)
+    counts[["restarts"]] <<- counts[["restarts"]] + length(lprs)
+    second <- vapply(lprs, function(lpr) {
+      entries <- lpr$cpp$entries
       if (length(entries) >= 2L) entries[[2L]] else NA_real_
     }, numeric(1))
     on <- !is.na(second)
     if (any(on)) {
-      patches_advance(pes[on], second[on])
+      patches_advance(lprs[on], second[on])
     }
-    pes
+    lprs
   }
   ## Trajectories as the graph reads them, run to their ends together: each
   ## one's census at its schedule's entries, leaving out the introductions
   ## just before them, with `rows` the runner's recorded steps those entries
   ## are.
   finish <- function(nodes) {
-    pes <- lapply(nodes, `[[`, "pe")
-    patches_advance(pes, vapply(pes, function(pe) pe$engine$horizon,
+    lprs <- lapply(nodes, `[[`, "lpr")
+    patches_advance(lprs, vapply(lprs, function(lpr) lpr$cpp$horizon,
                                 numeric(1)))
     counts[["trajectories"]] <<- counts[["trajectories"]] + length(nodes)
     lapply(nodes, function(node) {
-      census <- patch_census(node$pe)
-      node$rows <- which(!(census$time %in% node$pe$engine$stops))
+      census <- patch_census(node$lpr)
+      node$rows <- which(!(census$time %in% node$lpr$cpp$stops))
       node$census <- census[node$rows, , drop = FALSE]
       rownames(node$census) <- NULL
       node$hazards <- trajectory_hazards(node$census, transitions)
@@ -297,9 +297,9 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
                       release = rep(0, n_species))
 
   if (is.null(structure)) {
-    built <- graph_build(engines, finish, root, transitions, settings, kept)
+    built <- graph_build(patch_runners, finish, root, transitions, settings, kept)
   } else {
-    built <- graph_rebuild(engines, finish, root, transitions, structure,
+    built <- graph_rebuild(patch_runners, finish, root, transitions, structure,
                            starts)
   }
   nodes <- built$nodes
@@ -379,12 +379,12 @@ midpoints <- function(x) {
 ## (its start, or partway along) where that lies within merge_tolerance; is
 ## run as a new trajectory where it does not and is allowed one; and joins
 ## the nearest otherwise, which is a forced merge.
-graph_build <- function(engines, finish, root, transitions, settings, kept) {
+graph_build <- function(patch_runners, finish, root, transitions, settings, kept) {
   nodes <- list(graph_node(parent = NA_integer_, k = NA_integer_,
                            source = NA_integer_, source_row = NA_integer_,
                            on = 1L, entry = 1L, transition = NA_character_,
                            firing_age = NA_real_, depth = 0L, weight = 1,
-                           start = root, pe = engines(list(root))[[1L]]))
+                           start = root, lpr = patch_runners(list(root))[[1L]]))
   arrows <- list()
   merge <- NULL
   points <- NULL     # recorded entries of the trajectories run, to join
@@ -405,8 +405,8 @@ graph_build <- function(engines, finish, root, transitions, settings, kept) {
         node <- nodes[[i]]
       }
       if (i == 1L) {
-        merge <- graph_merge_scales(node$pe, node$census, settings$merge_on)
-        node$descriptor <- graph_descriptor(node$pe, root, merge)
+        merge <- graph_merge_scales(node$lpr, node$census, settings$merge_on)
+        node$descriptor <- graph_descriptor(node$lpr, root, merge)
       }
       points <- graph_points_add(points, graph_points(node, i, merge))
     } else {
@@ -461,15 +461,15 @@ graph_build <- function(engines, finish, root, transitions, settings, kept) {
     fresh <- fresh[!duplicated(vapply(fresh, key, character(1)))]
     fresh <- Filter(function(o) is.null(probes[[key(o)]]), fresh)
     starts <- lapply(fresh, function(o) {
-      patch_start_point(host$pe, o$outcome, o$store,
+      patch_start_point(host$lpr, o$outcome, o$store,
                         step = host$rows[[node$entry + o$step - 1L]],
                         transition = o$name)
     })
     children <- if (length(fresh) > 0L) {
-      engines(starts)
+      patch_runners(starts)
     }
-    made <- stats::setNames(Map(function(start, pe) {
-      list(start = start, pe = pe)
+    made <- stats::setNames(Map(function(start, lpr) {
+      list(start = start, lpr = lpr)
     }, starts, children), vapply(fresh, key, character(1)))
 
     ## Where a start point made at recorded entry `row` of trajectory `on`
@@ -481,7 +481,7 @@ graph_build <- function(engines, finish, root, transitions, settings, kept) {
         return(probes[[at_key]])
       }
       start <- made[[at_key]]$start
-      child <- made[[at_key]]$pe
+      child <- made[[at_key]]$lpr
       d <- graph_descriptor(child, start, merge)
       real <- which(vapply(nodes, function(nd) nd$on, integer(1)) ==
                       seq_along(nodes))
@@ -506,13 +506,13 @@ graph_build <- function(engines, finish, root, transitions, settings, kept) {
           parent = i, k = o$k, source = node$on, source_row = row, on = to,
           entry = 1L, transition = o$name,
           firing_age = host$census$age[[row]], depth = node$depth + 1L,
-          weight = weight, start = start, pe = child, descriptor = d)
+          weight = weight, start = start, lpr = child, descriptor = d)
         out <- list(to = to, distance = 0)
       } else if (best$row == 1L) {
-        child$engine$discard()
+        child$cpp$discard()
         out <- list(to = best$on, distance = best$distance)
       } else {
-        child$engine$discard()
+        child$cpp$discard()
         at <- paste(best$on, best$row, sep = ":")
         if (is.null(joined[[at]])) {
           on <- nodes[[best$on]]
@@ -568,13 +568,13 @@ graph_to_root <- function(tr, held, n) {
 ## trajectory of its own is made from the state at recorded entry
 ## `source_row` of trajectory `source`.
 graph_node <- function(parent, k, source, source_row, on, entry, transition,
-                       firing_age, depth, weight, start, pe = NULL,
+                       firing_age, depth, weight, start, lpr = NULL,
                        descriptor = NULL) {
   list(parent = as.integer(parent), k = as.integer(k),
        source = as.integer(source), source_row = as.integer(source_row),
        on = as.integer(on), entry = as.integer(entry), transition = transition,
        firing_age = firing_age, depth = as.integer(depth), weight = weight,
-       start = start, pe = pe, descriptor = descriptor)
+       start = start, lpr = lpr, descriptor = descriptor)
 }
 
 ## A start point lying on another's trajectory: that trajectory's census from
@@ -590,12 +590,12 @@ graph_join_census <- function(node, host, transitions) {
   shift <- node$start$store - unlist(census[1L, store], use.names = FALSE)
   if (any(shift != 0)) {
     census[store] <- as.matrix(census[store]) + sweep(
-      seed_store_decay(census$time, host$pe$seed$store_lifetime), 2L, shift,
+      seed_store_decay(census$time, host$lpr$seed$store_lifetime), 2L, shift,
       `*`)
   }
   node$census <- census
   node$hazards <- trajectory_hazards(census, transitions)
-  node$pe <- host$pe
+  node$lpr <- host$lpr
   node$rows <- host$rows[rows]
   node
 }
@@ -616,7 +616,7 @@ graph_points <- function(node, index, merge) {
   census <- node$census
   ok <- seq_len(nrow(census)) > 2L
   if (any(node$start$release > 0)) {
-    ok <- ok & census$age > max(node$pe$seed$release_period) + engine_rain_edge
+    ok <- ok & census$age > max(node$lpr$seed$release_period) + patch_rain_edge
   }
   rows <- which(ok)
   if (length(rows) == 0L) {
@@ -640,7 +640,7 @@ graph_points_add <- function(a, b) {
 ## recorded entry of the same trajectory, each start point on another's
 ## trajectory read from the same entry, each arrow joining the same start
 ## points over the same intervals.
-graph_rebuild <- function(engines, finish, root, transitions, structure,
+graph_rebuild <- function(patch_runners, finish, root, transitions, structure,
                           starts = NULL) {
   sp <- structure$nodes
   n <- nrow(sp)
@@ -677,21 +677,21 @@ graph_rebuild <- function(engines, finish, root, transitions, structure,
       tr <- if (k == 0L) list(outcome = reset(), store = "release") else
         transitions[[k]]
       source <- nodes[[sp$source[[j]]]]
-      patch_start_point(source$pe, tr$outcome, tr$store,
+      patch_start_point(source$lpr, tr$outcome, tr$store,
                         step = source$rows[[sp$source_row[[j]]]],
                         transition = sp$transition[[j]])
     })
     made <- Map(node_at, wave, begun)
-    pes <- engines(lapply(made, `[[`, "start"))
+    lprs <- patch_runners(lapply(made, `[[`, "start"))
     for (w in seq_along(wave)) {
-      made[[w]]$pe <- pes[[w]]
+      made[[w]]$lpr <- lprs[[w]]
     }
     made <- finish(made)
     for (w in seq_along(wave)) {
       j <- wave[[w]]
       ages <- made[[w]]$census$age
       if (length(ages) != length(structure$ages[[j]]) ||
-          max(abs(ages - structure$ages[[j]])) > engine_time_tolerance) {
+          max(abs(ages - structure$ages[[j]])) > patch_time_tolerance) {
         stop("The graph's structure does not fit start point ", j, " at this ",
              "seed rain: its trajectory stops at other ages", call. = FALSE)
       }
@@ -875,13 +875,13 @@ firing_groups <- function(pik, K, age) {
 ## all but cleared lies near bare ground. A model that declares no census
 ## metrics adds the tallest plant's height, overall and per species, which
 ## does not fall as a stand thins.
-graph_merge_scales <- function(pe, census, merge_on) {
-  n <- pe$n_species
+graph_merge_scales <- function(lpr, census, merge_on) {
+  n <- lpr$n_species
   i <- seq_len(n)
   if (is.null(merge_on)) {
-    merge_on <- c(pe$engine$metrics, species_column("density", i),
+    merge_on <- c(lpr$cpp$metrics, species_column("density", i),
                   species_column("store", i))
-    if (length(pe$engine$metrics) == 0L) {
+    if (length(lpr$cpp$metrics) == 0L) {
       merge_on <- c("height_max", species_column("height_max", i), merge_on)
     }
   }
@@ -898,13 +898,13 @@ graph_merge_scales <- function(pe, census, merge_on) {
   }
   list(columns = merge_on,
        scale = vapply(census[merge_on], largest, numeric(1)),
-       release_floor = pe$rain * pe$seed$release_period)
+       release_floor = lpr$rain * lpr$seed$release_period)
 }
 
 ## A start point as the merging distance reads it: its census at the first
 ## entry after it, on the merging columns, and the seed released into it.
-graph_descriptor <- function(pe, start, merge) {
-  row <- pe$engine$row(min(2L, pe$engine$rows))
+graph_descriptor <- function(lpr, start, merge) {
+  row <- lpr$cpp$row(min(2L, lpr$cpp$rows))
   c(row[merge$columns], start$release)
 }
 
@@ -1281,7 +1281,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
   ## little.
   forced <- arrows$distance > settings$merge_tolerance
   runs <- lapply(seq_len(n), function(i) {
-    if (nodes[[i]]$on == i) engine_plant_run(nodes[[i]]$pe, record) else NULL
+    if (nodes[[i]]$on == i) patch_runner_plant_run(nodes[[i]]$lpr, record) else NULL
   })
   trajectories <- lapply(nodes, function(nd) {
     list(run = runs[[nd$on]], census = nd$census, hazards = nd$hazards,

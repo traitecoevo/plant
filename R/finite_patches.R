@@ -1,9 +1,9 @@
 ## Finite patches: a landscape whose patches do not interact during the run
 ## (each patch's seed rain prescribed, by seed_coupling(closed = FALSE), and no
-## flows that pass anything during the run), each patch on the patch engine
-## through its own history of transitions. The patches are stepped exchange
-## time by exchange time, each in turn, so that the transition times are drawn
-## in one order whether a run is made in one call or continued, and a
+## flows that pass anything during the run), each patch on the landscape patch
+## runner through its own history of transitions. The patches are stepped
+## exchange time by exchange time, each in turn, so that the transition times
+## are drawn in one order whether a run is made in one call or continued, and a
 ## continued run is the run made in one call.
 
 ## The exchange times of a run from 0: whole multiples of `interval`, up to and
@@ -80,54 +80,54 @@ check_finite_run <- function(from, refine_schedule, record) {
 ## Run a landscape as uncoupled finite patches from time 0 to `until`.
 run_finite_patches <- function(x, settings, until, record, threads) {
   started <- proc.time()[["elapsed"]]
-  setup <- finite_engines(x, settings, until, record, threads)
-  for (pe in setup$engines) {
-    patch_start(pe, 0)
+  setup <- finite_patch_runners(x, settings, until, record, threads)
+  for (lpr in setup$patch_runners) {
+    patch_start(lpr, 0)
   }
   advance_finite_patches(x, settings, finite_state(setup, record, started), 0,
                          setup$until)
 }
 
-## The patches of a finite-patches run, not yet started, each on an engine
+## The patches of a finite-patches run, not yet started, each on a patch runner
 ## that stops at the exchange times its first trajectory reaches; their areas;
 ## and the time the run stops at,
 ## `until` or else the first patch's lifetime, on the exchange grid.
-finite_engines <- function(x, settings, until, record, threads) {
+finite_patch_runners <- function(x, settings, until, record, threads) {
   interval <- settings$interval
   lifetimes <- vapply(x$patches, function(sc) sc$p$max_patch_lifetime, numeric(1))
   if (is.null(until)) {
     until <- interval * max(1, round(lifetimes[[1L]] / interval))
   }
   until <- check_finite_until(until, interval, 0)
-  engines <- lapply(names(x$patches), function(patch) {
-    pe <- tryCatch(
-      patch_engine(x$patches[[patch]], seed = x[["seed"]],
+  patch_runners <- lapply(names(x$patches), function(patch) {
+    lpr <- tryCatch(
+      landscape_patch_runner(x$patches[[patch]], seed = x[["seed"]],
                    stops = exchange_times(interval, until + lifetimes[[patch]]),
-                   name = patch, steps = "steps" %in% record,
+                   name = patch, keep_steps = "steps" %in% record,
                    threads = threads),
       error = function(e) stop(conditionMessage(e), call. = FALSE))
-    pe
+    lpr
   })
-  names(engines) <- names(x$patches)
-  list(engines = engines, until = until)
+  names(patch_runners) <- names(x$patches)
+  list(patch_runners = patch_runners, until = until)
 }
 
 ## A finite-patches run's state once its patches have started: each patch's
 ## census row at the start, and no seed yet.
 finite_state <- function(setup, record, started) {
-  list(engines = setup$engines, record = record,
-       census = lapply(setup$engines, function(pe) {
-         list(first_census_row(patch_census(pe)))
+  list(patch_runners = setup$patch_runners, record = record,
+       census = lapply(setup$patch_runners, function(lpr) {
+         list(first_census_row(patch_census(lpr)))
        }),
-       seed = lapply(setup$engines, function(pe) list()),
+       seed = lapply(setup$patch_runners, function(lpr) list()),
        elapsed = proc.time()[["elapsed"]] - started)
 }
 
 ## The exchange times after `from` up to `until`, with every runner each patch
 ## starts from here on set to stop at the exchange times its span reaches.
-finite_exchanges <- function(engines, interval, from, until) {
-  for (pe in engines) {
-    pe$engine$stops <- exchange_times(interval, until + pe$max_age)
+finite_exchanges <- function(patch_runners, interval, from, until) {
+  for (lpr in patch_runners) {
+    lpr$cpp$stops <- exchange_times(interval, until + lpr$max_age)
   }
   times <- exchange_times(interval, until)
   times[times > from]
@@ -146,13 +146,13 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
          "again, with as = finite_patches() for a run to continue",
          call. = FALSE)
   }
-  if (!all(vapply(state$engines, engine_alive, logical(1)))) {
+  if (!all(vapply(state$patch_runners, patch_runner_alive, logical(1)))) {
     stop("This result's runners are gone (a result read back with readRDS() ",
          "keeps its tables, not its runners): run the landscape again",
          call. = FALSE)
   }
-  moved <- vapply(state$engines, function(pe) {
-    !identical(pe$engine$time, x$time)
+  moved <- vapply(state$patch_runners, function(lpr) {
+    !identical(lpr$cpp$time, x$time)
   }, logical(1))
   if (any(moved)) {
     stop("This result's patches have moved on since it was returned: use the ",
@@ -171,12 +171,12 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
 advance_finite_patches <- function(land, settings, state, from, until) {
   started <- proc.time()[["elapsed"]]
   interval <- settings$interval
-  times <- finite_exchanges(state$engines, interval, from, until)
-  before <- lapply(state$engines, patch_seed_account)
+  times <- finite_exchanges(state$patch_runners, interval, from, until)
+  before <- lapply(state$patch_runners, patch_seed_account)
   for (t in times) {
-    for (patch in names(state$engines)) {
-      pe <- state$engines[[patch]]
-      out <- tryCatch(patch_advance(pe, t), error = function(e) {
+    for (patch in names(state$patch_runners)) {
+      lpr <- state$patch_runners[[patch]]
+      out <- tryCatch(patch_advance(lpr, t), error = function(e) {
         stop("Patch \"", patch, "\": ", conditionMessage(e), call. = FALSE)
       })
       k <- length(state$census[[patch]]) + 1L
@@ -185,11 +185,11 @@ advance_finite_patches <- function(land, settings, state, from, until) {
       } else {
         first_census_row(out$census, t)
       }
-      after <- patch_seed_account(pe)
+      after <- patch_seed_account(lpr)
       state$seed[[patch]][[k - 1L]] <- c(
         t, (after$arrived - before[[patch]]$arrived) / interval,
         (after$produced - before[[patch]]$produced) / interval,
-        after$store, pe$rain)
+        after$store, lpr$rain)
       before[[patch]] <- after
     }
   }
@@ -232,23 +232,23 @@ seed_rows <- function(rows, patch, n) {
 
 ## The result of a finite-patches run.
 new_finite_patches_run <- function(land, settings, state, until) {
-  engines <- state$engines
+  patch_runners <- state$patch_runners
   share <- landscape_shares(land)
-  patches <- lapply(engines, function(pe) engine_plant_run(pe, state$record))
-  seed <- do.call(rbind, lapply(names(engines), function(patch) {
-    seed_rows(state$seed[[patch]], patch, engines[[patch]]$n_species)
+  patches <- lapply(patch_runners, function(lpr) patch_runner_plant_run(lpr, state$record))
+  seed <- do.call(rbind, lapply(names(patch_runners), function(patch) {
+    seed_rows(state$seed[[patch]], patch, patch_runners[[patch]]$n_species)
   }))
   rownames(seed) <- NULL
   state$landscape_rain <- seed$rain
-  n_species <- max(vapply(engines, function(pe) pe$n_species, integer(1)))
+  n_species <- max(vapply(patch_runners, function(lpr) lpr$n_species, integer(1)))
   scores <- window_scores(seed, settings, until, share, land, n_species)
-  transitions <- do.call(rbind, lapply(names(engines), function(patch) {
-    log <- patch_transitions(engines[[patch]])
+  transitions <- do.call(rbind, lapply(names(patch_runners), function(patch) {
+    log <- patch_transitions(patch_runners[[patch]])
     cbind(data.frame(patch = rep(patch, nrow(log)), stringsAsFactors = FALSE),
           log)
   }))
   rownames(transitions) <- NULL
-  census <- do.call(rbind, lapply(names(engines), function(patch) {
+  census <- do.call(rbind, lapply(names(patch_runners), function(patch) {
     census_long(as.data.frame(do.call(rbind, state$census[[patch]])), "patch",
                 patch)
   }))
@@ -268,7 +268,7 @@ new_finite_patches_run <- function(land, settings, state, until) {
                                  "produced", "store")]),
     settings = settings,
     cost = list(elapsed = state$elapsed,
-                patch_years = length(engines) * until,
+                patch_years = length(patch_runners) * until,
                 restarts = nrow(transitions))),
     class = "plant_landscape_run")
   attr(res, "finite_patches") <- state
@@ -355,9 +355,9 @@ finite_scores <- function(seed, share, land, n_species) {
 
 ## A patch's current trajectory as a plant_run: a copy of its runner, with
 ## the scenario that runner ran, and its recorded steps only where kept.
-engine_plant_run <- function(pe, record) {
-  solver <- pe$engine$runner("steps" %in% record)
-  sc <- pe$scenario
+patch_runner_plant_run <- function(lpr, record) {
+  solver <- lpr$cpp$runner("steps" %in% record)
+  sc <- lpr$scenario
   sc$p <- solver$parameters
   sc$events <- solver$events
   new_plant_run(solver, sc, intersect(record, "steps"))

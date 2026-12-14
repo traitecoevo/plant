@@ -1,6 +1,6 @@
 // -*-c++-*-
-#ifndef PLANT_PLANT_PATCH_ENGINE_H_
-#define PLANT_PLANT_PATCH_ENGINE_H_
+#ifndef PLANT_PLANT_LANDSCAPE_PATCH_RUNNER_H_
+#define PLANT_PLANT_LANDSCAPE_PATCH_RUNNER_H_
 
 #include <algorithm>
 #include <cmath>
@@ -18,7 +18,7 @@ namespace RcppR6 {
 template <typename T> class RcppR6;
 }
 
-namespace patch_engine {
+namespace landscape_patch_runner {
 
 // A seed rain over calendar time, as the knots of a piecewise-linear curve.
 struct rain_curve {
@@ -132,17 +132,19 @@ struct recipe {
   double end = std::numeric_limits<double>::quiet_NaN();
 };
 
-}  // namespace patch_engine
+}  // namespace landscape_patch_runner
 
 // One patch of the landscape's solvers, finite patches and the trajectory
-// graph: a sequence of trajectories, each a DeterministicPatchRunner on
-// calendar time that this engine builds from a recipe (its start point, seed
-// rain and drawn times) and owns, and the patch census at each schedule entry
-// a trajectory reaches. The runner is driven through its public interface
-// only. The engine steps a trajectory and stops wherever R must act: at a
-// decision time (a drawn transition time, which R decides), at the
-// trajectory's end, or where it was asked to go. Transition times are drawn
-// in R, and the release a start point carries is the solver's to set.
+// graph, followed through a sequence of trajectories. Each trajectory is a
+// DeterministicPatchRunner on calendar time that this class builds from a
+// recipe (its start point, seed rain and drawn times) and owns, driven through
+// its public interface only; this class keeps the patch census at each schedule
+// entry a trajectory reaches. It does not derive from PatchRunner, the base the
+// deterministic and stochastic runners share, because it integrates nothing
+// itself. It steps a trajectory and stops wherever R must act: at a decision
+// time (a drawn transition time, which R decides), at the trajectory's end, or
+// where it was asked to go. Transition times are drawn in R, and the release a
+// start point carries is the solver's to set.
 //
 // A census row is the patch on arrival at an entry, before that instant's
 // actions: time; age, the time since the trajectory's start; the tallest
@@ -151,15 +153,15 @@ struct recipe {
 // has produced since the start, its store, and its share of each census
 // metric, the terms the patch's metric sums.
 template <typename T, typename E>
-class PatchEngine {
+class LandscapePatchRunner {
 public:
   typedef DeterministicPatchRunner<T, E>            runner_type;
   typedef typename runner_type::parameters_type     parameters_type;
   typedef typename runner_type::patch_type          patch_type;
   typedef E                                         environment_type;
-  typedef patch_engine::rain_curve                  rain_curve;
-  typedef patch_engine::fork_state                  fork_state;
-  typedef patch_engine::recipe                      recipe;
+  typedef landscape_patch_runner::rain_curve                  rain_curve;
+  typedef landscape_patch_runner::fork_state                  fork_state;
+  typedef landscape_patch_runner::recipe                      recipe;
 
   // The scenario every trajectory runs (its parameters, with the schedule in
   // patch age, the environment, the actions at fixed times and the control),
@@ -168,7 +170,7 @@ public:
   // arrives. `rain_edge` is the width of the ramp by which the seed rain
   // steps where a trajectory needs it to, and `time_tolerance` how close a
   // schedule time may lie to a stop before the stop replaces it.
-  PatchEngine(parameters_type p, environment_type e, Events actions, Control c,
+  LandscapePatchRunner(parameters_type p, environment_type e, Events actions, Control c,
               std::vector<double> dispersed, std::vector<double> store_lifetime,
               std::vector<double> release_period, double rain_edge,
               double time_tolerance)
@@ -177,12 +179,12 @@ public:
       release_period(release_period), rain_edge(rain_edge),
       time_tolerance(time_tolerance) {
     if (base.fitness_weighting != "none") {
-      util::stop("PatchEngine: the scenario's fitness weighting must be \"none\"");
+      util::stop("LandscapePatchRunner: the scenario's fitness weighting must be \"none\"");
     }
     const size_t n = base.strategies.size();
     if (dispersed.size() != n || store_lifetime.size() != n ||
         release_period.size() != n) {
-      util::stop("PatchEngine: one share dispersed, one store lifetime and one "
+      util::stop("LandscapePatchRunner: one share dispersed, one store lifetime and one "
                  "release period per species");
     }
     max_age = base.max_patch_lifetime;
@@ -207,10 +209,10 @@ public:
   std::vector<double> stops;
   // Whether a fork state is kept at every census row, so that a start point
   // can be made from any of them.
-  bool collect = false;
+  bool keep_states = false;
   // Whether each runner keeps a copy of its patch at every step, for a
   // result's recorded steps.
-  bool steps = false;
+  bool keep_steps = false;
   // The threads that rate one trajectory's cohorts.
   int threads = 1;
 
@@ -230,15 +232,14 @@ public:
     begin(std::move(r));
   }
 
-  // A trajectory begun from census row `row` of `source`'s current
-  // trajectory (this engine's own included), with `outcome` applied at its
-  // first instant: the state there, and the seed rain its cohorts were born
-  // under.
+  // A trajectory begun from census row `row` of `source`'s current trajectory
+  // (this patch runner's own included), with `outcome` applied at its first
+  // instant: the state there, and the seed rain its cohorts were born under.
   void start_from(SEXP from, util::index row, Events outcome,
                   std::vector<double> store, std::vector<double> release,
                   std::vector<double> rain, std::vector<double> draws,
                   std::string transition) {
-    const PatchEngine& source = engine_at(from);
+    const LandscapePatchRunner& source = patch_runner_at(from);
     recipe r = source.resumed_at(row.check_bounds(source.n_rows));
     r.outcome = outcome;
     r.store = store;
@@ -249,9 +250,10 @@ public:
     begin(std::move(r));
   }
 
-  // Every trajectory, census row and kept state freed, leaving the engine as
-  // it was built, for one nothing will read again: R frees an engine only
-  // when its collector runs, which the size of an engine does not prompt.
+  // Every trajectory, census row and kept state freed, leaving the patch runner
+  // as it was built, for one nothing will read again: R frees a patch runner
+  // only when its collector runs, which the size of a patch runner does not
+  // prompt.
   void discard() {
     runner_.reset();
     current = recipe();
@@ -264,9 +266,9 @@ public:
     n_rows = 0;
   }
 
-  // The times at which the engine stops and hands the patch to R.
+  // The times at which the patch runner stops and hands the patch to R.
   void set_decisions(std::vector<double> times) {
-    decisions_ = patch_engine::sorted_unique(times);
+    decisions_ = landscape_patch_runner::sorted_unique(times);
   }
 
   // The current trajectory stepped on to `to`, its census recorded at every
@@ -312,18 +314,18 @@ public:
       ret.push_back(before);
       ret.push_back(after);
     }
-    return patch_engine::sorted_unique(ret);
+    return landscape_patch_runner::sorted_unique(ret);
   }
 
-  // Trajectories begun on the engines listed, all of this model and none
-  // twice: the j-th from census row rows[j] of engine from[j] with
-  // outcomes[j] at its first instant, or where from[j] is NULL from bare
-  // ground at t0[j]; with its store, release, rain, drawn times and the
-  // transition that made it, as start() and start_from() take them. The
-  // states and histories they start from are all read before any engine
-  // begins, so a start point may be one that another engine here leaves. A
-  // failure names the engine that failed.
-  void start_together(Rcpp::List engines, Rcpp::List from, std::vector<int> rows,
+  // Trajectories begun on the patch runners listed, all of this model and none
+  // twice: the j-th from census row rows[j] of patch runner from[j] with
+  // outcomes[j] at its first instant, or where from[j] is NULL from bare ground
+  // at t0[j]; with its store, release, rain, drawn times and the transition
+  // that made it, as start() and start_from() take them. The states and
+  // histories they start from are all read before any patch runner begins, so a
+  // start point may be one that another patch runner here leaves. A failure
+  // names the patch runner that failed.
+  void start_together(Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows,
                       std::vector<Events> outcomes,
                       std::vector<std::vector<double>> store,
                       std::vector<std::vector<double>> release,
@@ -332,12 +334,12 @@ public:
                       std::vector<std::string> transition,
                       std::vector<double> t0);
 
-  // The engines listed, all of this model and none twice, each stepped on to
-  // its own time to[j] with its census recorded at every schedule entry, as
-  // advance(to[j], true) steps it, and arriving there: none may meet a
-  // decision time or its trajectory's end on the way. A failure names the
-  // engine that failed.
-  void advance_each(Rcpp::List engines, std::vector<double> to);
+  // The patch runners listed, all of this model and none twice, each stepped on
+  // to its own time to[j] with its census recorded at every schedule entry, as
+  // advance(to[j], true) steps it, and arriving there: none may meet a decision
+  // time or its trajectory's end on the way. A failure names the patch runner
+  // that failed.
+  void advance_each(Rcpp::List patch_runners, std::vector<double> to);
 
   // Trajectory `k` (1-based, over the past ones and then the current one)
   // run again from its recipe to `end`, keeping its states: bit for bit the
@@ -456,7 +458,7 @@ public:
     }
     std::vector<V> produced = offspring_now(patch);
     util::check_length(offspring0.size(), produced.size());
-    const census_metric<M> unit{"density", &PatchEngine::one<M>};
+    const census_metric<M> unit{"density", &LandscapePatchRunner::one<M>};
     for (size_t i = 0; i < n; ++i) {
       const auto& species = patch.at_species(i);
       ret.push_back(species.height_max());
@@ -492,27 +494,27 @@ private:
     return 3 + m + (4 + m) * i + 2;
   }
 
-  // The engines an R list holds, each once; `entry` names the caller.
-  static std::string engine_name(size_t j) {
-    return "engine " + util::to_string(static_cast<int>(j + 1));
+  // The patch runners an R list holds, each once; `entry` names the caller.
+  static std::string patch_runner_name(size_t j) {
+    return "patch runner " + util::to_string(static_cast<int>(j + 1));
   }
 
-  // The engine an R handle holds.
-  static PatchEngine& engine_at(SEXP x) {
-    return *Rcpp::as<plant::RcppR6::RcppR6<PatchEngine>>(x);
+  // The patch runner an R handle holds.
+  static LandscapePatchRunner& patch_runner_at(SEXP x) {
+    return *Rcpp::as<plant::RcppR6::RcppR6<LandscapePatchRunner>>(x);
   }
 
-  static std::vector<PatchEngine*> engines_of(Rcpp::List engines,
+  static std::vector<LandscapePatchRunner*> patch_runners_of(Rcpp::List patch_runners,
                                               const std::string& entry) {
-    std::vector<PatchEngine*> ptrs;
-    ptrs.reserve(engines.size());
-    for (R_xlen_t j = 0; j < engines.size(); ++j) {
-      PatchEngine* const p = &engine_at(engines[j]);
+    std::vector<LandscapePatchRunner*> ptrs;
+    ptrs.reserve(patch_runners.size());
+    for (R_xlen_t j = 0; j < patch_runners.size(); ++j) {
+      LandscapePatchRunner* const p = &patch_runner_at(patch_runners[j]);
       const auto seen = std::find(ptrs.begin(), ptrs.end(), p);
       if (seen != ptrs.end()) {
-        util::stop(entry + ": " + engine_name(static_cast<size_t>(j)) + " is " +
-                   engine_name(static_cast<size_t>(seen - ptrs.begin())) + " again, and "
-                   "an engine is taken once");
+        util::stop(entry + ": " + patch_runner_name(static_cast<size_t>(j)) + " is " +
+                   patch_runner_name(static_cast<size_t>(seen - ptrs.begin())) + " again, and "
+                   "a patch runner is taken once");
       }
       ptrs.push_back(p);
     }
@@ -521,13 +523,13 @@ private:
 
   runner_type& runner() {
     if (!runner_) {
-      util::stop("PatchEngine: no trajectory has started");
+      util::stop("LandscapePatchRunner: no trajectory has started");
     }
     return *runner_;
   }
   const runner_type& runner() const {
     if (!runner_) {
-      util::stop("PatchEngine: no trajectory has started");
+      util::stop("LandscapePatchRunner: no trajectory has started");
     }
     return *runner_;
   }
@@ -560,7 +562,7 @@ private:
     parameters_type p = trajectory_parameters(r, horizon, made);
     runner_.emplace(p, environment,
                     trajectory_events(r.t0, horizon, r.outcome), control);
-    runner_->collect = steps;
+    runner_->collect = keep_steps;
     runner_->threads = threads;
     runner_->check_initial_state = !r.state.has_value();
     // Begins the run, which seats the start point's state, without a step.
@@ -578,7 +580,7 @@ private:
       }
     }
     entries.push_back(horizon);
-    entries = patch_engine::sorted_unique(entries);
+    entries = landscape_patch_runner::sorted_unique(entries);
     entries.erase(std::remove_if(entries.begin(), entries.end(),
                                  [&](double t) { return t < r.t0; }),
                   entries.end());
@@ -618,7 +620,7 @@ private:
                                      knots));
       must.insert(must.end(), knots.begin(), knots.end());
     }
-    must = patch_engine::sorted_unique(must);
+    must = landscape_patch_runner::sorted_unique(must);
 
     parameters_type p = base;
     if (r.state) {
@@ -673,7 +675,7 @@ private:
       if (!near) ret.push_back(t);
     }
     ret.insert(ret.end(), must.begin(), must.end());
-    return patch_engine::sorted_unique(ret);
+    return landscape_patch_runner::sorted_unique(ret);
   }
 
   // Where a release over `period` from `t0` ramps down to the rain: centred
@@ -711,7 +713,7 @@ private:
         }
       }
       c.x.push_back(t0 - edge);
-      c.y.push_back(patch_engine::curve_value(*history, t0 - edge));
+      c.y.push_back(landscape_patch_runner::curve_value(*history, t0 - edge));
     }
     c.x.push_back(t0);
     c.y.push_back(top);
@@ -809,8 +811,8 @@ private:
     if (k + 1 == n_rows) {
       return fork_of(runner().r_patch());
     }
-    util::stop("PatchEngine: census row " + util::to_string(static_cast<int>(k + 1)) +
-               " keeps no state; set `collect` to make start points at any row");
+    util::stop("LandscapePatchRunner: census row " + util::to_string(static_cast<int>(k + 1)) +
+               " keeps no state; set `keep_states` to make start points at any row");
     return fork_state();
   }
 
@@ -844,7 +846,7 @@ private:
   std::vector<rain_curve> rain_history(double time) const {
     std::vector<rain_curve> ret;
     for (size_t i = 0; i < n_species(); ++i) {
-      ret.push_back(patch_engine::curve_history(curves[i], time));
+      ret.push_back(landscape_patch_runner::curve_history(curves[i], time));
     }
     return ret;
   }
@@ -855,7 +857,7 @@ private:
     const double now = r_time();
     std::vector<double> ret(n_species());
     for (size_t i = 0; i < n_species(); ++i) {
-      ret[i] = patch_engine::curve_integral(curves[i], t0_, now);
+      ret[i] = landscape_patch_runner::curve_integral(curves[i], t0_, now);
     }
     return ret;
   }
@@ -867,7 +869,7 @@ private:
   void step_to(double t) {
     runner().run_to(t);
     if (!util::identical(runner().time(), t)) {
-      util::stop("PatchEngine: the runner stopped at t = " +
+      util::stop("LandscapePatchRunner: the runner stopped at t = " +
                  util::format_double(runner().time()) + " on its way to the "
                  "entry at t = " + util::format_double(t));
     }
@@ -877,7 +879,7 @@ private:
   // The census at the entry the runner stands at, as the next row. The store
   // is carried from the row before over the seed produced between them; the
   // density is the stand census's reduction of a metric of one. With
-  // `collect` the state there is kept.
+  // `keep_states` the state there is kept.
   void record() {
     const runner_type& r = runner();
     const patch_type& patch = r.r_patch();
@@ -894,7 +896,7 @@ private:
     if (n_rows > 0) {
       const double* before = &census_[(n_rows - 1) * nc];
       for (size_t i = 0; i < n; ++i) {
-        store_[i] = patch_engine::store_after(
+        store_[i] = landscape_patch_runner::store_after(
           store_[i], state[head + block * i + 2] - before[offspring_column(i)],
           time - before[0], dispersed[i], store_lifetime[i]);
       }
@@ -908,7 +910,7 @@ private:
       census_.push_back(store_[i]);
       census_.insert(census_.end(), species + 3, species + block);
     }
-    if (collect) {
+    if (keep_states) {
       forks_.push_back(fork_of(patch));
       forks_.back().time = time;
     }
@@ -948,7 +950,7 @@ private:
 };
 
 template <typename T, typename E>
-void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
+void LandscapePatchRunner<T, E>::start_together(Rcpp::List patch_runners, Rcpp::List from,
                                        std::vector<int> rows,
                                        std::vector<Events> outcomes,
                                        std::vector<std::vector<double>> store,
@@ -957,15 +959,15 @@ void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
                                        std::vector<std::vector<double>> draws,
                                        std::vector<std::string> transition,
                                        std::vector<double> t0) {
-  const size_t n = static_cast<size_t>(engines.size());
+  const size_t n = static_cast<size_t>(patch_runners.size());
   for (size_t size : {static_cast<size_t>(from.size()), rows.size(), outcomes.size(),
                       store.size(), release.size(), rain.size(), draws.size(),
                       transition.size(), t0.size()}) {
     util::check_length(size, n);
   }
   // Every R object is read here, on R's thread, and every start point's
-  // state and history taken, before any engine is built.
-  const std::vector<PatchEngine*> ptrs = engines_of(engines, "start_together");
+  // state and history taken, before any patch runner is built.
+  const std::vector<LandscapePatchRunner*> ptrs = patch_runners_of(patch_runners, "start_together");
   std::vector<recipe> recipes(n);
   for (size_t j = 0; j < n; ++j) {
     recipe& r = recipes[j];
@@ -973,9 +975,9 @@ void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
     if (Rf_isNull(source)) {
       r.t0 = t0[j];
     } else {
-      const PatchEngine& s = engine_at(source);
+      const LandscapePatchRunner& s = patch_runner_at(source);
       if (rows[j] < 1) {
-        util::stop("start_together: " + engine_name(j) + "'s row must be 1 or more");
+        util::stop("start_together: " + patch_runner_name(j) + "'s row must be 1 or more");
       }
       r = s.resumed_at(util::index(static_cast<size_t>(rows[j] - 1)).check_bounds(s.n_rows));
       r.outcome = outcomes[j];
@@ -990,18 +992,18 @@ void PatchEngine<T, E>::start_together(Rcpp::List engines, Rcpp::List from,
     try {
       ptrs[j]->begin(std::move(recipes[j]));
     } catch (const std::exception& e) {
-      util::stop("start_together: " + engine_name(j) + ": " + e.what());
+      util::stop("start_together: " + patch_runner_name(j) + ": " + e.what());
     }
   }
 }
 
 template <typename T, typename E>
-void PatchEngine<T, E>::advance_each(Rcpp::List engines, std::vector<double> to) {
-  const size_t n = static_cast<size_t>(engines.size());
+void LandscapePatchRunner<T, E>::advance_each(Rcpp::List patch_runners, std::vector<double> to) {
+  const size_t n = static_cast<size_t>(patch_runners.size());
   util::check_length(to.size(), n);
-  const std::vector<PatchEngine*> ptrs = engines_of(engines, "advance_each");
+  const std::vector<LandscapePatchRunner*> ptrs = patch_runners_of(patch_runners, "advance_each");
   for (size_t j = 0; j < n; ++j) {
-    PatchEngine& e = *ptrs[j];
+    LandscapePatchRunner& e = *ptrs[j];
     try {
       const std::string status = e.advance(to[j], true);
       if (status != "arrived") {
@@ -1010,7 +1012,7 @@ void PatchEngine<T, E>::advance_each(Rcpp::List engines, std::vector<double> to)
                    util::format_double(to[j]));
       }
     } catch (const std::exception& ex) {
-      util::stop("advance_each: " + engine_name(j) + ": " + ex.what());
+      util::stop("advance_each: " + patch_runner_name(j) + ": " + ex.what());
     }
   }
 }

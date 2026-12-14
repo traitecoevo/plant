@@ -1,5 +1,5 @@
-# Finite patches, uncoupled: each patch on the patch engine through its own
-# history of transitions, under a prescribed seed rain.
+# Finite patches, uncoupled: each patch on the landscape patch runner through
+# its own history of transitions, under a prescribed seed rain.
 
 finite_columns <- list(
   census    = c("patch", "time", "age", "metric", "species", "value"),
@@ -32,9 +32,9 @@ test_that("uncoupled finite patches give a landscape run with its history", {
     expect_s3_class(res$patches[[patch]], "plant_run")
     expect_identical(res$patches[[patch]]$time, 10)
     expect_identical(res$patches[[patch]]$solver$time,
-                     state$engines[[patch]]$engine$time)
+                     state$patch_runners[[patch]]$cpp$time)
     expect_identical(res$patches[[patch]]$solver$patch$ode_state,
-                     state$engines[[patch]]$engine$patch$ode_state)
+                     state$patch_runners[[patch]]$cpp$patch$ode_state)
   }
 
   ## The history: the census at every exchange time, every transition, and
@@ -45,13 +45,13 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   expect_identical(nrow(history$census), 3L * 11L * 11L)
   expect_setequal(unique(history$census$time), 0:10)
   log <- do.call(rbind, lapply(names(land$patches), function(patch) {
-    plant:::patch_transitions(state$engines[[patch]])
+    plant:::patch_transitions(state$patch_runners[[patch]])
   }))
   expect_identical(history$transitions$time, log$time)
   expect_identical(history$transitions$transition, log$transition)
   expect_identical(history$transitions$patch,
-                   rep(names(land$patches), vapply(state$engines, function(pe) {
-                     nrow(plant:::patch_transitions(pe))
+                   rep(names(land$patches), vapply(state$patch_runners, function(lpr) {
+                     nrow(plant:::patch_transitions(lpr))
                    }, integer(1))))
   expect_gt(nrow(log), 0)
   seed <- history$seed
@@ -96,10 +96,10 @@ test_that("tidy() of finite patches gives its tables", {
                   c("height_max", "density", "offspring", "store", "leaf_area",
                     "mass_above_ground", "area_stem"))
   expect_identical(unique(census$species[!is.na(census$species)]), "1")
-  ## Pivoted wide, a patch's rows are the engine's census at those times.
+  ## Pivoted wide, a patch's rows are the patch runner's census at those times.
   a <- census[census$patch == "a" & census$time == 10, ]
-  engine <- attr(res, "finite_patches")$engines$a
-  last <- plant:::patch_census(engine)
+  lpr <- attr(res, "finite_patches")$patch_runners$a
+  last <- plant:::patch_census(lpr)
   last <- last[last$time == 10, ][1, ]
   expect_equal(a$value[a$metric == "leaf_area" & is.na(a$species)],
                last$leaf_area)
@@ -154,9 +154,9 @@ test_that("a patch's store fills and is released into it at a reset", {
   for (patch in c("1", "2")) {
     rows <- seed_table[seed_table$patch == patch, ]
     released <- sum(rows$arriving - 20)
-    engine <- attr(res, "finite_patches")$engines[[patch]]
+    lpr <- attr(res, "finite_patches")$patch_runners[[patch]]
     expect_equal(released + 20 * 10,
-                 plant:::patch_seed_account(engine)$arrived, tolerance = 1e-12)
+                 plant:::patch_seed_account(lpr)$arrived, tolerance = 1e-12)
     expect_gte(released, 0)
   }
   expect_identical(res$seed_rain, 20)
@@ -383,19 +383,19 @@ test_that("a trajectory run again from its recipe is the residents' run", {
              until = 12)
   census <- plant:::census_wide(res$history$census)
   for (patch in names(res$patches)) {
-    pe <- attr(res, "finite_patches")$engines[[patch]]
+    lpr <- attr(res, "finite_patches")$patch_runners[[patch]]
     ## A trajectory starts at 0 or where the transition before it occurred,
     ## and ends where the next one does, or at the run's end.
-    log <- plant:::patch_transitions(pe)
+    log <- plant:::patch_transitions(lpr)
     t0s <- c(0, log$time)
     ends <- c(log$time, res$time)
-    metrics <- pe$engine$metrics
+    metrics <- lpr$cpp$metrics
     expect_gt(length(t0s), 1)
     for (k in seq_along(t0s)) {
       t0 <- t0s[[k]]
       end <- ends[[k]]
       if (!(end > t0)) next
-      runner <- pe$engine$replay(k, end)
+      runner <- lpr$cpp$replay(k, end)
       row <- census[census$patch == patch & census$time == end &
                       census$age == end - t0, ]
       expect_identical(unname(c(runner$patch$height_max,
