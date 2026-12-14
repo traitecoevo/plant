@@ -1,10 +1,10 @@
 ## Finite patches: a landscape whose patches do not interact during the run
-## (each patch's seed rain prescribed, by offspring_dispersal(arrivals = "prescribed"), and no
-## flows that pass anything during the run), each patch on the landscape patch
-## runner through its own history of transitions. The patches are stepped
-## census time by census time, each in turn, so that the transition times
-## are drawn in one order whether a run is made in one call or continued, and a
-## continued run is the run made in one call.
+## (each patch's seed rain prescribed, by offspring_dispersal(arrivals =
+## "prescribed"), and no flows that pass anything during the run), each patch on
+## the landscape patch runner through its own history of transitions. The
+## patches are stepped census time by census time, each in turn, so that the
+## transition times are drawn in one order whether a run is made in one call or
+## continued, and a continued run is the run made in one call.
 
 ## The census times of a run from 0: whole multiples of `interval`, up to and
 ## including `until`.
@@ -101,10 +101,10 @@ finite_patch_runners <- function(x, settings, until, record, threads) {
   until <- check_finite_until(until, interval, 0)
   patch_runners <- lapply(names(x$patches), function(patch) {
     lpr <- tryCatch(
-      landscape_patch_runner(x$patches[[patch]], dispersal = x[["dispersal"]],
-                   stops = census_times(interval, until + lifetimes[[patch]]),
-                   name = patch, keep_steps = "steps" %in% record,
-                   threads = threads),
+      landscape_patch_runner(
+        x$patches[[patch]], dispersal = x[["dispersal"]],
+        stops = census_times(interval, until + lifetimes[[patch]]),
+        name = patch, keep_steps = "steps" %in% record, threads = threads),
       error = function(e) stop(conditionMessage(e), call. = FALSE))
     lpr
   })
@@ -234,13 +234,14 @@ offspring_rows <- function(rows, patch, n) {
 new_finite_patches_run <- function(land, settings, state, until) {
   patch_runners <- state$patch_runners
   share <- landscape_shares(land)
-  patches <- lapply(patch_runners, function(lpr) patch_runner_plant_run(lpr, state$record))
+  patches <- lapply(patch_runners, patch_runner_plant_run, state$record)
   offspring <- do.call(rbind, lapply(names(patch_runners), function(patch) {
-    offspring_rows(state$offspring[[patch]], patch, patch_runners[[patch]]$n_species)
+    offspring_rows(state$offspring[[patch]], patch,
+                   patch_runners[[patch]]$n_species)
   }))
   rownames(offspring) <- NULL
   state$landscape_rain <- offspring$rain
-  n_species <- max(vapply(patch_runners, function(lpr) lpr$n_species, integer(1)))
+  n_species <- max(vapply(patch_runners, `[[`, integer(1), "n_species"))
   scores <- window_scores(offspring, settings, until, share, land, n_species)
   transitions <- do.call(rbind, lapply(names(patch_runners), function(patch) {
     log <- patch_transitions(patch_runners[[patch]])
@@ -264,8 +265,8 @@ new_finite_patches_run <- function(land, settings, state, until) {
     complete = TRUE,
     birth_rate = scores$birth_rate,
     history = list(census = census, transitions = transitions,
-                   offspring = offspring[c("time", "patch", "species", "arriving",
-                                 "produced", "store")]),
+                   offspring = offspring[c("time", "patch", "species",
+                                           "arriving", "produced", "store")]),
     settings = settings,
     cost = list(elapsed = state$elapsed,
                 patch_years = length(patch_runners) * until,
@@ -395,7 +396,8 @@ tidy_finite_patches <- function(x) {
   offspring <- x$history$offspring
   rain <- attr(x, "finite_patches", exact = TRUE)$landscape_rain
   landscape <- do.call(rbind, lapply(split(seq_len(nrow(offspring)),
-                                           list(offspring$time, offspring$species),
+                                           list(offspring$time,
+                                                offspring$species),
                                            drop = TRUE), function(i) {
     rows <- offspring[i, , drop = FALSE]
     w <- share[rows$patch]
@@ -432,7 +434,8 @@ print_finite_patches <- function(x) {
               length(x$patches), x$time, nrow(log), reached))
   if (!is.null(x$offspring_production)) {
     window <- finite_window(x$settings, x$time)
-    cat(sprintf("  over t in (%g, %g]: offspring_production %s; birth_rate %s; ",
+    cat(sprintf(paste0("  over t in (%g, %g]: offspring_production %s; ",
+                       "birth_rate %s; "),
                 window[[1L]], window[[2L]],
                 paste(format(x$offspring_production, digits = 4), collapse = " "),
                 paste(format(x$birth_rate, digits = 4), collapse = " ")),

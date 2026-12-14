@@ -1,4 +1,5 @@
-## landscape_gradient(): how a declared graph's outputs change with traits, on its held structure.
+## landscape_gradient(): how a declared graph's outputs change with traits,
+## on its held structure.
 
 test_that("the solve's tangent in a crossing age matches a difference", {
   ## Constant trajectories with a column x = age - shift gated at 2.3, so the
@@ -10,11 +11,11 @@ test_that("the solve's tangent in a crossing age matches a difference", {
                     density_1 = 1)
     list(A = d, B = d)
   }
-  fire <- plant:::hazard_age(function(age) 0.3 + 0.002 * age)
+  disturbance <- plant:::hazard_age(function(age) 0.3 + 0.002 * age)
   tr <- list(
-    plant:::transition("fork", plant:::hazard_gated(fire, "x", 2.3, "below",
+    plant:::transition("fork", plant:::hazard_gated(disturbance, "x", 2.3, "below",
                                                    max = 1), to = "B", from = "A"),
-    plant:::transition("back", plant:::hazard_gated(fire, "x", 2.3, "above",
+    plant:::transition("back", plant:::hazard_gated(disturbance, "x", 2.3, "above",
                                                    max = 1), to = "A", from = "A"),
     plant:::transition("other", 0.05, to = "B", from = "A"),
     plant:::transition("recover", 0.1, to = "A", from = "B"))
@@ -54,11 +55,11 @@ test_that("a gate on a store reads seed produced through the store's recurrence"
     d$store_1 <- store_of(d$time, c)
     d
   }
-  fire <- plant:::hazard_age(function(age) 0.3 + 0.002 * age)
+  disturbance <- plant:::hazard_age(function(age) 0.3 + 0.002 * age)
   tr <- list(
-    plant:::transition("fork", plant:::hazard_gated(fire, "store_1", 1, "below",
+    plant:::transition("fork", plant:::hazard_gated(disturbance, "store_1", 1, "below",
                                                    max = 1), to = "B", from = "A"),
-    plant:::transition("back", plant:::hazard_gated(fire, "store_1", 1, "above",
+    plant:::transition("back", plant:::hazard_gated(disturbance, "store_1", 1, "above",
                                                    max = 1), to = "A", from = "A"),
     plant:::transition("recover", 0.1, to = "A", from = "B"))
   held <- function(c) {
@@ -98,13 +99,13 @@ test_that("a declared graph's gradient matches a difference on its structure", {
     q$node_schedule_times <- list(sort(unique(c(
       q$node_schedule_times[[1]], seq(0, q$max_patch_lifetime - 1e-9,
                                       by = 0.5)))))
-    fire <- plant:::hazard_age(function(age) 0.03 + 0 * age)
+    disturbance <- plant:::hazard_age(function(age) 0.03 + 0 * age)
     sc <- scenario(q, control = control(node_density_coordinate = "birth_date"),
                    events = events(
-      plant:::transition("early", plant:::hazard_gated(fire, "store_1", 5,
+      plant:::transition("early", plant:::hazard_gated(disturbance, "store_1", 5,
                                                       "below", max = 0.03),
                          to = "bare"),
-      plant:::transition("late", plant:::hazard_gated(fire, "store_1", 5,
+      plant:::transition("late", plant:::hazard_gated(disturbance, "store_1", 5,
                                                      "above", max = 0.03),
                          to = "seeded")))
     land <- landscape(sc, dispersal = plant:::offspring_dispersal(
@@ -145,7 +146,7 @@ test_that("the gradient refuses a hazard on the state that moves with it", {
                                 density_1 = c(0, 0, 1, 2, 3, 4)))
   absent <- plant:::transition("arrival", plant:::hazard_state(
     function(s) 0.005 * (s$density_1 <= 0), 0.005), to = "A")
-  gated <- plant:::transition("fire", plant:::hazard_gated(
+  gated <- plant:::transition("disturbance", plant:::hazard_gated(
     0.1, "density_1", 2, "below"), to = "A")
   thinning <- plant:::transition("thinning", plant:::hazard_state(
     function(s) 0.01 * s$density_1, 1), to = "A")
@@ -160,7 +161,7 @@ test_that("what the gradient refuses", {
   expect_error(plant:::landscape_gradient(list()), "declared trajectory graph")
 })
 
-## ---- the sweep it rests on ---------------------------------------------------
+## ---- the sweep it rests on --------------------------------------------------
 ## The reverse sweep over a trajectory's census rows, which the gradient seeds.
 
 test_that("a trajectory's census row is swept at several entries at once", {

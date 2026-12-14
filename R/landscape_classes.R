@@ -39,14 +39,15 @@
 ##'   \code{by_time}, \code{time} (the end of each interval), \code{class} and
 ##'   \code{share}, every class seen in the window at every time.
 ##' @noRd
-landscape_class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
+landscape_class_shares <- function(res, classify, window = NULL,
+                                   by_time = FALSE) {
   if (is_finite_patches_run(res)) {
     return(finite_class_shares(res, classify, window, by_time))
   }
   if (inherits(res, "plant_declared_march")) {
     if (!is.null(window)) {
-      stop("A march's class shares are given at every step: landscape_class_shares() ",
-           "takes no `window` for it", call. = FALSE)
+      stop("A march's class shares are given at every step: ",
+           "landscape_class_shares() takes no `window` for it", call. = FALSE)
     }
     return(declared_march_class_shares(res, classify))
   }
@@ -136,24 +137,26 @@ landscape_class_residence_times <- function(res, classify, window = NULL) {
 ##' \code{window}: each rate is the moves the patches made from one class to
 ##' another, by development along a trajectory or by a transition, per unit of
 ##' time spent in the class, each patch weighted by its share of the
-##' landscape. Its stationary distribution approaches \code{landscape_class_shares()}
-##' as the landscape settles and the window lengthens, but is not equal to it:
-##' the patches' occupancy can drift over the window.
+##' landscape. Its stationary distribution approaches
+##' \code{landscape_class_shares()} as the landscape settles and the window
+##' lengthens, but is not equal to it: the patches' occupancy can drift over
+##' the window.
 ##'
 ##' @inheritParams landscape_class_shares
 ##' @param stages The number of sub-classes in series in each class.
 ##' @param window Finite patches only: the stretch of calendar time the moves
 ##'   and the time in each class are counted over. By default the window the
 ##'   run averages its values over.
-##' @return A \code{plant_landscape_class_chain}: \code{classes}, the chain's states;
-##'   \code{rates}, its generator matrix (development and transition summed;
-##'   each row sums to zero); \code{shares}, its stationary distribution, as
-##'   \code{class}, \code{share}; and \code{flows}, the rates by kind, which
-##'   \code{tidy()} returns.
+##' @return A \code{plant_landscape_class_chain}: \code{classes}, the
+##'   chain's states; \code{rates}, its generator matrix (development and
+##'   transition summed; each row sums to zero); \code{shares}, its stationary
+##'   distribution, as \code{class}, \code{share}; and \code{flows}, the
+##'   rates by kind, which \code{tidy()} returns.
 ##' @noRd
 landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
   if (is_finite_patches_run(res)) {
-    return(finite_class_chain(res, classify, check_count(stages, "stages"), window))
+    return(finite_class_chain(res, classify, check_count(stages, "stages"),
+                              window))
   }
   check_class_result(res, "landscape_class_chain", window)
   stages <- check_count(stages, "stages")
@@ -448,7 +451,8 @@ finite_class_chain <- function(res, classify, stages, window) {
     moves
   }
   flows$rate <- as.numeric(flows$flux / mass[flows$from])
-  new_class_chain(flows, unique(rows$class[rows$class %in% names(mass)]), stages)
+  new_class_chain(flows, unique(rows$class[rows$class %in% names(mass)]),
+                  stages)
 }
 
 ## Runs of equal labels, numbered from 1; `new` starts one regardless.

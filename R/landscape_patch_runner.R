@@ -43,8 +43,8 @@ patch_rain_edge <- 1e-6
 ##' @param keep_states Whether the state at every census row is kept, so that a
 ##'   start point can be made from any of them (\code{patch_start_point(step =
 ##'   )}).
-##' @param keep_steps Whether each runner keeps a copy of its patch at every step,
-##'   for a result's recorded steps (\code{record = "steps"}).
+##' @param keep_steps Whether each runner keeps a copy of its patch at every
+##'   step, for a result's recorded steps (\code{record = "steps"}).
 ##' @param threads The threads that rate one patch's cohorts.
 ##' @return A patch, not yet started: an environment of class
 ##'   \code{plant_landscape_patch_runner}. Start it with \code{patch_start()}.
@@ -139,7 +139,7 @@ patch_start <- function(lpr, t0, start = NULL, birth_rate = NULL, draw = TRUE) {
     lpr$cpp$start(t0, r$store, r$release, r$rain, r$draws$time, r$made_by)
   } else {
     lpr$cpp$start_from(r$start$from$cpp, r$start$from$row, r$outcome,
-                         r$store, r$release, r$rain, r$draws$time, r$made_by)
+                       r$store, r$release, r$rain, r$draws$time, r$made_by)
   }
   patch_seated(lpr, r)
 }
@@ -240,9 +240,10 @@ patch_advance <- function(lpr, to, every_entry = TRUE) {
          ", past `to`", call. = FALSE)
   }
   if (!(to %in% lpr$cpp$stops) && !(to %in% lpr$cpp$entries)) {
-    stop("Patch \"", lpr$name, "\" cannot stop at t = ", format(to, digits = 17),
-         ": a patch stops exactly only at its stops, given to landscape_patch_runner(), ",
-         "and at the entries of its trajectory's schedule", call. = FALSE)
+    stop("Patch \"", lpr$name, "\" cannot stop at t = ",
+         format(to, digits = 17), ": a patch stops exactly only at its stops, ",
+         "given to landscape_patch_runner(), and at the entries of its ",
+         "trajectory's schedule", call. = FALSE)
   }
   log_before <- nrow(lpr$log)
   rows <- list()
@@ -279,7 +280,7 @@ patch_advance <- function(lpr, to, every_entry = TRUE) {
     as.data.frame(do.call(rbind, rows))
   invisible(list(census = census,
                  transitions = lpr$log[seq_len(nrow(lpr$log)) > log_before, ,
-                                      drop = FALSE]))
+                                       drop = FALSE]))
 }
 
 ##' Where a trajectory starts
@@ -331,8 +332,8 @@ patch_start_point <- function(lpr, outcome, store, step = NULL,
     step <- lpr$cpp$rows
   } else {
     if (!lpr$cpp$keep_states) {
-      stop("Patch \"", lpr$name, "\" keeps no states: make it with keep_states = TRUE",
-           call. = FALSE)
+      stop("Patch \"", lpr$name, "\" keeps no states: make it with ",
+           "keep_states = TRUE", call. = FALSE)
     }
     if (!is_index(step) || step > lpr$cpp$rows) {
       stop("Patch \"", lpr$name, "\": `step` is a census row, 1 to ",
@@ -465,10 +466,10 @@ patch_birth_rate <- function(lpr, birth_rate) {
     }
     return(lpr$prescribed)
   }
-  if (!is.numeric(birth_rate) || length(birth_rate) != n || anyNA(birth_rate) ||
-      !all(is.finite(birth_rate)) || any(birth_rate < 0)) {
-    stop("Patch \"", lpr$name, "\": `birth_rate` is ", n, " finite rate(s), one ",
-         "per species, zero or more", call. = FALSE)
+  if (!is.numeric(birth_rate) || length(birth_rate) != n ||
+      anyNA(birth_rate) || !all(is.finite(birth_rate)) || any(birth_rate < 0)) {
+    stop("Patch \"", lpr$name, "\": `birth_rate` is ", n, " finite ",
+         "rate(s), one per species, zero or more", call. = FALSE)
   }
   as.numeric(birth_rate)
 }

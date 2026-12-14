@@ -53,8 +53,8 @@ graph_max_log_step <- log(10)
 ##' \code{run()} gives a landscape that has none, the seed rain is found by an
 ##' outer fixed point that starts from each species' birth rate, to
 ##' \code{settings$tolerance} in each species' ratio of dispersed output to
-##' seed rain; under \code{offspring_dispersal(arrivals = "prescribed")} the seed rain is the
-##' birth rates, prescribed. The structure of the
+##' seed rain; under \code{offspring_dispersal(arrivals = "prescribed")} the
+##' seed rain is the birth rates, prescribed. The structure of the
 ##' graph (which start points, which arrows, which recorded entries they occur
 ##' at) is chosen afresh at each step of the fixed point until the seed rain
 ##' changes by less than the square root of the tolerance, and held from there
@@ -84,8 +84,8 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   prescribed <- prescribed_rain(sc$p)
   if (!closed_arrivals(dispersal)) {
     solve <- function(structure, starts) {
-      graph_solve(sc, dispersal, settings, prescribed, structure, threads, starts,
-                  record)
+      graph_solve(sc, dispersal, settings, prescribed, structure, threads,
+                  starts, record)
     }
     g <- graph_settle(solve, solve(NULL, NULL), settings$tolerance)
     fixed_point <- list(
@@ -94,7 +94,8 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
       converged = NA, arrivals = "prescribed")
     cost <- g$counts
   } else {
-    fp <- graph_fixed_point(sc, dispersal, settings, prescribed, threads, record)
+    fp <- graph_fixed_point(sc, dispersal, settings, prescribed, threads,
+                            record)
     g <- fp$graph
     fixed_point <- list(table = fp$table, converged = fp$converged,
                         arrivals = "closed")
@@ -250,11 +251,14 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
   ## The trajectories begun at `starts`, together: each stopped at the first
   ## entry after its start point, where an outcome other than a reset has
   ## been applied, which is what the merging distance reads.
-  patch_runners <- function(starts) {
+  start_runners <- function(starts) {
     lprs <- lapply(starts, function(start) {
-      lpr <- landscape_patch_runner(sc, dispersal, stops = start$time + before,
-                         name = "trajectory graph", keep_states = TRUE,
-                         keep_steps = "steps" %in% record, threads = threads)
+      lpr <- landscape_patch_runner(sc, dispersal,
+                                    stops = start$time + before,
+                                    name = "trajectory graph",
+                                    keep_states = TRUE,
+                                    keep_steps = "steps" %in% record,
+                                    threads = threads)
       if (releasing) {
         ## Every trajectory stops where a release ramps down, so that its
         ## recorded entries do not depend on the release it receives.
@@ -297,9 +301,10 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
                       release = rep(0, n_species))
 
   if (is.null(structure)) {
-    built <- graph_build(patch_runners, finish, root, transitions, settings, kept)
+    built <- graph_build(start_runners, finish, root, transitions, settings,
+                         kept)
   } else {
-    built <- graph_rebuild(patch_runners, finish, root, transitions, structure,
+    built <- graph_rebuild(start_runners, finish, root, transitions, structure,
                            starts)
   }
   nodes <- built$nodes
@@ -339,7 +344,7 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
   arrow_seed <- matrix(unlist(lapply(arrows$k, function(k) {
     if (k == 0L) rep(0, n_species) else
       outcome_offspring(transitions[[k]]$outcome, n_species,
-                   transitions[[k]]$name)
+                        transitions[[k]]$name)
   })), nrow(arrows), n_species, byrow = TRUE)
   g <- list(nodes = nodes, arrows = arrows, P = P, J = J, mass = mass,
             produced = produced, dispersed = dispersed,
@@ -379,12 +384,14 @@ midpoints <- function(x) {
 ## (its start, or partway along) where that lies within merge_tolerance; is
 ## run as a new trajectory where it does not and is allowed one; and joins
 ## the nearest otherwise, which is a forced merge.
-graph_build <- function(patch_runners, finish, root, transitions, settings, kept) {
+graph_build <- function(start_runners, finish, root, transitions, settings,
+                        kept) {
   nodes <- list(graph_node(parent = NA_integer_, k = NA_integer_,
                            source = NA_integer_, source_row = NA_integer_,
                            on = 1L, entry = 1L, transition = NA_character_,
                            fork_age = NA_real_, depth = 0L, weight = 1,
-                           start = root, lpr = patch_runners(list(root))[[1L]]))
+                           start = root,
+                           lpr = start_runners(list(root))[[1L]]))
   arrows <- list()
   merge <- NULL
   points <- NULL     # recorded entries of the trajectories run, to join
@@ -466,7 +473,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
                         transition = o$name)
     })
     children <- if (length(fresh) > 0L) {
-      patch_runners(starts)
+      start_runners(starts)
     }
     made <- stats::setNames(Map(function(start, lpr) {
       list(start = start, lpr = lpr)
@@ -616,7 +623,8 @@ graph_points <- function(node, index, merge) {
   census <- node$census
   ok <- seq_len(nrow(census)) > 2L
   if (any(node$start$release > 0)) {
-    ok <- ok & census$age > max(node$lpr$dispersal$release_period) + patch_rain_edge
+    ok <- ok &
+      census$age > max(node$lpr$dispersal$release_period) + patch_rain_edge
   }
   rows <- which(ok)
   if (length(rows) == 0L) {
@@ -640,7 +648,7 @@ graph_points_add <- function(a, b) {
 ## recorded entry of the same trajectory, each start point on another's
 ## trajectory read from the same entry, each arrow joining the same start
 ## points over the same intervals.
-graph_rebuild <- function(patch_runners, finish, root, transitions, structure,
+graph_rebuild <- function(start_runners, finish, root, transitions, structure,
                           starts = NULL) {
   sp <- structure$nodes
   n <- nrow(sp)
@@ -682,7 +690,7 @@ graph_rebuild <- function(patch_runners, finish, root, transitions, structure,
                         transition = sp$transition[[j]])
     })
     made <- Map(node_at, wave, begun)
-    lprs <- patch_runners(lapply(made, `[[`, "start"))
+    lprs <- start_runners(lapply(made, `[[`, "start"))
     for (w in seq_along(wave)) {
       made[[w]]$lpr <- lprs[[w]]
     }
@@ -1281,7 +1289,10 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
   ## little.
   forced <- arrows$distance > settings$merge_tolerance
   runs <- lapply(seq_len(n), function(i) {
-    if (nodes[[i]]$on == i) patch_runner_plant_run(nodes[[i]]$lpr, record) else NULL
+    if (nodes[[i]]$on != i) {
+      return(NULL)
+    }
+    patch_runner_plant_run(nodes[[i]]$lpr, record)
   })
   trajectories <- lapply(nodes, function(nd) {
     list(run = runs[[nd$on]], census = nd$census, hazards = nd$hazards,

@@ -134,15 +134,16 @@ print.plant_scenario <- function(x, ...) {
 ##' Anywhere else, a landscape given no dispersal is run as
 ##' \code{offspring_dispersal()}: closed, its seed rain its own dispersed
 ##' offspring, with none from outside it, and each species' birth rate only
-##' where the solver starts. Seed rain prescribed from outside, at each patch's birth rate, is
-##' asked for with \code{offspring_dispersal(arrivals = "prescribed")}.
+##' where the solver starts. Seed rain prescribed from outside, at each patch's
+##' birth rate, is asked for with \code{offspring_dispersal(arrivals =
+##' "prescribed")}.
 ##'
 ##' A landscape whose patches have transitions, or hold seed in a store, with
 ##' each patch's seed rain prescribed (\code{offspring_dispersal(arrivals =
-##' "prescribed")}) and no flows between patches, is run under \code{as = "patches"} as finite
-##' patches: each patch from bare ground at time 0 through its own history of
-##' transitions, stopping at every census time to record its census and seed,
-##' to \code{until}, a census time (by default the patches'
+##' "prescribed")}) and no flows between patches, is run under \code{as =
+##' "patches"} as finite patches: each patch from bare ground at time 0 through
+##' its own history of transitions, stopping at every census time to record its
+##' census and seed, to \code{until}, a census time (by default the patches'
 ##' \code{max_patch_lifetime}). \code{run(res, until = )} continues it, giving
 ##' the run made in one call. A patch runs on calendar time, so its
 ##' environment's drivers are read at the date, whatever the patch's age. Each
@@ -154,9 +155,9 @@ print.plant_scenario <- function(x, ...) {
 ##' carries over it. The result carries, besides the fields of a landscape's
 ##' run, \code{time}, \code{complete}, \code{birth_rate}, \code{history} (the
 ##' census of every patch at every census time, every transition, and the
-##' offspring of every patch over every census interval), \code{settings} and \code{cost}; its
-##' landscape-wide values are means over the window, by default the second half
-##' of the run.
+##' offspring of every patch over every census interval), \code{settings} and
+##' \code{cost}; its landscape-wide values are means over the window, by default
+##' the second half of the run.
 ##'
 ##' Finite patches are independent: each takes a prescribed seed rain and
 ##' passes no offspring to the others, so a landscape given no dispersal,

@@ -15,10 +15,10 @@
 ##'   transitions.
 ##' @param hazard A number, the constant rate per year; or a hazard from
 ##'   \code{hazard_weibull()}, \code{hazard_age()} or \code{hazard_state()}.
-##' @param outcome \code{patch_reset()}, which returns the patch to its start point
-##'   (bare ground, whatever seed its store releases and whatever seed the
-##'   reset brings in), or an event constructor given without its time, as
-##'   \code{harvest(fraction = 0.999, size_max = 2)}.
+##' @param outcome \code{patch_reset()}, which returns the patch to its start
+##'   point (bare ground, whatever offspring its store releases and whatever
+##'   offspring the reset brings in), or an event constructor given without
+##'   its time, as \code{harvest(fraction = 0.999, size_max = 2)}.
 ##' @param store What the transition does to the patch's seed store, for
 ##'   every species: \code{"release"} delivers it into the patch over the
 ##'   release period; \code{"keep"} carries it on to the next trajectory;
@@ -101,8 +101,8 @@ patch_reset <- function(offspring = NULL) {
   if (is.null(offspring)) {
     return(structure(list(type = "reset"), class = "plant_outcome"))
   }
-  if (!is.numeric(offspring) || length(offspring) == 0L || anyNA(offspring) ||
-      !all(is.finite(offspring)) || any(offspring < 0)) {
+  if (!is.numeric(offspring) || length(offspring) == 0L ||
+      anyNA(offspring) || !all(is.finite(offspring)) || any(offspring < 0)) {
     stop("patch_reset()'s `offspring` is the offspring per unit area brought ",
          "into the patch, one finite amount per species, zero or more",
          call. = FALSE)
@@ -205,9 +205,9 @@ hazard_age <- function(f) {
   }
   ## A function of age and calendar time (an argument named `time`, or a
   ## second argument without a default) reads a regime that changes, such as
-  ## fire becoming more frequent. It stays a hazard that does not read the
-  ## stand, so it can be gated, inverted and integrated exactly as a hazard of
-  ## age alone.
+  ## disturbance becoming more frequent. It stays a hazard that does not read
+  ## the stand, so it can be gated, inverted and integrated exactly as a hazard
+  ## of age alone.
   args <- formals(f)
   required <- vapply(args, function(x) identical(x, quote(expr = )), logical(1))
   timed <- "time" %in% names(args) || sum(required) >= 2L
@@ -503,7 +503,7 @@ check_transitions <- function(transitions) {
   invisible(transitions)
 }
 
-## ---- offspring dispersal -----------------------------------------------------
+## ---- offspring dispersal ----------------------------------------------------
 
 ##' How offspring disperse between the patches of a landscape
 ##'
@@ -648,7 +648,8 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##' nearest start point; under a closed seed rain, which a landscape given
 ##' none has, the seed rain is found by an outer fixed point to
 ##' \code{tolerance}, starting from each species' birth rate, and under
-##' \code{offspring_dispersal(arrivals = "prescribed")} it is the birth rate, prescribed.
+##' \code{offspring_dispersal(arrivals = "prescribed")} it is the birth rate,
+##' prescribed.
 ##'
 ##' A transition's fork ages cut its probability along a trajectory into
 ##' \code{n_fork_ages} consecutive stretches of equal probability; each

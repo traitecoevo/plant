@@ -9,13 +9,13 @@
 ## t(P) J, and the share of patches on trajectory i is J_i int S_i.
 ##
 ## Nothing is discovered, merged or pruned. A release that varies continuously
-## (a store released at a fire) is binned by declaring more than one start
-## point, and the result reports, beside each declared release, the mean release
-## the transitions entering it actually bring, so that the user can see what the
-## bin costs. A fork is two transitions sharing an event with opposite gates
-## (hazard_gated()); the crossing of a gate is placed between recorded entries
-## by interpolation, so the fork's probability does not depend on where the
-## schedule's entries fall.
+## (a store released at a disturbance) is binned by declaring more than one
+## start point, and the result reports, beside each declared release, the mean
+## release the transitions entering it actually bring, so that the user can see
+## what the bin costs. A fork is two transitions sharing an event with opposite
+## gates (hazard_gated()); the crossing of a gate is placed between recorded
+## entries by interpolation, so the fork's probability does not depend on where
+## the schedule's entries fall.
 
 ##' Run a landscape as a declared trajectory graph
 ##'
@@ -33,8 +33,8 @@ run_declared_graph <- function(x, settings, threads = 1L) {
                              settings$end)
   run_count <- 0L
   solve_at <- function(rain) {
-    census <- lapply(releases, declared_trajectory, sc = sc, dispersal = dispersal,
-                     rain = rain, threads = threads)
+    census <- lapply(releases, declared_trajectory, sc = sc,
+                     dispersal = dispersal, rain = rain, threads = threads)
     run_count <<- run_count + length(census)
     g <- declared_solve(census, transitions, settings$end)
     offspring <- species_column("offspring", seq_len(n_species))
@@ -108,8 +108,9 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
     ## so only a reset, which leaves bare ground, can lead to one.
     if (!identical(tr$outcome$type, "reset") || identical(tr$store, "keep")) {
       stop("Transition \"", tr$name, "\" leaves the patch other than as bare ",
-           "ground (an outcome other than patch_reset(), or store = \"keep\"), ",
-           "and a declared start point is bare ground", call. = FALSE)
+           "ground (an outcome other than patch_reset(), or store = ",
+           "\"keep\"), and a declared start point is bare ground",
+           call. = FALSE)
     }
     if (identical(tr$name, "max_patch_lifetime")) {
       stop("\"max_patch_lifetime\" is the name the graph gives to reaching ",
@@ -138,15 +139,16 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
 declared_trajectory <- function(release, sc, dispersal, rain, threads = 1L,
                                 start = 0) {
   n <- length(release)
-  lpr <- landscape_patch_runner(sc, dispersal, name = "declared graph", threads = threads)
+  lpr <- landscape_patch_runner(sc, dispersal, name = "declared graph",
+                                threads = threads)
   if (any(release > 0)) {
     ## As the emergent graph does: the trajectory stops where the release
     ## ramps down, and those stops are not recorded entries.
     lpr$cpp$stops <- sort(unique(c(lpr$cpp$stops,
-                                     lpr$cpp$release_ramp_ends(start))))
+                                   lpr$cpp$release_ramp_ends(start))))
   }
   patches_start(list(lpr), list(start_point(start, store = rep(0, n),
-                                           release = release)), rain)
+                                            release = release)), rain)
   patches_advance(list(lpr), lpr$cpp$horizon)
   census <- patch_census(lpr)
   census <- census[!(census$time %in% lpr$cpp$stops), , drop = FALSE]
@@ -458,8 +460,9 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   dispersal <- dispersal_per_species(x[["dispersal"]], n_species)
   if (closed_arrivals(dispersal)) {
     stop("A declared graph is marched under a prescribed seed rain: give ",
-         "offspring_dispersal(arrivals = \"prescribed\"). Under a closed rain the rain is a ",
-         "driver the march itself makes, which is not built", call. = FALSE)
+         "offspring_dispersal(arrivals = \"prescribed\"). Under a closed rain ",
+         "the rain is a driver the march itself makes, which is not built",
+         call. = FALSE)
   }
   transitions <- scenario_transitions(sc)
   releases <- check_declared(transitions, settings$start_points, n_species,
@@ -472,8 +475,8 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   stepped <- varying || !is.null(settings$start_dates)
   runs <- 0L
   if (!stepped) {
-    census <- lapply(releases, declared_trajectory, sc = sc, dispersal = dispersal,
-                     rain = rain, threads = threads)
+    census <- lapply(releases, declared_trajectory, sc = sc,
+                     dispersal = dispersal, rain = rain, threads = threads)
     runs <- length(census)
   } else {
     dates <- declared_start_dates(settings, until, sc)

@@ -445,7 +445,7 @@ test_that("the graph refuses drivers that vary in time, and takes constant ones"
 test_that("a transition occurs only at entries bounding intervals where it can", {
   ## A hazard that starts late and stops early: the stretches holding its
   ## first and last probability take in the empty intervals before and after,
-  ## but must not fire at an entry there, where a stand is at an age the
+  ## but must not occur at an entry there, where a stand is at an age the
   ## transition never reaches.
   age <- seq(0, 50, by = 0.5)
   pik <- ifelse(utils::head(age, -1L) >= 20 & utils::head(age, -1L) < 30, 0.01, 0)
@@ -664,7 +664,7 @@ test_that("a store's release small beside the seed brought in with it settles", 
                brought = matrix(2))
   expect_equal(graph_store_change(used, rule), 0.5)
 
-  ## An arrival that fires whether or not the seeder stands releases its
+  ## An arrival that occurs whether or not the seeder stands releases its
   ## store and brings seed in at once. The seeder keeps a ten-thousandth of
   ## its seed, so the store's part of the release is a small share of it;
   ## that part is what the stores, read from the trajectories, release.

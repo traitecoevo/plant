@@ -505,7 +505,7 @@ test_that("the event log records every applied event, in order", {
   ## intervention, and logging 140 of them would bury the three that matter.
   expect_false(any(log$type == "node_introduction"))
 
-  ## patch_reset() clears it, so the log always describes the run in front of you.
+  ## reset() clears it, so the log always describes the run in front of you.
   solver$reset()
   expect_equal(length(solver$event_log$time), 0)
 })

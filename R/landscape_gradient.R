@@ -38,8 +38,9 @@
 ##' structure, and there the outputs have a kink: compare the gradient with a
 ##' rerun at a small step (a millionth of the trait), not a large one.
 ##'
-##' The seed rain must be prescribed, \code{offspring_dispersal(arrivals = "prescribed")}.
-##' A hazard on the stand's state must be a gate (\code{hazard_gated()}) or an
+##' The seed rain must be prescribed,
+##' \code{offspring_dispersal(arrivals = "prescribed")}. A hazard on the
+##' stand's state must be a gate (\code{hazard_gated()}) or an
 ##' indicator, such as an arrival only where a species is absent; one whose
 ##' rate moves with the stand is refused.
 ##'
@@ -73,12 +74,14 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   sc <- res$landscape$patches[[1L]]
   transitions <- scenario_transitions(sc)
   declared_check_state_hazards(transitions, res$census)
-  dispersal <- dispersal_per_species(res$landscape[["dispersal"]], length(sc$p$strategies))
+  dispersal <- dispersal_per_species(res$landscape[["dispersal"]],
+                                     length(sc$p$strategies))
   g <- declared_held(res, transitions, classify)
   fulls <- lapply(res$census, function(d) {
     lpr <- attr(d, "patch_runner")
     if (is.null(lpr)) {
-      stop("This declared graph kept no patch runner for a trajectory", call. = FALSE)
+      stop("This declared graph kept no patch runner for a trajectory",
+           call. = FALSE)
     }
     patch_census(lpr)
   })

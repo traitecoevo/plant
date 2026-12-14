@@ -95,10 +95,10 @@ test_that("the seed a released store brings is its mean where patches leave", {
   r <- 0.1
   d <- data.frame(age = seq(0, 300, by = 0.01))
   d$store_1 <- d$age
-  fire <- plant:::transition("fire", r, to = "A")
-  g <- plant:::declared_solve(list(A = d), list(fire))
+  disturbance <- plant:::transition("disturbance", r, to = "A")
+  g <- plant:::declared_solve(list(A = d), list(disturbance))
   g$census <- list(A = d)
-  released <- plant:::declared_released(g, list(fire), 1L)
+  released <- plant:::declared_released(g, list(disturbance), 1L)
   expect_equal(released[["A", 1]], 1 / r, tolerance = 1e-6)
 })
 
@@ -245,7 +245,7 @@ test_that("class shares of a declared graph sum to its shares", {
                "takes no `window` or `by_time`")
 })
 
-## ---- the march ------------------------------------------------------------
+## ---- the march --------------------------------------------------------------
 
 test_that("a march from the stationary landscape stays there", {
   census <- list(A = constant_trajectory(), B = constant_trajectory())
@@ -307,11 +307,11 @@ test_that("a fork under a changing hazard is exact for each start date", {
   lambda <- function(age, time) 0.1 * (1 + 0.02 * time)
   d <- constant_trajectory(ages = seq(0, 60, by = 1))
   d$x <- d$age
-  fire <- plant:::hazard_age(lambda)
-  tr <- list(plant:::transition("early", plant:::hazard_gated(fire, "x", 2.3,
+  disturbance <- plant:::hazard_age(lambda)
+  tr <- list(plant:::transition("early", plant:::hazard_gated(disturbance, "x", 2.3,
                                                              "below", max = 1),
                                 to = "A"),
-             plant:::transition("late", plant:::hazard_gated(fire, "x", 2.3,
+             plant:::transition("late", plant:::hazard_gated(disturbance, "x", 2.3,
                                                             "above", max = 1),
                                 to = "A"))
   m <- plant:::declared_march_solve(list(A = d), tr, time_step = 0.7,
@@ -337,9 +337,9 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
   p <- testing_parameters("FF16")
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
   p$fitness_weighting <- "none"
-  fire <- plant:::hazard_age(function(age, time) 0.02 * (1 + 0.01 * time))
+  disturbance <- plant:::hazard_age(function(age, time) 0.02 * (1 + 0.01 * time))
   sc <- scenario(p, control = control(node_density_coordinate = "birth_date"),
-                 events = events(plant:::transition("fire", fire, to = "bare")))
+                 events = events(plant:::transition("disturbance", disturbance, to = "bare")))
   land <- landscape(sc, dispersal = prescribed_arrivals())
   graph <- function(...) {
     plant:::declared_graph(start_points = list(bare = 0), ...)
@@ -375,11 +375,11 @@ test_that("a gated fork on short trajectories stays stationary", {
   d <- constant_trajectory(ages = seq(0, 6, by = 0.1))
   d$x <- d$age
   b <- constant_trajectory(ages = seq(0, 4, by = 0.1))
-  fork <- function(fire) {
-    list(plant:::transition("early", plant:::hazard_gated(fire, "x", 2.3,
+  fork <- function(disturbance) {
+    list(plant:::transition("early", plant:::hazard_gated(disturbance, "x", 2.3,
                                                          "below", max = 1),
                             to = "B", from = "A"),
-         plant:::transition("late", plant:::hazard_gated(fire, "x", 2.3,
+         plant:::transition("late", plant:::hazard_gated(disturbance, "x", 2.3,
                                                         "above", max = 1),
                             to = "A", from = "A"))
   }
@@ -445,7 +445,7 @@ test_that("what a march refuses", {
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
   p$fitness_weighting <- "none"
   timed <- plant:::hazard_age(function(age, time) 0.02 + 0 * time)
-  sc <- scenario(p, events = events(plant:::transition("fire", timed,
+  sc <- scenario(p, events = events(plant:::transition("disturbance", timed,
                                                        to = "bare")))
   expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
                    as = plant:::trajectory_graph(), until = 10),
