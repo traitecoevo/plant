@@ -1099,18 +1099,16 @@ graph_store_change <- function(used, rule) {
 ## The graph run again on its structure, with each start point's store and
 ## release set from what its inflow brought, until they agree to `tolerance`.
 ## A start point's release feeds the stores leaving its trajectory, so the
-## stores are settled by Anderson's acceleration of that iteration.
+## stores are settled by plain iteration of that rule.
 graph_settle <- function(solve, g, tolerance, max_iterations = 30L) {
   used <- list()
-  brought <- list()
   for (it in seq_len(max_iterations)) {
     if (!(g$store_change >= tolerance)) {
       return(g)
     }
     used <- utils::tail(c(used, list(g$structure$starts)), 4L)
-    brought <- utils::tail(c(brought, list(g$store_rule)), 4L)
     counts <- g$counts
-    g <- solve(g$structure, graph_anderson(used, brought))
+    g <- solve(g$structure, g$store_rule)
     g$counts <- g$counts + counts
   }
   if (g$store_change >= tolerance) {
@@ -1143,44 +1141,6 @@ graph_unsettled <- function(g, used, runs) {
       "not a fixed point the graph reaches; the last run is the condition's ",
       "`graph`"),
       call = NULL, graph = g)))
-}
-
-## The next stores and releases from the last few used and brought, by
-## Anderson's mixing: the combination of what they brought whose residuals,
-## measured against each species' largest store, are smallest. A store
-## cannot be negative, so a mixed one below zero is taken as zero. What is
-## mixed is the stores and their parts of the releases; each release adds
-## the seed the last inflow brought in.
-graph_anderson <- function(used, brought) {
-  newest <- brought[[length(brought)]]
-  if (length(used) < 2L) {
-    return(newest)
-  }
-  used <- lapply(used, graph_store_parts)
-  brought <- lapply(brought, graph_store_parts)
-  last <- brought[[length(brought)]]
-  scale <- apply(do.call(pmax, c(last, used[[length(used)]])), 2L, max)
-  scale <- ifelse(scale > 0, scale, 1)
-  flat <- function(s) {
-    unlist(lapply(s, function(m) sweep(m, 2L, scale, `/`)), use.names = FALSE)
-  }
-  x <- vapply(used, flat, numeric(length(flat(last))))
-  y <- vapply(brought, flat, numeric(length(flat(last))))
-  f <- y - x
-  k <- ncol(f)
-  gamma <- tryCatch(qr.solve(f[, -1L, drop = FALSE] - f[, -k, drop = FALSE],
-                             f[, k]),
-                    error = function(e) NULL)
-  if (is.null(gamma)) {
-    return(newest)
-  }
-  mixed <- y[, k] - (y[, -1L, drop = FALSE] - y[, -k, drop = FALSE]) %*% gamma
-  mixed <- pmax(mixed, 0)
-  n <- length(last$store)
-  shape <- function(v) sweep(matrix(v, nrow(last$store)), 2L, scale, `*`)
-  list(store = shape(mixed[seq_len(n)]),
-       release = shape(mixed[-seq_len(n)]) + newest$brought,
-       brought = newest$brought)
 }
 
 ## Each species' net reproduction ratio: its seed output over the seed
