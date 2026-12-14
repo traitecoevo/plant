@@ -505,7 +505,7 @@ test_that("the event log records every applied event, in order", {
   ## intervention, and logging 140 of them would bury the three that matter.
   expect_false(any(log$type == "node_introduction"))
 
-  ## reset() clears it, so the log always describes the run in front of you.
+  ## patch_reset() clears it, so the log always describes the run in front of you.
   solver$reset()
   expect_equal(length(solver$event_log$time), 0)
 })
@@ -865,5 +865,5 @@ test_that("the log reports the density a removal actually took out", {
 test_that("events() refuses an outcome that has no time", {
   expect_error(events(harvest(fraction = 0.5)),
                "outcome without a time is not an event")
-  expect_error(events(reset()), "outcome without a time is not an event")
+  expect_error(events(patch_reset()), "outcome without a time is not an event")
 })

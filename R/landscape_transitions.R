@@ -15,7 +15,7 @@
 ##'   transitions.
 ##' @param hazard A number, the constant rate per year; or a hazard from
 ##'   \code{hazard_weibull()}, \code{hazard_age()} or \code{hazard_state()}.
-##' @param outcome \code{reset()}, which returns the patch to its start point
+##' @param outcome \code{patch_reset()}, which returns the patch to its start point
 ##'   (bare ground, whatever seed its store releases and whatever seed the
 ##'   reset brings in), or an event constructor given without its time, as
 ##'   \code{harvest(fraction = 0.999, size_max = 2)}.
@@ -33,7 +33,7 @@
 ##' @return A \code{plant_transition}: a list with \code{name}, \code{hazard},
 ##'   \code{outcome}, \code{store}, \code{to} and \code{from}.
 ##' @noRd
-transition <- function(name, hazard, outcome = reset(), store = NULL,
+transition <- function(name, hazard, outcome = patch_reset(), store = NULL,
                        to = NULL, from = NULL) {
   if (missing(name) || !is.character(name) || length(name) != 1L ||
       is.na(name) || name == "") {
@@ -51,7 +51,7 @@ transition <- function(name, hazard, outcome = reset(), store = NULL,
          call. = FALSE)
   }
   if (!inherits(outcome, "plant_outcome")) {
-    stop("Transition \"", name, "\": `outcome` is reset(), or an event ",
+    stop("Transition \"", name, "\": `outcome` is patch_reset(), or an event ",
          "constructor given without its time, as harvest(fraction = 0.999, ",
          "size_max = 2)", call. = FALSE)
   }
@@ -59,7 +59,7 @@ transition <- function(name, hazard, outcome = reset(), store = NULL,
     stop("Transition \"", name, "\": a harvest outcome removes a fraction ",
          "below 1, because the deterministic solver scales each cohort's ",
          "density and a fraction of 1 leaves none to scale. A transition that ",
-         "clears the patch is reset()", call. = FALSE)
+         "clears the patch is patch_reset()", call. = FALSE)
   }
   if (is.null(store)) {
     store <- if (identical(outcome$type, "reset")) "release" else "keep"
@@ -87,25 +87,27 @@ store_actions <- c("release", "keep", "lose")
 
 ##' The outcome that returns a patch to its start point
 ##'
-##' Bare ground, plus whatever seed the patch's store releases into it and
-##' the seed \code{seed} brings in from outside the patch. The seed brought
-##' in is delivered over each species' release period, as a release of the
-##' store is, and counts as an arrival from outside, as the seed rain does.
-##' @param seed Seed per unit area brought into the patch at the reset, one
-##'   amount per species, zero or more; \code{NULL}, the default, brings
-##'   none.
+##' Bare ground, plus whatever offspring the patch's store releases into it
+##' and the offspring \code{offspring} brings in from outside the patch. The
+##' offspring brought in are delivered over each species' release period, as a
+##' release of the store is, and count as an arrival from outside, as the
+##' seed rain does.
+##' @param offspring Offspring per unit area brought into the patch at the
+##'   reset, one amount per species, zero or more; \code{NULL}, the default,
+##'   brings none.
 ##' @return A \code{plant_outcome}.
 ##' @noRd
-reset <- function(seed = NULL) {
-  if (is.null(seed)) {
+patch_reset <- function(offspring = NULL) {
+  if (is.null(offspring)) {
     return(structure(list(type = "reset"), class = "plant_outcome"))
   }
-  if (!is.numeric(seed) || length(seed) == 0L || anyNA(seed) ||
-      !all(is.finite(seed)) || any(seed < 0)) {
-    stop("reset()'s `seed` is the seed per unit area brought into the ",
-         "patch, one finite amount per species, zero or more", call. = FALSE)
+  if (!is.numeric(offspring) || length(offspring) == 0L || anyNA(offspring) ||
+      !all(is.finite(offspring)) || any(offspring < 0)) {
+    stop("patch_reset()'s `offspring` is the offspring per unit area brought ",
+         "into the patch, one finite amount per species, zero or more",
+         call. = FALSE)
   }
-  structure(list(type = "reset", seed = as.numeric(seed)),
+  structure(list(type = "reset", offspring = as.numeric(offspring)),
             class = "plant_outcome")
 }
 
@@ -511,7 +513,7 @@ check_transitions <- function(transitions) {
 ##' releases it delivers it into the same patch as seed arriving over the
 ##' first \code{release_period} years of the next trajectory; a transition
 ##' that loses the store destroys it. The seed a reset brings in
-##' (\code{reset(seed = )}) is delivered over the release period in the same
+##' (\code{patch_reset(offspring = )}) is delivered over the release period in the same
 ##' way, whether the reset releases, keeps or loses the store. Dispersed seed
 ##' that lands passes through a pool in the soil with mean persistence
 ##' \code{bank_lifetime} before it arrives as seed rain. With \code{closed =

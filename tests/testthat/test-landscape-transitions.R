@@ -20,15 +20,15 @@ test_that("transition() and the hazards check what they are given", {
   expect_error(plant:::transition("", 1), "one string")
   expect_error(plant:::transition("f", "often"), "hazard")
   expect_error(plant:::transition("f", -1), "zero or more")
-  expect_error(plant:::transition("f", 1, outcome = "reset"), "reset()")
+  expect_error(plant:::transition("f", 1, outcome = "reset"), "patch_reset()")
   expect_error(plant:::transition("f", 1, harvest(fraction = 1)), "below 1")
   expect_error(plant:::transition("f", 1, store = TRUE), "\"lose\"")
   expect_error(plant:::transition("f", 1, store = "spill"), "\"lose\"")
-  expect_identical(plant:::reset(seed = c(2, 0))$seed, c(2, 0))
-  expect_error(plant:::reset(seed = -1), "zero or more")
-  expect_error(plant:::reset(seed = NA), "zero or more")
+  expect_identical(plant:::patch_reset(offspring = c(2, 0))$offspring, c(2, 0))
+  expect_error(plant:::patch_reset(offspring = -1), "zero or more")
+  expect_error(plant:::patch_reset(offspring = NA), "zero or more")
   ## A reset brings one amount of seed per species the patch holds.
-  two <- plant:::transition("arrival", 1, plant:::reset(seed = c(1, 2)))
+  two <- plant:::transition("arrival", 1, plant:::patch_reset(offspring = c(1, 2)))
   expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(two))),
                "\"arrival\" brings 2 amount\\(s\\).*holds 1 species: give 1")
@@ -596,7 +596,7 @@ test_that("a harvest outcome removes what it should", {
   expect_identical(unlist(resumed[1, same]), unlist(census[k, same]))
   plant:::patch_advance(child, child$cpp$entries[[2]])
   expect_identical(child$cpp$event_log$type, "harvest")
-  expect_error(plant:::patch_start_point(lpr, plant:::reset(), "release",
+  expect_error(plant:::patch_start_point(lpr, plant:::patch_reset(), "release",
                                          step = 1),
                "keep_states = TRUE")
 })
@@ -642,7 +642,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   ## A releasing reset empties it into the next trajectory, which receives it
   ## over the release period beside the dispersed rain.
   account <- plant:::patch_seed_account(lpr)
-  start <- plant:::patch_start_point(lpr, plant:::reset(), "release")
+  start <- plant:::patch_start_point(lpr, plant:::patch_reset(), "release")
   expect_identical(start$release, kept)
   expect_identical(start$store, 0)
   plant:::patch_start(lpr, 15, start)
@@ -664,7 +664,7 @@ test_that("seed a reset brings in arrives as a release of the store does", {
   ## that a start point releasing `a` starts.
   p <- landscape_parameters(10)
   a <- 3
-  arrival <- plant:::transition("arrival", 1, plant:::reset(seed = a))
+  arrival <- plant:::transition("arrival", 1, plant:::patch_reset(offspring = a))
   lpr <- plant:::landscape_patch_runner(scenario(p, events = events(arrival)), stops = 5)
   plant:::patch_start(lpr, 0, draw = FALSE)
   plant:::patch_advance(lpr, 5)
@@ -699,11 +699,11 @@ test_that("a store a reset keeps reappears at the next release; a lost one does 
     plant:::patch_advance(lpr, 15)
     held <- plant:::patch_seed_account(lpr)$store
     plant:::patch_start(lpr, 15, if (!is.null(store)) {
-      plant:::patch_start_point(lpr, plant:::reset(), store)
+      plant:::patch_start_point(lpr, plant:::patch_reset(), store)
     })
     plant:::patch_advance(lpr, 16)
     c(held = held, release = plant:::patch_start_point(
-      lpr, plant:::reset(), "release")$release)
+      lpr, plant:::patch_reset(), "release")$release)
   }
   kept <- next_release("keep")
   expect_gt(kept[["held"]], 0)

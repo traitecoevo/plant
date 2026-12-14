@@ -74,7 +74,7 @@ arrival_landscape <- function(dispersed, arrival = 0.2, disturbance = 0.3,
     transitions <- c(list(plant:::transition(
       "arrival", plant:::hazard_state(function(s) {
         arrival * (s$density_1 == 0)
-      }, arrival), plant:::reset(seed = seed))), transitions)
+      }, arrival), plant:::patch_reset(offspring = seed))), transitions)
   }
   landscape(scenario(p, events = do.call(events, transitions)), n = n,
             seed = plant:::seed_coupling(dispersed = dispersed,

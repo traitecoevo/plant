@@ -48,7 +48,7 @@
 ##' @param traits Which traits, named as \code{stand_gradient()} names them
 ##'   (\code{"1.lma"} is species 1's leaf mass per area); all by default.
 ##' @param classify Optional: a function giving each census row a state
-##'   class, as for \code{class_shares()}, whose class shares are then
+##'   class, as for \code{landscape_class_shares()}, whose class shares are then
 ##'   outputs too.
 ##' @param hyperpar The trade-offs through which the traits act, as for
 ##'   \code{stand_gradient()}; NULL for derivatives with every other trait

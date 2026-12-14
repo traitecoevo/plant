@@ -124,7 +124,7 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
   expect_equal(b$inflow, a$inflow, tolerance = 1e-8)
   expect_equal(b$offspring_production, a$offspring_production,
                tolerance = 1e-8)
-  shares <- plant:::class_shares(a, function(d) ifelse(d$age < 10, "young",
+  shares <- plant:::landscape_class_shares(a, function(d) ifelse(d$age < 10, "young",
                                                        "old"))
   expect_equal(as.numeric(tapply(shares$share, shares$time, sum)),
                rep(1, 11), tolerance = 1e-12)

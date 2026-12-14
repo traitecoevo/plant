@@ -230,7 +230,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   ## Seed a reset brings in is released into the start point it makes, as a
   ## store is, so a start point receives a release where either occurs.
   brings <- any(vapply(transitions, function(tr) {
-    any(outcome_seed(tr$outcome, n_species, tr$name) > 0)
+    any(outcome_offspring(tr$outcome, n_species, tr$name) > 0)
   }, logical(1)))
   releasing <- kept || brings
   counts <- c(trajectories = 0L, restarts = 0L)
@@ -338,7 +338,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   }, character(1))
   arrow_seed <- matrix(unlist(lapply(arrows$k, function(k) {
     if (k == 0L) rep(0, n_species) else
-      outcome_seed(transitions[[k]]$outcome, n_species,
+      outcome_offspring(transitions[[k]]$outcome, n_species,
                    transitions[[k]]$name)
   })), nrow(arrows), n_species, byrow = TRUE)
   g <- list(nodes = nodes, arrows = arrows, P = P, J = J, mass = mass,
@@ -450,7 +450,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
     }
     end <- hz$S[[length(hz$S)]]
     if (end > 0) {
-      occur(0L, list(name = "max_patch_lifetime", outcome = reset(),
+      occur(0L, list(name = "max_patch_lifetime", outcome = patch_reset(),
                      store = "release"),
             integer(0), 1, nrow(census), end)
     }
@@ -558,7 +558,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
 ## or the transition loses it.
 graph_to_root <- function(tr, held, n) {
   identical(tr$outcome$type, "reset") &&
-    !any(outcome_seed(tr$outcome, n, tr$name) > 0) &&
+    !any(outcome_offspring(tr$outcome, n, tr$name) > 0) &&
     (!held || identical(tr$store, "lose"))
 }
 
@@ -674,7 +674,7 @@ graph_rebuild <- function(patch_runners, finish, root, transitions, structure,
         return(root)
       }
       k <- sp$k[[j]]
-      tr <- if (k == 0L) list(outcome = reset(), store = "release") else
+      tr <- if (k == 0L) list(outcome = patch_reset(), store = "release") else
         transitions[[k]]
       source <- nodes[[sp$source[[j]]]]
       patch_start_point(source$lpr, tr$outcome, tr$store,

@@ -320,12 +320,12 @@ test_that("state classes are read off the paths the patches took", {
   by_hand <- tapply(cw$dt[win], cw$class[win], sum) / sum(cw$dt[win])
   by_hand <- by_hand[by_hand > 0]
 
-  shares <- plant:::class_shares(res, by_leaf)
+  shares <- plant:::landscape_class_shares(res, by_leaf)
   expect_named(shares, c("class", "share"))
   expect_equal(shares$share, as.numeric(by_hand[shares$class]),
                tolerance = 1e-12)
   ## The two intervals of the window, which average to it.
-  by_time <- plant:::class_shares(res, by_leaf, by_time = TRUE)
+  by_time <- plant:::landscape_class_shares(res, by_leaf, by_time = TRUE)
   expect_named(by_time, c("time", "class", "share"))
   expect_setequal(by_time$time, c(15, 20))
   expect_equal(as.numeric(tapply(by_time$share, by_time$time, sum)), c(1, 1))
@@ -341,7 +341,7 @@ test_that("state classes are read off the paths the patches took", {
                    duration = tapply(cw$dt, spell, sum))
   sp <- sp[duplicated(sp$patch, fromLast = TRUE) & sp$start >= 5 &
              sp$duration > 0, ]
-  spells <- plant:::residence_times(res, by_leaf, window = c(5, 20))
+  spells <- plant:::landscape_class_residence_times(res, by_leaf, window = c(5, 20))
   expect_named(spells, c("class", "duration", "weight"))
   ## Each spell weighs a third of the landscape over the window's 15 years.
   counted <- rep(spells$duration, round(spells$weight * 15 * 3))
@@ -350,26 +350,26 @@ test_that("state classes are read off the paths the patches took", {
 
   ## The chain the paths estimate: a generator, its rates by kind.
   for (k in c(1, 2)) {
-    chain <- plant:::lump(res, by_leaf, stages = k)
-    expect_s3_class(chain, "plant_lumped_chain")
+    chain <- plant:::landscape_class_chain(res, by_leaf, stages = k)
+    expect_s3_class(chain, "plant_landscape_class_chain")
     expect_equal(unname(rowSums(chain$rates)), rep(0, length(chain$classes)),
                  tolerance = 1e-12)
     expect_equal(sum(chain$shares$share), 1, tolerance = 1e-12)
     expect_true(all(tidy(chain)$kind %in% c("development", "transition")))
     expect_true(all(tidy(chain)$rate > 0))
   }
-  expect_true(any(grepl(":2$", plant:::lump(res, by_leaf, stages = 2)$classes)))
+  expect_true(any(grepl(":2$", plant:::landscape_class_chain(res, by_leaf, stages = 2)$classes)))
 
   ## At exchange times only, each row's class holds over the interval after it.
   set.seed(24)
   coarse <- run(landscape(sc, n = 3, seed = prescribed_seed()),
                 as = plant:::finite_patches(interval = 1), until = 20)
-  expect_equal(sum(plant:::class_shares(coarse, by_leaf)$share), 1)
+  expect_equal(sum(plant:::landscape_class_shares(coarse, by_leaf)$share), 1)
 
-  expect_error(plant:::class_shares(res, by_leaf, window = c(10, 30)),
+  expect_error(plant:::landscape_class_shares(res, by_leaf, window = c(10, 30)),
                "within the run")
-  expect_error(plant:::residence_times(res, by_leaf, window = 10), "two times")
-  expect_error(plant:::class_shares(run(landscape(scenario(sc$p))), by_leaf),
+  expect_error(plant:::landscape_class_residence_times(res, by_leaf, window = 10), "two times")
+  expect_error(plant:::landscape_class_shares(run(landscape(scenario(sc$p))), by_leaf),
                "finite-patches result")
 })
 

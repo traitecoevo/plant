@@ -39,25 +39,25 @@
 ##'   \code{by_time}, \code{time} (the end of each interval), \code{class} and
 ##'   \code{share}, every class seen in the window at every time.
 ##' @noRd
-class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
+landscape_class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
   if (is_finite_patches_run(res)) {
     return(finite_class_shares(res, classify, window, by_time))
   }
   if (inherits(res, "plant_declared_march")) {
     if (!is.null(window)) {
-      stop("A march's class shares are given at every step: class_shares() ",
+      stop("A march's class shares are given at every step: landscape_class_shares() ",
            "takes no `window` for it", call. = FALSE)
     }
     return(declared_march_class_shares(res, classify))
   }
   if (inherits(res, "plant_declared_graph")) {
     if (!is.null(window) || isTRUE(by_time)) {
-      stop("A declared graph is stationary: class_shares() takes no ",
+      stop("A declared graph is stationary: landscape_class_shares() takes no ",
            "`window` or `by_time` for it", call. = FALSE)
     }
     return(declared_class_shares(res, classify))
   }
-  check_class_result(res, "class_shares", window, by_time)
+  check_class_result(res, "landscape_class_shares", window, by_time)
   iv <- graph_intervals(res, classify)
   shares <- tapply(iv$mass, iv$class, sum)
   data.frame(class = names(shares), share = as.numeric(shares),
@@ -84,17 +84,17 @@ class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
 ##' longer than the window cannot be counted, so a short window favours short
 ##' spells.
 ##'
-##' @inheritParams class_shares
+##' @inheritParams landscape_class_shares
 ##' @param window Finite patches only: the spells counted are those that began
 ##'   at or after its start and ended by its end. By default the window the run
 ##'   averages its values over.
 ##' @return A data frame with \code{class}, \code{duration} and \code{weight}.
 ##' @noRd
-residence_times <- function(res, classify, window = NULL) {
+landscape_class_residence_times <- function(res, classify, window = NULL) {
   if (is_finite_patches_run(res)) {
-    return(finite_residence_times(res, classify, window))
+    return(finite_class_residence_times(res, classify, window))
   }
-  check_class_result(res, "residence_times", window)
+  check_class_result(res, "landscape_class_residence_times", window)
   iv <- graph_intervals(res, classify)
   spells <- split(iv, list(iv$start_point, iv$spell), drop = TRUE)
   out <- do.call(rbind, lapply(spells, function(s) {
@@ -115,7 +115,7 @@ residence_times <- function(res, classify, window = NULL) {
   out
 }
 
-##' The Markov chain lumped from a trajectory graph
+##' The Markov chain of a landscape's state classes
 ##'
 ##' Each state class becomes one state of a continuous-time Markov chain. Its
 ##' rate of development to another class is the flux of patches developing
@@ -123,7 +123,7 @@ residence_times <- function(res, classify, window = NULL) {
 ##' rate of transition to the class of a start point is the flux of patches
 ##' that the transitions carry there divided by the same share. Its
 ##' stationary distribution is then the classes' shares, as
-##' \code{class_shares()} gives them, to rounding.
+##' \code{landscape_class_shares()} gives them, to rounding.
 ##'
 ##' With \code{stages = k} each class is split into \code{k} sub-classes in
 ##' series, labelled \code{"<class>:<stage>"}, by the time since the patch
@@ -136,26 +136,26 @@ residence_times <- function(res, classify, window = NULL) {
 ##' \code{window}: each rate is the moves the patches made from one class to
 ##' another, by development along a trajectory or by a transition, per unit of
 ##' time spent in the class, each patch weighted by its share of the
-##' landscape. Its stationary distribution approaches \code{class_shares()}
+##' landscape. Its stationary distribution approaches \code{landscape_class_shares()}
 ##' as the landscape settles and the window lengthens, but is not equal to it:
 ##' the patches' occupancy can drift over the window.
 ##'
-##' @inheritParams class_shares
+##' @inheritParams landscape_class_shares
 ##' @param stages The number of sub-classes in series in each class.
 ##' @param window Finite patches only: the stretch of calendar time the moves
 ##'   and the time in each class are counted over. By default the window the
 ##'   run averages its values over.
-##' @return A \code{plant_lumped_chain}: \code{classes}, the chain's states;
+##' @return A \code{plant_landscape_class_chain}: \code{classes}, the chain's states;
 ##'   \code{rates}, its generator matrix (development and transition summed;
 ##'   each row sums to zero); \code{shares}, its stationary distribution, as
 ##'   \code{class}, \code{share}; and \code{flows}, the rates by kind, which
 ##'   \code{tidy()} returns.
 ##' @noRd
-lump <- function(res, classify, stages = 1, window = NULL) {
+landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
   if (is_finite_patches_run(res)) {
-    return(finite_lump(res, classify, check_count(stages, "stages"), window))
+    return(finite_class_chain(res, classify, check_count(stages, "stages"), window))
   }
-  check_class_result(res, "lump", window)
+  check_class_result(res, "landscape_class_chain", window)
   stages <- check_count(stages, "stages")
   iv <- graph_intervals(res, classify, stages)
   iv$label <- if (stages == 1L) iv$class else paste0(iv$class, ":", iv$stage)
@@ -211,7 +211,7 @@ lump <- function(res, classify, stages = 1, window = NULL) {
   flows <- stats::aggregate(flux ~ from + to + kind, data = flows, FUN = sum)
   flows$rate <- flows$flux / mass[flows$from]
   classes <- label_order(names(mass), iv)
-  lumped_chain(flows, classes, stages)
+  new_class_chain(flows, classes, stages)
 }
 
 ## The chain from its rates by kind (`from`, `to`, `kind`, `rate`, over the
@@ -240,19 +240,19 @@ lumped_chain <- function(flows, classes, stages) {
                                      share = markov_stationary(Q),
                                      stringsAsFactors = FALSE),
                  flows = flows, stages = stages),
-            class = "plant_lumped_chain")
+            class = "plant_landscape_class_chain")
 }
 
 ##' @export
 ##' @noRd
-tidy.plant_lumped_chain <- function(x, ...) {
+tidy.plant_landscape_class_chain <- function(x, ...) {
   x$flows
 }
 
 ##' @export
 ##' @noRd
-print.plant_lumped_chain <- function(x, ...) {
-  cat(sprintf("<plant_lumped_chain> %d state(s)%s, %d rate(s)\n",
+print.plant_landscape_class_chain <- function(x, ...) {
+  cat(sprintf("<plant_landscape_class_chain> %d state(s)%s, %d rate(s)\n",
               length(x$classes),
               if (x$stages > 1L) sprintf(", %d stages per class", x$stages)
               else "", nrow(x$flows)))
@@ -399,7 +399,7 @@ finite_class_shares <- function(res, classify, window, by_time) {
   out
 }
 
-finite_residence_times <- function(res, classify, window) {
+finite_class_residence_times <- function(res, classify, window) {
   window <- class_window(res, window)
   runs <- finite_runs(finite_class_rows(res, classify))
   runs <- runs[runs$complete & runs$duration > 0 &
@@ -419,7 +419,7 @@ finite_residence_times <- function(res, classify, window) {
 ## A move is from one run that holds for some time to the next such run of
 ## its patch, at that run's start: development along one trajectory, else a
 ## transition.
-finite_lump <- function(res, classify, stages, window) {
+finite_class_chain <- function(res, classify, stages, window) {
   rows <- finite_class_rows(res, classify)
   window <- class_window(res, window)
   held <- rows$area * held_in(rows, window)
@@ -448,7 +448,7 @@ finite_lump <- function(res, classify, stages, window) {
     moves
   }
   flows$rate <- as.numeric(flows$flux / mass[flows$from])
-  lumped_chain(flows, unique(rows$class[rows$class %in% names(mass)]), stages)
+  new_class_chain(flows, unique(rows$class[rows$class %in% names(mass)]), stages)
 }
 
 ## Runs of equal labels, numbered from 1; `new` starts one regardless.

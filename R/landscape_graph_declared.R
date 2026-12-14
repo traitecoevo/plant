@@ -108,7 +108,7 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
     ## so only a reset, which leaves bare ground, can lead to one.
     if (!identical(tr$outcome$type, "reset") || identical(tr$store, "keep")) {
       stop("Transition \"", tr$name, "\" leaves the patch other than as bare ",
-           "ground (an outcome other than reset(), or store = \"keep\"), ",
+           "ground (an outcome other than patch_reset(), or store = \"keep\"), ",
            "and a declared start point is bare ground", call. = FALSE)
     }
     if (identical(tr$name, "max_patch_lifetime")) {
@@ -735,7 +735,7 @@ declared_released <- function(g, transitions, n_species) {
     pi <- g$leaving[[i]]
     for (name in colnames(pi)) {
       tr <- by_name[[name]]
-      brought <- outcome_seed(tr$outcome, n_species, name)
+      brought <- outcome_offspring(tr$outcome, n_species, name)
       held <- if (identical(tr$store, "release")) colSums(pi[, name] * mid)
               else 0
       arrived[tr$to, ] <- arrived[tr$to, ] +

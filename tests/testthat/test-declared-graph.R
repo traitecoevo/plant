@@ -168,7 +168,7 @@ test_that("a seeder returns by arrival, and the released seed is reported", {
   tr <- list(
     plant:::transition("arrival", plant:::hazard_state(function(s) {
       0.2 * (s$density_1 == 0)
-    }, 0.2), plant:::reset(seed = 2), to = "seeded"),
+    }, 0.2), plant:::patch_reset(offspring = 2), to = "seeded"),
     plant:::transition("disturbance", 0.3, store = "lose", to = "bare"))
   land <- landscape(scenario(p, events = do.call(events, tr)),
                     seed = plant:::seed_coupling(dispersed = 0.5,
@@ -194,7 +194,7 @@ test_that("a seeder returns by arrival, and the released seed is reported", {
   ## outcomes, gives the same share on the seeded trajectory.
   set.seed(1)
   fp <- run(arrival_landscape(0.5, n = 40), as = "patches", until = 400)
-  seeded <- class_shares(fp, function(d) ifelse(d$density_1 > 0, "seeded",
+  seeded <- landscape_class_shares(fp, function(d) ifelse(d$density_1 > 0, "seeded",
                                                 "bare"))
   expect_equal(seeded$share[seeded$class == "seeded"],
                sp$share[sp$start_point == "seeded"], tolerance = 0.1)
@@ -222,14 +222,14 @@ test_that("class shares of a declared graph sum to its shares", {
                            stand_replacing(0.2, to = "bare"))
   g <- run(landscape(sc, seed = prescribed_seed()),
            as = plant:::trajectory_graph(start_points = list(bare = 0)))
-  cs <- class_shares(g, function(d) ifelse(d$age < 3, "young", "old"))
+  cs <- landscape_class_shares(g, function(d) ifelse(d$age < 3, "young", "old"))
   expect_equal(sum(cs$share), 1, tolerance = 1e-12)
   ## Leaving at a constant 0.2 per year over a lifetime of 10 years, the
   ## stationary ages fall as exp(-0.2 a) on [0, 10], so a stand is younger
   ## than 3 with probability (1 - exp(-0.6)) / (1 - exp(-2)).
   expect_equal(cs$share[cs$class == "young"],
                (1 - exp(-0.6)) / (1 - exp(-2)), tolerance = 1e-3)
-  expect_error(class_shares(g, function(d) "young"), "one label per row")
-  expect_error(class_shares(g, function(d) rep("a", nrow(d)), by_time = TRUE),
+  expect_error(landscape_class_shares(g, function(d) "young"), "one label per row")
+  expect_error(landscape_class_shares(g, function(d) rep("a", nrow(d)), by_time = TRUE),
                "takes no `window` or `by_time`")
 })

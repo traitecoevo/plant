@@ -84,7 +84,7 @@ landscape_patch_runner <- function(scenario, seed = seed_coupling(closed = FALSE
   check_transitions(transitions)
   n <- length(p$strategies)
   for (tr in transitions) {
-    outcome_seed(tr$outcome, n, tr$name)
+    outcome_offspring(tr$outcome, n, tr$name)
   }
 
   lpr <- new.env(parent = emptyenv())
@@ -263,7 +263,7 @@ patch_advance <- function(lpr, to, every_entry = TRUE) {
       break
     }
     if (status == "complete") {
-      ends("max_patch_lifetime", reset(), "release")
+      ends("max_patch_lifetime", patch_reset(), "release")
       next
     }
     k <- due_transition(lpr, lpr$cpp$time)
@@ -314,7 +314,7 @@ start_point <- function(time, from = NULL, outcome = NULL, store, release,
 ##' The start point a transition leads to, from where the patch stands
 ##'
 ##' @param lpr A started patch.
-##' @param outcome The transition's outcome: \code{reset()} or an event
+##' @param outcome The transition's outcome: \code{patch_reset()} or an event
 ##'   constructor's outcome. A reset's release adds the seed it brings in.
 ##' @param store What the transition does to the store: \code{"release"},
 ##'   \code{"keep"} or \code{"lose"}.
@@ -343,7 +343,7 @@ patch_start_point <- function(lpr, outcome, store, step = NULL,
   names(held) <- NULL
   split <- store_split(held, store)
   if (identical(outcome$type, "reset")) {
-    brought <- outcome_seed(outcome, lpr$n_species, transition)
+    brought <- outcome_offspring(outcome, lpr$n_species, transition)
     return(start_point(time, store = split$carried,
                        release = split$released + brought,
                        transition = transition, brought = brought))
@@ -557,26 +557,27 @@ store_split <- function(store, how) {
               call. = FALSE))
 }
 
-## The seed the outcome of transition `transition` (its name) brings into a
-## patch of `n` species, per species: a reset's `seed`, and none for any other
-## outcome. This is the one check of an outcome's `seed`, which only a reset
-## carries, one amount per species; landscape_patch_runner() runs it on every
-## transition before a patch starts.
-outcome_seed <- function(outcome, n, transition) {
-  seed <- outcome$seed
-  if (is.null(seed)) {
+## The offspring the outcome of transition `transition` (its name) brings into
+## a patch of `n` species, per species: a reset's `offspring`, and none for
+## any other outcome. This is the one check of an outcome's `offspring`, which
+## only a reset carries, one amount per species; landscape_patch_runner() runs
+## it on every transition before a patch starts.
+outcome_offspring <- function(outcome, n, transition) {
+  brought <- outcome$offspring
+  if (is.null(brought)) {
     return(rep(0, n))
   }
   if (!identical(outcome$type, "reset")) {
-    stop("Transition \"", transition, "\": only reset() brings seed in, and ",
-         "its outcome is \"", outcome$type, "\"", call. = FALSE)
+    stop("Transition \"", transition, "\": only patch_reset() brings ",
+         "offspring in, and its outcome is \"", outcome$type, "\"",
+         call. = FALSE)
   }
-  if (length(seed) != n) {
-    stop("Transition \"", transition, "\" brings ", length(seed),
-         " amount(s) of seed in reset(seed = ), and the patch holds ", n,
+  if (length(brought) != n) {
+    stop("Transition \"", transition, "\" brings ", length(brought),
+         " amount(s) in patch_reset(offspring = ), and the patch holds ", n,
          " species: give ", n, ", one per species", call. = FALSE)
   }
-  seed
+  brought
 }
 
 ## The share of a release over `period` from `t0` that has arrived by time `t`:

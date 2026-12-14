@@ -55,7 +55,7 @@ store_balance <- function(res, dispersed) {
       released = tr$start$release, carried = tr$start$store)
   }, numeric(6 + length(names)))
   seed <- vapply(transitions, function(t) {
-    plant:::outcome_seed(t$outcome, 1L, t$name)
+    plant:::outcome_offspring(t$outcome, 1L, t$name)
   }, numeric(1))
   flux <- res$transitions$flux
   out <- colSums(res$start_points$inflow * t(parts))
@@ -281,14 +281,14 @@ test_that("a partial disturbance that removes nothing changes nothing", {
   expect_lt(abs(error[[2]]), 0.1)
 })
 
-test_that("the lumped chain's stationary shares are the class shares", {
+test_that("the class chain's stationary shares are the class shares", {
   res <- disturbed()
-  shares <- plant:::class_shares(res, by_height)
+  shares <- plant:::landscape_class_shares(res, by_height)
   expect_named(shares, c("class", "share"))
   expect_equal(sum(shares$share), 1, tolerance = 1e-12)
   for (k in c(1, 3)) {
-    chain <- plant:::lump(res, by_height, stages = k)
-    expect_s3_class(chain, "plant_lumped_chain")
+    chain <- plant:::landscape_class_chain(res, by_height, stages = k)
+    expect_s3_class(chain, "plant_landscape_class_chain")
     expect_equal(unname(rowSums(chain$rates)), rep(0, length(chain$classes)),
                  tolerance = 1e-12)
     by_class <- tapply(chain$shares$share,
@@ -305,14 +305,14 @@ test_that("the lumped chain's stationary shares are the class shares", {
     }
   }
   ## Spells: within a class, the weights times the durations are its share.
-  spells <- plant:::residence_times(res, by_height)
+  spells <- plant:::landscape_class_residence_times(res, by_height)
   expect_named(spells, c("class", "duration", "weight"))
   held <- tapply(spells$weight * spells$duration, spells$class, sum)
   expect_equal(as.numeric(held[shares$class]), shares$share, tolerance = 1e-10)
-  expect_error(plant:::class_shares(res, function(census) "one"), "one label")
-  expect_error(plant:::class_shares(res, by_height, window = c(0, 5)),
+  expect_error(plant:::landscape_class_shares(res, function(census) "one"), "one label")
+  expect_error(plant:::landscape_class_shares(res, by_height, window = c(0, 5)),
                "takes no `window`")
-  expect_error(plant:::lump(res, by_height, window = c(0, 5)),
+  expect_error(plant:::landscape_class_chain(res, by_height, window = c(0, 5)),
                "takes no `window`")
 })
 
@@ -644,7 +644,7 @@ test_that("seed brought in to a species dispersing all its seed gives the plain 
   sc <- scenario(p, control = control(node_density_coordinate = "birth_date",
                                       absorb_epsilon = 1e-3),
                  events = events(plant:::transition("arrival", 0.2,
-                                                    plant:::reset(seed = 2))))
+                                                    plant:::patch_reset(offspring = 2))))
   res <- run(landscape(sc, seed = prescribed_seed()),
              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 2,
                                            prune = 0))
@@ -671,7 +671,7 @@ test_that("a store's release small beside the seed brought in with it settles", 
   p <- landscape_parameters(20, birth_rate = 0, every = 0.25)
   land <- landscape(
     scenario(p, events = events(plant:::transition(
-      "arrival", 0.2, plant:::reset(seed = 2)))),
+      "arrival", 0.2, plant:::patch_reset(offspring = 2)))),
     seed = plant:::seed_coupling(dispersed = 0.9999, store_lifetime = 10,
                                  closed = FALSE))
   res <- run(land, as = plant:::trajectory_graph(firing_ages = 2,
@@ -696,7 +696,7 @@ test_that("a reset can keep the store, and a harvest can lose it", {
   ## brought in, the store leaving by the disturbance and at the end of life.
   p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
   sc <- scenario(p, events = events(
-    plant:::transition("arrival", 0.1, plant:::reset(seed = 0.05),
+    plant:::transition("arrival", 0.1, plant:::patch_reset(offspring = 0.05),
                        store = "keep"),
     plant:::transition("thinning", 0.1, harvest(fraction = 0.5),
                        store = "lose"),
