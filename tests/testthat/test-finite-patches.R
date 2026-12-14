@@ -384,12 +384,16 @@ test_that("a trajectory run again from its recipe is the residents' run", {
   census <- plant:::census_wide(res$history$census)
   for (patch in names(res$patches)) {
     pe <- attr(res, "finite_patches")$engines[[patch]]
-    recipes <- pe$engine$recipes
+    ## A trajectory starts at 0 or where the transition before it occurred,
+    ## and ends where the next one does, or at the run's end.
+    log <- plant:::patch_transitions(pe)
+    t0s <- c(0, log$time)
+    ends <- c(log$time, res$time)
     metrics <- pe$engine$metrics
-    expect_gt(length(recipes$t0), 1)
-    for (k in seq_along(recipes$t0)) {
-      t0 <- recipes$t0[[k]]
-      end <- if (is.na(recipes$end[[k]])) res$time else recipes$end[[k]]
+    expect_gt(length(t0s), 1)
+    for (k in seq_along(t0s)) {
+      t0 <- t0s[[k]]
+      end <- ends[[k]]
       if (!(end > t0)) next
       runner <- pe$engine$replay(k, end)
       row <- census[census$patch == patch & census$time == end &

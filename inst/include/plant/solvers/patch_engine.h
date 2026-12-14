@@ -385,121 +385,6 @@ public:
                               Rcpp::_["arrived"] = a[1],
                               Rcpp::_["store"] = a[2]);
   }
-  // Each trajectory the patch has had and the one it is on: when it started,
-  // when it ended (NA for the current one), the transition that made it, and
-  // whether it resumed from a state.
-  Rcpp::List r_recipes() const {
-    const size_t n = past.size() + 1;
-    std::vector<double> t0(n), end(n);
-    std::vector<std::string> transition(n);
-    std::vector<bool> resumed(n);
-    for (size_t k = 0; k < n; ++k) {
-      const recipe& r = k < past.size() ? past[k] : current;
-      t0[k] = r.t0;
-      end[k] = k < past.size() ? r.end : NA_REAL;
-      transition[k] = r.transition;
-      resumed[k] = r.state.has_value();
-    }
-    Rcpp::CharacterVector made(transition.begin(), transition.end());
-    for (size_t k = 0; k < n; ++k) {
-      if (transition[k].empty()) made[k] = NA_STRING;
-    }
-    return Rcpp::List::create(Rcpp::_["t0"] = t0, Rcpp::_["end"] = end,
-                              Rcpp::_["transition"] = made,
-                              Rcpp::_["resumed"] = resumed);
-  }
-  // Every recipe the patch has had, as plain data that survives saveRDS():
-  // what load_recipes() takes.
-  Rcpp::List r_recipes_data() const {
-    const size_t n = past.size() + (runner_ || loaded ? 1 : 0);
-    Rcpp::List ret(n);
-    for (size_t k = 0; k < n; ++k) {
-      const recipe& r = k < past.size() ? past[k] : current;
-      Rcpp::List history(r.history.size());
-      for (size_t i = 0; i < r.history.size(); ++i) {
-        history[i] = Rcpp::List::create(Rcpp::_["x"] = r.history[i].x,
-                                        Rcpp::_["y"] = r.history[i].y);
-      }
-      SEXP state = R_NilValue;
-      if (r.state) {
-        state = Rcpp::List::create(
-          Rcpp::_["time"] = r.state->time,
-          Rcpp::_["ode_state"] = r.state->ode_state,
-          Rcpp::_["n"] = r.state->n,
-          Rcpp::_["node_times"] = r.state->node_times,
-          Rcpp::_["patch_density"] = r.state->patch_density,
-          Rcpp::_["pr_patch_survival"] = r.state->pr_patch_survival);
-      }
-      Rcpp::List outcome = Rcpp::List::create(
-        Rcpp::_["time"] = r.outcome.time, Rcpp::_["type"] = r.outcome.type,
-        Rcpp::_["target"] = r.outcome.target,
-        Rcpp::_["target_index"] = r.outcome.target_index,
-        Rcpp::_["params"] = r.outcome.params);
-      Rcpp::List one = Rcpp::List::create(
-        Rcpp::_["t0"] = r.t0, Rcpp::_["end"] = r.end,
-        Rcpp::_["transition"] = r.transition,
-        Rcpp::_["store"] = r.store, Rcpp::_["release"] = r.release,
-        Rcpp::_["rain"] = r.rain, Rcpp::_["draws"] = r.draws,
-        Rcpp::_["stops"] = r.stops);
-      one["outcome"] = outcome;
-      one["history"] = history;
-      one["state"] = state;
-      ret[k] = one;
-    }
-    return ret;
-  }
-
-  // The recipes of a patch's trajectories, from r_recipes_data(), so that
-  // its trajectories can be run again (replay(), ride()) by an engine that
-  // did not run them.
-  void load_recipes(Rcpp::List data) {
-    if (data.size() == 0) {
-      util::stop("PatchEngine: no recipes to load");
-    }
-    std::vector<recipe> recipes;
-    for (R_xlen_t k = 0; k < data.size(); ++k) {
-      const Rcpp::List one = data[k];
-      recipe r;
-      r.t0 = Rcpp::as<double>(one["t0"]);
-      r.end = Rcpp::as<double>(one["end"]);
-      r.transition = Rcpp::as<std::string>(one["transition"]);
-      r.store = Rcpp::as<std::vector<double>>(one["store"]);
-      r.release = Rcpp::as<std::vector<double>>(one["release"]);
-      r.rain = Rcpp::as<std::vector<double>>(one["rain"]);
-      r.draws = Rcpp::as<std::vector<double>>(one["draws"]);
-      r.stops = Rcpp::as<std::vector<double>>(one["stops"]);
-      const Rcpp::List outcome = one["outcome"];
-      r.outcome.time = Rcpp::as<std::vector<double>>(outcome["time"]);
-      r.outcome.type = Rcpp::as<std::vector<std::string>>(outcome["type"]);
-      r.outcome.target = Rcpp::as<std::vector<std::string>>(outcome["target"]);
-      r.outcome.target_index = Rcpp::as<std::vector<size_t>>(outcome["target_index"]);
-      r.outcome.params = Rcpp::as<std::vector<std::vector<double>>>(outcome["params"]);
-      const Rcpp::List history = one["history"];
-      for (R_xlen_t i = 0; i < history.size(); ++i) {
-        const Rcpp::List c = history[i];
-        r.history.push_back(rain_curve{Rcpp::as<std::vector<double>>(c["x"]),
-                                       Rcpp::as<std::vector<double>>(c["y"])});
-      }
-      if (!Rf_isNull(one["state"])) {
-        const Rcpp::List st = one["state"];
-        fork_state f;
-        f.time = Rcpp::as<double>(st["time"]);
-        f.ode_state = Rcpp::as<std::vector<double>>(st["ode_state"]);
-        f.n = Rcpp::as<std::vector<size_t>>(st["n"]);
-        f.node_times = Rcpp::as<std::vector<std::vector<double>>>(st["node_times"]);
-        f.patch_density = Rcpp::as<std::vector<std::vector<double>>>(st["patch_density"]);
-        f.pr_patch_survival =
-          Rcpp::as<std::vector<std::vector<double>>>(st["pr_patch_survival"]);
-        r.state = f;
-      }
-      recipes.push_back(std::move(r));
-    }
-    current = std::move(recipes.back());
-    recipes.pop_back();
-    past = std::move(recipes);
-    loaded = true;
-  }
-
   // The current trajectory's runner, copied; its recorded patches with it
   // only when `history` is set.
   runner_type r_runner(bool history) {
@@ -1006,8 +891,6 @@ private:
   std::vector<std::string> metric_names_;
 
   std::optional<runner_type> runner_;
-  // Whether the recipes are another engine's, loaded without a runner.
-  bool loaded = false;
   recipe current;
   std::vector<recipe> past;
   double t0_ = 0.0;

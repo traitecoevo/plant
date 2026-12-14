@@ -233,11 +233,6 @@ seed_rows <- function(rows, patch, n) {
 ## The result of a finite-patches run.
 new_finite_patches_run <- function(land, settings, state, until) {
   engines <- state$engines
-  ## Each trajectory's recipe, kept with the result so that a result read
-  ## back from disk can be replayed.
-  for (pe in engines) {
-    pe$recipes <- pe$engine$recipes_data
-  }
   share <- landscape_shares(land)
   patches <- lapply(engines, function(pe) engine_plant_run(pe, state$record))
   seed <- do.call(rbind, lapply(names(engines), function(patch) {

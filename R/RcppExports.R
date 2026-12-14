@@ -4537,10 +4537,6 @@ PatchEngine___FF16__FF16_Env__replay <- function(obj_, k, end) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__replay', PACKAGE = 'plant', obj_, k, end)
 }
 
-PatchEngine___FF16__FF16_Env__load_recipes <- function(obj_, data) {
-    invisible(.Call('_plant_PatchEngine___FF16__FF16_Env__load_recipes', PACKAGE = 'plant', obj_, data))
-}
-
 PatchEngine___FF16__FF16_Env__stops__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__stops__get', PACKAGE = 'plant', obj_)
 }
@@ -4609,14 +4605,6 @@ PatchEngine___FF16__FF16_Env__seed_account__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___FF16__FF16_Env__recipes__get <- function(obj_) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__recipes__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___FF16__FF16_Env__recipes_data__get <- function(obj_) {
-    .Call('_plant_PatchEngine___FF16__FF16_Env__recipes_data__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___FF16__FF16_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___FF16__FF16_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4675,10 +4663,6 @@ PatchEngine___TF24__TF24_Env__runner <- function(obj_, history) {
 
 PatchEngine___TF24__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
-}
-
-PatchEngine___TF24__TF24_Env__load_recipes <- function(obj_, data) {
-    invisible(.Call('_plant_PatchEngine___TF24__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
 }
 
 PatchEngine___TF24__TF24_Env__stops__get <- function(obj_) {
@@ -4749,14 +4733,6 @@ PatchEngine___TF24__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24__TF24_Env__recipes__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__recipes__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___TF24__TF24_Env__recipes_data__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4815,10 +4791,6 @@ PatchEngine___TF24f__TF24_Env__runner <- function(obj_, history) {
 
 PatchEngine___TF24f__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
-}
-
-PatchEngine___TF24f__TF24_Env__load_recipes <- function(obj_, data) {
-    invisible(.Call('_plant_PatchEngine___TF24f__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
 }
 
 PatchEngine___TF24f__TF24_Env__stops__get <- function(obj_) {
@@ -4889,14 +4861,6 @@ PatchEngine___TF24f__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24f__TF24_Env__recipes__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__recipes__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___TF24f__TF24_Env__recipes_data__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24f__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24f__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24f__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4955,10 +4919,6 @@ PatchEngine___TF24t__TF24_Env__runner <- function(obj_, history) {
 
 PatchEngine___TF24t__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
-}
-
-PatchEngine___TF24t__TF24_Env__load_recipes <- function(obj_, data) {
-    invisible(.Call('_plant_PatchEngine___TF24t__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
 }
 
 PatchEngine___TF24t__TF24_Env__stops__get <- function(obj_) {
@@ -5029,14 +4989,6 @@ PatchEngine___TF24t__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24t__TF24_Env__recipes__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__recipes__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___TF24t__TF24_Env__recipes_data__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24t__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24t__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24t__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5095,10 +5047,6 @@ PatchEngine___TF24w__TF24_Env__runner <- function(obj_, history) {
 
 PatchEngine___TF24w__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
-}
-
-PatchEngine___TF24w__TF24_Env__load_recipes <- function(obj_, data) {
-    invisible(.Call('_plant_PatchEngine___TF24w__TF24_Env__load_recipes', PACKAGE = 'plant', obj_, data))
 }
 
 PatchEngine___TF24w__TF24_Env__stops__get <- function(obj_) {
@@ -5169,14 +5117,6 @@ PatchEngine___TF24w__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
-PatchEngine___TF24w__TF24_Env__recipes__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__recipes__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___TF24w__TF24_Env__recipes_data__get <- function(obj_) {
-    .Call('_plant_PatchEngine___TF24w__TF24_Env__recipes_data__get', PACKAGE = 'plant', obj_)
-}
-
 PatchEngine___TF24w__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_PatchEngine___TF24w__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5235,10 +5175,6 @@ PatchEngine___K93__K93_Env__runner <- function(obj_, history) {
 
 PatchEngine___K93__K93_Env__replay <- function(obj_, k, end) {
     .Call('_plant_PatchEngine___K93__K93_Env__replay', PACKAGE = 'plant', obj_, k, end)
-}
-
-PatchEngine___K93__K93_Env__load_recipes <- function(obj_, data) {
-    invisible(.Call('_plant_PatchEngine___K93__K93_Env__load_recipes', PACKAGE = 'plant', obj_, data))
 }
 
 PatchEngine___K93__K93_Env__stops__get <- function(obj_) {
@@ -5307,14 +5243,6 @@ PatchEngine___K93__K93_Env__census__get <- function(obj_) {
 
 PatchEngine___K93__K93_Env__seed_account__get <- function(obj_) {
     .Call('_plant_PatchEngine___K93__K93_Env__seed_account__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___K93__K93_Env__recipes__get <- function(obj_) {
-    .Call('_plant_PatchEngine___K93__K93_Env__recipes__get', PACKAGE = 'plant', obj_)
-}
-
-PatchEngine___K93__K93_Env__recipes_data__get <- function(obj_) {
-    .Call('_plant_PatchEngine___K93__K93_Env__recipes_data__get', PACKAGE = 'plant', obj_)
 }
 
 PatchEngine___K93__K93_Env__patch__get <- function(obj_) {

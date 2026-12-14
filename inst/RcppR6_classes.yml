@@ -1054,11 +1054,6 @@ PatchEngine:
     replay:
       args: [k: "plant::util::index", end: double]
       return_type: "plant::DeterministicPatchRunner<T,E>"
-    # The recipes of trajectories another engine ran, as recipes_data gives
-    # them.
-    load_recipes:
-      args: [data: "Rcpp::List"]
-      return_type: void
   active:
     stops: {type: "std::vector<double>", access: field}
     collect: {type: bool, access: field}
@@ -1073,8 +1068,6 @@ PatchEngine:
     metrics: {type: "std::vector<std::string>", access: member, name_cpp: r_metrics}
     census: {type: "Rcpp::NumericMatrix", access: member, name_cpp: r_census}
     seed_account: {type: "Rcpp::List", access: member, name_cpp: r_seed_account}
-    recipes: {type: "Rcpp::List", access: member, name_cpp: r_recipes}
-    recipes_data: {type: "Rcpp::List", access: member, name_cpp: r_recipes_data}
     # What a result reads of the current runner.
     patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
