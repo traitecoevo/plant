@@ -81,7 +81,7 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   }
   sc <- x$patches[[1L]]
   dispersal <- x[["dispersal"]]
-  prescribed <- prescribed_rain(sc$p)
+  prescribed <- prescribed_birth_rate(sc$p)
   if (!closed_arrivals(dispersal)) {
     solve <- function(structure, starts) {
       graph_solve(sc, dispersal, settings, prescribed, structure, threads,
@@ -217,14 +217,14 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##'   (the time a patch spends on each trajectory), \code{produced} and
 ##'   \code{dispersed} (each trajectory's seed output, per species, weighted
 ##'   by survival), \code{offspring_production}, \code{dispersed_output},
-##'   \code{rain}, \code{structure} and \code{counts}.
+##'   \code{birth_rate}, \code{structure} and \code{counts}.
 ##' @noRd
-graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
+graph_solve <- function(sc, dispersal, settings, birth_rate, structure = NULL,
                         threads = 1L, starts = NULL, record = character(0)) {
   transitions <- scenario_transitions(sc)
   n_species <- length(sc$p$strategies)
-  coupling <- dispersal_per_species(dispersal, n_species)
-  kept <- any(coupling$dispersed < 1)
+  per_species <- dispersal_per_species(dispersal, n_species)
+  kept <- any(per_species$dispersed < 1)
   ## Seed a reset brings in is released into the start point it makes, as a
   ## store is, so a start point receives a release where either occurs.
   brings <- any(vapply(transitions, function(tr) {
@@ -243,7 +243,7 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
     !identical(tr$outcome$type, "reset")
   }, logical(1)))
   ages <- sort(unique(unlist(validate(sc$p)$node_schedule_times)))
-  before <- if (forks) ages[ages > 2 * patch_rain_edge] - patch_rain_edge else
+  before <- if (forks) ages[ages > 2 * patch_ramp_width] - patch_ramp_width else
     numeric(0)
   ## The trajectories begun at `starts`, together: each stopped at the first
   ## entry after its start point, where an outcome other than a reset has
@@ -264,7 +264,7 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
       }
       lpr
     })
-    patches_start(lprs, starts, rain)
+    patches_start(lprs, starts, birth_rate)
     counts[["restarts"]] <<- counts[["restarts"]] + length(lprs)
     second <- vapply(lprs, function(lpr) {
       entries <- lpr$cpp$entries
@@ -331,7 +331,7 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
     survival_weighted(nd$hazards$S, as.matrix(nd$census[offspring]))
   }, numeric(n_species)))
   produced <- matrix(produced, n, n_species)
-  dispersed <- sweep(produced, 2L, coupling$dispersed, `*`)
+  dispersed <- sweep(produced, 2L, per_species$dispersed, `*`)
 
   ## What each arrow's transition does to the store, and the seed it brings
   ## in, per species.
@@ -347,10 +347,10 @@ graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
             produced = produced, dispersed = dispersed,
             offspring_production = as.numeric(J %*% produced),
             dispersed_output = as.numeric(J %*% dispersed),
-            rain = rain, kept = kept, releasing = releasing,
-            dispersed_share = coupling$dispersed,
-            store_lifetime = coupling$store_lifetime,
-            release_period = coupling$release_period, releases = releases,
+            birth_rate = birth_rate, kept = kept, releasing = releasing,
+            dispersed_share = per_species$dispersed,
+            store_lifetime = per_species$store_lifetime,
+            release_period = per_species$release_period, releases = releases,
             arrow_seed = arrow_seed,
             structure = graph_structure(nodes, arrows, built$merge),
             counts = counts, store_change = 0)
@@ -621,7 +621,7 @@ graph_points <- function(node, index, merge) {
   ok <- seq_len(nrow(census)) > 2L
   if (any(node$start$release > 0)) {
     ok <- ok &
-      census$age > max(node$lpr$dispersal$release_period) + patch_rain_edge
+      census$age > max(node$lpr$dispersal$release_period) + patch_ramp_width
   }
   rows <- which(ok)
   if (length(rows) == 0L) {
@@ -903,7 +903,7 @@ graph_merge_scales <- function(lpr, census, merge_on) {
   }
   list(columns = merge_on,
        scale = vapply(census[merge_on], largest, numeric(1)),
-       release_floor = lpr$rain * lpr$dispersal$release_period)
+       release_floor = lpr$birth_rate * lpr$dispersal$release_period)
 }
 
 ## A start point as the merging distance reads it: its census at the first
@@ -1058,7 +1058,7 @@ graph_brought_arrived <- function(g, brought) {
 graph_store_rule <- function(g) {
   nodes <- g$nodes
   n <- length(nodes)
-  by_species <- lapply(seq_along(g$rain), function(i) {
+  by_species <- lapply(seq_along(g$birth_rate), function(i) {
     own <- function(j, decay) {
       nd <- nodes[[j]]
       as.matrix(nd$census[[species_column("store", i)]] - nd$start$store[[i]] * decay)
@@ -1158,7 +1158,7 @@ graph_unsettled <- function(g, used, runs) {
 ## built.
 graph_ratios <- function(g) {
   starts <- graph_starts(g$nodes)
-  arriving <- g$rain + colSums(g$J * graph_brought_arrived(g, starts$brought))
+  arriving <- g$birth_rate + colSums(g$J * graph_brought_arrived(g, starts$brought))
   plain <- vapply(seq_along(arriving), function(i) {
     arrival_ratio(g$offspring_production[[i]], NULL, arriving[[i]])
   }, numeric(1))
@@ -1171,7 +1171,7 @@ graph_ratios <- function(g) {
 ## landscape's dispersed output equals it. Steps are taken in log seed rain,
 ## by the secant through the last two solves where that is a sound step, and
 ## otherwise by plain iteration (the rain set to the output).
-graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
+graph_fixed_point <- function(sc, dispersal, settings, birth_rate, threads,
                               record = character(0), max_iterations = 30L) {
   tolerance <- settings$tolerance
   rows <- list()
@@ -1188,7 +1188,7 @@ graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
     hold <- !is.null(structure) &&
       (max(change) < sqrt(tolerance) || (held && !is.null(starts)))
     g <- if (hold) {
-      tryCatch(graph_solve(sc, dispersal, settings, rain, structure, threads,
+      tryCatch(graph_solve(sc, dispersal, settings, birth_rate, structure, threads,
                            starts, record),
                error = function(e) {
                  if (grepl("structure does not fit", conditionMessage(e))) NULL
@@ -1199,18 +1199,18 @@ graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
     }
     held <- !is.null(g)
     if (!held) {
-      g <- graph_solve(sc, dispersal, settings, rain, threads = threads,
+      g <- graph_solve(sc, dispersal, settings, birth_rate, threads = threads,
                        record = record)
     }
     counts <- counts + g$counts
     out <- g$dispersed_output
     if (any(!(out > 0))) {
       stop("Species ", paste(which(!(out > 0)), collapse = ", "), " disperse ",
-           "no seed at a seed rain of ", paste(format(rain), collapse = ", "),
+           "no seed at a seed rain of ", paste(format(birth_rate), collapse = ", "),
            ": they do not persist in this landscape", call. = FALSE)
     }
-    change <- abs(out / rain - 1)
-    rows[[it]] <- graph_fixed_point_rows(it, rain, g, change)
+    change <- abs(out / birth_rate - 1)
+    rows[[it]] <- graph_fixed_point_rows(it, birth_rate, g, change)
     structure <- g$structure
     starts <- g$store_rule
     used <- utils::tail(c(if (held) used, list(g$structure$starts)), 4L)
@@ -1218,7 +1218,7 @@ graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
       converged <- TRUE
       break
     }
-    x <- log(rain)
+    x <- log(birth_rate)
     f <- log(out) - x
     step <- f
     if (!is.null(before)) {
@@ -1230,7 +1230,7 @@ graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
     }
     step <- pmax(pmin(step, graph_max_log_step), -graph_max_log_step)
     before <- list(x = x, f = f)
-    rain <- exp(x + step)
+    birth_rate <- exp(x + step)
   }
   if (!converged && g$store_change >= tolerance) {
     graph_unsettled(g, used, max_iterations)
@@ -1244,10 +1244,10 @@ graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
        counts = counts)
 }
 
-graph_fixed_point_rows <- function(iteration, rain, g, change) {
-  n <- length(rain)
+graph_fixed_point_rows <- function(iteration, birth_rate, g, change) {
+  n <- length(birth_rate)
   data.frame(iteration = rep(as.integer(iteration), n),
-             species = as.character(seq_len(n)), birth_rate = rain,
+             species = as.character(seq_len(n)), birth_rate = birth_rate,
              offspring_production = g$offspring_production, change = change,
              stringsAsFactors = FALSE)
 }
@@ -1258,7 +1258,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
                                  record = character(0)) {
   nodes <- g$nodes
   n <- length(nodes)
-  n_species <- length(g$rain)
+  n_species <- length(g$birth_rate)
   made <- g$structure$nodes
   store <- t(vapply(nodes, function(nd) as.numeric(nd$start$store),
                     numeric(n_species)))
@@ -1299,7 +1299,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
     landscape = landscape, settings = settings, start_points = start_points,
     trajectories = trajectories, transitions = transitions, P = g$P,
     offspring_production = g$offspring_production,
-    net_reproduction_ratios = graph_ratios(g), birth_rate = g$rain,
+    net_reproduction_ratios = graph_ratios(g), birth_rate = g$birth_rate,
     fixed_point = fixed_point,
     max_patch_lifetime_share = sum(transitions$flux[end]) / sum(g$J),
     forced_merge_share = sum(transitions$flux[forced]) / sum(g$J),
@@ -1321,14 +1321,14 @@ print.plant_trajectory_graph <- function(x, ...) {
               nrow(x$start_points), nrow(x$transitions),
               x$cost$trajectories))
   fp <- x$fixed_point
-  rain <- if (identical(fp$arrivals, "closed")) {
+  arrivals <- if (identical(fp$arrivals, "closed")) {
     sprintf("closed, %s after %d iteration(s)",
             if (isTRUE(fp$converged)) "converged" else "not converged",
             max(fp$table$iteration))
   } else {
     "prescribed"
   }
-  cat("  birth_rate (", rain, "): ", format(x$birth_rate, digits = 4), "\n",
+  cat("  birth_rate (", arrivals, "): ", format(x$birth_rate, digits = 4), "\n",
       sep = "")
   cat("  offspring_production:", format(x$offspring_production, digits = 4),
       "\n")

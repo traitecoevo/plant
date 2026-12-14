@@ -45,7 +45,7 @@ Rcpp::NumericVector weibull_patch_age_cpp(double max_patch_lifetime) {
 // descriptor `b`: the largest of their gaps per merging column (the first
 // scale.size() columns), each difference on its scale, and per species'
 // release (the rest), each difference relative to the larger of the two plus
-// release_floor, the seed the rain brings over the release period, and zero
+// release_floor, the seed arriving over the release period, and zero
 // where the two are equal. A release's effect on a stand depends on its size
 // relative to the seed arriving beside it, not to the largest store, so
 // releases of different sizes stay apart.

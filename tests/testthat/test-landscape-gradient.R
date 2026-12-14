@@ -195,7 +195,7 @@ test_that("a trajectory's census row is swept at several entries at once", {
     sc <- x$patches[[1L]]
     plant:::declared_trajectory(c(0.5, 0.2), sc,
                                 plant:::dispersal_per_species(x[["dispersal"]], 2L),
-                                plant:::prescribed_rain(sc$p))
+                                plant:::prescribed_birth_rate(sc$p))
   }
   census <- trajectory()
   lpr <- attr(census, "patch_runner")

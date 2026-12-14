@@ -1011,16 +1011,16 @@ LandscapePatchRunner:
       - dispersed: "std::vector<double>"
       - store_lifetime: "std::vector<double>"
       - release_period: "std::vector<double>"
-      - rain_edge: double
+      - ramp_width: double
       - time_tolerance: double
   methods:
     # A trajectory from bare ground.
     start:
-      args: [t0: double, store: "std::vector<double>", release: "std::vector<double>", rain: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
+      args: [t0: double, store: "std::vector<double>", release: "std::vector<double>", birth_rate: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
       return_type: void
     # A trajectory from a census row of a patch runner, with an outcome at its start.
     start_from:
-      args: [from: SEXP, row: "plant::util::index", outcome: "plant::Events", store: "std::vector<double>", release: "std::vector<double>", rain: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
+      args: [from: SEXP, row: "plant::util::index", outcome: "plant::Events", store: "std::vector<double>", release: "std::vector<double>", birth_rate: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
       return_type: void
     # Steps to `to`, stopping early where R must act: "arrived", "due" or
     # "complete".
@@ -1033,7 +1033,7 @@ LandscapePatchRunner:
       return_type: "std::vector<double>"
     # Trajectories begun on the patch runners listed, together.
     start_together:
-      args: [patch_runners: "Rcpp::List", from: "Rcpp::List", rows: "std::vector<int>", outcomes: "std::vector<plant::Events>", store: "std::vector<std::vector<double> >", release: "std::vector<std::vector<double> >", rain: "std::vector<std::vector<double> >", draws: "std::vector<std::vector<double> >", transition: "std::vector<std::string>", t0: "std::vector<double>"]
+      args: [patch_runners: "Rcpp::List", from: "Rcpp::List", rows: "std::vector<int>", outcomes: "std::vector<plant::Events>", store: "std::vector<std::vector<double> >", release: "std::vector<std::vector<double> >", birth_rate: "std::vector<std::vector<double> >", draws: "std::vector<std::vector<double> >", transition: "std::vector<std::string>", t0: "std::vector<double>"]
       return_type: void
     # Every trajectory and kept state freed, for a patch runner not read again.
     discard:

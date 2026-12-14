@@ -5189,16 +5189,16 @@ Rcpp::List DeterministicPatchRunner___K93__K93_Env__snapshots__get(plant::RcppR6
 
 
 // [[Rcpp::export]]
-plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__ctor(plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > parameters, plant::FF16_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
-  return plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__ctor(plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > parameters, plant::FF16_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance) {
+  return plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___FF16__FF16_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start(t0, store, release, rain, draws, transition);
+void LandscapePatchRunner___FF16__FF16_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___FF16__FF16_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+void LandscapePatchRunner___FF16__FF16_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
 std::string LandscapePatchRunner___FF16__FF16_Env__advance(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double to, bool every_entry) {
@@ -5209,8 +5209,8 @@ std::vector<double> LandscapePatchRunner___FF16__FF16_Env__release_ramp_ends(pla
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
-  obj_->start_together(patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+void LandscapePatchRunner___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void LandscapePatchRunner___FF16__FF16_Env__discard(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
@@ -5330,16 +5330,16 @@ plant::EventLog LandscapePatchRunner___FF16__FF16_Env__event_log__get(plant::Rcp
 
 
 // [[Rcpp::export]]
-plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__ctor(plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
-  return plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__ctor(plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance) {
+  return plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start(t0, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
 std::string LandscapePatchRunner___TF24__TF24_Env__advance(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
@@ -5350,8 +5350,8 @@ std::vector<double> LandscapePatchRunner___TF24__TF24_Env__release_ramp_ends(pla
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
-  obj_->start_together(patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+void LandscapePatchRunner___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void LandscapePatchRunner___TF24__TF24_Env__discard(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5471,16 +5471,16 @@ plant::EventLog LandscapePatchRunner___TF24__TF24_Env__event_log__get(plant::Rcp
 
 
 // [[Rcpp::export]]
-plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__ctor(plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
-  return plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__ctor(plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance) {
+  return plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24f__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start(t0, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24f__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24f__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24f__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
 std::string LandscapePatchRunner___TF24f__TF24_Env__advance(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
@@ -5491,8 +5491,8 @@ std::vector<double> LandscapePatchRunner___TF24f__TF24_Env__release_ramp_ends(pl
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
-  obj_->start_together(patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+void LandscapePatchRunner___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void LandscapePatchRunner___TF24f__TF24_Env__discard(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5612,16 +5612,16 @@ plant::EventLog LandscapePatchRunner___TF24f__TF24_Env__event_log__get(plant::Rc
 
 
 // [[Rcpp::export]]
-plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__ctor(plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
-  return plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__ctor(plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance) {
+  return plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24t__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start(t0, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24t__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24t__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24t__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
 std::string LandscapePatchRunner___TF24t__TF24_Env__advance(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
@@ -5632,8 +5632,8 @@ std::vector<double> LandscapePatchRunner___TF24t__TF24_Env__release_ramp_ends(pl
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
-  obj_->start_together(patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+void LandscapePatchRunner___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void LandscapePatchRunner___TF24t__TF24_Env__discard(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5753,16 +5753,16 @@ plant::EventLog LandscapePatchRunner___TF24t__TF24_Env__event_log__get(plant::Rc
 
 
 // [[Rcpp::export]]
-plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__ctor(plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
-  return plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__ctor(plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance) {
+  return plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24w__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start(t0, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24w__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24w__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+void LandscapePatchRunner___TF24w__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
 std::string LandscapePatchRunner___TF24w__TF24_Env__advance(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double to, bool every_entry) {
@@ -5773,8 +5773,8 @@ std::vector<double> LandscapePatchRunner___TF24w__TF24_Env__release_ramp_ends(pl
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
-  obj_->start_together(patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+void LandscapePatchRunner___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void LandscapePatchRunner___TF24w__TF24_Env__discard(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5894,16 +5894,16 @@ plant::EventLog LandscapePatchRunner___TF24w__TF24_Env__event_log__get(plant::Rc
 
 
 // [[Rcpp::export]]
-plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__ctor(plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, plant::K93_Environment environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance) {
-  return plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment>(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance);
+plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__ctor(plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, plant::K93_Environment environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance) {
+  return plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment>(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___K93__K93_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start(t0, store, release, rain, draws, transition);
+void LandscapePatchRunner___K93__K93_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start(t0, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___K93__K93_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition) {
-  obj_->start_from(from, row, outcome, store, release, rain, draws, transition);
+void LandscapePatchRunner___K93__K93_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition) {
+  obj_->start_from(from, row, outcome, store, release, birth_rate, draws, transition);
 }
 // [[Rcpp::export]]
 std::string LandscapePatchRunner___K93__K93_Env__advance(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, double to, bool every_entry) {
@@ -5914,8 +5914,8 @@ std::vector<double> LandscapePatchRunner___K93__K93_Env__release_ramp_ends(plant
   return obj_->release_ramp_ends(t0);
 }
 // [[Rcpp::export]]
-void LandscapePatchRunner___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
-  obj_->start_together(patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+void LandscapePatchRunner___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0) {
+  obj_->start_together(patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
 }
 // [[Rcpp::export]]
 void LandscapePatchRunner___K93__K93_Env__discard(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {

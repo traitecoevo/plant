@@ -4513,16 +4513,16 @@ DeterministicPatchRunner___K93__K93_Env__snapshots__get <- function(obj_) {
     .Call('_plant_DeterministicPatchRunner___K93__K93_Env__snapshots__get', PACKAGE = 'plant', obj_)
 }
 
-LandscapePatchRunner___FF16__FF16_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
-    .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
+LandscapePatchRunner___FF16__FF16_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance) {
+    .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance)
 }
 
-LandscapePatchRunner___FF16__FF16_Env__start <- function(obj_, t0, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___FF16__FF16_Env__start', PACKAGE = 'plant', obj_, t0, store, release, rain, draws, transition))
+LandscapePatchRunner___FF16__FF16_Env__start <- function(obj_, t0, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___FF16__FF16_Env__start', PACKAGE = 'plant', obj_, t0, store, release, birth_rate, draws, transition))
 }
 
-LandscapePatchRunner___FF16__FF16_Env__start_from <- function(obj_, from, row, outcome, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___FF16__FF16_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, rain, draws, transition))
+LandscapePatchRunner___FF16__FF16_Env__start_from <- function(obj_, from, row, outcome, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___FF16__FF16_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, birth_rate, draws, transition))
 }
 
 LandscapePatchRunner___FF16__FF16_Env__advance <- function(obj_, to, every_entry) {
@@ -4533,8 +4533,8 @@ LandscapePatchRunner___FF16__FF16_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-LandscapePatchRunner___FF16__FF16_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0) {
-    invisible(.Call('_plant_LandscapePatchRunner___FF16__FF16_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0))
+LandscapePatchRunner___FF16__FF16_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0) {
+    invisible(.Call('_plant_LandscapePatchRunner___FF16__FF16_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0))
 }
 
 LandscapePatchRunner___FF16__FF16_Env__discard <- function(obj_) {
@@ -4637,16 +4637,16 @@ LandscapePatchRunner___FF16__FF16_Env__event_log__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-LandscapePatchRunner___TF24__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
-    .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
+LandscapePatchRunner___TF24__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance) {
+    .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance)
 }
 
-LandscapePatchRunner___TF24__TF24_Env__start <- function(obj_, t0, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24__TF24_Env__start <- function(obj_, t0, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, birth_rate, draws, transition))
 }
 
-LandscapePatchRunner___TF24__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, birth_rate, draws, transition))
 }
 
 LandscapePatchRunner___TF24__TF24_Env__advance <- function(obj_, to, every_entry) {
@@ -4657,8 +4657,8 @@ LandscapePatchRunner___TF24__TF24_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-LandscapePatchRunner___TF24__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0))
+LandscapePatchRunner___TF24__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0))
 }
 
 LandscapePatchRunner___TF24__TF24_Env__discard <- function(obj_) {
@@ -4761,16 +4761,16 @@ LandscapePatchRunner___TF24__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-LandscapePatchRunner___TF24f__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
-    .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
+LandscapePatchRunner___TF24f__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance) {
+    .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance)
 }
 
-LandscapePatchRunner___TF24f__TF24_Env__start <- function(obj_, t0, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24f__TF24_Env__start <- function(obj_, t0, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, birth_rate, draws, transition))
 }
 
-LandscapePatchRunner___TF24f__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24f__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, birth_rate, draws, transition))
 }
 
 LandscapePatchRunner___TF24f__TF24_Env__advance <- function(obj_, to, every_entry) {
@@ -4781,8 +4781,8 @@ LandscapePatchRunner___TF24f__TF24_Env__release_ramp_ends <- function(obj_, t0) 
     .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-LandscapePatchRunner___TF24f__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0))
+LandscapePatchRunner___TF24f__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0))
 }
 
 LandscapePatchRunner___TF24f__TF24_Env__discard <- function(obj_) {
@@ -4885,16 +4885,16 @@ LandscapePatchRunner___TF24f__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-LandscapePatchRunner___TF24t__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
-    .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
+LandscapePatchRunner___TF24t__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance) {
+    .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance)
 }
 
-LandscapePatchRunner___TF24t__TF24_Env__start <- function(obj_, t0, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24t__TF24_Env__start <- function(obj_, t0, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, birth_rate, draws, transition))
 }
 
-LandscapePatchRunner___TF24t__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24t__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, birth_rate, draws, transition))
 }
 
 LandscapePatchRunner___TF24t__TF24_Env__advance <- function(obj_, to, every_entry) {
@@ -4905,8 +4905,8 @@ LandscapePatchRunner___TF24t__TF24_Env__release_ramp_ends <- function(obj_, t0) 
     .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-LandscapePatchRunner___TF24t__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0))
+LandscapePatchRunner___TF24t__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0))
 }
 
 LandscapePatchRunner___TF24t__TF24_Env__discard <- function(obj_) {
@@ -5009,16 +5009,16 @@ LandscapePatchRunner___TF24t__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-LandscapePatchRunner___TF24w__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
-    .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
+LandscapePatchRunner___TF24w__TF24_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance) {
+    .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance)
 }
 
-LandscapePatchRunner___TF24w__TF24_Env__start <- function(obj_, t0, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24w__TF24_Env__start <- function(obj_, t0, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__start', PACKAGE = 'plant', obj_, t0, store, release, birth_rate, draws, transition))
 }
 
-LandscapePatchRunner___TF24w__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, rain, draws, transition))
+LandscapePatchRunner___TF24w__TF24_Env__start_from <- function(obj_, from, row, outcome, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, birth_rate, draws, transition))
 }
 
 LandscapePatchRunner___TF24w__TF24_Env__advance <- function(obj_, to, every_entry) {
@@ -5029,8 +5029,8 @@ LandscapePatchRunner___TF24w__TF24_Env__release_ramp_ends <- function(obj_, t0) 
     .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-LandscapePatchRunner___TF24w__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0) {
-    invisible(.Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0))
+LandscapePatchRunner___TF24w__TF24_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0) {
+    invisible(.Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0))
 }
 
 LandscapePatchRunner___TF24w__TF24_Env__discard <- function(obj_) {
@@ -5133,16 +5133,16 @@ LandscapePatchRunner___TF24w__TF24_Env__event_log__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__event_log__get', PACKAGE = 'plant', obj_)
 }
 
-LandscapePatchRunner___K93__K93_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance) {
-    .Call('_plant_LandscapePatchRunner___K93__K93_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance)
+LandscapePatchRunner___K93__K93_Env__ctor <- function(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance) {
+    .Call('_plant_LandscapePatchRunner___K93__K93_Env__ctor', PACKAGE = 'plant', parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance)
 }
 
-LandscapePatchRunner___K93__K93_Env__start <- function(obj_, t0, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___K93__K93_Env__start', PACKAGE = 'plant', obj_, t0, store, release, rain, draws, transition))
+LandscapePatchRunner___K93__K93_Env__start <- function(obj_, t0, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___K93__K93_Env__start', PACKAGE = 'plant', obj_, t0, store, release, birth_rate, draws, transition))
 }
 
-LandscapePatchRunner___K93__K93_Env__start_from <- function(obj_, from, row, outcome, store, release, rain, draws, transition) {
-    invisible(.Call('_plant_LandscapePatchRunner___K93__K93_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, rain, draws, transition))
+LandscapePatchRunner___K93__K93_Env__start_from <- function(obj_, from, row, outcome, store, release, birth_rate, draws, transition) {
+    invisible(.Call('_plant_LandscapePatchRunner___K93__K93_Env__start_from', PACKAGE = 'plant', obj_, from, row, outcome, store, release, birth_rate, draws, transition))
 }
 
 LandscapePatchRunner___K93__K93_Env__advance <- function(obj_, to, every_entry) {
@@ -5153,8 +5153,8 @@ LandscapePatchRunner___K93__K93_Env__release_ramp_ends <- function(obj_, t0) {
     .Call('_plant_LandscapePatchRunner___K93__K93_Env__release_ramp_ends', PACKAGE = 'plant', obj_, t0)
 }
 
-LandscapePatchRunner___K93__K93_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0) {
-    invisible(.Call('_plant_LandscapePatchRunner___K93__K93_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0))
+LandscapePatchRunner___K93__K93_Env__start_together <- function(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0) {
+    invisible(.Call('_plant_LandscapePatchRunner___K93__K93_Env__start_together', PACKAGE = 'plant', obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0))
 }
 
 LandscapePatchRunner___K93__K93_Env__discard <- function(obj_) {

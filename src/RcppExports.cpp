@@ -12677,8 +12677,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___FF16__FF16_Env__ctor
-plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__ctor(plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > parameters, plant::FF16_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance);
-RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP rain_edgeSEXP, SEXP time_toleranceSEXP) {
+plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__ctor(plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > parameters, plant::FF16_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance);
+RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP ramp_widthSEXP, SEXP time_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -12689,31 +12689,31 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type dispersed(dispersedSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store_lifetime(store_lifetimeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release_period(release_periodSEXP);
-    Rcpp::traits::input_parameter< double >::type rain_edge(rain_edgeSEXP);
+    Rcpp::traits::input_parameter< double >::type ramp_width(ramp_widthSEXP);
     Rcpp::traits::input_parameter< double >::type time_tolerance(time_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___FF16__FF16_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance));
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___FF16__FF16_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
 // LandscapePatchRunner___FF16__FF16_Env__start
-void LandscapePatchRunner___FF16__FF16_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___FF16__FF16_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
     Rcpp::traits::input_parameter< double >::type t0(t0SEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___FF16__FF16_Env__start(obj_, t0, store, release, rain, draws, transition);
+    LandscapePatchRunner___FF16__FF16_Env__start(obj_, t0, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
 // LandscapePatchRunner___FF16__FF16_Env__start_from
-void LandscapePatchRunner___FF16__FF16_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___FF16__FF16_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
@@ -12722,10 +12722,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< plant::Events >::type outcome(outcomeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___FF16__FF16_Env__start_from(obj_, from, row, outcome, store, release, rain, draws, transition);
+    LandscapePatchRunner___FF16__FF16_Env__start_from(obj_, from, row, outcome, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
@@ -12755,8 +12755,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___FF16__FF16_Env__start_together
-void LandscapePatchRunner___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
-RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
+void LandscapePatchRunner___FF16__FF16_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
+RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
@@ -12766,11 +12766,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<plant::Events> >::type outcomes(outcomesSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::vector<std::string> >::type transition(transitionSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type t0(t0SEXP);
-    LandscapePatchRunner___FF16__FF16_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+    LandscapePatchRunner___FF16__FF16_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
     return R_NilValue;
 END_RCPP
 }
@@ -13054,8 +13054,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24__TF24_Env__ctor
-plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__ctor(plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP rain_edgeSEXP, SEXP time_toleranceSEXP) {
+plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__ctor(plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP ramp_widthSEXP, SEXP time_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -13066,31 +13066,31 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type dispersed(dispersedSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store_lifetime(store_lifetimeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release_period(release_periodSEXP);
-    Rcpp::traits::input_parameter< double >::type rain_edge(rain_edgeSEXP);
+    Rcpp::traits::input_parameter< double >::type ramp_width(ramp_widthSEXP);
     Rcpp::traits::input_parameter< double >::type time_tolerance(time_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance));
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
 // LandscapePatchRunner___TF24__TF24_Env__start
-void LandscapePatchRunner___TF24__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     Rcpp::traits::input_parameter< double >::type t0(t0SEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24__TF24_Env__start(obj_, t0, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24__TF24_Env__start(obj_, t0, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
 // LandscapePatchRunner___TF24__TF24_Env__start_from
-void LandscapePatchRunner___TF24__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -13099,10 +13099,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< plant::Events >::type outcome(outcomeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24__TF24_Env__start_from(obj_, from, row, outcome, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24__TF24_Env__start_from(obj_, from, row, outcome, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
@@ -13132,8 +13132,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24__TF24_Env__start_together
-void LandscapePatchRunner___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
+void LandscapePatchRunner___TF24__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -13143,11 +13143,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<plant::Events> >::type outcomes(outcomesSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::vector<std::string> >::type transition(transitionSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type t0(t0SEXP);
-    LandscapePatchRunner___TF24__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+    LandscapePatchRunner___TF24__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
     return R_NilValue;
 END_RCPP
 }
@@ -13431,8 +13431,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24f__TF24_Env__ctor
-plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__ctor(plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP rain_edgeSEXP, SEXP time_toleranceSEXP) {
+plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__ctor(plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP ramp_widthSEXP, SEXP time_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -13443,31 +13443,31 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type dispersed(dispersedSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store_lifetime(store_lifetimeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release_period(release_periodSEXP);
-    Rcpp::traits::input_parameter< double >::type rain_edge(rain_edgeSEXP);
+    Rcpp::traits::input_parameter< double >::type ramp_width(ramp_widthSEXP);
     Rcpp::traits::input_parameter< double >::type time_tolerance(time_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24f__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance));
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24f__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
 // LandscapePatchRunner___TF24f__TF24_Env__start
-void LandscapePatchRunner___TF24f__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24f__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     Rcpp::traits::input_parameter< double >::type t0(t0SEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24f__TF24_Env__start(obj_, t0, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24f__TF24_Env__start(obj_, t0, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
 // LandscapePatchRunner___TF24f__TF24_Env__start_from
-void LandscapePatchRunner___TF24f__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24f__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -13476,10 +13476,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< plant::Events >::type outcome(outcomeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24f__TF24_Env__start_from(obj_, from, row, outcome, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24f__TF24_Env__start_from(obj_, from, row, outcome, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
@@ -13509,8 +13509,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24f__TF24_Env__start_together
-void LandscapePatchRunner___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
+void LandscapePatchRunner___TF24f__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -13520,11 +13520,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<plant::Events> >::type outcomes(outcomesSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::vector<std::string> >::type transition(transitionSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type t0(t0SEXP);
-    LandscapePatchRunner___TF24f__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+    LandscapePatchRunner___TF24f__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
     return R_NilValue;
 END_RCPP
 }
@@ -13808,8 +13808,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24t__TF24_Env__ctor
-plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__ctor(plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP rain_edgeSEXP, SEXP time_toleranceSEXP) {
+plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__ctor(plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP ramp_widthSEXP, SEXP time_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -13820,31 +13820,31 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type dispersed(dispersedSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store_lifetime(store_lifetimeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release_period(release_periodSEXP);
-    Rcpp::traits::input_parameter< double >::type rain_edge(rain_edgeSEXP);
+    Rcpp::traits::input_parameter< double >::type ramp_width(ramp_widthSEXP);
     Rcpp::traits::input_parameter< double >::type time_tolerance(time_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24t__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance));
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24t__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
 // LandscapePatchRunner___TF24t__TF24_Env__start
-void LandscapePatchRunner___TF24t__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24t__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     Rcpp::traits::input_parameter< double >::type t0(t0SEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24t__TF24_Env__start(obj_, t0, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24t__TF24_Env__start(obj_, t0, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
 // LandscapePatchRunner___TF24t__TF24_Env__start_from
-void LandscapePatchRunner___TF24t__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24t__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -13853,10 +13853,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< plant::Events >::type outcome(outcomeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24t__TF24_Env__start_from(obj_, from, row, outcome, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24t__TF24_Env__start_from(obj_, from, row, outcome, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
@@ -13886,8 +13886,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24t__TF24_Env__start_together
-void LandscapePatchRunner___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
+void LandscapePatchRunner___TF24t__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -13897,11 +13897,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<plant::Events> >::type outcomes(outcomesSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::vector<std::string> >::type transition(transitionSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type t0(t0SEXP);
-    LandscapePatchRunner___TF24t__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+    LandscapePatchRunner___TF24t__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
     return R_NilValue;
 END_RCPP
 }
@@ -14185,8 +14185,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24w__TF24_Env__ctor
-plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__ctor(plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP rain_edgeSEXP, SEXP time_toleranceSEXP) {
+plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__ctor(plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > parameters, plant::TF24_Environment<double> environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP ramp_widthSEXP, SEXP time_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -14197,31 +14197,31 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type dispersed(dispersedSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store_lifetime(store_lifetimeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release_period(release_periodSEXP);
-    Rcpp::traits::input_parameter< double >::type rain_edge(rain_edgeSEXP);
+    Rcpp::traits::input_parameter< double >::type ramp_width(ramp_widthSEXP);
     Rcpp::traits::input_parameter< double >::type time_tolerance(time_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24w__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance));
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24w__TF24_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
 // LandscapePatchRunner___TF24w__TF24_Env__start
-void LandscapePatchRunner___TF24w__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24w__TF24_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     Rcpp::traits::input_parameter< double >::type t0(t0SEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24w__TF24_Env__start(obj_, t0, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24w__TF24_Env__start(obj_, t0, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
 // LandscapePatchRunner___TF24w__TF24_Env__start_from
-void LandscapePatchRunner___TF24w__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___TF24w__TF24_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -14230,10 +14230,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< plant::Events >::type outcome(outcomeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___TF24w__TF24_Env__start_from(obj_, from, row, outcome, store, release, rain, draws, transition);
+    LandscapePatchRunner___TF24w__TF24_Env__start_from(obj_, from, row, outcome, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
@@ -14263,8 +14263,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___TF24w__TF24_Env__start_together
-void LandscapePatchRunner___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
-RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
+void LandscapePatchRunner___TF24w__TF24_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
@@ -14274,11 +14274,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<plant::Events> >::type outcomes(outcomesSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::vector<std::string> >::type transition(transitionSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type t0(t0SEXP);
-    LandscapePatchRunner___TF24w__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+    LandscapePatchRunner___TF24w__TF24_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
     return R_NilValue;
 END_RCPP
 }
@@ -14562,8 +14562,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___K93__K93_Env__ctor
-plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__ctor(plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, plant::K93_Environment environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double rain_edge, double time_tolerance);
-RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP rain_edgeSEXP, SEXP time_toleranceSEXP) {
+plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__ctor(plant::Parameters<plant::K93_Model,plant::K93_Environment> parameters, plant::K93_Environment environment, plant::Events actions, plant::Control control, std::vector<double> dispersed, std::vector<double> store_lifetime, std::vector<double> release_period, double ramp_width, double time_tolerance);
+RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__ctor(SEXP parametersSEXP, SEXP environmentSEXP, SEXP actionsSEXP, SEXP controlSEXP, SEXP dispersedSEXP, SEXP store_lifetimeSEXP, SEXP release_periodSEXP, SEXP ramp_widthSEXP, SEXP time_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -14574,31 +14574,31 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type dispersed(dispersedSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store_lifetime(store_lifetimeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release_period(release_periodSEXP);
-    Rcpp::traits::input_parameter< double >::type rain_edge(rain_edgeSEXP);
+    Rcpp::traits::input_parameter< double >::type ramp_width(ramp_widthSEXP);
     Rcpp::traits::input_parameter< double >::type time_tolerance(time_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___K93__K93_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, rain_edge, time_tolerance));
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___K93__K93_Env__ctor(parameters, environment, actions, control, dispersed, store_lifetime, release_period, ramp_width, time_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
 // LandscapePatchRunner___K93__K93_Env__start
-void LandscapePatchRunner___K93__K93_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___K93__K93_Env__start(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, double t0, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__start(SEXP obj_SEXP, SEXP t0SEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
     Rcpp::traits::input_parameter< double >::type t0(t0SEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___K93__K93_Env__start(obj_, t0, store, release, rain, draws, transition);
+    LandscapePatchRunner___K93__K93_Env__start(obj_, t0, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
 // LandscapePatchRunner___K93__K93_Env__start_from
-void LandscapePatchRunner___K93__K93_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> rain, std::vector<double> draws, std::string transition);
-RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
+void LandscapePatchRunner___K93__K93_Env__start_from(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, SEXP from, plant::util::index row, plant::Events outcome, std::vector<double> store, std::vector<double> release, std::vector<double> birth_rate, std::vector<double> draws, std::string transition);
+RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__start_from(SEXP obj_SEXP, SEXP fromSEXP, SEXP rowSEXP, SEXP outcomeSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
@@ -14607,10 +14607,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< plant::Events >::type outcome(outcomeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<double> >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::string >::type transition(transitionSEXP);
-    LandscapePatchRunner___K93__K93_Env__start_from(obj_, from, row, outcome, store, release, rain, draws, transition);
+    LandscapePatchRunner___K93__K93_Env__start_from(obj_, from, row, outcome, store, release, birth_rate, draws, transition);
     return R_NilValue;
 END_RCPP
 }
@@ -14640,8 +14640,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // LandscapePatchRunner___K93__K93_Env__start_together
-void LandscapePatchRunner___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > rain, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
-RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP rainSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
+void LandscapePatchRunner___K93__K93_Env__start_together(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, Rcpp::List patch_runners, Rcpp::List from, std::vector<int> rows, std::vector<plant::Events> outcomes, std::vector<std::vector<double> > store, std::vector<std::vector<double> > release, std::vector<std::vector<double> > birth_rate, std::vector<std::vector<double> > draws, std::vector<std::string> transition, std::vector<double> t0);
+RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__start_together(SEXP obj_SEXP, SEXP patch_runnersSEXP, SEXP fromSEXP, SEXP rowsSEXP, SEXP outcomesSEXP, SEXP storeSEXP, SEXP releaseSEXP, SEXP birth_rateSEXP, SEXP drawsSEXP, SEXP transitionSEXP, SEXP t0SEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
@@ -14651,11 +14651,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<plant::Events> >::type outcomes(outcomesSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type store(storeSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type release(releaseSEXP);
-    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type rain(rainSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type birth_rate(birth_rateSEXP);
     Rcpp::traits::input_parameter< std::vector<std::vector<double> > >::type draws(drawsSEXP);
     Rcpp::traits::input_parameter< std::vector<std::string> >::type transition(transitionSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type t0(t0SEXP);
-    LandscapePatchRunner___K93__K93_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, rain, draws, transition, t0);
+    LandscapePatchRunner___K93__K93_Env__start_together(obj_, patch_runners, from, rows, outcomes, store, release, birth_rate, draws, transition, t0);
     return R_NilValue;
 END_RCPP
 }

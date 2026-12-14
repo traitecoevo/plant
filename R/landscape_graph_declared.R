@@ -32,9 +32,9 @@ run_declared_graph <- function(x, settings, threads = 1L) {
   releases <- check_declared(transitions, settings$start_points, n_species,
                              settings$end)
   run_count <- 0L
-  solve_at <- function(rain) {
+  solve_at <- function(birth_rate) {
     census <- lapply(releases, declared_trajectory, sc = sc,
-                     dispersal = dispersal, rain = rain, threads = threads)
+                     dispersal = dispersal, birth_rate = birth_rate, threads = threads)
     run_count <<- run_count + length(census)
     g <- declared_solve(census, transitions, settings$end)
     offspring <- species_column("offspring", seq_len(n_species))
@@ -44,7 +44,7 @@ run_declared_graph <- function(x, settings, threads = 1L) {
     g$produced <- matrix(produced, length(census), n_species)
     g$offspring_production <- as.numeric(g$J %*% g$produced)
     g$dispersed_output <- g$offspring_production * dispersal$dispersed
-    g$rain <- rain
+    g$birth_rate <- birth_rate
     g$census <- census
     g
   }
@@ -52,28 +52,28 @@ run_declared_graph <- function(x, settings, threads = 1L) {
     ## The dispersed seed rain at its fixed point, by iteration on its log,
     ## each step at most tenfold; the declared releases do not move. A
     ## species that disperses nothing, or has died out, has a rain of 0.
-    rain <- prescribed_rain(sc$p)
+    birth_rate <- prescribed_birth_rate(sc$p)
     table <- NULL
-    settled <- function(out, rain) {
-      all(ifelse(out == 0 & rain == 0, TRUE,
-                 abs(out - rain) <= settings$tolerance * pmax(out, rain)))
+    settled <- function(out, birth_rate) {
+      all(ifelse(out == 0 & birth_rate == 0, TRUE,
+                 abs(out - birth_rate) <= settings$tolerance * pmax(out, birth_rate)))
     }
     for (it in seq_len(100L)) {
-      g <- solve_at(rain)
+      g <- solve_at(birth_rate)
       out <- g$dispersed_output
-      table <- rbind(table, c(iteration = it, rain = rain, output = out))
-      if (settled(out, rain)) break
-      rain <- ifelse(out == 0, 0, ifelse(rain == 0, out,
-                     rain * pmin(pmax(out / rain, 0.1), 10)))
+      table <- rbind(table, c(iteration = it, birth_rate = birth_rate, output = out))
+      if (settled(out, birth_rate)) break
+      birth_rate <- ifelse(out == 0, 0, ifelse(birth_rate == 0, out,
+                     birth_rate * pmin(pmax(out / birth_rate, 0.1), 10)))
     }
-    converged <- settled(out, rain)
+    converged <- settled(out, birth_rate)
     if (!converged) {
       warning("The declared graph's seed rain did not settle in 100 steps; ",
               "the result is at the last", call. = FALSE)
     }
     g$fixed_point <- list(table = table, converged = converged)
   } else {
-    g <- solve_at(prescribed_rain(sc$p))
+    g <- solve_at(prescribed_birth_rate(sc$p))
     g$fixed_point <- list(table = NULL, converged = NA)
   }
   g$released <- declared_released(g, transitions, n_species)
@@ -136,7 +136,7 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
 
 ## One trajectory from bare ground releasing `release`, run to its end under
 ## seed rain `rain`: its census at the entries of its schedule.
-declared_trajectory <- function(release, sc, dispersal, rain, threads = 1L,
+declared_trajectory <- function(release, sc, dispersal, birth_rate, threads = 1L,
                                 start = 0) {
   n <- length(release)
   lpr <- landscape_patch_runner(sc, dispersal, name = "declared graph",
@@ -148,7 +148,7 @@ declared_trajectory <- function(release, sc, dispersal, rain, threads = 1L,
                                    lpr$cpp$release_ramp_ends(start))))
   }
   patches_start(list(lpr), list(start_point(start, store = rep(0, n),
-                                            release = release)), rain)
+                                            release = release)), birth_rate)
   patches_advance(list(lpr), lpr$cpp$horizon)
   census <- patch_census(lpr)
   census <- census[!(census$time %in% lpr$cpp$stops), , drop = FALSE]
@@ -467,7 +467,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   transitions <- scenario_transitions(sc)
   releases <- check_declared(transitions, settings$start_points, n_species,
                              settings$end)
-  rain <- prescribed_rain(sc$p)
+  birth_rate <- prescribed_birth_rate(sc$p)
   recipe <- environment_recipe(sc$env)
   varying <- any(vapply(recipe$drivers[series_drivers(recipe)], function(d) {
     length(unique(d$y)) > 1L
@@ -476,7 +476,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   runs <- 0L
   if (!stepped) {
     census <- lapply(releases, declared_trajectory, sc = sc,
-                     dispersal = dispersal, rain = rain, threads = threads)
+                     dispersal = dispersal, birth_rate = birth_rate, threads = threads)
     runs <- length(census)
   } else {
     dates <- declared_start_dates(settings, until, sc)
@@ -487,7 +487,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
                                 sc$p$max_patch_lifetime + settings$time_step)
     census <- lapply(releases, function(release) {
       list(start_dates = dates, runs = lapply(dates, function(tau) {
-        d <- declared_trajectory(release, moved, dispersal, rain, threads,
+        d <- declared_trajectory(release, moved, dispersal, birth_rate, threads,
                                  start = tau + shift)
         d$time <- d$time - shift
         d
@@ -503,7 +503,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   colnames(m$production) <- NULL
   structure(c(m, list(
     landscape = x, settings = settings, run_at_start_dates = stepped,
-    census = census, birth_rate = rain,
+    census = census, birth_rate = birth_rate,
     offspring_production = m$production,
     dispersed_output = sweep(m$production, 2L, dispersal$dispersed, `*`),
     cost = list(elapsed = proc.time()[["elapsed"]] - started,
@@ -758,7 +758,7 @@ declared_released <- function(g, transitions, n_species) {
 }
 
 new_declared_graph <- function(g, releases) {
-  n_species <- length(g$rain)
+  n_species <- length(g$birth_rate)
   declared <- do.call(rbind, releases)
   colnames(declared) <- species_column("release", seq_len(n_species))
   released <- g$released
@@ -774,7 +774,7 @@ new_declared_graph <- function(g, releases) {
     census = g$census, survival = g$survival, grid = g$grid,
     grid_survival = g$grid_survival, leaving = g$leaving,
     offspring_production = g$offspring_production,
-    dispersed_output = g$dispersed_output, birth_rate = g$rain,
+    dispersed_output = g$dispersed_output, birth_rate = g$birth_rate,
     fixed_point = g$fixed_point,
     max_patch_lifetime_share = sum(g$arrows$flux[end]) / sum(g$J),
     cost = g$cost), class = "plant_declared_graph")

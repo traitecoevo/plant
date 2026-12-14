@@ -25,7 +25,7 @@ patch_time_tolerance <- 1e-9
 ## trajectory needs it to step: at the end of a release, and just before the
 ## start of a trajectory resumed from a state. The rain is read at cohorts'
 ## birth dates, so each ramp has an introduction at both ends and none inside.
-patch_rain_edge <- 1e-6
+patch_ramp_width <- 1e-6
 
 ##' A patch for the landscape's solvers
 ##'
@@ -97,13 +97,13 @@ landscape_patch_runner <- function(scenario,
   lpr$n_species <- n
   lpr$dispersal <- dispersal_per_species(dispersal, n)
   lpr$max_age <- p$max_patch_lifetime
-  lpr$prescribed <- prescribed_rain(p)
+  lpr$prescribed <- prescribed_birth_rate(p)
   lpr$cpp <- do.call("LandscapePatchRunner", lpr$types)(
     p, live_environment(scenario$env),
     if (is.null(scenario$events)) empty_events() else
       strip_transitions(scenario$events),
     scenario$control, lpr$dispersal$dispersed, lpr$dispersal$store_lifetime,
-    lpr$dispersal$release_period, patch_rain_edge, patch_time_tolerance)
+    lpr$dispersal$release_period, patch_ramp_width, patch_time_tolerance)
   lpr$cpp$stops <- sort(unique(as.numeric(stops)))
   lpr$cpp$keep_states <- isTRUE(keep_states)
   lpr$cpp$keep_steps <- isTRUE(keep_steps)
@@ -136,10 +136,10 @@ patch_start <- function(lpr, t0, start = NULL, birth_rate = NULL, draw = TRUE) {
   ## The trajectory the patch was on, if any, ends here, and its seed joins
   ## the patch's account.
   if (is.null(r$start$from)) {
-    lpr$cpp$start(t0, r$store, r$release, r$rain, r$draws$time, r$made_by)
+    lpr$cpp$start(t0, r$store, r$release, r$birth_rate, r$draws$time, r$made_by)
   } else {
     lpr$cpp$start_from(r$start$from$cpp, r$start$from$row, r$outcome,
-                       r$store, r$release, r$rain, r$draws$time, r$made_by)
+                       r$store, r$release, r$birth_rate, r$draws$time, r$made_by)
   }
   patch_seated(lpr, r)
 }
@@ -158,7 +158,7 @@ patches_start <- function(lprs, starts, birth_rate) {
     lapply(lprs, `[[`, "cpp"), lapply(from, `[[`, "cpp"),
     vapply(from, function(f) if (is.null(f)) 0L else as.integer(f$row),
            integer(1)),
-    take("outcome"), take("store"), take("release"), take("rain"),
+    take("outcome"), take("store"), take("release"), take("birth_rate"),
     lapply(r, function(x) x$draws$time),
     vapply(r, `[[`, character(1), "made_by"),
     vapply(starts, `[[`, numeric(1), "time"))
@@ -175,7 +175,7 @@ patch_recipe <- function(lpr, t0, start, birth_rate, draw) {
     stop("Patch \"", lpr$name, "\": `t0` is one calendar time", call. = FALSE)
   }
   n <- lpr$n_species
-  rain <- patch_birth_rate(lpr, birth_rate)
+  birth_rate <- patch_birth_rate(lpr, birth_rate)
   if (is.null(start)) {
     start <- start_point(t0, store = rep(0, n), release = rep(0, n))
   }
@@ -185,7 +185,7 @@ patch_recipe <- function(lpr, t0, start, birth_rate, draw) {
          format(t0, digits = 17), call. = FALSE)
   }
   list(start = start, store = as.numeric(start$store),
-       release = as.numeric(start$release), rain = rain,
+       release = as.numeric(start$release), birth_rate = birth_rate,
        draws = if (draw) draw_transitions(lpr$transitions, t0, t0 + lpr$max_age)
                else empty_draws(),
        outcome = if (is.null(start$from)) empty_events() else
@@ -198,7 +198,7 @@ patch_seated <- function(lpr, r) {
   lpr$started <- TRUE
   lpr$trajectory <- lpr$trajectory + 1L
   lpr$start <- r$start
-  lpr$rain <- r$rain
+  lpr$birth_rate <- r$birth_rate
   lpr$draws <- r$draws
   invisible(lpr)
 }
@@ -442,7 +442,7 @@ end_trajectory <- function(lpr, name, outcome, store) {
     time = time, age = time - lpr$cpp$t0, transition = name,
     outcome = outcome$type, trajectory = lpr$trajectory + 1L,
     stringsAsFactors = FALSE))
-  patch_start(lpr, time, start, birth_rate = lpr$rain)
+  patch_start(lpr, time, start, birth_rate = lpr$birth_rate)
 }
 
 empty_transition_log <- function() {
@@ -456,7 +456,7 @@ patch_birth_rate <- function(lpr, birth_rate) {
   n <- lpr$n_species
   if (is.null(birth_rate)) {
     if (lpr$started) {
-      return(lpr$rain)
+      return(lpr$birth_rate)
     }
     if (closed_arrivals(lpr$dispersal)) {
       stop("Patch \"", lpr$name, "\": with a closed seed rain its seed rain ",
@@ -515,7 +515,7 @@ patch_census_row <- function(lpr) {
 }
 
 ## Each species' seed rain as `p` prescribes it, its birth rate.
-prescribed_rain <- function(p) {
+prescribed_birth_rate <- function(p) {
   vapply(p$strategies, function(s) s$birth_rate_y[[1L]], numeric(1))
 }
 
@@ -593,14 +593,14 @@ release_arrived <- function(t, t0, period) {
 ## eigenvalue of the next-generation matrix over the ways a seed arrives. Its
 ## columns are the kinds of arrival, the seed that arrived by each being
 ## `arrived`; its rows are the seed each kind gave that arrives again, in the
-## dispersed rain (`rain_rows`) or in a release (`release_rows`). A kind by
+## dispersed rain (`dispersed_rows`) or in a release (`release_rows`). A kind by
 ## which nothing arrived and into which no seed comes, such as a seed rain
 ## of zero where no seed is dispersed, is left out: with its row zero, it
 ## adds only a zero eigenvalue. A kind by which nothing arrived and into
 ## which seed comes has no ratio per seed, nor has the landscape: NA, as it
 ## is with no kind left.
-arrival_ratio <- function(rain_rows, release_rows, arrived) {
-  K <- rbind(rain_rows, release_rows)
+arrival_ratio <- function(dispersed_rows, release_rows, arrived) {
+  K <- rbind(dispersed_rows, release_rows)
   some <- arrived > 0 | rowSums(K != 0 | is.na(K)) > 0
   if (!all(arrived[some] > 0)) {
     return(NA_real_)

@@ -56,8 +56,8 @@ struct trajectory_recipe {
   Events outcome;
   std::vector<double> store;
   std::vector<double> release;
-  std::vector<double> rain;
-  // Per species, the seed rain the state's cohorts were born under.
+  std::vector<double> birth_rate;
+  // Per species, the birth rate the state's cohorts were born under.
   std::vector<util::linear_curve> history;
   std::vector<double> draws;
   std::vector<double> stops;
@@ -70,7 +70,7 @@ struct trajectory_recipe {
 // One patch of the landscape's solvers, finite patches and the trajectory
 // graph, followed through a sequence of trajectories. Each trajectory is a
 // DeterministicPatchRunner on calendar time that this class builds from a
-// recipe (its start point, seed rain and drawn times) and owns, driven through
+// recipe (its start point, birth rate and drawn times) and owns, driven through
 // its public interface only; this class keeps the patch census at each schedule
 // entry a trajectory reaches. It does not derive from PatchRunner, the base the
 // deterministic and stochastic runners share, because it integrates nothing
@@ -99,16 +99,16 @@ public:
   // patch age, the environment, the actions at fixed times and the control),
   // and per species the share of seed output dispersed, the mean life of the
   // seed kept in the store and the period over which a released store
-  // arrives. `rain_edge` is the width of the ramp by which the seed rain
+  // arrives. `ramp_width` is the width of the ramp by which the birth rate
   // steps where a trajectory needs it to, and `time_tolerance` how close a
   // schedule time may lie to a stop before the stop replaces it.
   LandscapePatchRunner(parameters_type p, environment_type e, Events actions, Control c,
               std::vector<double> dispersed, std::vector<double> store_lifetime,
-              std::vector<double> release_period, double rain_edge,
+              std::vector<double> release_period, double ramp_width,
               double time_tolerance)
     : base(p), environment(e), actions(actions), control(c),
       dispersed(dispersed), store_lifetime(store_lifetime),
-      release_period(release_period), rain_edge(rain_edge),
+      release_period(release_period), ramp_width(ramp_width),
       time_tolerance(time_tolerance) {
     if (base.fitness_weighting != "none") {
       util::stop("LandscapePatchRunner: the scenario's fitness weighting must be \"none\"");
@@ -149,16 +149,16 @@ public:
   int threads = 1;
 
   // A trajectory begun at `t0` from bare ground, with the store it starts
-  // with, the seed released into it, its seed rain, its drawn transition times
+  // with, the seed released into it, its birth rate, its drawn transition times
   // and the transition that made it.
   void start(double t0, std::vector<double> store, std::vector<double> release,
-             std::vector<double> rain, std::vector<double> draws,
+             std::vector<double> birth_rate, std::vector<double> draws,
              std::string transition) {
     trajectory_recipe r;
     r.t0 = t0;
     r.store = store;
     r.release = release;
-    r.rain = rain;
+    r.birth_rate = birth_rate;
     r.draws = draws;
     r.transition = transition;
     begin(std::move(r));
@@ -166,17 +166,17 @@ public:
 
   // A trajectory begun from census row `row` of `source`'s current trajectory
   // (this patch runner's own included), with `outcome` applied at its first
-  // instant: the state there, and the seed rain its cohorts were born under.
+  // instant: the state there, and the birth rate its cohorts were born under.
   void start_from(SEXP from, util::index row, Events outcome,
                   std::vector<double> store, std::vector<double> release,
-                  std::vector<double> rain, std::vector<double> draws,
+                  std::vector<double> birth_rate, std::vector<double> draws,
                   std::string transition) {
     const LandscapePatchRunner& source = patch_runner_at(from);
     trajectory_recipe r = source.resumed_at(row.check_bounds(source.n_rows));
     r.outcome = outcome;
     r.store = store;
     r.release = release;
-    r.rain = rain;
+    r.birth_rate = birth_rate;
     r.draws = draws;
     r.transition = transition;
     begin(std::move(r));
@@ -238,7 +238,7 @@ public:
   }
 
   // Every species' ends of the ramp by which a release into a trajectory
-  // begun at `t0` would step down to the rain, sorted.
+  // begun at `t0` would step down to the birth rate, sorted.
   std::vector<double> release_ramp_ends(double t0) const {
     std::vector<double> ret;
     for (double period : release_period) {
@@ -252,7 +252,7 @@ public:
   // Trajectories begun on the patch runners listed, all of this model and none
   // twice: the j-th from census row rows[j] of patch runner from[j] with
   // outcomes[j] at its first instant, or where from[j] is NULL from bare ground
-  // at t0[j]; with its store, release, rain, drawn times and the transition
+  // at t0[j]; with its store, release, birth rate, drawn times and the transition
   // that made it, as start() and start_from() take them. The states and
   // histories they start from are all read before any patch runner begins, so a
   // start point may be one that another patch runner here leaves. A failure
@@ -261,7 +261,7 @@ public:
                       std::vector<Events> outcomes,
                       std::vector<std::vector<double>> store,
                       std::vector<std::vector<double>> release,
-                      std::vector<std::vector<double>> rain,
+                      std::vector<std::vector<double>> birth_rate,
                       std::vector<std::vector<double>> draws,
                       std::vector<std::string> transition,
                       std::vector<double> t0);
@@ -310,8 +310,8 @@ public:
     return ret;
   }
   // The patch's seed account where it stands, per species and per unit
-  // area: `produced` since the patch started, `arrived` (the dispersed rain
-  // and releases from its store) and the `store` held.
+  // area: `produced` since the patch started, `arrived` (dispersed seed and
+  // releases from its store) and the `store` held.
   Rcpp::List r_seed_account() const {
     const std::vector<std::vector<double>> a = account();
     return Rcpp::List::create(Rcpp::_["time"] = r_time(),
@@ -480,7 +480,7 @@ private:
     const size_t n = n_species();
     util::check_length(r.store.size(), n);
     util::check_length(r.release.size(), n);
-    util::check_length(r.rain.size(), n);
+    util::check_length(r.birth_rate.size(), n);
     if (runner_) {
       const std::vector<std::vector<double>> a = account();
       produced_ = a[0];
@@ -530,8 +530,8 @@ private:
   // The parameters a trajectory's runner starts from, built from recipe `r`
   // to `horizon`: its state, start time and end, the scenario's schedule in
   // patch age shifted to its start and joined with the times it must stop at
-  // (the stops, its drawn times and the seed-rain curve's steps), and each
-  // species' seed rain as its birth rate. The curves are written to `made`.
+  // (the stops, its drawn times and the birth-rate curve's steps), and each
+  // species' birth-rate curve. The curves are written to `made`.
   parameters_type trajectory_parameters(const trajectory_recipe& r, double horizon,
                                         std::vector<util::linear_curve>& made) const {
     const size_t n = n_species();
@@ -542,11 +542,11 @@ private:
     }
     must.insert(must.end(), r.draws.begin(), r.draws.end());
     for (double d : r.draws) {
-      if (d - rain_edge > r.t0) must.push_back(d - rain_edge);
+      if (d - ramp_width > r.t0) must.push_back(d - ramp_width);
     }
     for (size_t i = 0; i < n; ++i) {
       std::vector<double> knots;
-      made.push_back(seed_rain_curve(r.t0, horizon, r.rain[i], r.release[i],
+      made.push_back(birth_rate_curve(r.t0, horizon, r.birth_rate[i], r.release[i],
                                      release_period[i],
                                      r.history.empty() ? nullptr : &r.history[i],
                                      knots));
@@ -570,7 +570,7 @@ private:
         join_times(times, must);
     }
     for (size_t i = 0; i < n; ++i) {
-      with_seed_rain(p.strategies[i], made[i]);
+      with_birth_rate(p.strategies[i], made[i]);
     }
     return p;
   }
@@ -610,32 +610,33 @@ private:
     return util::sorted_unique(ret);
   }
 
-  // Where a release over `period` from `t0` ramps down to the rain: centred
-  // on t0 + period, so that the seed released is the release exactly.
+  // Where a release over `period` from `t0` ramps down to the birth rate:
+  // centred on t0 + period, so that the seed released is the release exactly.
   std::pair<double, double> ramp_ends(double t0, double period) const {
-    return {t0 + period + (-rain_edge / 2), t0 + period + rain_edge / 2};
+    return {t0 + period + (-ramp_width / 2), t0 + period + ramp_width / 2};
   }
 
-  // The seed rain a species sees over a trajectory from `t0` to `horizon`:
-  // the dispersed rain, plus a release spread evenly over `period` from t0.
-  // The cohort born at t0 reads the trajectory's rain. Where the rain steps it
-  // does so by a ramp of width rain_edge with an introduction at both ends:
-  // the release ramps down after `period`, and a trajectory resumed from a
-  // state ramps from the rain its cohorts were born under (`history`) in the
-  // interval before t0, where the trajectory that ended put an introduction.
+  // The birth rate a species sees over a trajectory from `t0` to `horizon`:
+  // the dispersed seed arriving, `birth_rate`, plus a release spread evenly
+  // over `period` from t0. The cohort born at t0 reads the trajectory's birth
+  // rate. Where the birth rate steps it does so by a ramp of width ramp_width
+  // with an introduction at both ends: the release ramps down after `period`,
+  // and a trajectory resumed from a state ramps from the birth rate its
+  // cohorts were born under (`history`) in the interval before t0, where the
+  // trajectory that ended put an introduction.
   // A trapezium over birth dates then integrates the curve exactly, and the
   // seed released is the store, to rounding. The knots after t0 that need an
   // introduction are written to `knots`.
-  util::linear_curve seed_rain_curve(double t0, double horizon, double rain,
+  util::linear_curve birth_rate_curve(double t0, double horizon, double birth_rate,
                              double release, double period,
                              const util::linear_curve* history,
                              std::vector<double>& knots) const {
-    const double edge = rain_edge;
+    const double edge = ramp_width;
     if (horizon <= t0 + period + edge) {
       util::stop("A trajectory's span, max_patch_lifetime, must exceed the "
                  "release period");
     }
-    const double top = rain + release / period;
+    const double top = birth_rate + release / period;
     util::linear_curve c;
     if (history) {
       for (size_t k = 0; k < history->x.size(); ++k) {
@@ -654,19 +655,19 @@ private:
       c.x.push_back(before);
       c.y.push_back(top);
       c.x.push_back(after);
-      c.y.push_back(rain);
+      c.y.push_back(birth_rate);
       knots.push_back(before);
       knots.push_back(after);
     }
     c.x.push_back(horizon);
-    c.y.push_back(rain);
+    c.y.push_back(birth_rate);
     return c;
   }
 
-  // A strategy given a seed-rain curve as its birth rate: one number where
-  // the curve is flat, else the curve, which the model reads through a
-  // monotone spline that passes through every knot.
-  static void with_seed_rain(T& strategy, const util::linear_curve& c) {
+  // A strategy given a birth-rate curve: one number where the curve is flat,
+  // else the curve, which the model reads through a monotone spline that
+  // passes through every knot.
+  static void with_birth_rate(T& strategy, const util::linear_curve& c) {
     const bool flat = std::all_of(c.y.begin(), c.y.end(),
                                   [&](double y) { return y == c.y[0]; });
     if (flat) {
@@ -749,13 +750,13 @@ private:
   }
 
   // A recipe resuming from census row `k` (0-based) of the current
-  // trajectory: the state there, and the seed rain its cohorts were born
+  // trajectory: the state there, and the birth rate its cohorts were born
   // under.
   trajectory_recipe resumed_at(size_t k) const {
     trajectory_recipe r;
     r.state = state_at(k);
     r.t0 = r.state->time;
-    r.history = rain_history(r.t0);
+    r.history = birth_rate_history(r.t0);
     return r;
   }
 
@@ -773,9 +774,9 @@ private:
     return s;
   }
 
-  // Per species, the seed rain the current trajectory's cohorts were born
+  // Per species, the birth rate the current trajectory's cohorts were born
   // under up to `time`, as a curve.
-  std::vector<util::linear_curve> rain_history(double time) const {
+  std::vector<util::linear_curve> birth_rate_history(double time) const {
     std::vector<util::linear_curve> ret;
     for (size_t i = 0; i < n_species(); ++i) {
       ret.push_back(curves[i].up_to(time));
@@ -856,7 +857,7 @@ private:
   std::vector<double> dispersed;
   std::vector<double> store_lifetime;
   std::vector<double> release_period;
-  double rain_edge;
+  double ramp_width;
   double time_tolerance;
   double max_age = 0.0;
   std::vector<std::vector<double>> schedule;
@@ -887,13 +888,13 @@ void LandscapePatchRunner<T, E>::start_together(Rcpp::List patch_runners, Rcpp::
                                        std::vector<Events> outcomes,
                                        std::vector<std::vector<double>> store,
                                        std::vector<std::vector<double>> release,
-                                       std::vector<std::vector<double>> rain,
+                                       std::vector<std::vector<double>> birth_rate,
                                        std::vector<std::vector<double>> draws,
                                        std::vector<std::string> transition,
                                        std::vector<double> t0) {
   const size_t n = static_cast<size_t>(patch_runners.size());
   for (size_t size : {static_cast<size_t>(from.size()), rows.size(), outcomes.size(),
-                      store.size(), release.size(), rain.size(), draws.size(),
+                      store.size(), release.size(), birth_rate.size(), draws.size(),
                       transition.size(), t0.size()}) {
     util::check_length(size, n);
   }
@@ -916,7 +917,7 @@ void LandscapePatchRunner<T, E>::start_together(Rcpp::List patch_runners, Rcpp::
     }
     r.store = store[j];
     r.release = release[j];
-    r.rain = rain[j];
+    r.birth_rate = birth_rate[j];
     r.draws = draws[j];
     r.transition = transition[j];
   }

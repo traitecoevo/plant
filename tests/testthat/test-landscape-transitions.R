@@ -658,7 +658,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   closed <- plant:::landscape_patch_runner(sc, dispersal = offspring_dispersal(dispersed = d))
   expect_error(plant:::patch_start(closed, 0), "give `birth_rate`")
   plant:::patch_start(closed, 0, birth_rate = 5)
-  expect_identical(closed$rain, 5)
+  expect_identical(closed$birth_rate, 5)
   expect_identical(closed$cpp$parameters$strategies[[1]]$birth_rate_y, 5)
 })
 

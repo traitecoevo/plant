@@ -189,7 +189,7 @@ advance_finite_patches <- function(land, settings, state, from, until) {
       state$offspring[[patch]][[k - 1L]] <- c(
         t, (after$arrived - before[[patch]]$arrived) / interval,
         (after$produced - before[[patch]]$produced) / interval,
-        after$store, lpr$rain)
+        after$store, lpr$birth_rate)
       before[[patch]] <- after
     }
   }
@@ -227,7 +227,7 @@ offspring_rows <- function(rows, patch, n) {
   data.frame(time = rep(m[, 1L], each = n), patch = patch,
              species = rep(as.character(seq_len(n)), nrow(m)),
              arriving = block(1L), produced = block(2L), store = block(3L),
-             rain = block(4L), stringsAsFactors = FALSE)
+             birth_rate = block(4L), stringsAsFactors = FALSE)
 }
 
 ## The result of a finite-patches run.
@@ -240,7 +240,7 @@ new_finite_patches_run <- function(land, settings, state, until) {
                    patch_runners[[patch]]$n_species)
   }))
   rownames(offspring) <- NULL
-  state$landscape_rain <- offspring$rain
+  state$landscape_birth_rate <- offspring$birth_rate
   n_species <- max(vapply(patch_runners, `[[`, integer(1), "n_species"))
   scores <- window_scores(offspring, settings, until, share, land, n_species)
   transitions <- do.call(rbind, lapply(names(patch_runners), function(patch) {
@@ -345,7 +345,7 @@ finite_scores <- function(offspring, share, land, n_species) {
     }
     c(offspring_production = sum(share * produced),
       net_reproduction_ratios = nrr,
-      birth_rate = sum(share * per("rain", s)))
+      birth_rate = sum(share * per("birth_rate", s)))
   })
   out <- do.call(rbind, out)
   list(offspring_production = unname(out[, "offspring_production"]),
@@ -393,7 +393,7 @@ tidy_finite_patches <- function(x) {
   where <- if (is.null(layout)) NULL else
     lapply(names(share), function(p) which(layout == p, arr.ind = TRUE)[1L, ])
   offspring <- x$history$offspring
-  rain <- attr(x, "finite_patches", exact = TRUE)$landscape_rain
+  birth_rate <- attr(x, "finite_patches", exact = TRUE)$landscape_birth_rate
   landscape <- do.call(rbind, lapply(split(seq_len(nrow(offspring)),
                                            list(offspring$time,
                                                 offspring$species),
@@ -401,7 +401,7 @@ tidy_finite_patches <- function(x) {
     rows <- offspring[i, , drop = FALSE]
     w <- share[rows$patch]
     data.frame(time = rows$time[[1L]], species = rows$species[[1L]],
-               birth_rate = sum(w * rain[i]),
+               birth_rate = sum(w * birth_rate[i]),
                offspring_production = sum(w * rows$produced),
                stringsAsFactors = FALSE)
   }))
