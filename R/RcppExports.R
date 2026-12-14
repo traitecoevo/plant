@@ -7121,6 +7121,10 @@ node_census_seeded_sweep <- function(x, model, seed, times) {
     .Call('_plant_node_census_seeded_sweep', PACKAGE = 'plant', x, model, seed, times)
 }
 
+trajectory_census_seeded_sweep <- function(x, model, seed, times, offspring0) {
+    .Call('_plant_trajectory_census_seeded_sweep', PACKAGE = 'plant', x, model, seed, times, offspring0)
+}
+
 census_gradient_control <- function(x, model) {
     .Call('_plant_census_gradient_control', PACKAGE = 'plant', x, model)
 }
