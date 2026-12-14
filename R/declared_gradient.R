@@ -15,8 +15,8 @@
 ## the store's recurrence, which is linear in seed produced with coefficients
 ## that hold no trait, and is run backwards here. A hazard on the state other
 ## than a gate is held as recorded: its derivative through the census is not
-## taken, and the gradient refuses one whose rate the census could move
-## smoothly (see declared_gradient()).
+## taken, and the gradient refuses one whose rate moves with the census
+## (declared_check_state_hazards()).
 
 ##' Gradient of a declared graph's landscape
 ##'
@@ -44,6 +44,7 @@ declared_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   by_default <- missing(hyperpar)
   sc <- res$landscape$patches[[1L]]
   transitions <- scenario_transitions(sc)
+  declared_check_state_hazards(transitions, res$census)
   seed <- seed_per_species(res$landscape[["seed"]], length(sc$p$strategies))
   g <- declared_held(res, transitions, classify)
   fulls <- lapply(res$census, function(d) {
@@ -57,8 +58,11 @@ declared_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   sweeps <- lapply(names(res$census), function(i) {
     s <- seeds[[i]]
     pe <- attr(res$census[[i]], "engine")
-    if (by_default) declared_census_sweep(pe, s$seeds, s$times, traits)
-    else declared_census_sweep(pe, s$seeds, s$times, traits, hyperpar)
+    expected <- fulls[[i]][s$rows, colnames(s$seeds[[1L]]), drop = FALSE]
+    if (by_default) declared_census_sweep(pe, s$seeds, s$times, traits,
+                                          expected = expected)
+    else declared_census_sweep(pe, s$seeds, s$times, traits, hyperpar,
+                               expected)
   })
   gradient <- Reduce(`+`, lapply(sweeps, `[[`, "gradient"))
   rownames(gradient) <- names(g$value)
@@ -293,7 +297,7 @@ declared_seeds <- function(g, fulls, seed) {
     used <- sort(union(1L, which(Reduce(`|`, lapply(out, function(m) {
       rowSums(m != 0) > 0
     })))))
-    list(times = full$time[used],
+    list(times = full$time[used], rows = used,
          seeds = lapply(out, function(m) m[used, , drop = FALSE]))
   })
 }
@@ -320,7 +324,8 @@ declared_store_seed <- function(full, on, dispersed, lifetime) {
 ## The trait gradient of sum(seed * census state columns) along the
 ## trajectory of engine `pe`, for each seed (rows at `times`), by one reverse
 ## sweep of the trajectory as its engine replays it.
-declared_census_sweep <- function(pe, seeds, times, traits = NULL, hyperpar) {
+declared_census_sweep <- function(pe, seeds, times, traits = NULL, hyperpar,
+                                  expected = NULL) {
   engine <- pe$engine
   runner <- engine$replay(1L, max(times))
   b <- census_backend(runner)
@@ -337,6 +342,16 @@ declared_census_sweep <- function(pe, seeds, times, traits = NULL, hyperpar) {
       swept <<- trajectory_census_seeded_sweep(
         runner, model, lapply(seeds, function(s) as.vector(t(s))), times,
         rep(0, n_species))
+      ## The replay must reproduce, at every row swept, the census the graph
+      ## read, or the sweep differentiates another trajectory.
+      if (!is.null(expected)) {
+        values <- matrix(swept$values, ncol = ncol(expected), byrow = TRUE)
+        if (!identical(unname(values), unname(as.matrix(expected)))) {
+          stop("A trajectory's replay does not reproduce the census the ",
+               "graph read, so its sweep would differentiate another ",
+               "trajectory", call. = FALSE)
+        }
+      }
     }
     G <- matrix(unlist(swept$gradient), nrow = length(seeds), byrow = TRUE,
                 dimnames = list(names(seeds), all_traits))
@@ -344,4 +359,30 @@ declared_census_sweep <- function(pe, seeds, times, traits = NULL, hyperpar) {
          refusal = swept$refusal[[1L]])
   }
   node_census_chain(runner, traits, hyperpar, "reverse", partial, all_traits)
+}
+
+## A hazard on the state that is not a gate is held as recorded, which is its
+## derivative only where its rate does not move with the census: an
+## indicator, such as an arrival that happens only where a species is absent.
+## One whose rate moves when every numeric column of the census moves by a
+## part in a million is refused.
+declared_check_state_hazards <- function(transitions, census) {
+  for (tr in transitions) {
+    hz <- tr$hazard
+    if (!identical(hz$kind, "state") || !is.null(hz$gate)) next
+    for (d in census) {
+      d <- as.data.frame(d)
+      num <- setdiff(names(d)[vapply(d, is.numeric, logical(1))],
+                     c("time", "age"))
+      moved <- d
+      moved[num] <- lapply(d[num], function(x) x * (1 + 1e-6))
+      if (!identical(hz$f(d), hz$f(moved))) {
+        stop("Transition \"", tr$name, "\" has a hazard on the stand's ",
+             "state whose rate moves with the census, which the gradient of ",
+             "a declared graph does not differentiate: give it as a hazard ",
+             "in age gated on a column (hazard_gated())", call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
 }

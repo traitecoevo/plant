@@ -201,11 +201,14 @@ hazard_age <- function(f) {
     stop("hazard_age() takes a function of age, f(age), or of age and ",
          "calendar time, f(age, time), vectorised", call. = FALSE)
   }
-  ## A function of two arguments reads calendar time as well as age: a regime
-  ## that changes, such as fire becoming more frequent. It stays a hazard that
-  ## does not read the stand, so it can be gated, inverted and integrated
-  ## exactly as a hazard of age alone.
-  timed <- length(formals(f)) >= 2L
+  ## A function of age and calendar time (an argument named `time`, or a
+  ## second argument without a default) reads a regime that changes, such as
+  ## fire becoming more frequent. It stays a hazard that does not read the
+  ## stand, so it can be gated, inverted and integrated exactly as a hazard of
+  ## age alone.
+  args <- formals(f)
+  required <- vapply(args, function(x) identical(x, quote(expr = )), logical(1))
+  timed <- "time" %in% names(args) || sum(required) >= 2L
   ## A function that does not give one finite rate per age is refused here,
   ## where it is written, rather than at the first draw.
   ages <- c(0, 1, 10)

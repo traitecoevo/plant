@@ -130,6 +130,79 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
                rep(1, 11), tolerance = 1e-12)
 })
 
+test_that("a gated fork on short trajectories stays stationary", {
+  ## Trajectories shorter than many steps, a fork gated on the age-like
+  ## column x, and the forced return at the end: the stationary inflows are a
+  ## fixed point of the march. The same hazard given in calendar time, which
+  ## draws each cohort's table afresh, agrees with the tables cohorts share.
+  d <- constant_trajectory(ages = seq(0, 6, by = 0.1))
+  d$x <- d$age
+  b <- constant_trajectory(ages = seq(0, 4, by = 0.1))
+  fork <- function(fire) {
+    list(plant:::transition("early", plant:::hazard_gated(fire, "x", 2.3,
+                                                         "below", max = 1),
+                            to = "B", from = "A"),
+         plant:::transition("late", plant:::hazard_gated(fire, "x", 2.3,
+                                                        "above", max = 1),
+                            to = "A", from = "A"))
+  }
+  shared <- plant:::declared_march_solve(
+    list(A = d, B = b), fork(plant:::hazard_age(function(age) 0.3 + 0 * age)),
+    time_step = 0.5, until = 15)
+  expect_lt(max(abs(sweep(shared$inflow, 2L, shared$inflow[1L, ]))), 1e-14)
+  expect_equal(rowSums(shared$share), rep(1, 31), tolerance = 1e-12)
+  fresh <- plant:::declared_march_solve(
+    list(A = d, B = b),
+    fork(plant:::hazard_age(function(age, time) 0.3 + 0 * time)),
+    time_step = 0.5, until = 15)
+  expect_equal(fresh$inflow, shared$inflow, tolerance = 1e-10)
+  expect_equal(fresh$share, shared$share, tolerance = 1e-10)
+})
+
+test_that("a hazard reads calendar time only through an argument for it", {
+  expect_false(plant:::hazard_timed(plant:::hazard_age(function(age) 0.1 + 0 * age)))
+  expect_false(plant:::hazard_timed(plant:::hazard_age(
+    function(age, k = 2) 0.01 * age^k)))
+  expect_true(plant:::hazard_timed(plant:::hazard_age(function(a, t) 0.1 + 0 * a)))
+  expect_true(plant:::hazard_timed(plant:::hazard_age(
+    function(age, time = 0) 0.1 + 0 * age)))
+})
+
+test_that("runs at start dates are read between dates at a fixed age", {
+  lo <- data.frame(age = 0:3, x = 1, n = c(0, 1, 2, 3))
+  hi <- data.frame(age = 0:3, x = 3, n = c(0, 2, 4, 6))
+  census <- list(start_dates = c(0, 10), runs = list(lo, hi))
+  mid <- plant:::census_at(census, 2.5, TRUE)
+  expect_equal(mid$x, rep(1.5, 4))
+  expect_equal(mid$n, c(0, 1.25, 2.5, 3.75))
+  expect_identical(mid$age, lo$age)
+  expect_identical(plant:::census_at(census, -5, TRUE)$x, lo$x)
+  expect_identical(plant:::census_at(census, 15, TRUE)$x, hi$x)
+  expect_identical(plant:::census_at(lo, 2.5, FALSE), lo)
+  census$runs[[2L]]$age <- census$runs[[2L]]$age * 1.01
+  expect_error(plant:::census_at(census, 2.5, TRUE), "different ages")
+})
+
+test_that("a march shifts the drivers' series with its calendar", {
+  x <- c(-400, 0, seq(10, 300, by = 10))
+  y <- ifelse(x <= 0, 1, 1 - 0.4 * pmin(x / 100, 1))
+  env <- TF24_Environment()
+  env$extrinsic_drivers_set_variable("rainfall", x, y)
+  shifted <- plant:::declared_shifted(list(env = env), 50, -100, 250)
+  expect_equal(shifted$env$drivers$rainfall$x, x + 50)
+  expect_equal(shifted$env$drivers$rainfall$y, y)
+  expect_error(plant:::declared_shifted(list(env = env), 50, -500, 250),
+               "is given from -400 to 300")
+  expect_error(plant:::declared_shifted(list(env = env), 50, -100, 350),
+               "is given from -400 to 300")
+  env$extrinsic_drivers_set_variable("rainfall", x, ifelse(x < 0, 0.9, y))
+  expect_error(plant:::declared_shifted(list(env = env), 50, -100, 250),
+               "one value up to time 0")
+  env$extrinsic_drivers_set_variable("rainfall", x[-2], y[-2])
+  expect_error(plant:::declared_shifted(list(env = env), 50, -100, 250),
+               "with a point at 0")
+})
+
 test_that("what a march refuses", {
   p <- testing_parameters("FF16")
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)

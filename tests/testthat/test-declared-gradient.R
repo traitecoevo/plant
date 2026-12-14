@@ -122,10 +122,36 @@ test_that("a declared graph's gradient matches a difference on its structure", {
     plant:::declared_held(r, plant:::scenario_transitions(
       r$landscape$patches[[1]]))$value
   }
-  difference <- (value(graph(hmat + h)) - value(res)) / h
-  expect_equal(g$value, value(res), tolerance = 1e-14)
-  expect_gt(max(abs(difference)), 1e-6)
-  expect_equal(g$gradient[, "1.hmat"], difference, tolerance = 1e-4)
+  ## The held structure reproduces the solve it differentiates.
+  v <- value(res)
+  expect_equal(unname(v[c("share:bare", "share:seeded")]),
+               res$start_points$share, tolerance = 1e-12)
+  expect_equal(unname(v[["offspring_production:1"]]),
+               unname(res$offspring_production[[1L]]), tolerance = 1e-12)
+  expect_equal(g$value, v, tolerance = 1e-14)
+  difference <- (value(graph(hmat + h)) - v) / h
+  for (f in names(difference)) {
+    expect_gt(abs(difference[[f]]), 1e-6)
+    expect_equal(g$gradient[f, "1.hmat"], difference[[f]], tolerance = 1e-4,
+                 info = f)
+  }
+})
+
+test_that("the gradient refuses a hazard on the state that moves with it", {
+  ## An arrival only where a species is absent is an indicator of the state,
+  ## held as recorded; a hazard proportional to density is not.
+  census <- list(A = data.frame(age = 0:5, time = 0:5,
+                                density_1 = c(0, 0, 1, 2, 3, 4)))
+  absent <- plant:::transition("arrival", plant:::hazard_state(
+    function(s) 0.005 * (s$density_1 <= 0), 0.005), to = "A")
+  gated <- plant:::transition("fire", plant:::hazard_gated(
+    0.1, "density_1", 2, "below"), to = "A")
+  thinning <- plant:::transition("thinning", plant:::hazard_state(
+    function(s) 0.01 * s$density_1, 1), to = "A")
+  expect_true(plant:::declared_check_state_hazards(list(absent, gated), census))
+  expect_error(plant:::declared_check_state_hazards(list(absent, thinning),
+                                                    census),
+               "moves with the census")
 })
 
 test_that("what the gradient refuses", {

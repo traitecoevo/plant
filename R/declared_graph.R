@@ -326,7 +326,7 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
       is.null(tr$from) || i %in% tr$from }, logical(1))])) {
       return(cohort(i, tau))
     }
-    key <- paste(i, format((tau - t0) / dt %% 1, digits = 15))
+    key <- paste(i, format(((tau - t0) / dt) %% 1, digits = 15))
     if (is.null(memo[[key]])) memo[[key]] <- cohort(i, tau)
     out <- memo[[key]]
     out$s <- ceiling((tau - t0) / dt - 1e-9)
