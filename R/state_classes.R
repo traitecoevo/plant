@@ -43,6 +43,13 @@ class_shares <- function(res, classify, window = NULL, by_time = FALSE) {
   if (is_finite_patches_run(res)) {
     return(finite_class_shares(res, classify, window, by_time))
   }
+  if (inherits(res, "plant_declared_march")) {
+    if (!is.null(window)) {
+      stop("A march's class shares are given at every step: class_shares() ",
+           "takes no `window` for it", call. = FALSE)
+    }
+    return(declared_march_class_shares(res, classify))
+  }
   if (inherits(res, "plant_declared_graph")) {
     if (!is.null(window) || isTRUE(by_time)) {
       stop("A declared graph is stationary: class_shares() takes no ",

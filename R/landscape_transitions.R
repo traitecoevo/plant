@@ -198,17 +198,38 @@ weibull_hazard <- function(hazard, what, x) {
 ##' @noRd
 hazard_age <- function(f) {
   if (!is.function(f)) {
-    stop("hazard_age() takes a function of age, f(age), vectorised",
-         call. = FALSE)
+    stop("hazard_age() takes a function of age, f(age), or of age and ",
+         "calendar time, f(age, time), vectorised", call. = FALSE)
   }
+  ## A function of two arguments reads calendar time as well as age: a regime
+  ## that changes, such as fire becoming more frequent. It stays a hazard that
+  ## does not read the stand, so it can be gated, inverted and integrated
+  ## exactly as a hazard of age alone.
+  timed <- length(formals(f)) >= 2L
   ## A function that does not give one finite rate per age is refused here,
   ## where it is written, rather than at the first draw.
-  check_rates(tryCatch(f(c(0, 1, 10)), error = function(e) {
+  ages <- c(0, 1, 10)
+  check_rates(tryCatch(if (timed) f(ages, ages) else f(ages),
+                       error = function(e) {
     stop("hazard_age()'s function fails at ages 0, 1 and 10: ",
          conditionMessage(e), call. = FALSE)
   }), 3L, "hazard_age()'s function, at ages 0, 1 and 10,")
-  structure(list(kind = "age", f = f),
+  structure(list(kind = "age", f = f, timed = timed),
             class = c("plant_hazard_age", "plant_hazard"))
+}
+
+## Whether a hazard reads calendar time: a timed hazard_age(), or a gate on
+## one. A hazard on the state may read the census's `time` column, and is
+## treated as reading it.
+hazard_timed <- function(hazard) {
+  if (!is.null(hazard$gate)) hazard_timed(hazard$gate$hazard)
+  else identical(hazard$kind, "state") || isTRUE(hazard$timed)
+}
+
+## A hazard in age's rate at ages `age`, at calendar times `time` where it
+## reads them.
+age_rate <- function(hazard, age, time) {
+  if (isTRUE(hazard$timed)) hazard$f(age, time) else hazard$f(age)
 }
 
 ##' @rdname hazard_weibull
@@ -297,7 +318,7 @@ hazard_rate <- function(hazard, census, name = "a transition") {
   rates <- switch(hazard$kind,
     constant = rep(hazard$rate, n),
     weibull = weibull_hazard(hazard, "rate", census$age),
-    age = check_rates(hazard$f(census$age), n,
+    age = check_rates(age_rate(hazard, census$age, census$time), n,
                       paste0("Transition \"", name, "\"'s hazard")),
     state = check_rates(hazard$f(census), n,
                         paste0("Transition \"", name, "\"'s hazard")))
@@ -313,27 +334,49 @@ hazard_rate <- function(hazard, census, name = "a transition") {
   rates
 }
 
-## The cumulative hazard of an age hazard, from age 0 to `age`.
-hazard_cumulative <- function(hazard, age) {
+## The cumulative hazard of an age hazard, from age 0 to `age`, for a
+## trajectory that began at calendar time `t0`.
+hazard_cumulative <- function(hazard, age, t0 = 0) {
   switch(hazard$kind,
     constant = hazard$rate * age,
     weibull = weibull_hazard(hazard, "cumulative", age),
     age = vapply(age, function(a) {
-      if (a <= 0) 0 else integrate_age_hazard(hazard, 0, a)
+      if (a <= 0) 0 else integrate_age_hazard(hazard, 0, a, t0)
     }, numeric(1)),
     stop("Only a hazard in age has a cumulative hazard in age", call. = FALSE))
 }
 
-## A hazard_age() rate integrated from age `lo` to age `hi`.
-integrate_age_hazard <- function(hazard, lo, hi) {
-  stats::integrate(function(x) check_rates(hazard$f(x), length(x),
+## A hazard_age() rate integrated from age `lo` to age `hi`, along a
+## trajectory that began at calendar time `t0`.
+integrate_age_hazard <- function(hazard, lo, hi, t0 = 0) {
+  stats::integrate(function(x) check_rates(age_rate(hazard, x, t0 + x),
+                                           length(x),
                                            "hazard_age()'s function"),
                    lo, hi, rel.tol = 1e-10, subdivisions = 1000L)$value
 }
 
+## A timed hazard_age() integrated over each interval [lo, hi] of ages, with
+## calendar time `clock(age)`, by five-point Gauss-Legendre on each interval
+## (exact for a rate of degree nine in age): one call of the hazard for every
+## interval at once, where a march integrates many short intervals for every
+## start date. A clock with a kink, as one held at t0 before it, has its kink
+## at an interval's end.
+gauss_age_hazard <- function(hazard, lo, hi, clock) {
+  x <- c(-0.906179845938664, -0.538469310105683, 0, 0.538469310105683,
+         0.906179845938664)
+  w <- c(0.236926885056189, 0.478628670499366, 0.568888888888889,
+         0.478628670499366, 0.236926885056189)
+  half <- (hi - lo) / 2
+  ages <- outer((lo + hi) / 2, rep(1, 5L)) + outer(half, x)
+  rates <- check_rates(age_rate(hazard, as.vector(ages), clock(as.vector(ages))),
+                       length(ages), "hazard_age()'s function")
+  half * as.vector(matrix(rates, length(lo), 5L) %*% w)
+}
+
 ## The age at which an age hazard's cumulative hazard reaches `e`, or Inf
-## where it does not by `horizon`.
-hazard_inverse <- function(hazard, e, horizon) {
+## where it does not by `horizon`, for a trajectory that began at calendar
+## time `t0`.
+hazard_inverse <- function(hazard, e, horizon, t0 = 0) {
   if (identical(hazard$kind, "constant")) {
     a <- if (hazard$rate > 0) e / hazard$rate else Inf
   } else if (identical(hazard$kind, "weibull")) {
@@ -343,14 +386,14 @@ hazard_inverse <- function(hazard, e, horizon) {
     ## span near it rather than over the whole trajectory.
     lo <- 0
     hi <- min(1, horizon)
-    while (hazard_cumulative(hazard, hi) < e) {
+    while (hazard_cumulative(hazard, hi, t0) < e) {
       if (hi >= horizon) {
         return(Inf)
       }
       lo <- hi
       hi <- min(2 * hi, horizon)
     }
-    a <- stats::uniroot(function(x) hazard_cumulative(hazard, x) - e,
+    a <- stats::uniroot(function(x) hazard_cumulative(hazard, x, t0) - e,
                         c(lo, hi), tol = 1e-10 * max(1, hi))$root
   }
   if (a > horizon) Inf else a
@@ -368,7 +411,7 @@ draw_transitions <- function(transitions, t0, horizon) {
     tr <- transitions[[k]]
     h <- tr$hazard
     if (inherits(h, "plant_hazard_age")) {
-      a <- hazard_inverse(h, stats::rexp(1), horizon - t0)
+      a <- hazard_inverse(h, stats::rexp(1), horizon - t0, t0)
       times <- if (is.finite(a)) t0 + a else numeric(0)
       u <- rep(NA_real_, length(times))
       kind <- rep("age", length(times))
@@ -642,11 +685,23 @@ finite_patches <- function(interval = 0.5, window = NULL,
 ##' @param end For a declared graph: where the patches still on a trajectory
 ##'   at \code{max_patch_lifetime} go, a start point's name for each start
 ##'   point (a named character vector); by default each returns to its own.
+##' @param time_step For a declared graph run with \code{until}: the step, in
+##'   years, by which the landscape is marched forward in calendar time.
+##' @param start_dates For a declared graph run with \code{until} under
+##'   drivers of growth that change: the calendar dates at which each start
+##'   point's trajectory is run, between which a patch's trajectory is
+##'   interpolated at fixed age; or one number, their spacing in years
+##'   (10 by default). Given under constant drivers, the trajectories are
+##'   still run at these dates.
+##' @param initial For a declared graph run with \code{until}: the landscape
+##'   at time 0, \code{"stationary"} (the stationary landscape under the
+##'   conditions at time 0) or shares of the landscape at named start points.
 ##' @noRd
 trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
                              merge_tolerance = 0.05, prune = 1e-3,
                              max_depth = 3, tolerance = 1e-4,
-                             start_points = NULL, end = NULL) {
+                             start_points = NULL, end = NULL, time_step = 1,
+                             start_dates = NULL, initial = "stationary") {
   if (!is.null(start_points)) {
     given <- c(firing_ages = !missing(firing_ages),
                merge_on = !missing(merge_on),
@@ -676,9 +731,23 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
            call. = FALSE)
     }
   }
-  if (is.null(start_points) && !is.null(end)) {
-    stop("trajectory_graph()'s `end` is for a declared graph: give ",
-         "`start_points` too", call. = FALSE)
+  marching <- c(end = !is.null(end), time_step = !missing(time_step),
+                start_dates = !is.null(start_dates),
+                initial = !missing(initial))
+  if (is.null(start_points) && any(marching)) {
+    stop("trajectory_graph()'s ", paste0("`", names(marching)[marching], "`",
+                                         collapse = ", "),
+         " are for a declared graph: give `start_points` too", call. = FALSE)
+  }
+  time_step <- check_scalar(time_step, "trajectory_graph()", "time_step",
+                            function(x) is.finite(x) && x > 0,
+                            "one positive number of years")
+  if (!is.null(start_dates) && (!is.numeric(start_dates) ||
+      anyNA(start_dates) || !all(is.finite(start_dates)) ||
+      (length(start_dates) == 1L && !(start_dates > 0)) ||
+      (length(start_dates) > 1L && any(diff(start_dates) <= 0)))) {
+    stop("trajectory_graph()'s `start_dates` is increasing calendar dates, ",
+         "or one positive spacing in years", call. = FALSE)
   }
   firing_ages <- check_count(firing_ages, "firing_ages")
   if (!is.null(merge_on) &&
@@ -701,7 +770,8 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
     tolerance = scalar(tolerance, "tolerance",
                        function(x) is.finite(x) && x > 0,
                        "one positive number"),
-    start_points = start_points, end = end),
+    start_points = start_points, end = end, time_step = time_step,
+    start_dates = start_dates, initial = initial),
     class = c("plant_graph_settings", "plant_landscape_solver"))
 }
 

@@ -74,6 +74,9 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
       stop("A declared graph keeps each trajectory's census, not its ",
            "steps: it takes no `record`", call. = FALSE)
     }
+    if (!is.null(until)) {
+      return(run_declared_march(x, settings, until, threads))
+    }
     return(run_declared_graph(x, settings, threads))
   }
   sc <- x$patches[[1L]]
@@ -108,9 +111,14 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
 check_graph_landscape <- function(x, settings, until, from, record,
                                   refine_schedule, method) {
   check_landscape_model(x, method)
-  if (!is.null(until)) {
-    stop("The graph solves the stationary landscape, which has no time to ",
-         "stop at: it cannot take `until`", call. = FALSE)
+  ## A declared graph is marched forward in calendar time to `until`; the
+  ## emergent graph solves only the stationary landscape.
+  marching <- !is.null(settings$start_points) && !is.null(until)
+  if (!is.null(until) && !marching) {
+    stop("The emergent graph solves the stationary landscape, which has no ",
+         "time to stop at: it cannot take `until`. A declared graph ",
+         "(trajectory_graph(start_points = )) is marched to it",
+         call. = FALSE)
   }
   if (!is.null(from)) {
     stop("The graph solves the stationary landscape, which has no state to ",
@@ -161,7 +169,18 @@ check_graph_landscape <- function(x, settings, until, from, record,
   recipe <- environment_recipe(sc$env)
   drivers <- recipe$drivers[series_drivers(recipe)]
   varying <- Filter(function(d) length(unique(d$y)) > 1L, drivers)
-  if (length(varying) > 0L) {
+  if (is.null(settings$start_points)) {
+    timed <- Filter(function(tr) isTRUE(tr$hazard$timed) ||
+                      isTRUE(tr$hazard$gate$hazard$timed),
+                    scenario_transitions(sc))
+    if (length(timed) > 0L) {
+      stop("The emergent graph solves a stationary landscape, and transition ",
+           "\"", timed[[1L]]$name, "\" has a hazard in calendar time: run a ",
+           "declared graph, which holds the clock at time 0 or marches with ",
+           "`until`", call. = FALSE)
+    }
+  }
+  if (length(varying) > 0L && !marching) {
     says <- vapply(names(varying), function(name) {
       d <- varying[[name]]
       sprintf("\"%s\" runs from %s to %s over t = %s to %s", name,
