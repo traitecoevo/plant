@@ -19,7 +19,7 @@
 
 ##' Run a landscape as a declared trajectory graph
 ##'
-##' Reached by \code{run(land, as = trajectory_graph(start_points = ))}.
+##' Reached by \code{run(land, as = declared_graph())}.
 ##' Checked as the emergent graph is, by \code{check_graph_landscape()}.
 ##' @return A \code{plant_declared_graph}.
 ##' @noRd
@@ -442,7 +442,7 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
 
 ##' Run a landscape as a declared graph marched forward in time
 ##'
-##' Reached by \code{run(land, as = trajectory_graph(start_points = ),
+##' Reached by \code{run(land, as = declared_graph(),
 ##' until = )}. Where the drivers of growth hold still, each start point's
 ##' trajectory is run once, and only the hazards are evaluated again for each
 ##' start date. Where they change (or \code{start_dates} is given), each start

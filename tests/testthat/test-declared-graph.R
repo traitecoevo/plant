@@ -123,7 +123,7 @@ test_that("one start point with a Weibull hazard is plant's patch-age run", {
     "stand-replacing", plant:::hazard_weibull(regime$mean_interval(), 2),
     to = "bare")))
   res <- run(landscape(sc, dispersal = prescribed_arrivals()),
-             as = plant:::trajectory_graph(start_points = list(bare = 0)))
+             as = plant:::declared_graph(start_points = list(bare = 0)))
   expect_s3_class(res, "plant_declared_graph")
   expect_equal(res$offspring_production, ref$offspring_production,
                tolerance = 6e-5)
@@ -135,28 +135,31 @@ test_that("one start point with a Weibull hazard is plant's patch-age run", {
 test_that("a declared graph refuses what it cannot place", {
   sc <- landscape_scenario(landscape_parameters(10), stand_replacing(0.2))
   land <- landscape(sc, dispersal = prescribed_arrivals())
-  expect_error(run(land, as = plant:::trajectory_graph(
+  expect_error(run(land, as = plant:::declared_graph(
     start_points = list(bare = 0))), "names none")
   sc <- landscape_scenario(landscape_parameters(10),
                            stand_replacing(0.2, to = "elsewhere"))
   expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
-                   as = plant:::trajectory_graph(start_points = list(bare = 0))),
+                   as = plant:::declared_graph(start_points = list(bare = 0))),
                "not a declared start point")
   sc <- landscape_scenario(landscape_parameters(10),
                            stand_replacing(0.2, to = "bare"))
   expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
-                   as = plant:::trajectory_graph(start_points = list(bare = 0),
-                                                 end = c(bare = "nowhere"))),
+                   as = plant:::declared_graph(start_points = list(bare = 0),
+                                               end = c(bare = "nowhere"))),
                "`end` names \"nowhere\"")
-  expect_error(plant:::trajectory_graph(start_points = list(bare = 0),
-                                        n_fork_ages = 4),
-               "takes no `n_fork_ages`")
-  expect_error(plant:::trajectory_graph(start_points = list(0)), "named once")
-  expect_error(plant:::trajectory_graph(end = c(a = "b")), "give `start_points`")
+  ## A declared graph discovers and merges nothing, so takes none of the
+  ## emergent graph's settings, and the emergent graph none of its own.
+  expect_error(plant:::declared_graph(start_points = list(bare = 0),
+                                      n_fork_ages = 4), "unused argument")
+  expect_error(plant:::declared_graph(start_points = list(0)), "named once")
+  expect_error(plant:::declared_graph(), "named once")
+  expect_error(plant:::trajectory_graph(end = c(a = "b")), "unused argument")
+  expect_s3_class(plant:::declared_graph(list(bare = 0)), "plant_graph_settings")
   sc <- landscape_scenario(landscape_parameters(10), plant:::transition(
     "partial", 0.1, harvest(fraction = 0.5, size_max = 2), to = "bare"))
   expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
-                   as = plant:::trajectory_graph(start_points = list(bare = 0))),
+                   as = plant:::declared_graph(start_points = list(bare = 0))),
                "other than as bare ground")
 })
 
@@ -175,7 +178,7 @@ test_that("a seeder returns by arrival, and the released seed is reported", {
                                                  store_lifetime = 10,
                                                  release_period = 0.1,
                                                  arrivals = "prescribed"))
-  g <- run(land, as = plant:::trajectory_graph(
+  g <- run(land, as = plant:::declared_graph(
     start_points = list(bare = 0, seeded = 2)))
   sp <- g$start_points
   expect_equal(sum(sp$share), 1, tolerance = 1e-12)
@@ -210,7 +213,7 @@ test_that("closed seed rain settles where the emergent graph's does", {
   declared <- run(landscape(landscape_scenario(
     landscape_parameters(), stand_replacing(to = "bare"),
     coordinate = "birth_date")),
-    as = plant:::trajectory_graph(start_points = list(bare = 0)))
+    as = plant:::declared_graph(start_points = list(bare = 0)))
   expect_true(declared$fixed_point$converged)
   expect_equal(declared$birth_rate, emergent$birth_rate, tolerance = 1e-3)
   expect_equal(declared$offspring_production, emergent$offspring_production,
@@ -221,7 +224,7 @@ test_that("class shares of a declared graph sum to its shares", {
   sc <- landscape_scenario(landscape_parameters(10),
                            stand_replacing(0.2, to = "bare"))
   g <- run(landscape(sc, dispersal = prescribed_arrivals()),
-           as = plant:::trajectory_graph(start_points = list(bare = 0)))
+           as = plant:::declared_graph(start_points = list(bare = 0)))
   cs <- landscape_class_shares(g, function(d) ifelse(d$age < 3, "young", "old"))
   expect_equal(sum(cs$share), 1, tolerance = 1e-12)
   ## Leaving at a constant 0.2 per year over a lifetime of 10 years, the

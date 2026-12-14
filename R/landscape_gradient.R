@@ -43,8 +43,8 @@
 ##' indicator, such as an arrival only where a species is absent; one whose
 ##' rate moves with the stand is refused.
 ##'
-##' @param res The result of \code{run(land, as = trajectory_graph(start_points
-##'   = ...))}, run without \code{until}.
+##' @param res The result of \code{run(land, as = declared_graph(...))}, run
+##'   without \code{until}.
 ##' @param traits Which traits, named as \code{stand_gradient()} names them
 ##'   (\code{"1.lma"} is species 1's leaf mass per area); all by default.
 ##' @param classify Optional: a function giving each census row a state
@@ -61,8 +61,8 @@
 landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   if (!inherits(res, "plant_declared_graph")) {
     stop("landscape_gradient() takes the result of a landscape run as a ",
-         "declared trajectory graph, run(land, as = trajectory_graph(",
-         "start_points = ...)), without `until`", call. = FALSE)
+         "declared trajectory graph, run(land, as = declared_graph(...)), ",
+         "without `until`", call. = FALSE)
   }
   if (!is.na(res$fixed_point$converged)) {
     stop("The gradient of a declared graph under a closed seed rain needs ",

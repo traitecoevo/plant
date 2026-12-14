@@ -105,7 +105,7 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
                  events = events(plant:::transition("fire", fire, to = "bare")))
   land <- landscape(sc, dispersal = prescribed_arrivals())
   graph <- function(...) {
-    plant:::trajectory_graph(start_points = list(bare = 0), ...)
+    plant:::declared_graph(start_points = list(bare = 0), ...)
   }
   a <- run(land, as = graph(time_step = 2), until = 20)
   expect_s3_class(a, "plant_declared_march")
@@ -217,10 +217,10 @@ test_that("what a march refuses", {
                    as = plant:::trajectory_graph()),
                "has a hazard in calendar time")
   expect_error(run(landscape(sc),
-                   as = plant:::trajectory_graph(start_points = list(bare = 0)),
+                   as = plant:::declared_graph(start_points = list(bare = 0)),
                    until = 10),
                "prescribed seed rain")
-  expect_error(plant:::trajectory_graph(time_step = 2), "for a declared graph")
+  expect_error(plant:::trajectory_graph(time_step = 2), "unused argument")
   census <- list(A = constant_trajectory(), B = constant_trajectory())
   expect_error(plant:::declared_march_solve(census, markov(0.2),
                                             time_step = 3, until = 10),

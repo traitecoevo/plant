@@ -69,7 +69,7 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   started <- proc.time()[["elapsed"]]
   check_graph_landscape(x, settings, until, from, record, refine_schedule,
                         method)
-  if (!is.null(settings$start_points)) {
+  if (is_declared_graph(settings)) {
     if (length(record) > 0L) {
       stop("A declared graph keeps each trajectory's census, not its ",
            "steps: it takes no `record`", call. = FALSE)
@@ -113,11 +113,11 @@ check_graph_landscape <- function(x, settings, until, from, record,
   check_landscape_model(x, method)
   ## A declared graph is marched forward in calendar time to `until`; the
   ## emergent graph solves only the stationary landscape.
-  marching <- !is.null(settings$start_points) && !is.null(until)
+  marching <- is_declared_graph(settings) && !is.null(until)
   if (!is.null(until) && !marching) {
     stop("The emergent graph solves the stationary landscape, which has no ",
          "time to stop at: it cannot take `until`. A declared graph ",
-         "(trajectory_graph(start_points = )) is marched to it",
+         "(declared_graph()) is marched to it",
          call. = FALSE)
   }
   if (!is.null(from)) {
@@ -169,7 +169,7 @@ check_graph_landscape <- function(x, settings, until, from, record,
   recipe <- environment_recipe(sc$env)
   drivers <- recipe$drivers[series_drivers(recipe)]
   varying <- Filter(function(d) length(unique(d$y)) > 1L, drivers)
-  if (is.null(settings$start_points)) {
+  if (!is_declared_graph(settings)) {
     timed <- Filter(function(tr) isTRUE(tr$hazard$timed) ||
                       isTRUE(tr$hazard$gate$hazard$timed),
                     scenario_transitions(sc))

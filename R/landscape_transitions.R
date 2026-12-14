@@ -25,11 +25,11 @@
 ##'   \code{"lose"} destroys it, so that nothing is carried and nothing
 ##'   released. \code{NULL}, the default, releases it on a reset and keeps it
 ##'   otherwise.
-##' @param to,from For a declared graph only (\code{trajectory_graph(
-##'   start_points = )}): the name of the start point the transition leads
-##'   to, and the names of the start points on whose trajectories it can
-##'   occur (\code{NULL}, every one). Finite patches and the emergent graph
-##'   ignore both and make the start point from the outcome.
+##' @param to,from For a declared graph only (\code{declared_graph()}): the
+##'   name of the start point the transition leads to, and the names of the
+##'   start points on whose trajectories it can occur (\code{NULL}, every
+##'   one). Finite patches and the emergent graph ignore both and make the
+##'   start point from the outcome.
 ##' @return A \code{plant_transition}: a list with \code{name}, \code{hazard},
 ##'   \code{outcome}, \code{store}, \code{to} and \code{from}.
 ##' @noRd
@@ -701,79 +701,10 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##'   may lie.
 ##' @param tolerance The largest relative difference between each species'
 ##'   dispersed output and its seed rain at the fixed point.
-##' @param start_points For a declared graph: a named list, one entry per
-##'   start point, each the seed per unit area released into bare ground
-##'   there, per species. Each transition then names the start point it leads
-##'   to (\code{transition(to = )}), and nothing is discovered or merged, so
-##'   the settings of the emergent graph above are refused. \code{NULL}, the
-##'   default, is the emergent graph.
-##' @param end For a declared graph: where the patches still on a trajectory
-##'   at \code{max_patch_lifetime} go, a start point's name for each start
-##'   point (a named character vector); by default each returns to its own.
-##' @param time_step For a declared graph run with \code{until}: the step, in
-##'   years, by which the landscape is marched forward in calendar time.
-##' @param start_dates For a declared graph run with \code{until} under
-##'   drivers of growth that change: the calendar dates at which each start
-##'   point's trajectory is run, between which a patch's trajectory is
-##'   interpolated at fixed age; or one number, their spacing in years
-##'   (10 by default). Given under constant drivers, the trajectories are
-##'   still run at these dates.
-##' @param initial For a declared graph run with \code{until}: the landscape
-##'   at time 0, \code{"stationary"} (the stationary landscape under the
-##'   conditions at time 0) or shares of the landscape at named start points.
 ##' @noRd
 trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
                              merge_tolerance = 0.05, prune = 1e-3,
-                             max_depth = 3, tolerance = 1e-4,
-                             start_points = NULL, end = NULL, time_step = 1,
-                             start_dates = NULL, initial = "stationary") {
-  if (!is.null(start_points)) {
-    given <- c(n_fork_ages = !missing(n_fork_ages),
-               merge_on = !missing(merge_on),
-               merge_tolerance = !missing(merge_tolerance),
-               prune = !missing(prune), max_depth = !missing(max_depth))
-    given <- names(given)[given]
-    if (length(given) > 0L) {
-      stop("A declared graph (start_points given) discovers and merges ",
-           "nothing, so it takes no ", paste0("`", given, "`", collapse = ", "),
-           call. = FALSE)
-    }
-    ok <- is.list(start_points) && length(start_points) > 0L &&
-      !is.null(names(start_points)) && !anyNA(names(start_points)) &&
-      all(nzchar(names(start_points))) &&
-      !anyDuplicated(names(start_points)) &&
-      all(vapply(start_points, function(r) {
-        is.numeric(r) && length(r) > 0L && all(is.finite(r)) && all(r >= 0)
-      }, logical(1)))
-    if (!ok) {
-      stop("trajectory_graph()'s `start_points` is a list of releases, each ",
-           "named once and each the seed per unit area released, zero or ",
-           "more, per species", call. = FALSE)
-    }
-    if (!is.null(end) && (!is.character(end) || is.null(names(end)))) {
-      stop("trajectory_graph()'s `end` is a named character vector: for a ",
-           "start point, the start point its trajectory's survivors go to",
-           call. = FALSE)
-    }
-  }
-  marching <- c(end = !is.null(end), time_step = !missing(time_step),
-                start_dates = !is.null(start_dates),
-                initial = !missing(initial))
-  if (is.null(start_points) && any(marching)) {
-    stop("trajectory_graph()'s ", paste0("`", names(marching)[marching], "`",
-                                         collapse = ", "),
-         " are for a declared graph: give `start_points` too", call. = FALSE)
-  }
-  time_step <- check_scalar(time_step, "trajectory_graph()", "time_step",
-                            function(x) is.finite(x) && x > 0,
-                            "one positive number of years")
-  if (!is.null(start_dates) && (!is.numeric(start_dates) ||
-      anyNA(start_dates) || !all(is.finite(start_dates)) ||
-      (length(start_dates) == 1L && !(start_dates > 0)) ||
-      (length(start_dates) > 1L && any(diff(start_dates) <= 0)))) {
-    stop("trajectory_graph()'s `start_dates` is increasing calendar dates, ",
-         "or one positive spacing in years", call. = FALSE)
-  }
+                             max_depth = 3, tolerance = 1e-4) {
   n_fork_ages <- check_count(n_fork_ages, "n_fork_ages")
   if (!is.null(merge_on) &&
       (!is.character(merge_on) || length(merge_on) == 0L || anyNA(merge_on))) {
@@ -792,12 +723,89 @@ trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
     prune = scalar(prune, "prune", function(x) x >= 0 && x < 1,
                    "a share, at least 0 and below 1"),
     max_depth = check_count(max_depth, "max_depth", zero = TRUE),
-    tolerance = scalar(tolerance, "tolerance",
-                       function(x) is.finite(x) && x > 0,
-                       "one positive number"),
-    start_points = start_points, end = end, time_step = time_step,
-    start_dates = start_dates, initial = initial),
+    tolerance = check_fixed_point_tolerance(tolerance, "trajectory_graph()")),
     class = c("plant_graph_settings", "plant_landscape_solver"))
+}
+
+##' The declared trajectory graph: the solver settings
+##'
+##' A trajectory graph whose start points and transitions are named rather
+##' than found. Each start point is bare ground with a declared release of
+##' offspring, and has one trajectory; each transition names the start point
+##' it leads to (\code{transition(to = )}) and the start points it can occur
+##' from (\code{transition(from = )}). Nothing is discovered, merged or
+##' pruned. Run without \code{until}, the result is the stationary landscape;
+##' with \code{until}, the landscape is marched forward in calendar time from
+##' \code{initial}, in steps of \code{time_step} years.
+##'
+##' @param start_points A named list, one entry per start point, each the
+##'   offspring per unit area released into bare ground there, per species.
+##' @param end Where the patches still on a trajectory at
+##'   \code{max_patch_lifetime} go: a named character vector giving, for a
+##'   start point, the start point its survivors go to; by default each
+##'   returns to its own.
+##' @param tolerance Under a closed seed rain, the largest relative
+##'   difference between each species' dispersed output and its seed rain at
+##'   the fixed point.
+##' @param time_step With \code{until}: the step, in years, by which the
+##'   landscape is marched forward in calendar time.
+##' @param start_dates With \code{until}, under drivers of growth that
+##'   change: the calendar dates at which each start point's trajectory is
+##'   run, between which a patch's trajectory is interpolated at fixed age; or
+##'   one number, their spacing in years (10 by default). Given under constant
+##'   drivers, the trajectories are still run at these dates.
+##' @param initial With \code{until}: the landscape at time 0,
+##'   \code{"stationary"} (the stationary landscape under the conditions at
+##'   time 0) or shares of the landscape at named start points.
+##' @noRd
+declared_graph <- function(start_points, end = NULL, tolerance = 1e-4,
+                           time_step = 1, start_dates = NULL,
+                           initial = "stationary") {
+  ok <- !missing(start_points) && is.list(start_points) &&
+    length(start_points) > 0L &&
+    !is.null(names(start_points)) && !anyNA(names(start_points)) &&
+    all(nzchar(names(start_points))) &&
+    !anyDuplicated(names(start_points)) &&
+    all(vapply(start_points, function(r) {
+      is.numeric(r) && length(r) > 0L && all(is.finite(r)) && all(r >= 0)
+    }, logical(1)))
+  if (!ok) {
+    stop("declared_graph()'s `start_points` is a list of releases, each ",
+         "named once and each the offspring per unit area released, zero or ",
+         "more, per species", call. = FALSE)
+  }
+  if (!is.null(end) && (!is.character(end) || is.null(names(end)))) {
+    stop("declared_graph()'s `end` is a named character vector: for a ",
+         "start point, the start point its trajectory's survivors go to",
+         call. = FALSE)
+  }
+  time_step <- check_scalar(time_step, "declared_graph()", "time_step",
+                            function(x) is.finite(x) && x > 0,
+                            "one positive number of years")
+  if (!is.null(start_dates) && (!is.numeric(start_dates) ||
+      anyNA(start_dates) || !all(is.finite(start_dates)) ||
+      (length(start_dates) == 1L && !(start_dates > 0)) ||
+      (length(start_dates) > 1L && any(diff(start_dates) <= 0)))) {
+    stop("declared_graph()'s `start_dates` is increasing calendar dates, ",
+         "or one positive spacing in years", call. = FALSE)
+  }
+  structure(list(
+    start_points = start_points, end = end,
+    tolerance = check_fixed_point_tolerance(tolerance, "declared_graph()"),
+    time_step = time_step, start_dates = start_dates, initial = initial),
+    class = c("plant_declared_graph_settings", "plant_graph_settings",
+              "plant_landscape_solver"))
+}
+
+## Whether graph settings are a declared graph's.
+is_declared_graph <- function(settings) {
+  inherits(settings, "plant_declared_graph_settings")
+}
+
+## A graph's fixed-point tolerance, one positive number.
+check_fixed_point_tolerance <- function(tolerance, fn) {
+  check_scalar(tolerance, fn, "tolerance", function(x) is.finite(x) && x > 0,
+               "one positive number")
 }
 
 ## `x` as a number, where it is one number for which `ok` holds; otherwise a
@@ -838,6 +846,6 @@ landscape_solver <- function(as) {
   if (inherits(as, "plant_landscape_solver")) {
     return(as)
   }
-  stop("`as` is \"patches\", \"graph\", finite_patches() or trajectory_graph()",
-       call. = FALSE)
+  stop("`as` is \"patches\", \"graph\", finite_patches(), trajectory_graph() ",
+       "or declared_graph()", call. = FALSE)
 }

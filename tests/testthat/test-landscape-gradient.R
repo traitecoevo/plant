@@ -109,7 +109,7 @@ test_that("a declared graph's gradient matches a difference on its structure", {
                          to = "seeded")))
     land <- landscape(sc, dispersal = plant:::offspring_dispersal(
       dispersed = 0.5, store_lifetime = 10, arrivals = "prescribed"))
-    run(land, as = plant:::trajectory_graph(
+    run(land, as = plant:::declared_graph(
       start_points = list(bare = 0, seeded = 10)))
   }
   hmat <- add_strategies(p0, trait_matrix(0.0825, "lma"),
