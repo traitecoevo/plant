@@ -68,7 +68,7 @@ A list of class \code{plant_landscape} with \code{patches}, the
   named scenarios; \code{flows}, a data frame with one row per flow
   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
   \code{weight}); and \code{area}, one number per patch. Given
-  \code{layout} or \code{seed}, it keeps each as a field of that name.
+  \code{layout} or \code{dispersal}, it keeps each as a field of that name.
 }
 \description{
 A landscape is a set of patches and the flows that link them. Each patch is

@@ -14,7 +14,8 @@
 ##' @param name The transition's name, one string, unique among a scenario's
 ##'   transitions.
 ##' @param hazard A number, the constant rate per year; or a hazard from
-##'   \code{hazard_weibull()}, \code{hazard_age()} or \code{hazard_state()}.
+##'   \code{hazard_weibull()}, \code{hazard_age()}, \code{hazard_state()}
+##'   or \code{hazard_gated()}.
 ##' @param outcome \code{patch_reset()}, which returns the patch to its start
 ##'   point (bare ground, whatever offspring its store releases and whatever
 ##'   offspring the reset brings in), or an event constructor given without

@@ -369,7 +369,7 @@ test_that("state classes are read off the paths the patches took", {
                "within the run")
   expect_error(landscape_class_residence_times(res, by_leaf, window = 10), "two times")
   expect_error(landscape_class_shares(run(landscape(scenario(sc$p))), by_leaf),
-               "finite-patches result")
+               "declared_graph\\(\\) or finite_patches\\(\\)")
 })
 
 test_that("a trajectory run again from its recipe is the residents' run", {

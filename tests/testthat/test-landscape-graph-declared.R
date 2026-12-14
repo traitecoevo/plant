@@ -243,6 +243,10 @@ test_that("class shares of a declared graph sum to its shares", {
   expect_error(landscape_class_shares(g, function(d) "young"), "one label per row")
   expect_error(landscape_class_shares(g, function(d) rep("a", nrow(d)), by_time = TRUE),
                "takes no `window` or `by_time`")
+  one_class <- function(d) rep("a", nrow(d))
+  expect_error(landscape_class_residence_times(g, one_class),
+               "not by declared_graph\\(\\)")
+  expect_error(landscape_class_chain(g, one_class), "not by declared_graph\\(\\)")
 })
 
 ## ---- the march --------------------------------------------------------------

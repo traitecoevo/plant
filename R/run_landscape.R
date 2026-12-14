@@ -83,7 +83,7 @@
 ##'   named scenarios; \code{flows}, a data frame with one row per flow
 ##'   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
 ##'   \code{weight}); and \code{area}, one number per patch. Given
-##'   \code{layout} or \code{seed}, it keeps each as a field of that name.
+##'   \code{layout} or \code{dispersal}, it keeps each as a field of that name.
 ##' @seealso \code{\link{run}}, \code{\link{scenario}},
 ##'   \code{\link{resource_pulse}}, \code{\link{lattice_flows}},
 ##'   \code{\link{transition}}, \code{\link{offspring_dispersal}}

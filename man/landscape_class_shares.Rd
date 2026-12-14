@@ -7,7 +7,8 @@
 landscape_class_shares(res, classify, window = NULL, by_time = FALSE)
 }
 \arguments{
-\item{res}{A trajectory graph's result, or a finite-patches result.}
+\item{res}{The result of \code{run()} on a landscape: a trajectory graph,
+a declared graph or its march, or finite patches.}
 
 \item{classify}{A function from rows of the patch census to one class
 label per row.}
@@ -23,10 +24,12 @@ census interval inside \code{window} rather than over the whole of it.}
 \value{
 A data frame with \code{class} and \code{share}; with
   \code{by_time}, \code{time} (the end of each interval), \code{class} and
-  \code{share}, every class seen in the window at every time.
+  \code{share}, every class seen in the window at every time; for a
+  march, \code{time}, \code{class} and \code{share} at each step.
 }
 \description{
-On a trajectory graph, the stationary shares. For finite patches, the
+On a trajectory graph or a declared graph, the stationary shares; on a
+declared graph's march, the shares at every step. For finite patches, the
 share of patch-time spent in each class over \code{window}: each census
 row's class holds until the patch's next row, and each patch counts by its
 share of the landscape's area.

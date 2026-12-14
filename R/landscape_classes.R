@@ -21,12 +21,14 @@
 
 ##' The share of the landscape in each state class
 ##'
-##' On a trajectory graph, the stationary shares. For finite patches, the
+##' On a trajectory graph or a declared graph, the stationary shares; on a
+##' declared graph's march, the shares at every step. For finite patches, the
 ##' share of patch-time spent in each class over \code{window}: each census
 ##' row's class holds until the patch's next row, and each patch counts by its
 ##' share of the landscape's area.
 ##'
-##' @param res A trajectory graph's result, or a finite-patches result.
+##' @param res The result of \code{run()} on a landscape: a trajectory graph,
+##'   a declared graph or its march, or finite patches.
 ##' @param classify A function from rows of the patch census to one class
 ##'   label per row.
 ##' @param window Finite patches only: the stretch of calendar time, two
@@ -37,7 +39,8 @@
 ##'   census interval inside \code{window} rather than over the whole of it.
 ##' @return A data frame with \code{class} and \code{share}; with
 ##'   \code{by_time}, \code{time} (the end of each interval), \code{class} and
-##'   \code{share}, every class seen in the window at every time.
+##'   \code{share}, every class seen in the window at every time; for a
+##'   march, \code{time}, \code{class} and \code{share} at each step.
 ##' @export
 landscape_class_shares <- function(res, classify, window = NULL,
                                    by_time = FALSE) {
@@ -86,6 +89,9 @@ landscape_class_shares <- function(res, classify, window = NULL,
 ##' spells.
 ##'
 ##' @inheritParams landscape_class_shares
+##' @param res The result of \code{run()} on a landscape solved by
+##'   \code{trajectory_graph()} or \code{finite_patches()}; a declared graph's
+##'   is not taken.
 ##' @param window Finite patches only: the spells counted are those that began
 ##'   at or after its start and ended by its end. By default the window the run
 ##'   averages its values over.
@@ -143,6 +149,9 @@ landscape_class_residence_times <- function(res, classify, window = NULL) {
 ##' the window.
 ##'
 ##' @inheritParams landscape_class_shares
+##' @param res The result of \code{run()} on a landscape solved by
+##'   \code{trajectory_graph()} or \code{finite_patches()}; a declared graph's
+##'   is not taken.
 ##' @param stages The number of sub-classes in series in each class.
 ##' @param window Finite patches only: the stretch of calendar time the moves
 ##'   and the time in each class are counted over. By default the window the
@@ -284,8 +293,13 @@ label_order <- function(labels, iv) {
 ## A graph's result, read with no setting that only finite patches take.
 check_class_result <- function(res, what, window = NULL, by_time = FALSE) {
   if (!inherits(res, "plant_trajectory_graph")) {
-    stop(what, "() takes a trajectory graph's result or a finite-patches ",
-         "result, as run() returns them", call. = FALSE)
+    stop(what, "() takes the result of run() on a landscape solved by ",
+         "trajectory_graph()",
+         if (what == "landscape_class_shares") {
+           ", declared_graph() or finite_patches()"
+         } else {
+           " or finite_patches(), not by declared_graph()"
+         }, call. = FALSE)
   }
   if (!is.null(window) || !isFALSE(by_time)) {
     stop("A trajectory graph is stationary, so ", what, "() takes no ",

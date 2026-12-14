@@ -36,8 +36,8 @@ patch_rain_edge <- 1e-6
 ##'   not closed.
 ##' @param dispersal The landscape's \code{offspring_dispersal()}; by default
 ##'   all offspring dispersed, and the seed rain the birth rate.
-##' @param stops Calendar times every trajectory must stop at: census times,
-##'   census times, the end of the run. They enter each trajectory's schedule
+##' @param stops Calendar times every trajectory must stop at: the
+##'   census times and the end of the run. They enter each trajectory's schedule
 ##'   as introductions of every species.
 ##' @param name The patch's name, for messages.
 ##' @param keep_states Whether the state at every census row is kept, so that a

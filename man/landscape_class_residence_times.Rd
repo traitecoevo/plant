@@ -7,7 +7,9 @@
 landscape_class_residence_times(res, classify, window = NULL)
 }
 \arguments{
-\item{res}{A trajectory graph's result, or a finite-patches result.}
+\item{res}{The result of \code{run()} on a landscape solved by
+\code{trajectory_graph()} or \code{finite_patches()}; a declared graph's
+is not taken.}
 
 \item{classify}{A function from rows of the patch census to one class
 label per row.}
