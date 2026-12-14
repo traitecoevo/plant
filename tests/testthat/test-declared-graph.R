@@ -122,7 +122,7 @@ test_that("one start point with a Weibull hazard is plant's patch-age run", {
   sc <- scenario(q, control = ctrl, events = events(plant:::transition(
     "stand-replacing", plant:::hazard_weibull(regime$mean_interval(), 2),
     to = "bare")))
-  res <- run(landscape(sc, seed = prescribed_seed()),
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
              as = plant:::trajectory_graph(start_points = list(bare = 0)))
   expect_s3_class(res, "plant_declared_graph")
   expect_equal(res$offspring_production, ref$offspring_production,
@@ -134,17 +134,17 @@ test_that("one start point with a Weibull hazard is plant's patch-age run", {
 
 test_that("a declared graph refuses what it cannot place", {
   sc <- landscape_scenario(landscape_parameters(10), stand_replacing(0.2))
-  land <- landscape(sc, seed = prescribed_seed())
+  land <- landscape(sc, dispersal = prescribed_arrivals())
   expect_error(run(land, as = plant:::trajectory_graph(
     start_points = list(bare = 0))), "names none")
   sc <- landscape_scenario(landscape_parameters(10),
                            stand_replacing(0.2, to = "elsewhere"))
-  expect_error(run(landscape(sc, seed = prescribed_seed()),
+  expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
                    as = plant:::trajectory_graph(start_points = list(bare = 0))),
                "not a declared start point")
   sc <- landscape_scenario(landscape_parameters(10),
                            stand_replacing(0.2, to = "bare"))
-  expect_error(run(landscape(sc, seed = prescribed_seed()),
+  expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
                    as = plant:::trajectory_graph(start_points = list(bare = 0),
                                                  end = c(bare = "nowhere"))),
                "`end` names \"nowhere\"")
@@ -155,7 +155,7 @@ test_that("a declared graph refuses what it cannot place", {
   expect_error(plant:::trajectory_graph(end = c(a = "b")), "give `start_points`")
   sc <- landscape_scenario(landscape_parameters(10), plant:::transition(
     "partial", 0.1, harvest(fraction = 0.5, size_max = 2), to = "bare"))
-  expect_error(run(landscape(sc, seed = prescribed_seed()),
+  expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
                    as = plant:::trajectory_graph(start_points = list(bare = 0))),
                "other than as bare ground")
 })
@@ -171,10 +171,10 @@ test_that("a seeder returns by arrival, and the released seed is reported", {
     }, 0.2), plant:::patch_reset(offspring = 2), to = "seeded"),
     plant:::transition("disturbance", 0.3, store = "lose", to = "bare"))
   land <- landscape(scenario(p, events = do.call(events, tr)),
-                    seed = plant:::seed_coupling(dispersed = 0.5,
+                    dispersal = plant:::offspring_dispersal(dispersed = 0.5,
                                                  store_lifetime = 10,
                                                  release_period = 0.1,
-                                                 closed = FALSE))
+                                                 arrivals = "prescribed"))
   g <- run(land, as = plant:::trajectory_graph(
     start_points = list(bare = 0, seeded = 2)))
   sp <- g$start_points
@@ -220,7 +220,7 @@ test_that("closed seed rain settles where the emergent graph's does", {
 test_that("class shares of a declared graph sum to its shares", {
   sc <- landscape_scenario(landscape_parameters(10),
                            stand_replacing(0.2, to = "bare"))
-  g <- run(landscape(sc, seed = prescribed_seed()),
+  g <- run(landscape(sc, dispersal = prescribed_arrivals()),
            as = plant:::trajectory_graph(start_points = list(bare = 0)))
   cs <- landscape_class_shares(g, function(d) ifelse(d$age < 3, "young", "old"))
   expect_equal(sum(cs$share), 1, tolerance = 1e-12)

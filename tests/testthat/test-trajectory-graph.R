@@ -10,7 +10,7 @@ disturbed_graph <- function(...) {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1),
                                                 partial(0.15))),
-                    seed = prescribed_seed())
+                    dispersal = prescribed_arrivals())
   run(land, as = plant:::trajectory_graph(...))
 }
 disturbed <- once(function() disturbed_graph(firing_ages = 2, max_depth = 1))
@@ -21,8 +21,8 @@ disturbed <- once(function() disturbed_graph(firing_ages = 2, max_depth = 1))
 carried_landscape <- function() {
   p <- landscape_parameters(20, birth_rate = 1, every = 0.5)
   landscape(scenario(p, events = events(stand_replacing(0.15), partial(0.1))),
-            seed = plant:::seed_coupling(dispersed = 0.5, store_lifetime = 10,
-                                         closed = FALSE))
+            dispersal = plant:::offspring_dispersal(dispersed = 0.5, store_lifetime = 10,
+                                         arrivals = "prescribed"))
 }
 carried <- once(function() {
   run(carried_landscape(),
@@ -109,7 +109,7 @@ test_that("plant's patch-age weighting is one stand-replacing transition", {
   regime <- Weibull_Disturbance_Regime(p$max_patch_lifetime)
   both <- function(p) {
     sc <- scenario(p, control = control(node_density_coordinate = "birth_date"))
-    list(ref = run(sc), res = run(landscape(sc, seed = prescribed_seed()),
+    list(ref = run(sc), res = run(landscape(sc, dispersal = prescribed_arrivals()),
                                   as = "graph"))
   }
   coarse <- both(p)
@@ -155,7 +155,7 @@ test_that("plant's patch-age weighting is one stand-replacing transition", {
   }))
   again <- run(landscape(scenario(carried$p, control = carried$control,
                                   events = events(by_age)),
-                       seed = prescribed_seed()), as = "graph")
+                       dispersal = prescribed_arrivals()), as = "graph")
   expect_equal(again$offspring_production, res$offspring_production,
                tolerance = 1e-10)
 })
@@ -264,12 +264,12 @@ test_that("a partial disturbance that removes nothing changes nothing", {
   ## is the firing ages' quadrature, which falls as they are refined.
   p <- landscape_parameters(20, every = 0.5)
   reset_only <- run(landscape(scenario(p, events = events(stand_replacing(0.05))),
-                              seed = prescribed_seed()),
+                              dispersal = prescribed_arrivals()),
                     as = plant:::trajectory_graph(firing_ages = 4))
   noop <- plant:::transition("partial", 0.1,
                              harvest(fraction = 0, size_max = 2))
   forked <- landscape(scenario(p, events = events(stand_replacing(0.05), noop)),
-                      seed = prescribed_seed())
+                      dispersal = prescribed_arrivals())
   error <- vapply(c(4, 16), function(k) {
     res <- run(forked, as = plant:::trajectory_graph(firing_ages = k))
     expect_identical(res$cost$trajectories, 1L)
@@ -319,9 +319,9 @@ test_that("the class chain's stationary shares are the class shares", {
 test_that("the store a stand holds when it resets enters its start point", {
   ## A rain light enough that a store's release stands apart from it.
   p <- landscape_parameters(20, birth_rate = 1)
-  seed <- plant:::seed_coupling(dispersed = 0.5, closed = FALSE)
+  dispersal <- plant:::offspring_dispersal(dispersed = 0.5, arrivals = "prescribed")
   land <- landscape(scenario(p, events = events(stand_replacing(0.15))),
-                    seed = seed)
+                    dispersal = dispersal)
   res <- run(land, as = plant:::trajectory_graph(firing_ages = 3,
                                                  max_depth = 1))
   expect_true(is.finite(res$offspring_production))
@@ -383,11 +383,11 @@ test_that("stores that do not settle are an error that keeps the last run", {
   ## A heavy rain beside stores that grow with each run.
   p <- landscape_parameters(20, every = 0.5)
   sc <- scenario(p, events = events(stand_replacing(0.15), partial(0.1)))
-  seed <- plant:::seed_coupling(dispersed = 0.5, store_lifetime = 10,
-                                closed = FALSE)
+  dispersal <- plant:::offspring_dispersal(dispersed = 0.5, store_lifetime = 10,
+                                arrivals = "prescribed")
   settings <- plant:::trajectory_graph(firing_ages = 3, max_depth = 1)
   solve <- function(structure, starts) {
-    plant:::graph_solve(sc, seed, settings, 20, structure, 1L, starts)
+    plant:::graph_solve(sc, dispersal, settings, 20, structure, 1L, starts)
   }
   err <- tryCatch(plant:::graph_settle(solve, solve(NULL, NULL),
                                        settings$tolerance,
@@ -402,7 +402,7 @@ test_that("a species holding seed has no ratio, and the stores still settle", {
   p <- landscape_parameters(20)
   sc <- scenario(p, events = events(stand_replacing(0.1)),
                  control = control(node_density_coordinate = "birth_date"))
-  closed <- landscape(sc, seed = plant:::seed_coupling(dispersed = 0.5,
+  closed <- landscape(sc, dispersal = plant:::offspring_dispersal(dispersed = 0.5,
                                                        store_lifetime = 10))
   res <- run(closed, as = plant:::trajectory_graph(firing_ages = 3,
                                                    max_depth = 1))
@@ -411,13 +411,13 @@ test_that("a species holding seed has no ratio, and the stores still settle", {
   expect_true(res$fixed_point$converged)
   ## The ratio with a store is on a parked branch: the graph reports none.
   expect_identical(res$net_reproduction_ratios, NA_real_)
-  open <- landscape(sc, seed = plant:::seed_coupling(
-    dispersed = 1 - 1e-6, store_lifetime = 10, closed = FALSE))
+  open <- landscape(sc, dispersal = plant:::offspring_dispersal(
+    dispersed = 1 - 1e-6, store_lifetime = 10, arrivals = "prescribed"))
   expect_identical(run(open, as = plant:::trajectory_graph(
     firing_ages = 3, max_depth = 1))$net_reproduction_ratios, NA_real_)
 
   ## With every seed dispersed the ratio is seed output over seed rain.
-  everything <- run(landscape(sc, seed = plant:::seed_coupling(closed = FALSE)),
+  everything <- run(landscape(sc, dispersal = plant:::offspring_dispersal(arrivals = "prescribed")),
                     as = plant:::trajectory_graph(firing_ages = 3))
   expect_identical(everything$net_reproduction_ratios,
                    everything$offspring_production / everything$seed_rain)
@@ -468,10 +468,10 @@ test_that("a transition occurs only at entries bounding intervals where it can",
 test_that("a closed graph is at its fixed point, and refuses invaders by name", {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1))),
-                    seed = plant:::seed_coupling())
+                    dispersal = plant:::offspring_dispersal())
   res <- run(land, as = plant:::trajectory_graph(firing_ages = 4))
   expect_true(res$fixed_point$converged)
-  expect_true(res$fixed_point$closed)
+  expect_identical(res$fixed_point$arrivals, "closed")
   tolerance <- res$settings$tolerance
   expect_lt(abs(res$net_reproduction_ratios - 1), tolerance)
   table <- res$fixed_point$table
@@ -514,14 +514,14 @@ test_that("the graph refuses by name what it does not take", {
   timed <- scenario(p, events = events(harvest(time = 2, fraction = 0.5),
                                        stand_replacing(0.1)))
   expect_error(run(landscape(timed), as = "graph"), "fixed times")
-  res <- run(landscape(sc, seed = prescribed_seed()),
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
              as = plant:::trajectory_graph(firing_ages = 4))
   expect_error(run(res), "no time to continue")
 })
 
 test_that("a scenario with no transitions is one trajectory, reset at its end", {
   p <- landscape_parameters(5)
-  res <- run(landscape(scenario(p), seed = prescribed_seed()),
+  res <- run(landscape(scenario(p), dispersal = prescribed_arrivals()),
              as = plant:::trajectory_graph(firing_ages = 4))
   expect_identical(res$transitions$transition, "max_patch_lifetime")
   expect_identical(res$transitions$probability, 1)
@@ -533,11 +533,11 @@ test_that("a scenario with no transitions is one trajectory, reset at its end", 
                census$offspring_1[[nrow(census)]] / 5, tolerance = 1e-12)
 })
 
-test_that("a landscape given no seed coupling is closed, from its birth rate", {
+test_that("a landscape given no dispersal is closed, from its birth rate", {
   sc <- landscape_scenario(landscape_parameters(), stand_replacing(),
                            coordinate = "birth_date")
   default <- run(landscape(sc), as = "graph")
-  closed <- run(landscape(sc, seed = plant:::seed_coupling()), as = "graph")
+  closed <- run(landscape(sc, dispersal = plant:::offspring_dispersal()), as = "graph")
   expect_identical(default$landscape, closed$landscape)
   values <- function(g) {
     tables <- tidy(g)
@@ -558,7 +558,7 @@ test_that("the graph runs a model that declares no census metrics", {
   p <- landscape_parameters(10, model = "K93", every = 0.5)
   res <- run(landscape(scenario(p, events = events(stand_replacing(0.2),
                                                    partial(0.2))),
-                       seed = prescribed_seed()),
+                       dispersal = prescribed_arrivals()),
              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
   expect_named(res$trajectories[[1]]$census,
                c("time", "age", "height_max", "height_max_1", "density_1",
@@ -645,7 +645,7 @@ test_that("seed brought in to a species dispersing all its seed gives the plain 
                                       absorb_epsilon = 1e-3),
                  events = events(plant:::transition("arrival", 0.2,
                                                     plant:::patch_reset(offspring = 2))))
-  res <- run(landscape(sc, seed = prescribed_seed()),
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 2,
                                            prune = 0))
   expect_true(res$releasing)
@@ -672,8 +672,8 @@ test_that("a store's release small beside the seed brought in with it settles", 
   land <- landscape(
     scenario(p, events = events(plant:::transition(
       "arrival", 0.2, plant:::patch_reset(offspring = 2)))),
-    seed = plant:::seed_coupling(dispersed = 0.9999, store_lifetime = 10,
-                                 closed = FALSE))
+    dispersal = plant:::offspring_dispersal(dispersed = 0.9999, store_lifetime = 10,
+                                 arrivals = "prescribed"))
   res <- run(land, as = plant:::trajectory_graph(firing_ages = 2,
                                                   max_depth = 2, prune = 0))
   starts <- res$structure$starts
@@ -701,8 +701,8 @@ test_that("a reset can keep the store, and a harvest can lose it", {
     plant:::transition("thinning", 0.1, harvest(fraction = 0.5),
                        store = "lose"),
     stand_replacing(0.05)))
-  res <- run(landscape(sc, seed = plant:::seed_coupling(
-    dispersed = 0.5, store_lifetime = 10, closed = FALSE)),
+  res <- run(landscape(sc, dispersal = plant:::offspring_dispersal(
+    dispersed = 0.5, store_lifetime = 10, arrivals = "prescribed")),
     as = plant:::trajectory_graph(firing_ages = 1, max_depth = 2, prune = 0))
   balance <- store_balance(res, 0.5)
   expect_gt(balance[["thinning"]], 0)

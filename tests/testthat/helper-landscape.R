@@ -24,10 +24,10 @@ landscape_parameters <- function(lifetime = NULL, model = "FF16",
 }
 
 ## Seed rain prescribed from outside the landscape, at each patch's birth
-## rate, with all seed dispersed. A landscape given no seed coupling is
-## closed instead: its seed rain is its own dispersed seed.
-prescribed_seed <- function() {
-  plant:::seed_coupling(closed = FALSE)
+## rate, with all offspring dispersed. A landscape given no dispersal is
+## closed instead: its seed rain is its own dispersed offspring.
+prescribed_arrivals <- function() {
+  plant:::offspring_dispersal(arrivals = "prescribed")
 }
 
 stand_replacing <- function(hazard = plant:::hazard_weibull(30, 2), ...) {
@@ -66,7 +66,7 @@ disturbed_scenario <- function(lifetime = 10, rate = 0.2, model = "FF16",
 ## its own seed, in each of `n` patches, and a release, of its store or of
 ## the seed brought in, arrives over `release_period` years.
 arrival_landscape <- function(dispersed, arrival = 0.2, disturbance = 0.3,
-                              seed = 2, n = 1, release_period = 0.1) {
+                              brought = 2, n = 1, release_period = 0.1) {
   p <- landscape_parameters(20, birth_rate = 0, every = 0.25)
   transitions <- list(plant:::transition("disturbance", disturbance,
                                          store = "lose"))
@@ -74,13 +74,13 @@ arrival_landscape <- function(dispersed, arrival = 0.2, disturbance = 0.3,
     transitions <- c(list(plant:::transition(
       "arrival", plant:::hazard_state(function(s) {
         arrival * (s$density_1 == 0)
-      }, arrival), plant:::patch_reset(offspring = seed))), transitions)
+      }, arrival), plant:::patch_reset(offspring = brought))), transitions)
   }
   landscape(scenario(p, events = do.call(events, transitions)), n = n,
-            seed = plant:::seed_coupling(dispersed = dispersed,
+            dispersal = plant:::offspring_dispersal(dispersed = dispersed,
                                          store_lifetime = 10,
                                          release_period = release_period,
-                                         closed = FALSE))
+                                         arrivals = "prescribed"))
 }
 
 ## `f()`, computed at the first call and kept for the rest.

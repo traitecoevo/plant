@@ -1,4 +1,4 @@
-# Transitions, seed coupling and the landscape patch runner both landscape
+# Transitions, offspring dispersal and the landscape patch runner both landscape
 # solvers share.
 
 test_that("transition() and the hazards check what they are given", {
@@ -36,9 +36,10 @@ test_that("transition() and the hazards check what they are given", {
   expect_error(run(landscape(scenario(landscape_parameters(5),
                                       events = events(two))), as = "graph"),
                "\"arrival\" brings 2 amount\\(s\\).*holds 1 species: give 1")
-  ## Only a reset brings seed in: a `seed` on any other outcome is refused.
+  ## Only a reset brings offspring in: `offspring` on any other outcome is
+  ## refused.
   thinning <- harvest(fraction = 0.5)
-  thinning$seed <- 2
+  thinning$offspring <- 2
   thin <- plant:::transition("thinning", 1, thinning)
   expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(thin))),
@@ -115,10 +116,10 @@ test_that("landscape() without its new arguments is as before; n and layout copy
   expect_identical(grid$layout, cells)
   expect_gt(nrow(grid$flows), 0)
 
-  seed <- plant:::seed_coupling(dispersed = 0.2, store_lifetime = 10)
-  coupled <- landscape(sc, n = 2, seed = seed)
-  expect_identical(coupled$seed, seed)
-  expect_named(coupled, c("patches", "flows", "area", "seed"))
+  dispersal <- plant:::offspring_dispersal(dispersed = 0.2, store_lifetime = 10)
+  coupled <- landscape(sc, n = 2, dispersal = dispersal)
+  expect_identical(coupled$dispersal, dispersal)
+  expect_named(coupled, c("patches", "flows", "area", "dispersal"))
 
   expect_error(landscape(list(a = sc), n = 2), "one scenario")
   expect_error(landscape(sc, n = 2, layout = cells), "not both")
@@ -126,24 +127,26 @@ test_that("landscape() without its new arguments is as before; n and layout copy
   expect_error(landscape(sc, n = 1.5), "whole number")
   expect_error(landscape(sc, layout = matrix(1:4, 2)), "character matrix")
   expect_error(landscape(sc, layout = matrix("a", 1, 2)), "its own")
-  expect_error(landscape(sc, seed = "even"), "seed_coupling")
-  expect_error(landscape(sc, seed = plant:::seed_coupling(dispersed = c(0.1, 0.2))),
+  expect_error(landscape(sc, dispersal = "even"), "offspring_dispersal")
+  expect_error(landscape(sc, dispersal = plant:::offspring_dispersal(dispersed = c(0.1, 0.2))),
                "1 species")
 })
 
-test_that("seed_coupling(), finite_patches() and trajectory_graph() check settings", {
-  seed <- plant:::seed_coupling()
-  expect_identical(unclass(seed), list(dispersed = 1, store_lifetime = Inf,
-                                       bank_lifetime = 0, release_period = 0.1,
-                                       closed = TRUE))
-  expect_identical(plant:::seed_per_species(
-    plant:::seed_coupling(dispersed = c(0.1, 0.3)), 2)$dispersed, c(0.1, 0.3))
-  expect_identical(plant:::seed_per_species(seed, 3)$store_lifetime, rep(Inf, 3))
-  expect_error(plant:::seed_coupling(dispersed = 1.5), "between 0 and 1")
-  expect_error(plant:::seed_coupling(store_lifetime = 0), "positive")
-  expect_error(plant:::seed_coupling(bank_lifetime = -1), "zero or more")
-  expect_error(plant:::seed_coupling(release_period = 0), "positive")
-  expect_error(plant:::seed_coupling(closed = NA), "TRUE or FALSE")
+test_that("offspring_dispersal(), finite_patches() and trajectory_graph() check settings", {
+  dispersal <- plant:::offspring_dispersal()
+  expect_identical(unclass(dispersal), list(dispersed = 1, store_lifetime = Inf,
+                                       release_period = 0.1,
+                                       arrivals = "closed"))
+  expect_identical(plant:::offspring_dispersal(arrivals = "prescribed")$arrivals,
+                   "prescribed")
+  expect_identical(plant:::dispersal_per_species(
+    plant:::offspring_dispersal(dispersed = c(0.1, 0.3)), 2)$dispersed, c(0.1, 0.3))
+  expect_identical(plant:::dispersal_per_species(dispersal, 3)$store_lifetime, rep(Inf, 3))
+  expect_error(plant:::offspring_dispersal(dispersed = 1.5), "between 0 and 1")
+  expect_error(plant:::offspring_dispersal(store_lifetime = 0), "positive")
+  expect_error(plant:::offspring_dispersal(release_period = 0), "positive")
+  expect_error(plant:::offspring_dispersal(arrivals = NA), "closed.*prescribed")
+  expect_error(plant:::offspring_dispersal(arrivals = "open"), "should be one of")
 
   fp <- plant:::finite_patches(interval = 1, window = c(100, 200))
   expect_s3_class(fp, "plant_finite_patches")
@@ -164,7 +167,7 @@ test_that("seed_coupling(), finite_patches() and trajectory_graph() check settin
   expect_error(plant:::landscape_solver("lattice"), "`as`")
 })
 
-test_that("run(landscape) is unchanged without transitions or seed coupling", {
+test_that("run(landscape) is unchanged without transitions or dispersal", {
   a <- scenario(landscape_parameters(5))
   b <- scenario(landscape_parameters(5, "K93"))
   weighted <- landscape_parameters(5)
@@ -189,7 +192,7 @@ test_that("finite_patches() given runs finite patches, whatever the landscape", 
   ## and is reset only at its lifetime.
   settings <- plant:::finite_patches(interval = 1)
   land <- landscape(scenario(landscape_parameters(5)), n = 2,
-                    seed = prescribed_seed())
+                    dispersal = prescribed_arrivals())
   res <- run(land, as = settings, until = 8)
   expect_identical(res$settings, settings)
   expect_identical(res$time, 8)
@@ -201,13 +204,13 @@ test_that("finite_patches() given runs finite patches, whatever the landscape", 
   weighted <- landscape_parameters(5)
   weighted$fitness_weighting <- "patch_age"
   set.seed(1)
-  res <- run(landscape(scenario(weighted), n = 2, seed = prescribed_seed()),
+  res <- run(landscape(scenario(weighted), n = 2, dispersal = prescribed_arrivals()),
              as = settings, until = 5)
   expect_identical(res$settings, settings)
   expect_identical(res$landscape$patches[[1]]$p$fitness_weighting, "none")
   expect_true(all(res$history$transitions$transition == "stand-replacing"))
   expect_error(run(landscape(scenario(fitness_window(weighted, 1, 4)),
-                             seed = prescribed_seed()),
+                             dispersal = prescribed_arrivals()),
                    as = settings, until = 5), "must be \"none\"")
 })
 
@@ -215,13 +218,13 @@ test_that("run(landscape) runs finite patches and refuses the rest by name", {
   p <- landscape_parameters(5)
   disturbed <- scenario(p, events = events(stand_replacing(0.1)))
   set.seed(1)
-  open <- landscape(disturbed, n = 2, seed = prescribed_seed())
+  open <- landscape(disturbed, n = 2, dispersal = prescribed_arrivals())
   expect_s3_class(run(open), "plant_landscape_run")
   ## A closed seed rain couples the patches, which finite patches refuse.
   expect_error(run(landscape(disturbed, n = 2)),
                "independent.*landscape-910-parked-coupled")
   expect_error(run(landscape(scenario(p), n = 2,
-                             seed = plant:::seed_coupling(dispersed = 0.5)),
+                             dispersal = plant:::offspring_dispersal(dispersed = 0.5)),
                    until = 1), "independent")
   expect_error(run(open, method = "stochastic"), "deterministic")
   expect_error(run(open, as = "trees"), "`as`")
@@ -399,7 +402,7 @@ test_that("a state hazard reads a species' census metric in the graph and finite
   gated <- plant:::transition("disturbance", plant:::hazard_state(
     function(s) 0.2 * (s$mass_above_ground_1 > 0.5 * s$mass_above_ground), 0.2))
   land <- landscape(scenario(p, events = events(gated)),
-                    seed = prescribed_seed())
+                    dispersal = prescribed_arrivals())
   g <- run(land, as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
   expect_gt(nrow(g$transitions), 0)
   census <- tidy(g)$census
@@ -407,7 +410,7 @@ test_that("a state hazard reads a species' census metric in the graph and finite
                   c(NA, "1", "2"))
   set.seed(2)
   fp <- run(landscape(scenario(p, events = events(gated)), n = 2,
-                      seed = prescribed_seed()),
+                      dispersal = prescribed_arrivals()),
             as = plant:::finite_patches(interval = 1), until = 30)
   expect_gt(nrow(fp$history$transitions), 0)
   census <- tidy(fp)$census
@@ -609,8 +612,8 @@ test_that("the store follows its closed form, and a release delivers it", {
   sc <- scenario(p)
   d <- 0.25
   L <- 7
-  decaying <- plant:::landscape_patch_runner(sc, seed = plant:::seed_coupling(
-    dispersed = d, store_lifetime = L, closed = FALSE))
+  decaying <- plant:::landscape_patch_runner(sc, dispersal = plant:::offspring_dispersal(
+    dispersed = d, store_lifetime = L, arrivals = "prescribed"))
   plant:::patch_start(decaying, 0)
   plant:::patch_advance(decaying, decaying$cpp$horizon)
   census <- plant:::patch_census(decaying)
@@ -625,8 +628,8 @@ test_that("the store follows its closed form, and a release delivers it", {
   expect_gt(max(census$store_1), 0)
 
   ## A store that never decays holds the share kept of all that was produced.
-  seed <- plant:::seed_coupling(dispersed = d, closed = FALSE)
-  lpr <- plant:::landscape_patch_runner(sc, seed = seed, stops = c(15, 16))
+  dispersal <- plant:::offspring_dispersal(dispersed = d, arrivals = "prescribed")
+  lpr <- plant:::landscape_patch_runner(sc, dispersal = dispersal, stops = c(15, 16))
   plant:::patch_start(lpr, 0)
   plant:::patch_advance(lpr, 15)
   census <- plant:::patch_census(lpr)
@@ -652,7 +655,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   expect_equal(arrived, 20 * 1 + kept, tolerance = 1e-12)
 
   ## Under closed coupling the seed rain is the landscape's, given by the solver.
-  closed <- plant:::landscape_patch_runner(sc, seed = plant:::seed_coupling(dispersed = d))
+  closed <- plant:::landscape_patch_runner(sc, dispersal = plant:::offspring_dispersal(dispersed = d))
   expect_error(plant:::patch_start(closed, 0), "give `seed_rain`")
   plant:::patch_start(closed, 0, seed_rain = 5)
   expect_identical(closed$rain, 5)
@@ -690,11 +693,11 @@ test_that("seed a reset brings in arrives as a release of the store does", {
 
 test_that("a store a reset keeps reappears at the next release; a lost one does not", {
   p <- landscape_parameters(20)
-  seed <- plant:::seed_coupling(dispersed = 0.25, closed = FALSE)
+  dispersal <- plant:::offspring_dispersal(dispersed = 0.25, arrivals = "prescribed")
   ## The store held at 15, and the release at 16 after a reset at 15 that
   ## does `store` to it, or (NULL) after a start on bare ground with none.
   next_release <- function(store) {
-    lpr <- plant:::landscape_patch_runner(scenario(p), seed = seed, stops = c(15, 16))
+    lpr <- plant:::landscape_patch_runner(scenario(p), dispersal = dispersal, stops = c(15, 16))
     plant:::patch_start(lpr, 0)
     plant:::patch_advance(lpr, 15)
     held <- plant:::patch_seed_account(lpr)$store

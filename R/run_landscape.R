@@ -68,17 +68,17 @@
 ##' @param layout With \code{patches} one scenario, a character matrix of
 ##'   patch names: the landscape holds one copy per cell, named by the cells,
 ##'   and keeps the matrix, as \code{\link{lattice_flows}} takes it.
-##' @param seed How seed is coupled between patches during the run, as
-##'   \code{seed_coupling()} gives it. \code{NULL}, the default, is
-##'   \code{seed_coupling()} wherever the landscape's solvers run it (as
+##' @param dispersal How offspring disperse between patches during the run,
+##'   as \code{offspring_dispersal()} gives it. \code{NULL}, the default, is
+##'   \code{offspring_dispersal()} wherever the landscape's solvers run it (as
 ##'   \code{"graph"}, or as finite patches): the seed rain is closed, the
-##'   landscape's own dispersed seed, with none from outside, and each
+##'   landscape's own dispersed offspring, with none from outside, and each
 ##'   species' birth rate is only the solver's starting value. A seed rain
 ##'   prescribed from outside, at each patch's birth rate, is
-##'   \code{seed_coupling(closed = FALSE)}. A landscape with no transitions
-##'   and no seed coupling run under \code{as = "patches"} is run patch by
-##'   patch, each whole, and there each patch's birth rate is its seed rain,
-##'   prescribed.
+##'   \code{offspring_dispersal(arrivals = "prescribed")}. A landscape with no
+##'   transitions and no dispersal run under \code{as = "patches"} is run
+##'   patch by patch, each whole, and there each patch's birth rate is its seed
+##'   rain, prescribed.
 ##' @return A list of class \code{plant_landscape} with \code{patches}, the
 ##'   named scenarios; \code{flows}, a data frame with one row per flow
 ##'   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
@@ -105,13 +105,14 @@
 ##' res$patches$gully$offspring_production
 ##' }
 landscape <- function(patches, ..., area = NULL, n = NULL, layout = NULL,
-                      seed = NULL) {
+                      dispersal = NULL) {
   if (!is.null(n) || !is.null(layout) || inherits(patches, "plant_scenario")) {
     patches <- landscape_copies(patches, n, layout)
   }
-  if (!is.null(seed) && !inherits(seed, "plant_seed_coupling")) {
-    stop("`seed` is how seed is coupled between patches, as seed_coupling() ",
-         "gives it, or NULL", call. = FALSE)
+  if (!is.null(dispersal) &&
+      !inherits(dispersal, "plant_offspring_dispersal")) {
+    stop("`dispersal` is how offspring disperse between patches, as ",
+         "offspring_dispersal() gives it, or NULL", call. = FALSE)
   }
   if (is.list(patches) && length(patches) > 0L && is.null(names(patches))) {
     names(patches) <- as.character(seq_along(patches))
@@ -137,13 +138,13 @@ landscape <- function(patches, ..., area = NULL, n = NULL, layout = NULL,
 
   land <- structure(list(patches = patches, flows = flows, area = area),
                     class = "plant_landscape")
-  ## A landscape has a `layout` or `seed` field only where one is given.
+  ## A landscape has a `layout` or `dispersal` field only where one is given.
   if (!is.null(layout)) {
     land$layout <- layout
   }
-  if (!is.null(seed)) {
-    check_seed_coupling(seed, patches)
-    land$seed <- seed
+  if (!is.null(dispersal)) {
+    check_offspring_dispersal(dispersal, patches)
+    land$dispersal <- dispersal
   }
   land
 }
@@ -184,18 +185,17 @@ species_counts <- function(patches) {
   unique(vapply(patches, function(sc) length(sc$p$strategies), integer(1)))
 }
 
-## Seed coupling whose per-species values match the patches' species.
-check_seed_coupling <- function(seed, patches) {
+## Offspring dispersal whose per-species values match the patches' species.
+check_offspring_dispersal <- function(dispersal, patches) {
   n <- species_counts(patches)
-  lengths <- vapply(seed[c("dispersed", "store_lifetime", "bank_lifetime",
-                           "release_period")], length, integer(1))
+  lengths <- vapply(dispersal[dispersal_per_species_fields], length, integer(1))
   if (any(lengths > 1L) && length(n) > 1L) {
-    stop("seed_coupling() gives values per species, and the patches hold ",
-         "different numbers of species (", paste(n, collapse = ", "), ")",
+    stop("offspring_dispersal() gives values per species, and the patches ",
+         "hold different numbers of species (", paste(n, collapse = ", "), ")",
          call. = FALSE)
   }
   for (count in n) {
-    seed_per_species(seed, count)
+    dispersal_per_species(dispersal, count)
   }
   invisible(TRUE)
 }
@@ -587,15 +587,15 @@ run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
   solver <- landscape_solver(as)
   graph <- inherits(solver, "plant_graph_settings")
   ## Under the default, as = "patches", a landscape with no transitions and no
-  ## seed coupling is run patch by patch, below, each patch at its birth rate.
+  ## dispersal is run patch by patch, below, each patch at its birth rate.
   ## Settings given for either solver select that solver.
   modelled <- graph || inherits(as, "plant_landscape_solver") ||
-    !is.null(x[["seed"]]) || length(landscape_transitions(x)) > 0L
+    !is.null(x[["dispersal"]]) || length(landscape_transitions(x)) > 0L
   if (modelled) {
     x <- patch_age_as_transition(x)
-    ## No seed comes from outside the landscape unless it is asked for, with
-    ## seed_coupling(closed = FALSE).
-    x$seed <- x[["seed"]] %||% seed_coupling()
+    ## No offspring come from outside the landscape unless that is asked for,
+    ## with offspring_dispersal(arrivals = "prescribed").
+    x$dispersal <- x[["dispersal"]] %||% offspring_dispersal()
   }
   if (graph) {
     return(run_trajectory_graph(x, solver, until = until, from = from,
@@ -657,7 +657,7 @@ landscape_transitions <- function(x) {
 }
 
 ## What both of the landscape's solvers ask of a landscape with transitions or
-## seed coupling, refused by name.
+## dispersal, refused by name.
 check_landscape_model <- function(x, method) {
   check_landscape(x$patches, x$flows)
   if (!is.null(x[["layout"]])) {
@@ -667,12 +667,12 @@ check_landscape_model <- function(x, method) {
            call. = FALSE)
     }
   }
-  if (!is.null(x[["seed"]])) {
-    if (!inherits(x$seed, "plant_seed_coupling")) {
-      stop("A landscape's `seed` is what seed_coupling() gives, or NULL",
-           call. = FALSE)
+  if (!is.null(x[["dispersal"]])) {
+    if (!inherits(x$dispersal, "plant_offspring_dispersal")) {
+      stop("A landscape's `dispersal` is what offspring_dispersal() gives, ",
+           "or NULL", call. = FALSE)
     }
-    check_seed_coupling(x$seed, x$patches)
+    check_offspring_dispersal(x$dispersal, x$patches)
   }
   for (patch in names(x$patches)) {
     p <- x$patches[[patch]]$p

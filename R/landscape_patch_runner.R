@@ -32,10 +32,10 @@ patch_rain_edge <- 1e-6
 ##' @param scenario The patch's scenario, with or without transitions. Its
 ##'   fitness weighting must be \code{"none"}, so that the offspring production
 ##'   a runner reports is the seed the patch has produced; each species' birth
-##'   rate is one number, the seed rain prescribed when the seed coupling is
+##'   rate is one number, the seed rain prescribed when the dispersal is
 ##'   not closed.
-##' @param seed The landscape's \code{seed_coupling()}; by default seed all
-##'   dispersed, and the seed rain the birth rate.
+##' @param dispersal The landscape's \code{offspring_dispersal()}; by default
+##'   all offspring dispersed, and the seed rain the birth rate.
 ##' @param stops Calendar times every trajectory must stop at: exchange times,
 ##'   census times, the end of the run. They enter each trajectory's schedule
 ##'   as introductions of every species.
@@ -49,7 +49,9 @@ patch_rain_edge <- 1e-6
 ##' @return A patch, not yet started: an environment of class
 ##'   \code{plant_landscape_patch_runner}. Start it with \code{patch_start()}.
 ##' @noRd
-landscape_patch_runner <- function(scenario, seed = seed_coupling(closed = FALSE),
+landscape_patch_runner <- function(scenario,
+                                   dispersal = offspring_dispersal(
+                                     arrivals = "prescribed"),
                                    stops = numeric(0), name = "1",
                                    keep_states = FALSE, keep_steps = FALSE,
                                    threads = 1L) {
@@ -93,15 +95,15 @@ landscape_patch_runner <- function(scenario, seed = seed_coupling(closed = FALSE
   lpr$transitions <- transitions
   lpr$types <- extract_RcppR6_template_types(p, "Parameters")
   lpr$n_species <- n
-  lpr$seed <- seed_per_species(seed, n)
+  lpr$dispersal <- dispersal_per_species(dispersal, n)
   lpr$max_age <- p$max_patch_lifetime
   lpr$prescribed <- prescribed_rain(p)
   lpr$cpp <- do.call("LandscapePatchRunner", lpr$types)(
     p, live_environment(scenario$env),
     if (is.null(scenario$events)) empty_events() else
       strip_transitions(scenario$events),
-    scenario$control, lpr$seed$dispersed, lpr$seed$store_lifetime,
-    lpr$seed$release_period, patch_rain_edge, patch_time_tolerance)
+    scenario$control, lpr$dispersal$dispersed, lpr$dispersal$store_lifetime,
+    lpr$dispersal$release_period, patch_rain_edge, patch_time_tolerance)
   lpr$cpp$stops <- sort(unique(as.numeric(stops)))
   lpr$cpp$keep_states <- isTRUE(keep_states)
   lpr$cpp$keep_steps <- isTRUE(keep_steps)
@@ -122,8 +124,8 @@ landscape_patch_runner <- function(scenario, seed = seed_coupling(closed = FALSE
 ##'   store.
 ##' @param seed_rain The dispersed seed rain over the stretch, per species
 ##'   (seed per unit area per year). \code{NULL} keeps the rain the patch has,
-##'   or for a patch not yet started the prescribed birth rates; with closed
-##'   seed coupling it must be given.
+##'   or for a patch not yet started the prescribed birth rates; under a
+##'   closed seed rain it must be given.
 ##' @param draw Whether to draw the trajectory's transition times. Without,
 ##'   no transition occurs and the trajectory runs to its end, as the graph
 ##'   runs one.
@@ -457,8 +459,8 @@ patch_seed_rain <- function(lpr, seed_rain) {
     if (lpr$started) {
       return(lpr$rain)
     }
-    if (isTRUE(lpr$seed$closed)) {
-      stop("Patch \"", lpr$name, "\": with closed seed coupling its seed rain ",
+    if (closed_arrivals(lpr$dispersal)) {
+      stop("Patch \"", lpr$name, "\": with a closed seed rain its seed rain ",
            "is the landscape's, so give `seed_rain`", call. = FALSE)
     }
     return(lpr$prescribed)

@@ -81,11 +81,11 @@ std::vector<double> graph_distances(Rcpp::NumericMatrix a, std::vector<double> b
   return ret;
 }
 
-// What a seed held at the first of `time` keeps at each, one column per
-// store lifetime.
+// What offspring held in a store at the first of `time` keep at each, one
+// column per store lifetime.
 // [[Rcpp::export]]
-Rcpp::NumericMatrix seed_store_decay(std::vector<double> time,
-                                     std::vector<double> lifetime) {
+Rcpp::NumericMatrix store_decay(std::vector<double> time,
+                                std::vector<double> lifetime) {
   Rcpp::NumericMatrix kept(time.size(), lifetime.size());
   for (size_t c = 0; c < lifetime.size(); ++c) {
     for (size_t r = 0; r < time.size(); ++r) {

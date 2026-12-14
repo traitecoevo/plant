@@ -49,11 +49,11 @@ graph_max_log_step <- log(10)
 ##' Reached by \code{run(land, as = "graph")} or \code{run(land, as =
 ##' trajectory_graph(...))}. Every patch must run the same scenario; its
 ##' transitions are independent between patches; seed is spread evenly over
-##' the landscape or held in the patch. Under closed seed coupling, which
+##' the landscape or held in the patch. Under a closed seed rain, which
 ##' \code{run()} gives a landscape that has none, the seed rain is found by an
 ##' outer fixed point that starts from each species' birth rate, to
 ##' \code{settings$tolerance} in each species' ratio of dispersed output to
-##' seed rain; under \code{seed_coupling(closed = FALSE)} the seed rain is the
+##' seed rain; under \code{offspring_dispersal(arrivals = "prescribed")} the seed rain is the
 ##' birth rates, prescribed. The structure of the
 ##' graph (which start points, which arrows, which recorded entries they occur
 ##' at) is chosen afresh at each step of the fixed point until the seed rain
@@ -80,24 +80,24 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
     return(run_declared_graph(x, settings, threads))
   }
   sc <- x$patches[[1L]]
-  seed <- x[["seed"]]
+  dispersal <- x[["dispersal"]]
   prescribed <- prescribed_rain(sc$p)
-  if (!isTRUE(seed$closed)) {
+  if (!closed_arrivals(dispersal)) {
     solve <- function(structure, starts) {
-      graph_solve(sc, seed, settings, prescribed, structure, threads, starts,
+      graph_solve(sc, dispersal, settings, prescribed, structure, threads, starts,
                   record)
     }
     g <- graph_settle(solve, solve(NULL, NULL), settings$tolerance)
     fixed_point <- list(
       table = graph_fixed_point_rows(1L, prescribed, g, rep(NA_real_,
                                                             length(prescribed))),
-      converged = NA, closed = FALSE)
+      converged = NA, arrivals = "prescribed")
     cost <- g$counts
   } else {
-    fp <- graph_fixed_point(sc, seed, settings, prescribed, threads, record)
+    fp <- graph_fixed_point(sc, dispersal, settings, prescribed, threads, record)
     g <- fp$graph
     fixed_point <- list(table = fp$table, converged = fp$converged,
-                        closed = TRUE)
+                        arrivals = "closed")
     cost <- fp$counts
   }
   cost <- list(elapsed = proc.time()[["elapsed"]] - started,
@@ -201,7 +201,7 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##' Solve the graph at one seed rain
 ##'
 ##' @param sc The scenario every patch runs.
-##' @param seed The landscape's seed coupling.
+##' @param dispersal The landscape's offspring_dispersal().
 ##' @param settings \code{trajectory_graph()}'s settings.
 ##' @param rain The dispersed seed rain, per species.
 ##' @param structure A graph's structure, from an earlier solve: the start
@@ -221,11 +221,11 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##'   by survival), \code{offspring_production}, \code{dispersed_output},
 ##'   \code{rain}, \code{structure} and \code{counts}.
 ##' @noRd
-graph_solve <- function(sc, seed, settings, rain, structure = NULL,
+graph_solve <- function(sc, dispersal, settings, rain, structure = NULL,
                         threads = 1L, starts = NULL, record = character(0)) {
   transitions <- scenario_transitions(sc)
   n_species <- length(sc$p$strategies)
-  coupling <- seed_per_species(seed, n_species)
+  coupling <- dispersal_per_species(dispersal, n_species)
   kept <- any(coupling$dispersed < 1)
   ## Seed a reset brings in is released into the start point it makes, as a
   ## store is, so a start point receives a release where either occurs.
@@ -252,7 +252,7 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
   ## been applied, which is what the merging distance reads.
   patch_runners <- function(starts) {
     lprs <- lapply(starts, function(start) {
-      lpr <- landscape_patch_runner(sc, seed, stops = start$time + before,
+      lpr <- landscape_patch_runner(sc, dispersal, stops = start$time + before,
                          name = "trajectory graph", keep_states = TRUE,
                          keep_steps = "steps" %in% record, threads = threads)
       if (releasing) {
@@ -590,7 +590,7 @@ graph_join_census <- function(node, host, transitions) {
   shift <- node$start$store - unlist(census[1L, store], use.names = FALSE)
   if (any(shift != 0)) {
     census[store] <- as.matrix(census[store]) + sweep(
-      seed_store_decay(census$time, host$lpr$seed$store_lifetime), 2L, shift,
+      store_decay(census$time, host$lpr$dispersal$store_lifetime), 2L, shift,
       `*`)
   }
   node$census <- census
@@ -616,7 +616,7 @@ graph_points <- function(node, index, merge) {
   census <- node$census
   ok <- seq_len(nrow(census)) > 2L
   if (any(node$start$release > 0)) {
-    ok <- ok & census$age > max(node$lpr$seed$release_period) + patch_rain_edge
+    ok <- ok & census$age > max(node$lpr$dispersal$release_period) + patch_rain_edge
   }
   rows <- which(ok)
   if (length(rows) == 0L) {
@@ -898,7 +898,7 @@ graph_merge_scales <- function(lpr, census, merge_on) {
   }
   list(columns = merge_on,
        scale = vapply(census[merge_on], largest, numeric(1)),
-       release_floor = lpr$rain * lpr$seed$release_period)
+       release_floor = lpr$rain * lpr$dispersal$release_period)
 }
 
 ## A start point as the merging distance reads it: its census at the first
@@ -945,7 +945,7 @@ drop_rounding <- function(x) {
 ## trajectory reads that trajectory from where it joins.
 graph_store_columns <- function(nodes, own, lifetime) {
   decay <- lapply(nodes, function(nd) {
-    seed_store_decay(nd$census$time, lifetime)[, 1L]
+    store_decay(nd$census$time, lifetime)[, 1L]
   })
   base <- vector("list", length(nodes))
   for (n in seq_along(nodes)) {
@@ -1166,7 +1166,7 @@ graph_ratios <- function(g) {
 ## landscape's dispersed output equals it. Steps are taken in log seed rain,
 ## by the secant through the last two solves where that is a sound step, and
 ## otherwise by plain iteration (the rain set to the output).
-graph_fixed_point <- function(sc, seed, settings, rain, threads,
+graph_fixed_point <- function(sc, dispersal, settings, rain, threads,
                               record = character(0), max_iterations = 30L) {
   tolerance <- settings$tolerance
   rows <- list()
@@ -1183,7 +1183,7 @@ graph_fixed_point <- function(sc, seed, settings, rain, threads,
     hold <- !is.null(structure) &&
       (max(change) < sqrt(tolerance) || (held && !is.null(starts)))
     g <- if (hold) {
-      tryCatch(graph_solve(sc, seed, settings, rain, structure, threads,
+      tryCatch(graph_solve(sc, dispersal, settings, rain, structure, threads,
                            starts, record),
                error = function(e) {
                  if (grepl("structure does not fit", conditionMessage(e))) NULL
@@ -1194,7 +1194,7 @@ graph_fixed_point <- function(sc, seed, settings, rain, threads,
     }
     held <- !is.null(g)
     if (!held) {
-      g <- graph_solve(sc, seed, settings, rain, threads = threads,
+      g <- graph_solve(sc, dispersal, settings, rain, threads = threads,
                        record = record)
     }
     counts <- counts + g$counts
@@ -1313,7 +1313,7 @@ print.plant_trajectory_graph <- function(x, ...) {
               nrow(x$start_points), nrow(x$transitions),
               x$cost$trajectories))
   fp <- x$fixed_point
-  rain <- if (isTRUE(fp$closed)) {
+  rain <- if (identical(fp$arrivals, "closed")) {
     sprintf("closed, %s after %d iteration(s)",
             if (isTRUE(fp$converged)) "converged" else "not converged",
             max(fp$table$iteration))

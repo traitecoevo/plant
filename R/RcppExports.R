@@ -7245,8 +7245,8 @@ graph_distances <- function(a, b, scale, release_floor) {
     .Call('_plant_graph_distances', PACKAGE = 'plant', a, b, scale, release_floor)
 }
 
-seed_store_decay <- function(time, lifetime) {
-    .Call('_plant_seed_store_decay', PACKAGE = 'plant', time, lifetime)
+store_decay <- function(time, lifetime) {
+    .Call('_plant_store_decay', PACKAGE = 'plant', time, lifetime)
 }
 
 schedule_default__Parameters___FF16__FF16_Env <- function(p) {

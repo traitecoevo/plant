@@ -103,7 +103,7 @@ test_that("a march runs a landscape, and runs at start dates repeat it", {
   fire <- plant:::hazard_age(function(age, time) 0.02 * (1 + 0.01 * time))
   sc <- scenario(p, control = control(node_density_coordinate = "birth_date"),
                  events = events(plant:::transition("fire", fire, to = "bare")))
-  land <- landscape(sc, seed = prescribed_seed())
+  land <- landscape(sc, dispersal = prescribed_arrivals())
   graph <- function(...) {
     plant:::trajectory_graph(start_points = list(bare = 0), ...)
   }
@@ -210,10 +210,10 @@ test_that("what a march refuses", {
   timed <- plant:::hazard_age(function(age, time) 0.02 + 0 * time)
   sc <- scenario(p, events = events(plant:::transition("fire", timed,
                                                        to = "bare")))
-  expect_error(run(landscape(sc, seed = prescribed_seed()),
+  expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
                    as = plant:::trajectory_graph(), until = 10),
                "emergent graph solves the stationary landscape")
-  expect_error(run(landscape(sc, seed = prescribed_seed()),
+  expect_error(run(landscape(sc, dispersal = prescribed_arrivals()),
                    as = plant:::trajectory_graph()),
                "has a hazard in calendar time")
   expect_error(run(landscape(sc),

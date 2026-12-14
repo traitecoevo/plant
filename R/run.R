@@ -128,17 +128,17 @@ print.plant_scenario <- function(x, ...) {
 ##' their flows is added to its scenario first. \code{record},
 ##' \code{refine_schedule} and \code{method} apply to every patch, and
 ##' \code{until} and \code{from} are refused. This is how a landscape with no
-##' transitions and no seed coupling is solved, under \code{as = "patches"},
+##' transitions and no dispersal is solved, under \code{as = "patches"},
 ##' and each patch's seed rain is then its birth rate, prescribed.
 ##'
-##' Anywhere else, a landscape given no seed coupling is run as
-##' \code{seed_coupling()}: closed, its seed rain its own dispersed seed, with
+##' Anywhere else, a landscape given no dispersal is run as
+##' \code{offspring_dispersal()}: closed, its seed rain its own dispersed seed, with
 ##' none from outside it, and each species' birth rate only where the solver
 ##' starts. Seed rain prescribed from outside, at each patch's birth rate, is
-##' asked for with \code{seed_coupling(closed = FALSE)}.
+##' asked for with \code{offspring_dispersal(arrivals = "prescribed")}.
 ##'
 ##' A landscape whose patches have transitions, or hold seed in a store, with
-##' each patch's seed rain prescribed (\code{seed_coupling(closed = FALSE)}) and
+##' each patch's seed rain prescribed (\code{offspring_dispersal(arrivals = "prescribed")}) and
 ##' no flows between patches, is run under \code{as = "patches"} as finite
 ##' patches: each patch from bare ground at time 0 through its own history of
 ##' transitions, stopping at every exchange time to record its census and seed,
@@ -159,9 +159,9 @@ print.plant_scenario <- function(x, ...) {
 ##' of the run.
 ##'
 ##' Finite patches are independent: each takes a prescribed seed rain and
-##' passes no seed to the others, so a landscape given no seed coupling, which
+##' passes no seed to the others, so a landscape given no dispersal, which
 ##' is closed, is refused by \code{as = finite_patches()} (give
-##' \code{seed_coupling(closed = FALSE)}). Patches run in lockstep, exchanging
+##' \code{offspring_dispersal(arrivals = "prescribed")}). Patches run in lockstep, exchanging
 ##' seed at every exchange time, are on the branch
 ##' \code{landscape-910-parked-coupled}, not here.
 ##'
@@ -196,7 +196,7 @@ print.plant_scenario <- function(x, ...) {
 ##' @param as For a landscape, how it is solved: \code{"patches"}, the default,
 ##'   its patches side by side, or \code{"graph"}, the stationary landscape of
 ##'   many patches on start points and trajectories. A landscape with no
-##'   transitions and no seed coupling is run under \code{"patches"} as
+##'   transitions and no dispersal is run under \code{"patches"} as
 ##'   described above. Anything else is refused, by name.
 ##' @param threads How many threads rate a patch's cohorts, 1 by default or
 ##'   \code{getOption("plant.threads")} where that is set. A run's result does

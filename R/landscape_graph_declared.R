@@ -27,13 +27,13 @@ run_declared_graph <- function(x, settings, threads = 1L) {
   started <- proc.time()[["elapsed"]]
   sc <- x$patches[[1L]]
   n_species <- length(sc$p$strategies)
-  seed <- seed_per_species(x[["seed"]], n_species)
+  dispersal <- dispersal_per_species(x[["dispersal"]], n_species)
   transitions <- scenario_transitions(sc)
   releases <- check_declared(transitions, settings$start_points, n_species,
                              settings$end)
   run_count <- 0L
   solve_at <- function(rain) {
-    census <- lapply(releases, declared_trajectory, sc = sc, seed = seed,
+    census <- lapply(releases, declared_trajectory, sc = sc, dispersal = dispersal,
                      rain = rain, threads = threads)
     run_count <<- run_count + length(census)
     g <- declared_solve(census, transitions, settings$end)
@@ -43,12 +43,12 @@ run_declared_graph <- function(x, settings, threads = 1L) {
     }, numeric(n_species)))
     g$produced <- matrix(produced, length(census), n_species)
     g$offspring_production <- as.numeric(g$J %*% g$produced)
-    g$dispersed_output <- g$offspring_production * seed$dispersed
+    g$dispersed_output <- g$offspring_production * dispersal$dispersed
     g$rain <- rain
     g$census <- census
     g
   }
-  if (isTRUE(seed$closed)) {
+  if (closed_arrivals(dispersal)) {
     ## The dispersed seed rain at its fixed point, by iteration on its log,
     ## each step at most tenfold; the declared releases do not move. A
     ## species that disperses nothing, or has died out, has a rain of 0.
@@ -135,10 +135,10 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
 
 ## One trajectory from bare ground releasing `release`, run to its end under
 ## seed rain `rain`: its census at the entries of its schedule.
-declared_trajectory <- function(release, sc, seed, rain, threads = 1L,
+declared_trajectory <- function(release, sc, dispersal, rain, threads = 1L,
                                 start = 0) {
   n <- length(release)
-  lpr <- landscape_patch_runner(sc, seed, name = "declared graph", threads = threads)
+  lpr <- landscape_patch_runner(sc, dispersal, name = "declared graph", threads = threads)
   if (any(release > 0)) {
     ## As the emergent graph does: the trajectory stops where the release
     ## ramps down, and those stops are not recorded entries.
@@ -455,10 +455,10 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   started <- proc.time()[["elapsed"]]
   sc <- x$patches[[1L]]
   n_species <- length(sc$p$strategies)
-  seed <- seed_per_species(x[["seed"]], n_species)
-  if (isTRUE(seed$closed)) {
+  dispersal <- dispersal_per_species(x[["dispersal"]], n_species)
+  if (closed_arrivals(dispersal)) {
     stop("A declared graph is marched under a prescribed seed rain: give ",
-         "seed_coupling(closed = FALSE). Under a closed rain the rain is a ",
+         "offspring_dispersal(arrivals = \"prescribed\"). Under a closed rain the rain is a ",
          "driver the march itself makes, which is not built", call. = FALSE)
   }
   transitions <- scenario_transitions(sc)
@@ -472,7 +472,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   stepped <- varying || !is.null(settings$start_dates)
   runs <- 0L
   if (!stepped) {
-    census <- lapply(releases, declared_trajectory, sc = sc, seed = seed,
+    census <- lapply(releases, declared_trajectory, sc = sc, dispersal = dispersal,
                      rain = rain, threads = threads)
     runs <- length(census)
   } else {
@@ -484,7 +484,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
                                 sc$p$max_patch_lifetime + settings$time_step)
     census <- lapply(releases, function(release) {
       list(start_dates = dates, runs = lapply(dates, function(tau) {
-        d <- declared_trajectory(release, moved, seed, rain, threads,
+        d <- declared_trajectory(release, moved, dispersal, rain, threads,
                                  start = tau + shift)
         d$time <- d$time - shift
         d
@@ -502,7 +502,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
     landscape = x, settings = settings, rung = if (stepped) "B" else "A",
     census = census, seed_rain = rain,
     offspring_production = m$production,
-    dispersed_output = sweep(m$production, 2L, seed$dispersed, `*`),
+    dispersed_output = sweep(m$production, 2L, dispersal$dispersed, `*`),
     cost = list(elapsed = proc.time()[["elapsed"]] - started,
                 trajectories = runs))),
     class = "plant_declared_march")

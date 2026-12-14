@@ -381,7 +381,7 @@ finite_class_shares <- function(res, classify, window, by_time) {
                       share = as.numeric(shares) / sum(held),
                       stringsAsFactors = FALSE))
   }
-  ends <- sort(unique(res$history$seed$time))
+  ends <- sort(unique(res$history$offspring$time))
   ends <- ends[ends > window[[1L]] & ends <= window[[2L]]]
   classes <- sort(unique(rows$class[held > 0]))
   out <- lapply(ends, function(t) {

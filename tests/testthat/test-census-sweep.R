@@ -25,12 +25,12 @@ test_that("a trajectory's census row is swept at several entries at once", {
     ## is not floored by it.
     scn$control$offspring_height_tol <- 1e-12
     x <- landscape(scn,
-                   seed = plant:::seed_coupling(dispersed = 0.5,
+                   dispersal = plant:::offspring_dispersal(dispersed = 0.5,
                                                 store_lifetime = 10,
-                                                closed = FALSE))
+                                                arrivals = "prescribed"))
     sc <- x$patches[[1L]]
     plant:::declared_trajectory(c(0.5, 0.2), sc,
-                                plant:::seed_per_species(x[["seed"]], 2L),
+                                plant:::dispersal_per_species(x[["dispersal"]], 2L),
                                 plant:::prescribed_rain(sc$p))
   }
   census <- trajectory()

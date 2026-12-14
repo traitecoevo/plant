@@ -1,4 +1,4 @@
-## Transitions, seed coupling and the landscape's solver settings: the
+## Transitions, offspring dispersal and the landscape's solver settings: the
 ## constructors of one landscape model that two solvers take, finite patches
 ## and the trajectory graph. A transition is an event with a hazard: when it
 ## occurs, the patch leaves its trajectory and starts on a new one, from the
@@ -503,83 +503,96 @@ check_transitions <- function(transitions) {
   invisible(transitions)
 }
 
-## ---- seed coupling ------------------------------------------------------------
+## ---- offspring dispersal -----------------------------------------------------
 
-##' Seed coupled between patches during the run
+##' How offspring disperse between the patches of a landscape
 ##'
-##' A stand's seed output is split: the share \code{dispersed} joins the
+##' A stand's offspring are split: the share \code{dispersed} joins the
 ##' landscape's seed rain, and the rest is held in the patch, in its store. The
-##' store loses seed at rate \code{1 / store_lifetime}, and a transition that
-##' releases it delivers it into the same patch as seed arriving over the
-##' first \code{release_period} years of the next trajectory; a transition
-##' that loses the store destroys it. The seed a reset brings in
-##' (\code{patch_reset(offspring = )}) is delivered over the release period in the same
-##' way, whether the reset releases, keeps or loses the store. Dispersed seed
-##' that lands passes through a pool in the soil with mean persistence
-##' \code{bank_lifetime} before it arrives as seed rain. With \code{closed =
-##' TRUE} the seed rain is the landscape's own dispersed output, and no seed
-##' comes from outside the landscape: each species' birth rate is only where
-##' the solver starts, the first step of the graph's fixed point. With
-##' \code{FALSE} the seed rain is each patch's birth rate, prescribed from
-##' outside, and the store is still the patch's own. The trajectory graph
-##' runs a landscape given no seed coupling as \code{seed_coupling()}, closed
-##' and all seed dispersed; finite patches refuse a closed seed rain.
+##' store loses offspring at rate \code{1 / store_lifetime}, and a transition
+##' that releases it delivers them into the same patch, arriving over the first
+##' \code{release_period} years of the next trajectory; a transition that loses
+##' the store destroys them. The offspring a reset brings in
+##' (\code{patch_reset(offspring = )}) are delivered over the release period in
+##' the same way, whether the reset releases, keeps or loses the store.
 ##'
-##' A species that holds seed (\code{dispersed} below 1) has no net
+##' With \code{arrivals = "closed"} the seed rain is the landscape's own
+##' dispersed output, and none comes from outside the landscape: each species'
+##' birth rate is only where the solver starts, the first step of the graph's
+##' fixed point. With \code{"prescribed"} the seed rain is each patch's birth
+##' rate, prescribed from outside, and the store is still the patch's own. The
+##' trajectory graph runs a landscape given no dispersal as
+##' \code{offspring_dispersal()}, closed and all offspring dispersed; finite
+##' patches take a prescribed rain only.
+##'
+##' A species that holds offspring (\code{dispersed} below 1) has no net
 ##' reproduction ratio from the graph or from finite patches, \code{NA}: the
-##' ratio with a store, over the arrivals that produced the seed, is on the
-##' branch \code{landscape-910-parked-invaders}. The graph's other results,
-##' stores settled included, are as before.
+##' ratio with a store, over the arrivals that produced the offspring, is not
+##' built. The graph's other results, stores settled included, are unaffected.
 ##'
-##' @param dispersed,store_lifetime,bank_lifetime,release_period Each one
-##'   value, or one per species.
-##' @param closed Whether the seed rain is the landscape's own output, rather
-##'   than prescribed from outside it.
-##' @return A \code{plant_seed_coupling}.
+##' @param dispersed The share of each species' offspring that joins the seed
+##'   rain; the rest is held in the patch's store.
+##' @param store_lifetime The mean life of offspring in the store, in years;
+##'   \code{Inf} keeps them until a transition releases or loses them.
+##' @param release_period The years over which a released store, or the
+##'   offspring a reset brings in, arrive.
+##' @param arrivals \code{"closed"}, the seed rain the landscape's own output,
+##'   or \code{"prescribed"}, each patch's birth rate.
+##' @return A \code{plant_offspring_dispersal}. \code{dispersed},
+##'   \code{store_lifetime} and \code{release_period} may each be one value or
+##'   one per species.
 ##' @noRd
-seed_coupling <- function(dispersed = 1, store_lifetime = Inf, bank_lifetime = 0,
-                          release_period = 0.1, closed = TRUE) {
+offspring_dispersal <- function(dispersed = 1, store_lifetime = Inf,
+                                release_period = 0.1,
+                                arrivals = c("closed", "prescribed")) {
   number <- function(x, what, ok, says) {
     if (!is.numeric(x) || length(x) == 0L || anyNA(x) || !all(ok(x))) {
-      stop("seed_coupling()'s `", what, "` is ", says, ", one value or one ",
-           "per species", call. = FALSE)
+      stop("offspring_dispersal()'s `", what, "` is ", says, ", one value or ",
+           "one per species", call. = FALSE)
     }
     as.numeric(x)
   }
   dispersed <- number(dispersed, "dispersed", function(x) x >= 0 & x <= 1,
                       "a share, between 0 and 1")
   store_lifetime <- number(store_lifetime, "store_lifetime", function(x) x > 0,
-                           "a mean life in years, positive (Inf keeps seed)")
-  bank_lifetime <- number(bank_lifetime, "bank_lifetime",
-                          function(x) is.finite(x) & x >= 0,
-                          "a mean persistence in years, zero or more")
+                           "a mean life in years, positive (Inf keeps them)")
   release_period <- number(release_period, "release_period",
                            function(x) is.finite(x) & x > 0,
                            "a positive, finite number of years")
-  if (!is.logical(closed) || length(closed) != 1L || is.na(closed)) {
-    stop("seed_coupling()'s `closed` is TRUE or FALSE", call. = FALSE)
+  if (!is.character(arrivals) || length(arrivals) == 0L || anyNA(arrivals)) {
+    stop("offspring_dispersal()'s `arrivals` is \"closed\" or \"prescribed\"",
+         call. = FALSE)
   }
+  arrivals <- match.arg(arrivals)
   structure(list(dispersed = dispersed, store_lifetime = store_lifetime,
-                 bank_lifetime = bank_lifetime, release_period = release_period,
-                 closed = closed),
-            class = "plant_seed_coupling")
+                 release_period = release_period, arrivals = arrivals),
+            class = "plant_offspring_dispersal")
 }
 
-## Seed coupling as one value per species, for `n` species.
-seed_per_species <- function(seed, n) {
-  out <- seed
-  for (what in c("dispersed", "store_lifetime", "bank_lifetime",
-                 "release_period")) {
-    x <- seed[[what]]
+## Whether a landscape's dispersal closes its seed rain: the rain is its own
+## dispersed output, with none from outside.
+closed_arrivals <- function(dispersal) {
+  identical(dispersal$arrivals, "closed")
+}
+
+## Offspring dispersal as one value per species, for `n` species.
+dispersal_per_species <- function(dispersal, n) {
+  out <- dispersal
+  for (what in dispersal_per_species_fields) {
+    x <- dispersal[[what]]
     if (!(length(x) %in% c(1L, n))) {
-      stop("seed_coupling()'s `", what, "` has ", length(x), " values, and ",
-           "the patches hold ", n, " species: give one value, or one per ",
+      stop("offspring_dispersal()'s `", what, "` has ", length(x), " values, ",
+           "and the patches hold ", n, " species: give one value, or one per ",
            "species", call. = FALSE)
     }
     out[[what]] <- rep_len(x, n)
   }
   out
 }
+
+## The settings of offspring_dispersal() given per species.
+dispersal_per_species_fields <- c("dispersed", "store_lifetime",
+                                  "release_period")
 
 ## ---- the landscape's solvers ------------------------------------------------
 
@@ -593,8 +606,8 @@ seed_per_species <- function(seed, n) {
 ##' the run.
 ##'
 ##' Finite patches are independent: each patch's seed rain is its birth rate,
-##' prescribed, as \code{seed_coupling(closed = FALSE)} gives it, and the
-##' patches run one at a time. Closed seed coupling, which a landscape given
+##' prescribed, as \code{offspring_dispersal(arrivals = "prescribed")} gives it, and the
+##' patches run one at a time. A closed seed rain, which a landscape given
 ##' none has, is refused: patches that exchange seed in lockstep are on the
 ##' branch \code{landscape-910-parked-coupled}.
 ##' @noRd
@@ -625,10 +638,10 @@ finite_patches <- function(interval = 0.5, window = NULL,
 ##' reset, on each trajectory; start points merge where their census on
 ##' \code{merge_on} differs by at most \code{merge_tolerance}; a branch whose
 ##' share falls below \code{prune}, or deeper than \code{max_depth}, joins the
-##' nearest start point; under closed seed coupling, which a landscape given
+##' nearest start point; under a closed seed rain, which a landscape given
 ##' none has, the seed rain is found by an outer fixed point to
 ##' \code{tolerance}, starting from each species' birth rate, and under
-##' \code{seed_coupling(closed = FALSE)} it is the birth rate, prescribed.
+##' \code{offspring_dispersal(arrivals = "prescribed")} it is the birth rate, prescribed.
 ##'
 ##' A transition's firing ages cut its probability along a trajectory into
 ##' \code{firing_ages} consecutive stretches of equal probability; each

@@ -107,8 +107,8 @@ test_that("a declared graph's gradient matches a difference on its structure", {
       plant:::transition("late", plant:::hazard_gated(fire, "store_1", 5,
                                                      "above", max = 0.03),
                          to = "seeded")))
-    land <- landscape(sc, seed = plant:::seed_coupling(
-      dispersed = 0.5, store_lifetime = 10, closed = FALSE))
+    land <- landscape(sc, dispersal = plant:::offspring_dispersal(
+      dispersed = 0.5, store_lifetime = 10, arrivals = "prescribed"))
     run(land, as = plant:::trajectory_graph(
       start_points = list(bare = 0, seeded = 10)))
   }

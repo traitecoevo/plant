@@ -5,7 +5,7 @@ finite_columns <- list(
   census    = c("patch", "time", "age", "metric", "species", "value"),
   events    = c("patch", "time", "age", "transition", "outcome", "trajectory",
                 "source"),
-  seed      = c("time", "patch", "species", "arriving", "produced", "store"),
+  offspring = c("time", "patch", "species", "arriving", "produced", "store"),
   landscape = c("time", "species", "seed_rain", "offspring_production"),
   patches   = c("patch", "area", "row", "col"),
   cost      = c("solver", "elapsed", "patch_years", "restarts"))
@@ -13,7 +13,7 @@ finite_columns <- list(
 test_that("uncoupled finite patches give a landscape run with its history", {
   set.seed(427)
   settings <- plant:::finite_patches(interval = 1)
-  land <- landscape(disturbed_scenario(), n = 3, seed = prescribed_seed())
+  land <- landscape(disturbed_scenario(), n = 3, dispersal = prescribed_arrivals())
   res <- run(land, as = settings, until = 10)
   expect_s3_class(res, "plant_landscape_run")
   expect_named(res, c("landscape", "patches", "transfers",
@@ -54,15 +54,15 @@ test_that("uncoupled finite patches give a landscape run with its history", {
                      nrow(plant:::patch_transitions(lpr))
                    }, integer(1))))
   expect_gt(nrow(log), 0)
-  seed <- history$seed
-  expect_identical(nrow(seed), 3L * 10L)
-  expect_equal(seed$arriving, rep(20, nrow(seed)), tolerance = 1e-12)
-  expect_identical(seed$store, rep(0, nrow(seed)))
+  offspring <- history$offspring
+  expect_identical(nrow(offspring), 3L * 10L)
+  expect_equal(offspring$arriving, rep(20, nrow(offspring)), tolerance = 1e-12)
+  expect_identical(offspring$store, rep(0, nrow(offspring)))
 
   ## The landscape's values over the window, the second half of the run.
-  in_window <- seed$time > 5
+  in_window <- offspring$time > 5
   expect_equal(res$offspring_production,
-               mean(seed$produced[in_window]), tolerance = 1e-12)
+               mean(offspring$produced[in_window]), tolerance = 1e-12)
   expect_identical(res$seed_rain, 20)
   expect_equal(res$net_reproduction_ratios, res$offspring_production / 20,
                tolerance = 1e-12)
@@ -75,7 +75,7 @@ test_that("tidy() of finite patches gives its tables", {
   set.seed(910)
   cells <- matrix(c("a", "b", "c", "d"), 2, 2)
   res <- run(landscape(disturbed_scenario(), layout = cells,
-                       seed = prescribed_seed()),
+                       dispersal = prescribed_arrivals()),
              as = plant:::finite_patches(interval = 2, window = c(4, 10)),
              until = 10)
   td <- tidy(res)
@@ -108,7 +108,7 @@ test_that("tidy() of finite patches gives its tables", {
   expect_equal(a$value[a$metric == "store" & a$species == "1"], last$store_1)
 
   ## The landscape table: per interval, the patches' rates by area share.
-  per <- tapply(td$seed$produced, td$seed$time, mean)
+  per <- tapply(td$offspring$produced, td$offspring$time, mean)
   expect_equal(td$landscape$offspring_production, unname(as.vector(per)),
                tolerance = 1e-12)
   expect_equal(td$landscape$seed_rain, rep(20, 5))
@@ -120,7 +120,7 @@ test_that("tidy() of finite patches gives its tables", {
 })
 
 test_that("a continued run is the run made in one call", {
-  land <- landscape(disturbed_scenario(), n = 2, seed = prescribed_seed())
+  land <- landscape(disturbed_scenario(), n = 2, dispersal = prescribed_arrivals())
   settings <- plant:::finite_patches(interval = 1)
   set.seed(3)
   whole <- run(land, as = settings, until = 8)
@@ -142,17 +142,17 @@ test_that("a continued run is the run made in one call", {
 
 test_that("a patch's store fills and is released into it at a reset", {
   set.seed(5)
-  seed <- plant:::seed_coupling(dispersed = 0.5, closed = FALSE)
-  res <- run(landscape(disturbed_scenario(rate = 0.3), n = 2, seed = seed),
+  dispersal <- plant:::offspring_dispersal(dispersed = 0.5, arrivals = "prescribed")
+  res <- run(landscape(disturbed_scenario(rate = 0.3), n = 2, dispersal = dispersal),
              as = plant:::finite_patches(interval = 1), until = 10)
-  seed_table <- res$history$seed
-  expect_gt(max(seed_table$store), 0)
+  offspring_table <- res$history$offspring
+  expect_gt(max(offspring_table$store), 0)
   ## Each patch's account closes: what arrived over the run is the dispersed
   ## rain plus every release, and a release is the store a reset emptied.
   resets <- res$history$transitions
   expect_gt(nrow(resets), 0)
   for (patch in c("1", "2")) {
-    rows <- seed_table[seed_table$patch == patch, ]
+    rows <- offspring_table[offspring_table$patch == patch, ]
     released <- sum(rows$arriving - 20)
     lpr <- attr(res, "finite_patches")$patch_runners[[patch]]
     expect_equal(released + 20 * 10,
@@ -202,7 +202,7 @@ test_that("a kind of arrival is left out of the ratio only where no seed comes",
 test_that("finite patches run K93, whose census is the generic one", {
   set.seed(93)
   res <- run(landscape(disturbed_scenario(model = "K93"), n = 2,
-                       seed = prescribed_seed()),
+                       dispersal = prescribed_arrivals()),
              as = plant:::finite_patches(interval = 2), until = 6)
   expect_setequal(unique(res$history$census$metric),
                   c("height_max", "density", "offspring", "store"))
@@ -212,20 +212,19 @@ test_that("finite patches run K93, whose census is the generic one", {
 
 test_that("finite patches refuse what they do not take, by name", {
   sc <- disturbed_scenario()
-  ## A closed seed rain, which a landscape given no seed coupling has, couples
-  ## the patches; they are refused, and the lockstep run is on the branch
-  ## landscape-910-parked-coupled.
+  ## A closed seed rain, which a landscape given no dispersal has, couples the
+  ## patches, which are refused.
   expect_error(run(landscape(sc, n = 2), until = 1),
-               "independent.*closed = FALSE.*landscape-910-parked-coupled")
-  expect_error(run(landscape(sc, n = 2, seed = plant:::seed_coupling(dispersed = 0.5)),
+               "independent.*arrivals = .prescribed.*not built")
+  expect_error(run(landscape(sc, n = 2, dispersal = plant:::offspring_dispersal(dispersed = 0.5)),
                    until = 1), "independent")
   cells <- matrix(c("a", "b"), 1, 2)
   expect_error(run(landscape(sc, layout = cells,
                              lattice_flows(cells, "resource",
                                            elevation = matrix(c(1, 0), 1, 2)),
-                             seed = prescribed_seed())),
+                             dispersal = prescribed_arrivals())),
                "no resource flows")
-  land <- landscape(sc, n = 2, seed = prescribed_seed())
+  land <- landscape(sc, n = 2, dispersal = prescribed_arrivals())
   expect_error(run(land, refine_schedule = TRUE, until = 2), "refine")
   expect_error(run(land, record = "states", until = 2), "states")
   expect_error(run(land, until = 1.3), "exchange time")
@@ -246,9 +245,9 @@ test_that("a patch weighted by patch age runs its regime as a transition", {
   p$max_patch_lifetime <- 10
   p$node_schedule_times <- list()
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
-  seed <- plant:::seed_coupling(closed = FALSE)
+  dispersal <- plant:::offspring_dispersal(arrivals = "prescribed")
   set.seed(1)
-  res <- run(landscape(scenario(p), n = 2, seed = seed), until = 10)
+  res <- run(landscape(scenario(p), n = 2, dispersal = dispersal), until = 10)
   expect_identical(res$landscape$patches[[1]]$p$fitness_weighting, "none")
   expect_gt(nrow(res$history$transitions), 0L)
   expect_true(all(res$history$transitions$transition == "stand-replacing"))
@@ -261,22 +260,22 @@ test_that("a patch weighted by patch age runs its regime as a transition", {
   hand <- scenario(hand, events = events(
     plant:::transition("stand-replacing", weibull)))
   set.seed(1)
-  by_hand <- run(landscape(hand, n = 2, seed = seed), until = 10)
+  by_hand <- run(landscape(hand, n = 2, dispersal = dispersal), until = 10)
   expect_identical(res$history, by_hand$history)
   expect_identical(res$offspring_production, by_hand$offspring_production)
 
-  ## Without seed coupling or transitions each patch runs whole, under
+  ## Without dispersal or transitions each patch runs whole, under
   ## plant's own weighting.
   whole <- run(landscape(scenario(p), n = 2))
   expect_identical(whole$patches[[1]]$offspring_production,
                    run(scenario(p))$offspring_production)
   expect_error(run(landscape(scenario(fitness_window(p, 1, 4)), n = 2,
-                             seed = seed), until = 10),
+                             dispersal = dispersal), until = 10),
                "must be \"none\"")
 })
 
 test_that("census = \"entries\" keeps every entry and leaves the run as it was", {
-  land <- landscape(disturbed_scenario(), n = 2, seed = prescribed_seed())
+  land <- landscape(disturbed_scenario(), n = 2, dispersal = prescribed_arrivals())
   set.seed(11)
   at_exchanges <- run(land, as = plant:::finite_patches(interval = 5), until = 10)
   set.seed(11)
@@ -285,7 +284,7 @@ test_that("census = \"entries\" keeps every entry and leaves the run as it was",
                     until = 10)
   a <- tidy(at_exchanges)
   b <- tidy(at_entries)
-  expect_identical(a$seed, b$seed)
+  expect_identical(a$offspring, b$offspring)
   expect_identical(a$events, b$events)
   expect_gt(nrow(b$census), nrow(a$census))
   ## Every exchange-time row is among the entries, with the same values.
@@ -298,7 +297,7 @@ test_that("state classes are read off the paths the patches took", {
   sc <- disturbed_scenario(rate = 0.3)
   sc$control$node_density_coordinate <- "birth_date"
   set.seed(24)
-  res <- run(landscape(sc, n = 3, seed = prescribed_seed()),
+  res <- run(landscape(sc, n = 3, dispersal = prescribed_arrivals()),
              as = plant:::finite_patches(interval = 5, census = "entries"),
              until = 20)
   expect_gt(nrow(res$history$transitions), 0)
@@ -362,7 +361,7 @@ test_that("state classes are read off the paths the patches took", {
 
   ## At exchange times only, each row's class holds over the interval after it.
   set.seed(24)
-  coarse <- run(landscape(sc, n = 3, seed = prescribed_seed()),
+  coarse <- run(landscape(sc, n = 3, dispersal = prescribed_arrivals()),
                 as = plant:::finite_patches(interval = 1), until = 20)
   expect_equal(sum(plant:::landscape_class_shares(coarse, by_leaf)$share), 1)
 
@@ -378,7 +377,7 @@ test_that("a trajectory run again from its recipe is the residents' run", {
                            partial(0.3, fraction = 0.9),
                            coordinate = "birth_date")
   set.seed(5)
-  res <- run(landscape(sc, n = 2, seed = prescribed_seed()),
+  res <- run(landscape(sc, n = 2, dispersal = prescribed_arrivals()),
              as = plant:::finite_patches(interval = 6, census = "entries"),
              until = 12)
   census <- plant:::census_wide(res$history$census)
@@ -408,7 +407,7 @@ test_that("a trajectory run again from its recipe is the residents' run", {
 test_that("run_mutant() refuses finite patches, naming the parked branch", {
   sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
   set.seed(7)
-  res <- run(landscape(sc, n = 2, seed = prescribed_seed()),
+  res <- run(landscape(sc, n = 2, dispersal = prescribed_arrivals()),
              as = plant:::finite_patches(interval = 4), until = 8)
   p <- add_mutant(sc$p, trait_matrix(0.0825, "lma"), birth_rate = 2)
   expect_error(run_mutant(res, p), "landscape-910-parked-invaders")

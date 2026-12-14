@@ -20510,15 +20510,15 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// seed_store_decay
-Rcpp::NumericMatrix seed_store_decay(std::vector<double> time, std::vector<double> lifetime);
-RcppExport SEXP _plant_seed_store_decay(SEXP timeSEXP, SEXP lifetimeSEXP) {
+// store_decay
+Rcpp::NumericMatrix store_decay(std::vector<double> time, std::vector<double> lifetime);
+RcppExport SEXP _plant_store_decay(SEXP timeSEXP, SEXP lifetimeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< std::vector<double> >::type time(timeSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type lifetime(lifetimeSEXP);
-    rcpp_result_gen = Rcpp::wrap(seed_store_decay(time, lifetime));
+    rcpp_result_gen = Rcpp::wrap(store_decay(time, lifetime));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -22816,7 +22816,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_weibull_hazard_cpp", (DL_FUNC) &_plant_weibull_hazard_cpp, 4},
     {"_plant_weibull_patch_age_cpp", (DL_FUNC) &_plant_weibull_patch_age_cpp, 1},
     {"_plant_graph_distances", (DL_FUNC) &_plant_graph_distances, 4},
-    {"_plant_seed_store_decay", (DL_FUNC) &_plant_seed_store_decay, 2},
+    {"_plant_store_decay", (DL_FUNC) &_plant_store_decay, 2},
     {"_plant_schedule_default__Parameters___FF16__FF16_Env", (DL_FUNC) &_plant_schedule_default__Parameters___FF16__FF16_Env, 1},
     {"_plant_make_schedule__Parameters___FF16__FF16_Env", (DL_FUNC) &_plant_make_schedule__Parameters___FF16__FF16_Env, 1},
     {"_plant_schedule_default__Parameters___K93__K93_Env", (DL_FUNC) &_plant_schedule_default__Parameters___K93__K93_Env, 1},

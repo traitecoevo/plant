@@ -1,5 +1,5 @@
 ## Finite patches: a landscape whose patches do not interact during the run
-## (each patch's seed rain prescribed, by seed_coupling(closed = FALSE), and no
+## (each patch's seed rain prescribed, by offspring_dispersal(arrivals = "prescribed"), and no
 ## flows that pass anything during the run), each patch on the landscape patch
 ## runner through its own history of transitions. The patches are stepped
 ## exchange time by exchange time, each in turn, so that the transition times
@@ -37,14 +37,14 @@ check_finite_until <- function(until, interval, from_time) {
 }
 
 ## Whether a landscape is one that finite patches can run, and if not, why not,
-## by name. Patches that exchange seed in lockstep (a closed seed coupling) are
-## not built here: they are on the branch `landscape-910-parked-coupled`.
+## by name. Patches that pass offspring to each other during the run (a closed
+## seed rain) are not built.
 check_uncoupled <- function(x, from, refine_schedule, record) {
-  if (isTRUE(x$seed$closed)) {
+  if (closed_arrivals(x[["dispersal"]])) {
     stop("Finite patches are independent: each takes a prescribed seed rain ",
-         "and passes no seed to the others. Give seed_coupling(closed = ",
-         "FALSE). Patches that exchange seed in lockstep, under a closed seed ",
-         "rain, are on the branch `landscape-910-parked-coupled`",
+         "and passes no offspring to the others. Give ",
+         "offspring_dispersal(arrivals = \"prescribed\"); patches that pass ",
+         "offspring to each other during the run are not built",
          call. = FALSE)
   }
   if (any(x$flows$type == "resource")) {
@@ -101,7 +101,7 @@ finite_patch_runners <- function(x, settings, until, record, threads) {
   until <- check_finite_until(until, interval, 0)
   patch_runners <- lapply(names(x$patches), function(patch) {
     lpr <- tryCatch(
-      landscape_patch_runner(x$patches[[patch]], seed = x[["seed"]],
+      landscape_patch_runner(x$patches[[patch]], dispersal = x[["dispersal"]],
                    stops = exchange_times(interval, until + lifetimes[[patch]]),
                    name = patch, keep_steps = "steps" %in% record,
                    threads = threads),
@@ -119,7 +119,7 @@ finite_state <- function(setup, record, started) {
        census = lapply(setup$patch_runners, function(lpr) {
          list(first_census_row(patch_census(lpr)))
        }),
-       seed = lapply(setup$patch_runners, function(lpr) list()),
+       offspring = lapply(setup$patch_runners, function(lpr) list()),
        elapsed = proc.time()[["elapsed"]] - started)
 }
 
@@ -186,7 +186,7 @@ advance_finite_patches <- function(land, settings, state, from, until) {
         first_census_row(out$census, t)
       }
       after <- patch_seed_account(lpr)
-      state$seed[[patch]][[k - 1L]] <- c(
+      state$offspring[[patch]][[k - 1L]] <- c(
         t, (after$arrived - before[[patch]]$arrived) / interval,
         (after$produced - before[[patch]]$produced) / interval,
         after$store, lpr$rain)
@@ -218,7 +218,7 @@ census_rows <- function(census) {
 ## interval and species: the rows `advance_finite_patches()` keeps are the
 ## interval's end, then per species the seed arriving and produced (rates)
 ## and the store held, and the dispersed rain.
-seed_rows <- function(rows, patch, n) {
+offspring_rows <- function(rows, patch, n) {
   if (length(rows) == 0L) {
     return(NULL)
   }
@@ -235,13 +235,13 @@ new_finite_patches_run <- function(land, settings, state, until) {
   patch_runners <- state$patch_runners
   share <- landscape_shares(land)
   patches <- lapply(patch_runners, function(lpr) patch_runner_plant_run(lpr, state$record))
-  seed <- do.call(rbind, lapply(names(patch_runners), function(patch) {
-    seed_rows(state$seed[[patch]], patch, patch_runners[[patch]]$n_species)
+  offspring <- do.call(rbind, lapply(names(patch_runners), function(patch) {
+    offspring_rows(state$offspring[[patch]], patch, patch_runners[[patch]]$n_species)
   }))
-  rownames(seed) <- NULL
-  state$landscape_rain <- seed$rain
+  rownames(offspring) <- NULL
+  state$landscape_rain <- offspring$rain
   n_species <- max(vapply(patch_runners, function(lpr) lpr$n_species, integer(1)))
-  scores <- window_scores(seed, settings, until, share, land, n_species)
+  scores <- window_scores(offspring, settings, until, share, land, n_species)
   transitions <- do.call(rbind, lapply(names(patch_runners), function(patch) {
     log <- patch_transitions(patch_runners[[patch]])
     cbind(data.frame(patch = rep(patch, nrow(log)), stringsAsFactors = FALSE),
@@ -264,7 +264,7 @@ new_finite_patches_run <- function(land, settings, state, until) {
     complete = TRUE,
     seed_rain = scores$seed_rain,
     history = list(census = census, transitions = transitions,
-                   seed = seed[c("time", "patch", "species", "arriving",
+                   offspring = offspring[c("time", "patch", "species", "arriving",
                                  "produced", "store")]),
     settings = settings,
     cost = list(elapsed = state$elapsed,
@@ -296,10 +296,10 @@ finite_window <- function(settings, until) {
 }
 
 ## The landscape's values over the run's window, from a seed table.
-window_scores <- function(seed, settings, until, share, land, n_species) {
+window_scores <- function(offspring, settings, until, share, land, n_species) {
   window <- finite_window(settings, until)
-  in_window <- seed$time > window[[1L]] & seed$time <= window[[2L]]
-  finite_scores(seed[in_window, , drop = FALSE], share, land, n_species)
+  in_window <- offspring$time > window[[1L]] & offspring$time <= window[[2L]]
+  finite_scores(offspring[in_window, , drop = FALSE], share, land, n_species)
 }
 
 ## The landscape's values over the window, from the seed each patch received
@@ -314,16 +314,16 @@ window_scores <- function(seed, settings, until, share, land, n_species) {
 ## of it) has no ratio, NA: with a store the ratio is the eigenvalue over the
 ## arrivals that produced the seed, which is on the branch
 ## `landscape-910-parked-invaders`.
-finite_scores <- function(seed, share, land, n_species) {
+finite_scores <- function(offspring, share, land, n_species) {
   none <- list(offspring_production = NULL, net_reproduction_ratios = NULL,
                seed_rain = NULL)
-  if (nrow(seed) == 0L) {
+  if (nrow(offspring) == 0L) {
     return(none)
   }
   patches <- names(share)
-  dispersed <- seed_per_species(land[["seed"]], n_species)$dispersed
+  dispersed <- dispersal_per_species(land[["dispersal"]], n_species)$dispersed
   per <- function(column, species) {
-    rows <- seed[seed$species == species, , drop = FALSE]
+    rows <- offspring[offspring$species == species, , drop = FALSE]
     vapply(patches, function(p) mean(rows[[column]][rows$patch == p]), numeric(1))
   }
   out <- lapply(seq_len(n_species), function(i) {
@@ -392,12 +392,12 @@ tidy_finite_patches <- function(x) {
   layout <- land[["layout"]]
   where <- if (is.null(layout)) NULL else
     lapply(names(share), function(p) which(layout == p, arr.ind = TRUE)[1L, ])
-  seed <- x$history$seed
+  offspring <- x$history$offspring
   rain <- attr(x, "finite_patches", exact = TRUE)$landscape_rain
-  landscape <- do.call(rbind, lapply(split(seq_len(nrow(seed)),
-                                           list(seed$time, seed$species),
+  landscape <- do.call(rbind, lapply(split(seq_len(nrow(offspring)),
+                                           list(offspring$time, offspring$species),
                                            drop = TRUE), function(i) {
-    rows <- seed[i, , drop = FALSE]
+    rows <- offspring[i, , drop = FALSE]
     w <- share[rows$patch]
     data.frame(time = rows$time[[1L]], species = rows$species[[1L]],
                seed_rain = sum(w * rain[i]),
@@ -409,7 +409,7 @@ tidy_finite_patches <- function(x) {
   list(census = x$history$census,
        events = x$history$transitions[c("patch", "time", "age", "transition",
                                         "outcome", "trajectory", "source")],
-       seed = seed,
+       offspring = offspring,
        landscape = landscape,
        patches = data.frame(
          patch = names(share), area = unname(share),

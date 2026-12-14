@@ -38,7 +38,7 @@
 ##' structure, and there the outputs have a kink: compare the gradient with a
 ##' rerun at a small step (a millionth of the trait), not a large one.
 ##'
-##' The seed rain must be prescribed, \code{seed_coupling(closed = FALSE)}.
+##' The seed rain must be prescribed, \code{offspring_dispersal(arrivals = "prescribed")}.
 ##' A hazard on the stand's state must be a gate (\code{hazard_gated()}) or an
 ##' indicator, such as an arrival only where a species is absent; one whose
 ##' rate moves with the stand is refused.
@@ -67,13 +67,13 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   if (!is.na(res$fixed_point$converged)) {
     stop("The gradient of a declared graph under a closed seed rain needs ",
          "the rain's derivative at its fixed point, which is not built: ",
-         "give seed_coupling(closed = FALSE)", call. = FALSE)
+         "give offspring_dispersal(arrivals = \"prescribed\")", call. = FALSE)
   }
   by_default <- missing(hyperpar)
   sc <- res$landscape$patches[[1L]]
   transitions <- scenario_transitions(sc)
   declared_check_state_hazards(transitions, res$census)
-  seed <- seed_per_species(res$landscape[["seed"]], length(sc$p$strategies))
+  dispersal <- dispersal_per_species(res$landscape[["dispersal"]], length(sc$p$strategies))
   g <- declared_held(res, transitions, classify)
   fulls <- lapply(res$census, function(d) {
     lpr <- attr(d, "patch_runner")
@@ -82,7 +82,7 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
     }
     patch_census(lpr)
   })
-  seeds <- declared_seeds(g, fulls, seed)
+  seeds <- declared_seeds(g, fulls, dispersal)
   sweeps <- lapply(names(res$census), function(i) {
     s <- seeds[[i]]
     lpr <- attr(res$census[[i]], "patch_runner")
@@ -275,7 +275,7 @@ declared_crossing_tangent <- function(lv, on, d, p) {
 ## per trajectory, the patch runner rows it reads (its census rows and, for a
 ## gate on a store, every row before), and per output a matrix of those rows by
 ## the census's state columns.
-declared_seeds <- function(g, fulls, seed) {
+declared_seeds <- function(g, fulls, dispersal) {
   outs <- names(g$value)
   lapply(stats::setNames(g$points, g$points), function(i) {
     t <- g$tr[[i]]
@@ -311,8 +311,8 @@ declared_seeds <- function(g, fulls, seed) {
           on[rr] <- lam
           col <- paste0("offspring_", s)
           out[[f]][, col] <- out[[f]][, col] +
-            declared_store_seed(full, on, seed$dispersed[[s]],
-                                seed$store_lifetime[[s]])
+            declared_store_seed(full, on, dispersal$dispersed[[s]],
+                                dispersal$store_lifetime[[s]])
         } else {
           if (!(c0$column %in% columns)) {
             stop("A gate on \"", c0$column, "\", which the sweep does not ",
