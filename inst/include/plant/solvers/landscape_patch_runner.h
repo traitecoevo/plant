@@ -50,7 +50,7 @@ struct fork_state {
 };
 
 // How a trajectory was started, which is enough to run it again.
-struct recipe {
+struct trajectory_recipe {
   double t0 = 0.0;
   std::optional<fork_state> state;
   Events outcome;
@@ -88,12 +88,12 @@ struct recipe {
 template <typename T, typename E>
 class LandscapePatchRunner {
 public:
-  typedef DeterministicPatchRunner<T, E>            runner_type;
-  typedef typename runner_type::parameters_type     parameters_type;
-  typedef typename runner_type::patch_type          patch_type;
-  typedef E                                         environment_type;
-  typedef landscape_patch_runner::fork_state                  fork_state;
-  typedef landscape_patch_runner::recipe                      recipe;
+  typedef DeterministicPatchRunner<T, E>             runner_type;
+  typedef typename runner_type::parameters_type      parameters_type;
+  typedef typename runner_type::patch_type           patch_type;
+  typedef E                                          environment_type;
+  typedef landscape_patch_runner::fork_state         fork_state;
+  typedef landscape_patch_runner::trajectory_recipe  trajectory_recipe;
 
   // The scenario every trajectory runs (its parameters, with the schedule in
   // patch age, the environment, the actions at fixed times and the control),
@@ -154,7 +154,7 @@ public:
   void start(double t0, std::vector<double> store, std::vector<double> release,
              std::vector<double> rain, std::vector<double> draws,
              std::string transition) {
-    recipe r;
+    trajectory_recipe r;
     r.t0 = t0;
     r.store = store;
     r.release = release;
@@ -172,7 +172,7 @@ public:
                   std::vector<double> rain, std::vector<double> draws,
                   std::string transition) {
     const LandscapePatchRunner& source = patch_runner_at(from);
-    recipe r = source.resumed_at(row.check_bounds(source.n_rows));
+    trajectory_recipe r = source.resumed_at(row.check_bounds(source.n_rows));
     r.outcome = outcome;
     r.store = store;
     r.release = release;
@@ -188,7 +188,7 @@ public:
   // prompt.
   void discard() {
     runner_.reset();
-    current = recipe();
+    current = trajectory_recipe();
     past = {};
     curves = {};
     entries_ = {};
@@ -476,7 +476,7 @@ private:
 
   // The trajectory the patch is on ends where it stands, its seed joining
   // the patch's account, and the next begins from recipe `r`.
-  void begin(recipe r) {
+  void begin(trajectory_recipe r) {
     const size_t n = n_species();
     util::check_length(r.store.size(), n);
     util::check_length(r.release.size(), n);
@@ -532,7 +532,7 @@ private:
   // patch age shifted to its start and joined with the times it must stop at
   // (the stops, its drawn times and the seed-rain curve's steps), and each
   // species' seed rain as its birth rate. The curves are written to `made`.
-  parameters_type trajectory_parameters(const recipe& r, double horizon,
+  parameters_type trajectory_parameters(const trajectory_recipe& r, double horizon,
                                         std::vector<util::linear_curve>& made) const {
     const size_t n = n_species();
     made.clear();
@@ -711,7 +711,7 @@ private:
 
   // A trajectory's residents run again from recipe `r` to `end`, keeping the
   // field they make.
-  runner_type run_again(const recipe& r, double end) const {
+  runner_type run_again(const trajectory_recipe& r, double end) const {
     std::vector<util::linear_curve> made;
     parameters_type p = trajectory_parameters(r, r.t0 + max_age, made);
     p.max_patch_lifetime = end;
@@ -729,7 +729,7 @@ private:
     return ret;
   }
 
-  const recipe& recipe_at(util::index k) const {
+  const trajectory_recipe& recipe_at(util::index k) const {
     const size_t i = k.check_bounds(past.size() + 1);
     return i < past.size() ? past[i] : current;
   }
@@ -751,8 +751,8 @@ private:
   // A recipe resuming from census row `k` (0-based) of the current
   // trajectory: the state there, and the seed rain its cohorts were born
   // under.
-  recipe resumed_at(size_t k) const {
-    recipe r;
+  trajectory_recipe resumed_at(size_t k) const {
+    trajectory_recipe r;
     r.state = state_at(k);
     r.t0 = r.state->time;
     r.history = rain_history(r.t0);
@@ -864,8 +864,8 @@ private:
   std::vector<std::string> metric_names_;
 
   std::optional<runner_type> runner_;
-  recipe current;
-  std::vector<recipe> past;
+  trajectory_recipe current;
+  std::vector<trajectory_recipe> past;
   double t0_ = 0.0;
   double horizon_ = 0.0;
   std::vector<util::linear_curve> curves;
@@ -900,9 +900,9 @@ void LandscapePatchRunner<T, E>::start_together(Rcpp::List patch_runners, Rcpp::
   // Every R object is read here, on R's thread, and every start point's
   // state and history taken, before any patch runner is built.
   const std::vector<LandscapePatchRunner*> ptrs = patch_runners_of(patch_runners, "start_together");
-  std::vector<recipe> recipes(n);
+  std::vector<trajectory_recipe> recipes(n);
   for (size_t j = 0; j < n; ++j) {
-    recipe& r = recipes[j];
+    trajectory_recipe& r = recipes[j];
     const SEXP source = from[static_cast<R_xlen_t>(j)];
     if (Rf_isNull(source)) {
       r.t0 = t0[j];
