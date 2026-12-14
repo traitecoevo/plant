@@ -43,7 +43,7 @@ test_that("transition() and the hazards check what they are given", {
   thin <- transition("thinning", 1, thinning)
   expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(thin))),
-               "\"thinning\": only reset\\(\\) brings seed in")
+               "\"thinning\": only patch_reset\\(\\) brings offspring in")
 
   expect_error(hazard_weibull(-30), "mean_interval")
   expect_error(hazard_weibull(30, shape = 0), "shape")

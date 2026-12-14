@@ -40,7 +40,7 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   ## The history: the census at every census time, every transition, and
   ## the seed of every interval.
   history <- res$history
-  expect_named(history, c("census", "transitions", "seed"))
+  expect_named(history, c("census", "transitions", "offspring"))
   ## FF16's census: height_max and three metrics, then seven per species.
   expect_identical(nrow(history$census), 3L * 11L * 11L)
   expect_setequal(unique(history$census$time), 0:10)
