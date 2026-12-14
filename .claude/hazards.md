@@ -182,3 +182,14 @@ Resolved. The patch-level threading this hazard described (`PatchEngine::advance
 
 Resolved. The appended birth rate this hazard described (`DeterministicPatchRunner::extend()`, `Model::birth_rate_appended_*` and the read-first branch in every model's `birth_rate_at()`, the copy in `assign_from`, `PatchEngine::extend()`) is not on this branch; it moved to the branch `landscape-910-parked-coupled`, with its three conditions. `birth_rate_at()` and `assign_from` are as on `develop`, so hazard 5 needs no extra line. The number is kept, as hazards keep theirs for life.
 
+
+## The declared graph
+
+### 22. What the gradient and the march assume of the census and the hazards
+
+The declared graph's gradient (`R/declared_gradient.R`) and its march in time (`declared_march_solve()`) rest on four things that no test fails on at once if they drift.
+
+- **The census the graph reads is the census the sweep differentiates.** `PatchEngine::record()` writes the columns `PatchEngine::census_state()` gives, in its order, putting each species' store after the first three columns of that species' block. A column added to `record()` but not to `census_state()` (or the other way round) shifts every later column under the sweep's seeds, and `declared_seeds()` reads the column order from the census itself. `test-census-sweep.R` checks the sweep's values against the census, identical.
+- **The store's recurrence is mirrored in R.** `declared_store_seed()` is the transpose of `patch_engine::store_after()`, and carries a seed on a store back onto seed produced at every engine row, the release ramp's stops included (`patch_census(pe)` before the stops are dropped). A change to how the store decays or fills changes both, or a fork gated on a store gets a finite wrong gradient.
+- **The stationary solve and the march share `declared_leaving()`.** Its numbers are the stationary solve's: an untimed `hazard_age()` is integrated by `stats::integrate()` interval by interval, and only a timed one (`function(age, time)`) by five-point Gauss on each interval, which the march needs for speed. Routing untimed hazards through the Gauss rule would move every declared graph's numbers in the last digits.
+- **The gradient is of the held structure.** Which entries bracket each gate's crossing is held, and the crossing is placed by linear interpolation of the gated column, so the outputs have a kink wherever a crossing passes a recorded entry. A central difference whose step moves a crossing across an entry disagrees with the gradient by the change of slope (9% on the stage 8 seeder, whose crossing at 25.50057 years sat just above the entry at 25.5); use a one-sided step small enough to stay in the interval, as `test-declared-gradient.R` does.
