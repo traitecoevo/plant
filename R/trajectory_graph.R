@@ -214,12 +214,6 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
     any(outcome_seed(tr$outcome, n_species, tr$name) > 0)
   }, logical(1)))
   releasing <- kept || brings
-  if (kept && sc$control$absorb_epsilon > 0) {
-    stop("With seed held in the patch the graph splits each cohort's seed ",
-         "output by the arrival it came from, and the absorbing top layer ",
-         "(control$absorb_epsilon = ", format(sc$control$absorb_epsilon),
-         ") pools cohorts' output: set it to 0", call. = FALSE)
-  }
   counts <- c(trajectories = 0L, restarts = 0L)
   ## Where an outcome other than a reset can fork a trajectory at a recorded
   ## entry, each entry has an introduction just before it, so that the first
@@ -236,10 +230,9 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
     numeric(0)
   ## The trajectories begun at `starts`, together: each stopped at the first
   ## entry after its start point, where an outcome other than a reset has
-  ## been applied, which is what the merging distance reads. froms[[j]] is
-  ## the start point whose trajectory starts[[j]] was made from, or NULL.
-  engines <- function(starts, froms = vector("list", length(starts))) {
-    pes <- Map(function(start, from) {
+  ## been applied, which is what the merging distance reads.
+  engines <- function(starts) {
+    pes <- lapply(starts, function(start) {
       pe <- patch_engine(sc, seed, stops = start$time + before,
                          name = "trajectory graph", collect = TRUE,
                          steps = "steps" %in% record, threads = threads)
@@ -249,13 +242,8 @@ graph_solve <- function(sc, seed, settings, rain, structure = NULL,
         pe$engine$stops <- sort(unique(c(
           pe$engine$stops, pe$engine$release_ramp_ends(start$time))))
       }
-      if (kept) {
-        ## Output is split by arrival only for a species that holds seed,
-        ## since only its ratio reads the split.
-        graph_attribute(pe, graph_lineage(start, from))
-      }
       pe
-    }, starts, froms)
+    })
     patches_start(pes, starts, rain)
     counts[["restarts"]] <<- counts[["restarts"]] + length(pes)
     second <- vapply(pes, function(pe) {
@@ -459,8 +447,7 @@ graph_build <- function(engines, finish, root, transitions, settings, kept) {
                         transition = o$name)
     })
     children <- if (length(fresh) > 0L) {
-      engines(starts, rep(list(list(node = host, index = node$on)),
-                          length(fresh)))
+      engines(starts)
     }
     made <- stats::setNames(Map(function(start, pe) {
       list(start = start, pe = pe)
@@ -662,7 +649,6 @@ graph_rebuild <- function(engines, finish, root, transitions, structure,
   source_done <- function() done[pmax(sp$source[own], 1L, na.rm = TRUE)]
   while (!all(done[own])) {
     wave <- own[!done[own] & (own == 1L | source_done())]
-    froms <- vector("list", length(wave))
     begun <- lapply(seq_along(wave), function(w) {
       j <- wave[[w]]
       if (j == 1L) {
@@ -672,13 +658,12 @@ graph_rebuild <- function(engines, finish, root, transitions, structure,
       tr <- if (k == 0L) list(outcome = reset(), store = "release") else
         transitions[[k]]
       source <- nodes[[sp$source[[j]]]]
-      froms[[w]] <<- list(node = source, index = sp$source[[j]])
       patch_start_point(source$pe, tr$outcome, tr$store,
                         step = source$rows[[sp$source_row[[j]]]],
                         transition = sp$transition[[j]])
     })
     made <- Map(node_at, wave, begun)
-    pes <- engines(lapply(made, `[[`, "start"), froms)
+    pes <- engines(lapply(made, `[[`, "start"))
     for (w in seq_along(wave)) {
       made[[w]]$pe <- pes[[w]]
     }
@@ -922,48 +907,6 @@ drop_rounding <- function(x) {
 }
 
 ## ---- seed held in the patch ----------------------------------------------------
-
-## With seed held in the patch a seed arrives in the dispersed rain or in the
-## release into a start point, and the net reproduction ratio is the dominant
-## eigenvalue of the next-generation matrix over those arrivals. A start
-## point's release is the store where it was made, with the seed the reset
-## that made it brought in, and every patch entering it receives that
-## release, as in the graph's solve, so that at a closed fixed point the
-## residents' ratio is 1 to the fixed point's tolerance. Seed brought in
-## arrives from outside, as the rain does, and is counted with it.
-graph_attribute <- function(pe, lineage) {
-  pe$lineage <- lineage
-  pe$engine$attribute(vapply(lineage, `[[`, numeric(1), "t0"))
-}
-
-## The trajectories whose cohorts a start point inherits, the latest first.
-graph_lineage <- function(start, from) {
-  if (is.null(start$from)) {
-    return(list())
-  }
-  pe <- from$node$pe
-  c(list(list(index = from$index, t0 = pe$engine$t0)), pe$lineage)
-}
-
-## A trajectory's split seed output since its start point, per species, by
-## census row, in the columns `arrivals`: "0" for the rain and the seed
-## brought in, else the start point released into. `share` is the share of
-## each start point's release brought in, a row per start point and a column
-## per species.
-graph_attribution <- function(pe, index, arrivals, share) {
-  lineage <- c(index, vapply(pe$lineage, `[[`, numeric(1), "index"))
-  own <- c("0", as.character(lineage))
-  split <- pe$engine$attribution
-  offspring <- pe$engine$census
-  lapply(seq_len(pe$n_species), function(i) {
-    A <- split_since_start(split[[i]], offspring[, species_column("offspring", i)],
-                           i, pe$engine$t0)
-    A <- attribute_brought(A, share[lineage, i])
-    out <- matrix(0, nrow(A), length(arrivals), dimnames = list(NULL, arrivals))
-    out[, own] <- A
-    out
-  })
-}
 
 ## Each start point's store along its census had it started with none, and
 ## what a seed held at its start keeps there. `own(j, decay)` gives the first
@@ -1209,54 +1152,21 @@ graph_anderson <- function(used, brought) {
        brought = newest$brought)
 }
 
-## Each species' net reproduction ratio: with all its seed dispersed, its
-## seed output over the seed arriving from outside, its seed rain and the
-## seed resets bring in that arrives. Each start point's release and seed
-## brought in are those its trajectory was run with.
+## Each species' net reproduction ratio: its seed output over the seed
+## arriving from outside, its seed rain and the seed resets bring in that
+## arrives. Each start point's release and seed brought in are those its
+## trajectory was run with. A species that holds seed in the patch (dispersing
+## less than all of it) has no ratio here, NA: a seed then arrives in the rain
+## or in a release of the store, and the ratio of a store is the dominant
+## eigenvalue of the next-generation matrix over those arrivals, which is on
+## the branch `landscape-910-parked-invaders`.
 graph_ratios <- function(g) {
   starts <- graph_starts(g$nodes)
-  brought <- starts$brought
-  arriving <- g$rain + colSums(g$J * graph_brought_arrived(g, brought))
+  arriving <- g$rain + colSums(g$J * graph_brought_arrived(g, starts$brought))
   plain <- vapply(seq_along(arriving), function(i) {
     arrival_ratio(g$offspring_production[[i]], NULL, arriving[[i]])
   }, numeric(1))
-  if (!g$kept) {
-    return(plain)
-  }
-  nodes <- g$nodes
-  own <- which(vapply(nodes, `[[`, integer(1), "on") == seq_along(nodes))
-  arrivals <- c("0", as.character(own))
-  release <- starts$release
-  ## A start point's release less the seed brought in is its store's.
-  stored <- drop_rounding(release - brought)
-  share <- ifelse(release > 0, brought / release, 0)
-  attribution <- vector("list", length(nodes))
-  for (j in own) {
-    attribution[[j]] <- graph_attribution(nodes[[j]]$pe, j, arrivals, share)
-  }
-  vapply(seq_along(plain), function(i) {
-    d <- g$dispersed_share[[i]]
-    if (d == 1) {
-      return(plain[[i]])
-    }
-    lifetime <- g$store_lifetime[[i]]
-    own <- function(j, decay) {
-      nd <- nodes[[j]]
-      A <- attribution[[j]][[i]]
-      seed_store_along(nd$pe$engine$census[, "time"], A, d,
-                       lifetime)[nd$rows, , drop = FALSE]
-    }
-    inflow <- graph_store_inflow(g, graph_store_columns(nodes, own, lifetime))
-    output <- Reduce(`+`, lapply(seq_along(nodes), function(n) {
-      nd <- nodes[[n]]
-      C <- attribution[[nd$on]][[i]][nd$rows, , drop = FALSE]
-      g$J[[n]] * survival_weighted(nd$hazards$S, C)
-    }))
-    X <- which(stored[, i] > 0)
-    cols <- c(1L, match(as.character(X), arrivals))
-    arrival_ratio(d * output[cols], inflow$released[X, cols, drop = FALSE],
-                  c(arriving[[i]], stored[X, i]))
-  }, numeric(1))
+  ifelse(g$dispersed_share < 1, NA_real_, plain)
 }
 
 ## ---- the seed rain's fixed point ---------------------------------------------------

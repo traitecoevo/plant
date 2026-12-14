@@ -99,20 +99,6 @@ inline double store_after(double store, double produced, double dt,
   return store * store_kept(dt, lifetime) + input * kept;
 }
 
-// The store at each of `time`, from `start` at the first, with `produced`
-// the seed output since the first: store_after() from each time to the next.
-inline std::vector<double> store_along(const std::vector<double>& time,
-                                       const std::vector<double>& produced,
-                                       double start, double dispersed,
-                                       double lifetime) {
-  std::vector<double> ret(time.size(), start);
-  for (size_t r = 1; r < time.size(); ++r) {
-    ret[r] = store_after(ret[r - 1], produced[r] - produced[r - 1],
-                         time[r] - time[r - 1], dispersed, lifetime);
-  }
-  return ret;
-}
-
 inline std::vector<double> sorted_unique(std::vector<double> x) {
   std::sort(x.begin(), x.end());
   x.erase(std::unique(x.begin(), x.end()), x.end());
@@ -138,11 +124,8 @@ struct recipe {
   std::vector<double> store;
   std::vector<double> release;
   std::vector<double> rain;
-  // Per species, the seed rain the state's cohorts were born under, and of
-  // it the dispersed rain and the releases.
+  // Per species, the seed rain the state's cohorts were born under.
   std::vector<rain_curve> history;
-  std::vector<rain_curve> rain_only_history;
-  std::vector<rain_curve> release_only_history;
   std::vector<double> draws;
   std::vector<double> stops;
   std::string transition;
@@ -276,11 +259,8 @@ public:
     curves = {};
     entries_ = {};
     decisions_ = {};
-    rain_curves = {};
-    release_curves = {};
     census_ = {};
     forks_ = {};
-    attribution_ = {};
     n_rows = 0;
   }
 
@@ -333,15 +313,6 @@ public:
       ret.push_back(after);
     }
     return patch_engine::sorted_unique(ret);
-  }
-
-  // At every census row from here on, each species' seed output split by the
-  // arrival it came from: the dispersed rain, then the release into this
-  // trajectory and into each trajectory whose cohorts it inherits, the k-th
-  // started at `t0s[k]` (latest first).
-  void attribute(std::vector<double> t0s) {
-    lineage_t0 = t0s;
-    attributing = true;
   }
 
   // Trajectories begun on the engines listed, all of this model and none
@@ -529,26 +500,6 @@ public:
     loaded = true;
   }
 
-  // Per species, the split seed output at each census row: a column for the
-  // rain, then one for the release into this trajectory and into each it
-  // inherits from; empty unless attribute() was called.
-  Rcpp::List r_attribution() const {
-    Rcpp::List ret(n_species());
-    if (!attributing) {
-      return ret;
-    }
-    const size_t width = lineage_t0.size() + 2;
-    for (size_t i = 0; i < n_species(); ++i) {
-      Rcpp::NumericMatrix m(static_cast<int>(n_rows), static_cast<int>(width));
-      for (size_t r = 0; r < n_rows; ++r) {
-        for (size_t c = 0; c < width; ++c) {
-          m(r, c) = attribution_[r][i][c];
-        }
-      }
-      ret[i] = m;
-    }
-    return ret;
-  }
   // The current trajectory's runner, copied; its recorded patches with it
   // only when `history` is set.
   runner_type r_runner(bool history) {
@@ -682,24 +633,11 @@ private:
                   entries.end());
     entries_ = entries;
     set_decisions(r.draws);
-    rain_curves.clear();
-    release_curves.clear();
-    for (size_t i = 0; i < n; ++i) {
-      std::vector<double> knots;
-      rain_curves.push_back(seed_rain_curve(
-        r.t0, horizon, r.rain[i], 0.0, release_period[i],
-        r.rain_only_history.empty() ? nullptr : &r.rain_only_history[i], knots));
-      release_curves.push_back(seed_rain_curve(
-        r.t0, horizon, 0.0, r.release[i], release_period[i],
-        r.release_only_history.empty() ? nullptr : &r.release_only_history[i],
-        knots));
-    }
     store_ = r.store;
     current = std::move(r);
     offspring0 = offspring_now(runner_->r_patch());
     census_.clear();
     forks_.clear();
-    attribution_.clear();
     n_rows = 0;
     record();
   }
@@ -927,14 +865,12 @@ private:
 
   // A recipe resuming from census row `k` (0-based) of the current
   // trajectory: the state there, and the seed rain its cohorts were born
-  // under, in total and taken apart.
+  // under.
   recipe resumed_at(size_t k) const {
     recipe r;
     r.state = state_at(k);
     r.t0 = r.state->time;
     r.history = rain_history(r.t0);
-    r.rain_only_history = rain_history(r.t0, rate_part::rain);
-    r.release_only_history = rain_history(r.t0, rate_part::release);
     return r;
   }
 
@@ -953,16 +889,11 @@ private:
   }
 
   // Per species, the seed rain the current trajectory's cohorts were born
-  // under up to `time`, as a curve. With `part`, of that rate the dispersed
-  // rain or the releases alone.
-  enum class rate_part { total, rain, release };
-  std::vector<rain_curve> rain_history(double time,
-                                       rate_part part = rate_part::total) const {
-    const std::vector<rain_curve>& own = part == rate_part::rain ? rain_curves :
-      part == rate_part::release ? release_curves : curves;
+  // under up to `time`, as a curve.
+  std::vector<rain_curve> rain_history(double time) const {
     std::vector<rain_curve> ret;
     for (size_t i = 0; i < n_species(); ++i) {
-      ret.push_back(patch_engine::curve_history(own[i], time));
+      ret.push_back(patch_engine::curve_history(curves[i], time));
     }
     return ret;
   }
@@ -1012,8 +943,7 @@ private:
   // The census at the entry the runner stands at, as the next row. The store
   // is carried from the row before over the seed produced between them; the
   // density is the stand census's reduction of a metric of one. With
-  // `collect` the state there is kept, and with attribute() the split of
-  // each species' seed output.
+  // `collect` the state there is kept.
   void record() {
     const runner_type& r = runner();
     const patch_type& patch = r.r_patch();
@@ -1058,70 +988,7 @@ private:
       forks_.push_back(fork_of(patch));
       forks_.back().time = time;
     }
-    if (attributing) {
-      attribution_.push_back(split_seed_output(patch));
-    }
     ++n_rows;
-  }
-
-  // Per species, the seed output of the cohorts born of the rain, then of
-  // the release into this trajectory and into each it inherits from: each
-  // cohort's output per seed arriving, times the seed that arrived from each
-  // source at its birth date, integrated over birth dates.
-  std::vector<std::vector<double>> split_seed_output(const patch_type& patch) const {
-    std::vector<double> t0s = {t0_};
-    t0s.insert(t0s.end(), lineage_t0.begin(), lineage_t0.end());
-    return split_by_arrival(
-      patch, t0s,
-      [&](size_t i, double t) {
-        return patch_engine::curve_value(rain_curves[i], t);
-      },
-      [&](size_t i, double t) {
-        return patch_engine::curve_value(release_curves[i], t);
-      });
-  }
-
-  // split_seed_output() for cohorts born at the dispersed rain `rain(i, t)`
-  // plus the releases `release(i, t)`, on trajectories begun at `t0s`, the
-  // latest first. The two are read apart, not one from the other's
-  // difference, so that a release far smaller than the rain keeps its
-  // precision.
-  template <class Rain, class Release>
-  static std::vector<std::vector<double>> split_by_arrival(
-      const patch_type& patch, const std::vector<double>& t0s, Rain rain,
-      Release release) {
-    const size_t width = t0s.size() + 1;
-    std::vector<std::vector<double>> ret;
-    for (size_t i = 0; i < patch.size(); ++i) {
-      const auto& species = patch.at_species(i);
-      const std::vector<double> tau = species.node_times();
-      if (tau.size() < 2) {
-        ret.push_back(std::vector<double>(width, 0.0));
-        continue;
-      }
-      const std::vector<double> out = species.net_reproduction_ratio_by_node_weighted();
-      std::vector<size_t> born_on(tau.size());
-      std::vector<double> from_rain(tau.size()), released(tau.size());
-      for (size_t j = 0; j < tau.size(); ++j) {
-        size_t later = 0;
-        for (double t : t0s) {
-          if (tau[j] < t) ++later;
-        }
-        born_on[j] = later;
-        from_rain[j] = out[j] * rain(i, tau[j]);
-        released[j] = release(i, tau[j]);
-      }
-      std::vector<double> split = {util::trapezium(tau, from_rain)};
-      for (size_t k = 0; k < t0s.size(); ++k) {
-        std::vector<double> y(tau.size());
-        for (size_t j = 0; j < tau.size(); ++j) {
-          y[j] = out[j] * released[j] * (born_on[j] == k ? 1.0 : 0.0);
-        }
-        split.push_back(util::trapezium(tau, y));
-      }
-      ret.push_back(split);
-    }
-    return ret;
   }
 
   parameters_type base;
@@ -1148,9 +1015,6 @@ private:
   std::vector<rain_curve> curves;
   std::vector<double> entries_;
   std::vector<double> decisions_;
-  // The curves taken apart: the dispersed rain, and the releases.
-  std::vector<rain_curve> rain_curves;
-  std::vector<rain_curve> release_curves;
   std::vector<double> offspring0;
   std::vector<double> store_;
   std::vector<double> produced_;
@@ -1158,10 +1022,6 @@ private:
   // Row-major, census_columns() to a row.
   std::vector<double> census_;
   std::vector<fork_state> forks_;
-  bool attributing = false;
-  std::vector<double> lineage_t0;
-  // Per row, per species, the split seed output.
-  std::vector<std::vector<std::vector<double>>> attribution_;
   size_t n_rows = 0;
 };
 

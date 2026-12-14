@@ -1024,10 +1024,6 @@ PatchEngine:
     set_decisions:
       args: [times: "std::vector<double>"]
       return_type: void
-    # Split each census row's seed output by arrival, for a lineage of starts.
-    attribute:
-      args: [t0s: "std::vector<double>"]
-      return_type: void
     # Where a release into a trajectory begun at t0 ramps down, per species.
     release_ramp_ends:
       args: [t0: double]
@@ -1079,7 +1075,6 @@ PatchEngine:
     seed_account: {type: "Rcpp::List", access: member, name_cpp: r_seed_account}
     recipes: {type: "Rcpp::List", access: member, name_cpp: r_recipes}
     recipes_data: {type: "Rcpp::List", access: member, name_cpp: r_recipes_data}
-    attribution: {type: "Rcpp::List", access: member, name_cpp: r_attribution}
     # What a result reads of the current runner.
     patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}

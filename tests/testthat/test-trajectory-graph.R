@@ -324,7 +324,7 @@ test_that("the store a stand holds when it resets enters its start point", {
                     seed = seed)
   res <- run(land, as = plant:::trajectory_graph(firing_ages = 3,
                                                  max_depth = 1))
-  expect_true(is.finite(res$net_reproduction_ratios))
+  expect_true(is.finite(res$offspring_production))
   ## With a store held, a reset is occurred at weighted ages, each releasing the
   ## store the stand held there.
   tr <- res$transitions
@@ -398,7 +398,7 @@ test_that("stores that do not settle are an error that keeps the last run", {
   expect_gte(err$graph$store_change, settings$tolerance)
 })
 
-test_that("with seed held in the patch the ratio is the eigenvalue over arrivals", {
+test_that("a species holding seed has no ratio, and the stores still settle", {
   p <- landscape_parameters(20)
   sc <- scenario(p, events = events(stand_replacing(0.1)),
                  control = control(node_density_coordinate = "birth_date"))
@@ -408,31 +408,19 @@ test_that("with seed held in the patch the ratio is the eigenvalue over arrivals
                                                    max_depth = 1))
   releases <- vapply(res$trajectories, function(t) t$start$release, numeric(1))
   expect_gt(sum(releases > 0), 0)
-  ## At the fixed point the matrix takes the rain and the releases to the
-  ## dispersed output and the releases, to the fixed point's tolerance.
   expect_true(res$fixed_point$converged)
-  expect_lt(abs(res$net_reproduction_ratios - 1), res$settings$tolerance)
+  ## The ratio with a store is on a parked branch: the graph reports none.
+  expect_identical(res$net_reproduction_ratios, NA_real_)
+  open <- landscape(sc, seed = plant:::seed_coupling(
+    dispersed = 1 - 1e-6, store_lifetime = 10, closed = FALSE))
+  expect_identical(run(open, as = plant:::trajectory_graph(
+    firing_ages = 3, max_depth = 1))$net_reproduction_ratios, NA_real_)
 
-  ## As the store vanishes the ratio meets seed output over seed rain, which
-  ## it is with every seed dispersed.
-  gap <- vapply(c(1e-4, 1e-6), function(kept) {
-    open <- landscape(sc, seed = plant:::seed_coupling(
-      dispersed = 1 - kept, store_lifetime = 10, closed = FALSE))
-    g <- run(open, as = plant:::trajectory_graph(firing_ages = 3,
-                                                 max_depth = 1))
-    g$net_reproduction_ratios / (g$offspring_production / g$seed_rain) - 1
-  }, numeric(1))
-  expect_lt(abs(gap[[2]]), abs(gap[[1]]) / 10)
-  expect_lt(abs(gap[[2]]), 1e-3)
+  ## With every seed dispersed the ratio is seed output over seed rain.
   everything <- run(landscape(sc, seed = plant:::seed_coupling(closed = FALSE)),
                     as = plant:::trajectory_graph(firing_ages = 3))
   expect_identical(everything$net_reproduction_ratios,
                    everything$offspring_production / everything$seed_rain)
-
-  absorbing <- scenario(p, events = events(stand_replacing(0.1)),
-                        control = control(absorb_epsilon = 1e-3))
-  expect_error(run(landscape(absorbing, seed = plant:::seed_coupling(
-    dispersed = 0.5, closed = FALSE)), as = "graph"), "absorb_epsilon")
 })
 
 test_that("the graph refuses drivers that vary in time, and takes constant ones", {
@@ -622,9 +610,7 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
 
   ## With all its seed dispersed the seeder's ratio is its output over the
   ## seed arriving from outside: its rain, here none, and the seed brought in
-  ## that arrives. Holding a vanishing share, its ratio over the kinds of
-  ## arrival meets that, since the seed brought in and what it gave count
-  ## with the rain.
+  ## that arrives. Holding any share it has none, which is on a parked branch.
   dispersing <- function(dispersed) {
     run(arrival_landscape(dispersed), as = plant:::trajectory_graph(
       firing_ages = 2, max_depth = 2, prune = 0))
@@ -633,8 +619,7 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
   expect_equal(open$net_reproduction_ratios,
                open$offspring_production / (0 + brought_arriving(open, 0.1)),
                tolerance = 1e-3)
-  expect_lt(abs(dispersing(1 - 1e-9)$net_reproduction_ratios /
-                  open$net_reproduction_ratios - 1), 1e-3)
+  expect_identical(dispersing(1 - 1e-9)$net_reproduction_ratios, NA_real_)
 })
 
 test_that("seed brought in arrives only into patches still on its trajectory", {
@@ -652,17 +637,14 @@ test_that("seed brought in arrives only into patches still on its trajectory", {
                res$offspring_production / arriving, tolerance = 3e-3)
 })
 
-test_that("seed brought in to a species dispersing all its seed is not split", {
-  ## Only a species holding seed reads its output split by arrival, so with
-  ## every seed dispersed the graph splits nothing, and the absorbing top
-  ## layer, which pools cohorts' output, is taken.
+test_that("seed brought in to a species dispersing all its seed gives the plain ratio", {
+  ## With every seed dispersed the ratio is the output over what arrives from
+  ## outside, with the absorbing top layer, which pools cohorts' output.
   p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
   sc <- scenario(p, control = control(node_density_coordinate = "birth_date",
                                       absorb_epsilon = 1e-3),
                  events = events(plant:::transition("arrival", 0.2,
                                                     plant:::reset(seed = 2))))
-  local_mocked_bindings(graph_attribute = function(...) stop("split"),
-                        .package = "plant")
   res <- run(landscape(sc, seed = prescribed_seed()),
              as = plant:::trajectory_graph(firing_ages = 2, max_depth = 2,
                                            prune = 0))

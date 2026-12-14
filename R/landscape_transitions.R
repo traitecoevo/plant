@@ -93,7 +93,7 @@ store_actions <- c("release", "keep", "lose")
 ##' store is, and counts as an arrival from outside, as the seed rain does.
 ##' @param seed Seed per unit area brought into the patch at the reset, one
 ##'   amount per species, zero or more; \code{NULL}, the default, brings
-##'   none. Invaders, which follow the residents, are brought none.
+##'   none.
 ##' @return A \code{plant_outcome}.
 ##' @noRd
 reset <- function(seed = NULL) {
@@ -476,6 +476,12 @@ check_transitions <- function(transitions) {
 ##' outside, and the store is still the patch's own. The trajectory graph
 ##' runs a landscape given no seed coupling as \code{seed_coupling()}, closed
 ##' and all seed dispersed; finite patches refuse a closed seed rain.
+##'
+##' A species that holds seed (\code{dispersed} below 1) has no net
+##' reproduction ratio from the graph or from finite patches, \code{NA}: the
+##' ratio with a store, over the arrivals that produced the seed, is on the
+##' branch \code{landscape-910-parked-invaders}. The graph's other results,
+##' stores settled included, are as before.
 ##'
 ##' @param dispersed,store_lifetime,bank_lifetime,release_period Each one
 ##'   value, or one per species.

@@ -162,27 +162,29 @@ test_that("a patch's store fills and is released into it at a reset", {
   expect_identical(res$seed_rain, 20)
 })
 
-test_that("a seeder with no seed rain has a ratio where seed is brought in", {
-  ## A kind of arrival by which nothing arrived is left out of the ratio,
-  ## which is missing only where nothing arrived at all: in both solvers.
-  graph <- function(arrival) {
-    run(arrival_landscape(0.5, arrival), as = plant:::trajectory_graph(
+test_that("a seeder holding seed has no ratio, one dispersing all of it has", {
+  ## With seed held in the patch the ratio is on a parked branch: NA, in both
+  ## solvers. With every seed dispersed the ratio is the output over the seed
+  ## arriving from outside, which a seeder with no seed rain has where seed
+  ## is brought in.
+  graph <- function(dispersed, arrival) {
+    run(arrival_landscape(dispersed, arrival), as = plant:::trajectory_graph(
       firing_ages = 2, max_depth = 2, prune = 0))$net_reproduction_ratios
   }
-  patches <- function(arrival, dispersed = 0.5) {
+  patches <- function(dispersed, arrival) {
     set.seed(3)
     run(arrival_landscape(dispersed, arrival, n = 2),
         as = plant:::finite_patches(interval = 1),
         until = 40)$net_reproduction_ratios
   }
-  expect_true(is.finite(graph(0.2)))
-  expect_identical(graph(0), NA_real_)
-  expect_true(is.finite(patches(0.2)))
-  expect_identical(patches(0), NA_real_)
-  ## The ledger counts the seed brought in, and what it gave, with the rain:
-  ## holding a vanishing share, the ratio meets the one with every seed
-  ## dispersed, which the patches' seed accounts give.
-  expect_lt(abs(patches(0.2, 1 - 1e-6) / patches(0.2, 1) - 1), 1e-4)
+  expect_identical(graph(0.5, 0.2), NA_real_)
+  expect_identical(patches(0.5, 0.2), NA_real_)
+  expect_identical(patches(0, 0.2), NA_real_)
+  expect_true(is.finite(graph(1, 0.2)))
+  expect_true(is.finite(patches(1, 0.2)))
+  ## Where nothing arrives at all there is no ratio.
+  expect_identical(graph(1, 0), NA_real_)
+  expect_identical(patches(1, 0), NA_real_)
 })
 
 test_that("a kind of arrival is left out of the ratio only where no seed comes", {
@@ -192,70 +194,9 @@ test_that("a kind of arrival is left out of the ratio only where no seed comes",
   lands <- matrix(0.5, 2, 2)
   expect_identical(arrival_ratio(lands %*% diag(c(0, 4)), NULL, c(0, 1)),
                    NA_real_)
-  ## A seeder dispersing none of its seed: no seed comes into the rain, by
-  ## which none arrived, so the ratio is the releases' alone, and is found
-  ## for the seeder brought in.
+  ## A kind by which nothing arrived and into which no seed comes is left out.
   expect_equal(arrival_ratio(matrix(0, 1, 2), matrix(c(0, 3), 1, 2), c(0, 2)),
                1.5)
-  set.seed(3)
-  res <- run(arrival_landscape(0, n = 2), as = plant:::finite_patches(
-    interval = 1), until = 40)
-  expect_true(is.finite(res$net_reproduction_ratios))
-})
-
-test_that("seed brought in arrives only while its trajectory runs", {
-  ## The next transition starts a trajectory with its own release alone, so
-  ## the rest of a release still arriving never arrives. With a release
-  ## period long beside the time to the next disturbance, the ledger's ratio,
-  ## holding a vanishing share, meets the one the patches' seed accounts
-  ## give with every seed dispersed.
-  patches <- function(dispersed) {
-    set.seed(3)
-    run(arrival_landscape(dispersed, n = 2, release_period = 2),
-        as = plant:::finite_patches(interval = 1),
-        until = 40)$net_reproduction_ratios
-  }
-  expect_lt(abs(patches(1 - 1e-6) / patches(1) - 1), 1e-4)
-})
-
-test_that("a reset releasing a store and bringing seed in splits the release", {
-  ## An arrival on a stand holding a store releases the store and brings seed
-  ## in, each part of the release. The ledger's parts are the reset's seed
-  ## and the store the patch held, as the ledger's split of it by arrival
-  ## reads it; over the part of its release period each trajectory ran, the
-  ## two are what the patch's seed account received beyond the rain.
-  p <- landscape_parameters(40, birth_rate = 1, every = 0.25)
-  arrival <- plant:::transition("arrival", plant:::hazard_state(
-    function(s) 1 * (s$store_1 > 0.01), 1), plant:::reset(seed = 0.05))
-  set.seed(4)
-  res <- run(landscape(scenario(p, events = events(arrival)), n = 2,
-                       seed = plant:::seed_coupling(dispersed = 0.5,
-                                                    store_lifetime = 10,
-                                                    closed = FALSE)),
-             as = plant:::finite_patches(interval = 1), until = 80)
-  expect_true(is.finite(res$net_reproduction_ratios))
-  shares <- numeric(0)
-  for (pe in attr(res, "finite_patches")$engines) {
-    sp <- plant:::ledger_now(pe)$species[[1]]
-    r <- pe$engine$recipes
-    stored <- brought <- numeric(length(r$t0))
-    for (e in sp$events) {
-      expect_equal(sum(e$owed), e$amount, tolerance = 1e-8)
-      stored[[as.integer(e$id)]] <- e$amount
-    }
-    for (b in sp$brought) {
-      k <- as.integer(b$id)
-      expect_identical(b$amount, 0.05)
-      expect_equal(b$share, 0.05 / (0.05 + stored[[k]]))
-      brought[[k]] <- b$amount
-      shares <- c(shares, b$share)
-    }
-    end <- ifelse(is.na(r$end), 80, pmin(r$end, 80))
-    expect_equal(80 + sum((stored + brought) *
-                            plant:::release_arrived(end, r$t0, 0.1)),
-                 plant:::patch_seed_account(pe)$arrived, tolerance = 1e-8)
-  }
-  expect_true(any(shares > 0 & shares < 1))
 })
 
 test_that("finite patches run K93, whose census is the generic one", {

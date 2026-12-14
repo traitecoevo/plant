@@ -711,29 +711,3 @@ test_that("a store a reset keeps reappears at the next release; a lost one does 
   expect_identical(next_release("lose")[["release"]],
                    next_release(NULL)[["release"]])
 })
-
-test_that("seed output split by its arrival adds up to the census", {
-  ## With seed kept in the patch the graph has the engine split each census
-  ## row's seed output by the arrival it came from. With no lineage that is the
-  ## dispersed rain and the release into this trajectory, which add up to the
-  ## seed the patch produced.
-  p <- landscape_parameters(20)
-  seed <- plant:::seed_coupling(dispersed = 0.5, store_lifetime = 5,
-                                closed = FALSE)
-  pe <- plant:::patch_engine(scenario(p), seed = seed)
-  pe$engine$attribute(numeric(0))
-  plant:::patch_start(pe, 0, plant:::start_point(0, store = 0, release = 3),
-                      draw = FALSE)
-  plant:::patch_advance(pe, pe$engine$horizon)
-  census <- plant:::patch_census(pe)
-  split <- pe$engine$attribution[[1]]
-  expect_identical(dim(split), c(nrow(census), 2L))
-  gained <- sweep(split, 2L, split[1L, ])
-  expect_true(all(gained[nrow(gained), ] > 0))
-  expect_equal(rowSums(gained), census$offspring_1,
-               tolerance = 1e-8)
-  ## Without attribute() no split is kept.
-  plain <- plant:::patch_engine(scenario(p), seed = seed)
-  plant:::patch_start(plain, 0)
-  expect_null(plain$engine$attribution[[1]])
-})

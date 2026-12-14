@@ -130,9 +130,6 @@ patch_engine <- function(scenario, seed = seed_coupling(closed = FALSE),
 ##' @noRd
 patch_start <- function(pe, t0, start = NULL, seed_rain = NULL, draw = TRUE) {
   r <- patch_recipe(pe, t0, start, seed_rain, draw)
-  if (!is.null(pe$ledger)) {
-    ledger_next(pe, r$start)
-  }
   ## The trajectory the patch was on, if any, ends here, and its seed joins
   ## the patch's account.
   if (is.null(r$start$from)) {
@@ -587,40 +584,6 @@ outcome_seed <- function(outcome, n, transition) {
 ## into runs, so `t` is at most that trajectory's end.
 release_arrived <- function(t, t0, period) {
   pmin(pmax(t - t0, 0), period) / period
-}
-
-## A split of seed output by arrival `A` (columns: the rain, then each release
-## in the order the engine gives them) with the share `share[k]` of release
-## column k moved to the rain: seed brought in from outside the patch is an
-## arrival from outside, as the rain is. A release's column is linear in its
-## release rate, and the seed brought in and the store's release share one
-## release curve, so the share of the column is exactly the share of the
-## output that the seed brought in gave.
-attribute_brought <- function(A, share) {
-  if (!any(share > 0)) {
-    return(A)
-  }
-  moved <- sweep(A[, -1L, drop = FALSE], 2L, share, `*`)
-  A[, 1L] <- A[, 1L] + rowSums(moved)
-  A[, -1L] <- A[, -1L, drop = FALSE] - moved
-  A
-}
-
-## ---- seed by arrival ------------------------------------------------------------
-
-## A trajectory's seed output split by the arrivals that produced it (the
-## engine's `attribution` or a ride's `split`), since the trajectory's start,
-## checked against its seed output since the start, `produced`.
-split_since_start <- function(split, produced, species, t0) {
-  A <- sweep(split, 2L, split[1L, ])
-  gap <- max(abs(rowSums(A) - produced))
-  if (!(gap <= 1e-8 * max(abs(produced), .Machine$double.xmin))) {
-    stop("The split of species ", species, "'s seed output on the trajectory ",
-         "from t = ", format(t0), " by the arrivals that produced it misses ",
-         "its seed output by ", format(gap, digits = 3), " of ",
-         format(max(abs(produced)), digits = 3), call. = FALSE)
-  }
-  A
 }
 
 ## The net reproduction ratio with seed held in the patch: the dominant

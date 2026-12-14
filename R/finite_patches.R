@@ -89,8 +89,8 @@ run_finite_patches <- function(x, settings, until, record, threads) {
 }
 
 ## The patches of a finite-patches run, not yet started, each on an engine
-## that stops at the exchange times its first trajectory reaches and keeps a
-## ledger of its seed by arrival; their areas; and the time the run stops at,
+## that stops at the exchange times its first trajectory reaches; their areas;
+## and the time the run stops at,
 ## `until` or else the first patch's lifetime, on the exchange grid.
 finite_engines <- function(x, settings, until, record, threads) {
   interval <- settings$interval
@@ -106,7 +106,6 @@ finite_engines <- function(x, settings, until, record, threads) {
                    name = patch, steps = "steps" %in% record,
                    threads = threads),
       error = function(e) stop(conditionMessage(e), call. = FALSE))
-    pe$ledger <- arrival_ledger(pe$seed, pe$n_species, interval)
     pe
   })
   names(engines) <- names(x$patches)
@@ -234,8 +233,8 @@ seed_rows <- function(rows, patch, n) {
 ## The result of a finite-patches run.
 new_finite_patches_run <- function(land, settings, state, until) {
   engines <- state$engines
-  ## Each trajectory's recipe, kept with the result so that invaders can ride
-  ## the patches of a result read back from disk.
+  ## Each trajectory's recipe, kept with the result so that a result read
+  ## back from disk can be replayed.
   for (pe in engines) {
     pe$recipes <- pe$engine$recipes_data
   }
@@ -247,11 +246,7 @@ new_finite_patches_run <- function(land, settings, state, until) {
   rownames(seed) <- NULL
   state$landscape_rain <- seed$rain
   n_species <- max(vapply(engines, function(pe) pe$n_species, integer(1)))
-  ledgers <- lapply(engines, function(pe) {
-    if (is.null(pe$ledger)) NULL else ledger_now(pe)
-  })
-  scores <- window_scores(seed, settings, until, share, land, n_species,
-                          ledgers)
+  scores <- window_scores(seed, settings, until, share, land, n_species)
   transitions <- do.call(rbind, lapply(names(engines), function(patch) {
     log <- patch_transitions(engines[[patch]])
     cbind(data.frame(patch = rep(patch, nrow(log)), stringsAsFactors = FALSE),
@@ -305,14 +300,11 @@ finite_window <- function(settings, until) {
     interval * floor(window[[2L]] / interval + 1e-9))
 }
 
-## The landscape's values over the run's window, from a seed table and, with
-## seed held in the patch, the patches' ledgers.
-window_scores <- function(seed, settings, until, share, land, n_species,
-                          ledgers = NULL) {
+## The landscape's values over the run's window, from a seed table.
+window_scores <- function(seed, settings, until, share, land, n_species) {
   window <- finite_window(settings, until)
   in_window <- seed$time > window[[1L]] & seed$time <= window[[2L]]
-  finite_scores(seed[in_window, , drop = FALSE], share, land, n_species,
-                ledgers, window)
+  finite_scores(seed[in_window, , drop = FALSE], share, land, n_species)
 }
 
 ## The landscape's values over the window, from the seed each patch received
@@ -323,9 +315,11 @@ window_scores <- function(seed, settings, until, share, land, n_species,
 ## matrix S diag(R), where a seed lands by the offspring flows (evenly by area
 ## where there are none); its dominant eigenvalue is the landscape's ratio,
 ## which with seed landing evenly is the patches' ratios weighted by their
-## shares. With seed held in the patch the ratio is ledger_ratio()'s.
-finite_scores <- function(seed, share, land, n_species, ledgers = NULL,
-                          window = NULL) {
+## shares. A species that holds seed in the patch (dispersing less than all
+## of it) has no ratio, NA: with a store the ratio is the eigenvalue over the
+## arrivals that produced the seed, which is on the branch
+## `landscape-910-parked-invaders`.
+finite_scores <- function(seed, share, land, n_species) {
   none <- list(offspring_production = NULL, net_reproduction_ratios = NULL,
                seed_rain = NULL)
   if (nrow(seed) == 0L) {
@@ -348,8 +342,7 @@ finite_scores <- function(seed, share, land, n_species, ledgers = NULL,
       matrix(share, length(patches), length(patches))
     }
     nrr <- if (dispersed[[i]] < 1) {
-      ledger_ratio(ledgers, i, share, lands, window,
-                   per("rain", s) * (window[[2L]] - window[[1L]]))
+      NA_real_
     } else if (all(is.finite(ratio))) {
       dominant_eigenvalue(lands %*% diag(ratio, length(patches)))
     } else {
@@ -363,213 +356,6 @@ finite_scores <- function(seed, share, land, n_species, ledgers = NULL,
   list(offspring_production = unname(out[, "offspring_production"]),
        net_reproduction_ratios = unname(out[, "net_reproduction_ratios"]),
        seed_rain = unname(out[, "seed_rain"]))
-}
-
-## ---- seed held in the patch --------------------------------------------------
-
-## With seed held in the patch a seed arrives in a patch in the dispersed rain
-## or in a release of the patch's store, and the net reproduction ratio is the
-## dominant eigenvalue of the next-generation matrix over those arrivals, as
-## the graph's is: the rain into each patch is one kind of arrival and each
-## release another, a release's column the seed its cohorts gave. A patch's
-## ledger keeps, per species that holds seed, the seed each trajectory
-## produced and the store it held, split by the arrival that produced them:
-## the rain ("0") or the release into trajectory j ("j", the patch's j-th),
-## carried with the cohorts across a transition that does not reset; and
-## each release, with what its store owed to each arrival. Seed a reset
-## brings in arrives from outside, as the rain does: the share of a release
-## it makes up is kept with it, and what it gave is the rain's.
-arrival_ledger <- function(seed, n, interval) {
-  kept <- which(seed$dispersed < 1)
-  if (length(kept) == 0L) {
-    return(NULL)
-  }
-  list(kept = kept, interval = interval, dispersed = seed$dispersed,
-       lifetime = seed$store_lifetime,
-       release_period = rep_len(seed$release_period, n),
-       current = NULL, lineage = list(id = character(0), t0 = numeric(0)),
-       species = lapply(seq_len(n), function(i) {
-         list(carried = numeric(0), output = list(), events = list(),
-              brought = list())
-       }))
-}
-
-## A trajectory starting at `t0` as trajectory `id`, with the store and
-## release `start` carries and the part of the release brought in from
-## outside (`brought`), resumed from the one before (`resumed`), whose
-## cohorts it then inherits along with theirs.
-ledger_open <- function(ledger, id, t0, store, release, brought, resumed) {
-  ledger$lineage <- if (resumed) {
-    list(id = c(ledger$current$id, ledger$lineage$id),
-         t0 = c(ledger$current$t0, ledger$lineage$t0))
-  } else {
-    list(id = character(0), t0 = numeric(0))
-  }
-  ledger$current <- list(id = id, t0 = t0)
-  for (i in ledger$kept) {
-    sp <- ledger$species[[i]]
-    stored <- release[[i]] - brought[[i]]
-    if (stored > 0) {
-      sp$events[[length(sp$events) + 1L]] <-
-        list(id = id, time = t0, amount = stored, owed = sp$carried)
-    }
-    if (brought[[i]] > 0) {
-      sp$brought[[length(sp$brought) + 1L]] <-
-        list(id = id, time = t0, amount = brought[[i]],
-             share = brought[[i]] / release[[i]])
-    }
-    if (store[[i]] == 0) {
-      sp$carried <- numeric(0)
-    }
-    ledger$species[[i]] <- sp
-  }
-  ledger
-}
-
-## The current trajectory entered in the ledger, from its rows at `time`:
-## seed produced since its start (`produced`, a column per species), its
-## split (`split`, per species, as the engine gives it) and the store held at
-## its last row (`store`). Its cumulative split is kept at the rows the
-## window can start or end at (the first, the last and the exchange times),
-## the store it leaves, split, is carried on, and the seed brought in at its
-## start is marked with where it ends, since none arrives after.
-ledger_close <- function(ledger, time, produced, split, store) {
-  interval <- ledger$interval
-  t0 <- ledger$current$t0
-  ids <- c("0", ledger$current$id, ledger$lineage$id)
-  n <- length(time)
-  keep <- unique(c(1L, which(abs(time / interval - round(time / interval)) <=
-                               engine_time_tolerance), n))
-  for (i in ledger$kept) {
-    sp <- ledger$species[[i]]
-    A <- split_since_start(split[[i]], produced[, i], i, t0)
-    shares <- vapply(sp$brought, `[[`, numeric(1), "share")
-    names(shares) <- vapply(sp$brought, `[[`, character(1), "id")
-    A <- attribute_brought(A, ifelse(ids[-1L] %in% names(shares),
-                                     shares[ids[-1L]], 0))
-    sp$brought <- lapply(sp$brought, function(b) {
-      if (identical(b$id, ledger$current$id)) {
-        b$end <- time[[n]]
-      }
-      b
-    })
-    colnames(A) <- ids
-    sp$output[[length(sp$output) + 1L]] <- list(time = time[keep],
-                                                cum = A[keep, , drop = FALSE])
-    along <- seed_store_along(time, A, ledger$dispersed[[i]],
-                              ledger$lifetime[[i]])[n, ]
-    names(along) <- ids
-    held <- add_named(sp$carried *
-                        seed_store_decay(c(t0, time[[n]]), ledger$lifetime[[i]])[2L, 1L],
-                      along)
-    gap <- abs(sum(held) - store[[i]])
-    if (!(gap <= 1e-8 * max(store[[i]], .Machine$double.xmin))) {
-      stop("The split of species ", i, "'s store on the trajectory from t = ",
-           format(t0), " by the arrivals that produced it misses the store by ",
-           format(gap, digits = 3), " of ", format(store[[i]], digits = 3),
-           call. = FALSE)
-    }
-    sp$carried <- held
-    ledger$species[[i]] <- sp
-  }
-  ledger
-}
-
-add_named <- function(a, b) {
-  ids <- union(names(a), names(b))
-  out <- numeric(length(ids))
-  names(out) <- ids
-  out[names(a)] <- a
-  out[names(b)] <- out[names(b)] + b
-  out
-}
-
-## The patch's ledger with its current trajectory entered, as it stands.
-ledger_now <- function(pe) {
-  census <- pe$engine$census
-  n <- pe$n_species
-  ledger_close(pe$ledger, census[, "time"],
-               census[, species_column("offspring", seq_len(n)), drop = FALSE],
-               pe$engine$attribution,
-               census[nrow(census), species_column("store", seq_len(n))])
-}
-
-## Before a patch starts a trajectory from `start`: the trajectory it was on
-## enters its ledger, and the engine learns which trajectories the next one's
-## cohorts come from.
-ledger_next <- function(pe, start) {
-  ledger <- pe$ledger
-  if (pe$started) {
-    ledger <- ledger_now(pe)
-  }
-  ledger <- ledger_open(ledger, as.character(pe$trajectory + 1L), start$time,
-                        start$store, start$release, start$brought,
-                        !is.null(start$from))
-  pe$engine$attribute(ledger$lineage$t0)
-  pe$ledger <- ledger
-}
-
-## Species i's net reproduction ratio from the patches' ledgers over `window`.
-## The kinds of arrival are the arrivals from outside each patch, the rain,
-## of which `rain` arrived per unit area, and the seed resets brought in
-## that arrived over the window; and each release before the window's end. A
-## kind's column is, per seed that arrived by it, the seed its cohorts
-## dispersed over the window and landing in each patch by `lands`, and what
-## each later release owed to it. Every patch's values are per unit area, so
-## each is weighted by its share of the area.
-ledger_ratio <- function(ledgers, i, share, lands, window, rain) {
-  n <- length(ledgers)
-  sp <- lapply(ledgers, function(l) l$species[[i]])
-  events <- lapply(sp, function(s) {
-    Filter(function(e) e$time < window[[2L]], s$events)
-  })
-  offset <- n + c(0L, cumsum(lengths(events)))
-  width <- offset[[n + 1L]]
-  spread <- function(p, x) {
-    v <- numeric(width)
-    ids <- vapply(events[[p]], `[[`, character(1), "id")
-    col <- ifelse(names(x) == "0", p, offset[[p]] + match(names(x), ids))
-    v[col[!is.na(col)]] <- x[!is.na(col)]
-    v
-  }
-  output <- t(vapply(seq_len(n), function(p) {
-    share[[p]] * spread(p, window_output(sp[[p]]$output, window))
-  }, numeric(width)))
-  released <- do.call(rbind, unlist(lapply(seq_len(n), function(p) {
-    lapply(events[[p]], function(e) share[[p]] * spread(p, e$owed))
-  }), recursive = FALSE))
-  ## Seed brought in arrives over the release period from its reset, until
-  ## the trajectory it was brought into ends. A store's release cut short
-  ## by the next transition is counted whole, in its arrival and in its row
-  ## alike: scaling a kind's row and its arrival by one factor leaves the
-  ## dominant eigenvalue as it is.
-  period <- ledgers[[1L]]$release_period[[i]]
-  brought <- vapply(sp, function(s) {
-    sum(vapply(s$brought, function(b) {
-      b$amount * diff(release_arrived(pmin(window, b$end), b$time, period))
-    }, numeric(1)))
-  }, numeric(1))
-  arrived <- c(share * (rain + brought), unlist(lapply(seq_len(n), function(p) {
-    share[[p]] * vapply(events[[p]], `[[`, numeric(1), "amount")
-  })))
-  arrival_ratio(ledgers[[1L]]$dispersed[[i]] * lands %*% output,
-                released, arrived)
-}
-
-## Seed produced over `window`, by the arrival that produced it, from the
-## cumulative splits a ledger keeps.
-window_output <- function(output, window) {
-  total <- numeric(0)
-  for (tr in output) {
-    lo <- max(tr$time[[1L]], window[[1L]])
-    hi <- min(tr$time[[length(tr$time)]], window[[2L]])
-    if (!(hi > lo)) {
-      next
-    }
-    row <- function(t) which(abs(tr$time - t) <= engine_time_tolerance)[[1L]]
-    total <- add_named(total, tr$cum[row(hi), ] - tr$cum[row(lo), ])
-  }
-  total
 }
 
 ## A patch's current trajectory as a plant_run: a copy of its runner, with
