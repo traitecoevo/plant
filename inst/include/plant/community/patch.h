@@ -1876,12 +1876,8 @@ std::vector<double> Patch<T,E>::private_water_pulse(size_t layer, double depth) 
       excess_w += share * (depth - accepted);
     });
   }
-  // A bare column with no ground follows the columns' mean (see
-  // private_water_exchange), so it takes the depth the mean accepted: each
-  // column is capped at its own saturation, and the mean of the capped columns
-  // gains less than one column at the mean would.
   const std::vector<double> own =
-    environment.add_resource_pulse(layer, bare > 0.0 ? depth : accepted_w);
+    environment.add_resource_pulse(layer, depth);
   environment.adjust_pulse_accumulators(accepted_w - (1.0 - bare) * own[0],
                                         excess_w - (1.0 - bare) * own[1]);
   return {accepted_w + bare * own[0], excess_w + bare * own[1]};
@@ -1950,17 +1946,24 @@ void Patch<T,E>::private_water_aggregates() {
 // environment's water_mixing_rate; the private columns added their own term in
 // compute_rates, and the bare column's is added here.
 //
-// The bare column under a closed canopy. While cover >= 1 the bare column owns
-// no ground, so its content counts for nothing, but it is the content the
-// ground takes when it reopens: the land transfer then relaxes it toward the
-// released land at bare'/bare, a rate unbounded as bare -> 0, which multiplies
-// whatever gap the column carries. So while the ground is covered the column
-// follows the columns' mean: its rate is the mean's rate, plus a relaxation at
-// bare_hold_rate that closes the gap it had when the canopy closed. Following
-// the mean's rate, rather than relaxing toward the mean against the column's
-// own fluxes, leaves no gap that grows with the rain or the columns' uptake.
-// A rain pulse likewise gives it the depth the columns accepted on average
-// (private_water_pulse).
+// The bare column under a closed canopy. While the bare fraction is below the
+// 1e-6 at which the land transfer and the mixing treat it as none, the column
+// counts for nothing, but it is the content the ground takes when it reopens:
+// the land transfer then relaxes it toward the released land at bare'/bare,
+// which multiplies whatever gap the column carries. So while the ground is
+// covered the column follows the columns' mean M. It moves with M's rate
+// scaled by its own room against M's -- room to saturation while M rises, to
+// zero while M falls -- which is M's rate where the column is at M and makes
+// saturation and zero barriers it cannot cross; and it relaxes toward M at
+// bare_hold_rate to close the gap it had when the canopy closed. Following
+// M's rate, rather than relaxing toward M against the column's own rain and
+// drainage, leaves no gap that grows with the rain or the columns' uptake.
+// A rain pulse still gives it what it accepts itself, and a pulse that fills
+// some columns gains their mean less than it gains a column at the mean, so
+// pulses leave gaps for the relaxation to close: at 100 per year it closes
+// one between pulses arriving tens of times a year, where 10 per year let
+// them build up to 3e-2. The rate is also the column's stiffness, which a
+// closed canopy under constant rain pays in steps.
 //
 // The accumulators the environment keeps (infiltration, drainage, uptake) are
 // overwritten with the area-weighted totals over every column, so a water
@@ -2090,21 +2093,40 @@ void Patch<T,E>::private_water_exchange(const std::vector<value_type>& resource_
       env.add_to_rate(i, value_type(-charge));
     }
   }
-  // The bare column under a closed canopy: the mean's rate, d/dt sum(share *
-  // theta), from every column's finished rate, plus the relaxation. The bare
-  // column's own fluxes are replaced, and its accumulators are weighted by a
-  // bare fraction of zero below, so the budget is untouched.
-  if (!(bare > 0.0)) {
+  // The bare column under a closed canopy. M = sum(share * theta) / S with
+  // S = sum(share), so M' = (sum(share * theta' + share' * theta) - M S') / S,
+  // read from every column's finished rate; S is 1 above cover 1 and the
+  // cover below it. The column's own fluxes are replaced, while the
+  // accumulators below still book them weighted by the bare fraction, so the
+  // budget moves by at most 1e-6 of the fluxes replaced, and by nothing while
+  // the ground is wholly covered.
+  if (bare < 1e-6 && !cols.empty()) {
     constexpr double bare_hold_rate = 1e2;  // per year
+    double total = 0.0, total_dt = 0.0;
+    for (const column& c : cols) {
+      total += c.share;
+      total_dt += c.share_dt;
+    }
     for (size_t i = 0; i < n; ++i) {
-      double mean_dt = 0.0;
+      double sum = 0.0, sum_dt = 0.0;
       for (const column& c : cols) {
         const int slot = c.first + static_cast<int>(i);
-        mean_dt += c.share * to_passive(c.ind->rate(slot)) +
-          c.share_dt * to_passive(c.ind->state(slot));
+        const double theta = to_passive(c.ind->state(slot));
+        sum += c.share * theta;
+        sum_dt += c.share * to_passive(c.ind->rate(slot)) + c.share_dt * theta;
       }
-      const double target = mean_dt +
-        bare_hold_rate * (env.private_water_mean(i) - to_passive(env.vars.state(i)));
+      const double mean = sum / total;
+      const double mean_dt = (sum_dt - mean * total_dt) / total;
+      const double own = to_passive(env.vars.state(i));
+      const double sat =
+        env.soil_parameter_value(env.soil_moist_sat_layers, env.soil_moist_sat, i);
+      double follow = 0.0;
+      if (mean_dt > 0.0 && sat > mean) {
+        follow = mean_dt * (sat - own) / (sat - mean);
+      } else if (mean_dt < 0.0 && mean > 0.0) {
+        follow = mean_dt * own / mean;
+      }
+      const double target = follow + bare_hold_rate * (mean - own);
       env.add_to_rate(i, value_type(target - to_passive(env.vars.rate(i))));
     }
   }
