@@ -27,17 +27,17 @@ landscape_parameters <- function(lifetime = NULL, model = "FF16",
 ## rate, with all offspring dispersed. A landscape given no dispersal is
 ## closed instead: its seed rain is its own dispersed offspring.
 prescribed_arrivals <- function() {
-  plant:::offspring_dispersal(arrivals = "prescribed")
+  offspring_dispersal(arrivals = "prescribed")
 }
 
-stand_replacing <- function(hazard = plant:::hazard_weibull(30, 2), ...) {
-  plant:::transition("stand-replacing", hazard, ...)
+stand_replacing <- function(hazard = hazard_weibull(30, 2), ...) {
+  transition("stand-replacing", hazard, ...)
 }
 
 ## A partial disturbance at a constant `rate` that removes `fraction` of the
 ## stems below 2 m.
 partial <- function(rate = 0.1, fraction = 0.999) {
-  plant:::transition("partial", rate,
+  transition("partial", rate,
                      harvest(fraction = fraction, size_max = 2))
 }
 
@@ -68,16 +68,16 @@ disturbed_scenario <- function(lifetime = 10, rate = 0.2, model = "FF16",
 arrival_landscape <- function(dispersed, arrival = 0.2, disturbance = 0.3,
                               brought = 2, n = 1, release_period = 0.1) {
   p <- landscape_parameters(20, birth_rate = 0, every = 0.25)
-  transitions <- list(plant:::transition("disturbance", disturbance,
+  transitions <- list(transition("disturbance", disturbance,
                                          store = "lose"))
   if (arrival > 0) {
-    transitions <- c(list(plant:::transition(
-      "arrival", plant:::hazard_state(function(s) {
+    transitions <- c(list(transition(
+      "arrival", hazard_state(function(s) {
         arrival * (s$density_1 == 0)
-      }, arrival), plant:::patch_reset(offspring = brought))), transitions)
+      }, arrival), patch_reset(offspring = brought))), transitions)
   }
   landscape(scenario(p, events = do.call(events, transitions)), n = n,
-            dispersal = plant:::offspring_dispersal(dispersed = dispersed,
+            dispersal = offspring_dispersal(dispersed = dispersed,
                                          store_lifetime = 10,
                                          release_period = release_period,
                                          arrivals = "prescribed"))

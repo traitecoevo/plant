@@ -8,7 +8,7 @@
 
 ## The census times of a run from 0: whole multiples of `interval`, up to and
 ## including `until`.
-census_times <- function(interval, until) {
+interval_census_times <- function(interval, until) {
   n <- round(until / interval)
   if (n < 1) {
     return(numeric(0))
@@ -103,7 +103,7 @@ finite_patch_runners <- function(x, settings, until, record, threads) {
     lpr <- tryCatch(
       landscape_patch_runner(
         x$patches[[patch]], dispersal = x[["dispersal"]],
-        stops = census_times(interval, until + lifetimes[[patch]]),
+        stops = interval_census_times(interval, until + lifetimes[[patch]]),
         name = patch, keep_steps = "steps" %in% record, threads = threads),
       error = function(e) stop(conditionMessage(e), call. = FALSE))
     lpr
@@ -127,9 +127,9 @@ finite_state <- function(setup, record, started) {
 ## starts from here on set to stop at the census times its span reaches.
 finite_census_times <- function(patch_runners, interval, from, until) {
   for (lpr in patch_runners) {
-    lpr$cpp$stops <- census_times(interval, until + lpr$max_age)
+    lpr$cpp$stops <- interval_census_times(interval, until + lpr$max_age)
   }
-  times <- census_times(interval, until)
+  times <- interval_census_times(interval, until)
   times[times > from]
 }
 

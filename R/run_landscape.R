@@ -69,7 +69,7 @@
 ##'   patch names: the landscape holds one copy per cell, named by the cells,
 ##'   and keeps the matrix, as \code{\link{lattice_flows}} takes it.
 ##' @param dispersal How offspring disperse between patches during the run,
-##'   as \code{offspring_dispersal()} gives it. \code{NULL}, the default, is
+##'   as \code{\link{offspring_dispersal}()} gives it. \code{NULL}, the default, is
 ##'   \code{offspring_dispersal()} wherever the landscape's solvers run it (as
 ##'   \code{"graph"}, or as finite patches): the seed rain is closed, the
 ##'   landscape's own dispersed offspring, with none from outside, and each
@@ -85,7 +85,8 @@
 ##'   \code{weight}); and \code{area}, one number per patch. Given
 ##'   \code{layout} or \code{seed}, it keeps each as a field of that name.
 ##' @seealso \code{\link{run}}, \code{\link{scenario}},
-##'   \code{\link{resource_pulse}}, \code{\link{lattice_flows}}
+##'   \code{\link{resource_pulse}}, \code{\link{lattice_flows}},
+##'   \code{\link{transition}}, \code{\link{offspring_dispersal}}
 ##' @export
 ##' @examples
 ##' p <- default_parameters("TF24", quiet = TRUE)

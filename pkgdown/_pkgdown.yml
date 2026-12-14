@@ -64,6 +64,21 @@ reference:
   - export_patch_state
   - check_driver_interpolation
 
+- title: Landscapes of patches that change state
+  contents:
+  - transition
+  - patch_reset
+  - hazard_weibull
+  - hazard_gated
+  - offspring_dispersal
+  - finite_patches
+  - trajectory_graph
+  - declared_graph
+  - landscape_class_shares
+  - landscape_class_residence_times
+  - landscape_class_chain
+  - landscape_gradient
+
 - title: Fitness and gradients
   contents:
   - fitness_window

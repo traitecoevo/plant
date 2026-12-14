@@ -156,6 +156,7 @@ compares across the two.
   of its own: the outcome of a transition, applied at the instant the
   transition occurs, as \code{harvest(fraction = 0.999, size_max = 2)} is a
   partial disturbance that kills stems below 2 m.
+
 A harvest or a climate extreme kills part of a cohort standing at
   it and spares one born just after, so a cohort's lifetime seed output
   jumps at that birth date; after a removal of almost everything the first

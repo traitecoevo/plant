@@ -11,7 +11,7 @@ disturbed_graph <- function(...) {
   land <- landscape(scenario(p, events = events(stand_replacing(0.1),
                                                 partial(0.15))),
                     dispersal = prescribed_arrivals())
-  run(land, as = plant:::trajectory_graph(...))
+  run(land, as = trajectory_graph(...))
 }
 disturbed <- once(function() disturbed_graph(n_fork_ages = 2, max_depth = 1))
 
@@ -21,12 +21,12 @@ disturbed <- once(function() disturbed_graph(n_fork_ages = 2, max_depth = 1))
 carried_landscape <- function() {
   p <- landscape_parameters(20, birth_rate = 1, every = 0.5)
   landscape(scenario(p, events = events(stand_replacing(0.15), partial(0.1))),
-            dispersal = plant:::offspring_dispersal(dispersed = 0.5, store_lifetime = 10,
+            dispersal = offspring_dispersal(dispersed = 0.5, store_lifetime = 10,
                                          arrivals = "prescribed"))
 }
 carried <- once(function() {
   run(carried_landscape(),
-      as = plant:::trajectory_graph(n_fork_ages = 3, max_depth = 1))
+      as = trajectory_graph(n_fork_ages = 3, max_depth = 1))
 })
 
 # The seed store per unit of landscape per year, from a graph's start points
@@ -88,7 +88,7 @@ brought_arriving <- function(res, period) {
 # dominates, so they are settled tightly enough to read the stores' part.
 arrivals <- once(function() {
   run(arrival_landscape(0.5),
-      as = plant:::trajectory_graph(n_fork_ages = 2, max_depth = 2, prune = 0,
+      as = trajectory_graph(n_fork_ages = 2, max_depth = 2, prune = 0,
                                     tolerance = 1e-9))
 })
 
@@ -150,7 +150,7 @@ test_that("plant's patch-age weighting is one stand-replacing transition", {
   expect_equal(res$max_patch_lifetime_share, survival, tolerance = 1e-12)
 
   ## The same hazard written as a rate in age, cumulated numerically.
-  by_age <- stand_replacing(plant:::hazard_age(function(a) {
+  by_age <- stand_replacing(hazard_age(function(a) {
     plant:::weibull_at(weibull, "rate", a)
   }))
   again <- run(landscape(scenario(carried$p, control = carried$control,
@@ -265,13 +265,13 @@ test_that("a partial disturbance that removes nothing changes nothing", {
   p <- landscape_parameters(20, every = 0.5)
   reset_only <- run(landscape(scenario(p, events = events(stand_replacing(0.05))),
                               dispersal = prescribed_arrivals()),
-                    as = plant:::trajectory_graph(n_fork_ages = 4))
-  noop <- plant:::transition("partial", 0.1,
+                    as = trajectory_graph(n_fork_ages = 4))
+  noop <- transition("partial", 0.1,
                              harvest(fraction = 0, size_max = 2))
   forked <- landscape(scenario(p, events = events(stand_replacing(0.05), noop)),
                       dispersal = prescribed_arrivals())
   error <- vapply(c(4, 16), function(k) {
-    res <- run(forked, as = plant:::trajectory_graph(n_fork_ages = k))
+    res <- run(forked, as = trajectory_graph(n_fork_ages = k))
     expect_identical(res$cost$trajectories, 1L)
     expect_identical(res$forced_merge_share, 0)
     expect_true(all(res$start_points$trajectory == 1L))
@@ -283,11 +283,11 @@ test_that("a partial disturbance that removes nothing changes nothing", {
 
 test_that("the class chain's stationary shares are the class shares", {
   res <- disturbed()
-  shares <- plant:::landscape_class_shares(res, by_height)
+  shares <- landscape_class_shares(res, by_height)
   expect_named(shares, c("class", "share"))
   expect_equal(sum(shares$share), 1, tolerance = 1e-12)
   for (k in c(1, 3)) {
-    chain <- plant:::landscape_class_chain(res, by_height, stages = k)
+    chain <- landscape_class_chain(res, by_height, stages = k)
     expect_s3_class(chain, "plant_landscape_class_chain")
     expect_equal(unname(rowSums(chain$rates)), rep(0, length(chain$classes)),
                  tolerance = 1e-12)
@@ -305,24 +305,24 @@ test_that("the class chain's stationary shares are the class shares", {
     }
   }
   ## Spells: within a class, the weights times the durations are its share.
-  spells <- plant:::landscape_class_residence_times(res, by_height)
+  spells <- landscape_class_residence_times(res, by_height)
   expect_named(spells, c("class", "duration", "weight"))
   held <- tapply(spells$weight * spells$duration, spells$class, sum)
   expect_equal(as.numeric(held[shares$class]), shares$share, tolerance = 1e-10)
-  expect_error(plant:::landscape_class_shares(res, function(census) "one"), "one label")
-  expect_error(plant:::landscape_class_shares(res, by_height, window = c(0, 5)),
+  expect_error(landscape_class_shares(res, function(census) "one"), "one label")
+  expect_error(landscape_class_shares(res, by_height, window = c(0, 5)),
                "takes no `window`")
-  expect_error(plant:::landscape_class_chain(res, by_height, window = c(0, 5)),
+  expect_error(landscape_class_chain(res, by_height, window = c(0, 5)),
                "takes no `window`")
 })
 
 test_that("the store a stand holds when it resets enters its start point", {
   ## A rain light enough that a store's release stands apart from it.
   p <- landscape_parameters(20, birth_rate = 1)
-  dispersal <- plant:::offspring_dispersal(dispersed = 0.5, arrivals = "prescribed")
+  dispersal <- offspring_dispersal(dispersed = 0.5, arrivals = "prescribed")
   land <- landscape(scenario(p, events = events(stand_replacing(0.15))),
                     dispersal = dispersal)
-  res <- run(land, as = plant:::trajectory_graph(n_fork_ages = 3,
+  res <- run(land, as = trajectory_graph(n_fork_ages = 3,
                                                  max_depth = 1))
   expect_true(is.finite(res$offspring_production))
   ## With a store held, a reset is occurred at weighted ages, each releasing the
@@ -383,9 +383,9 @@ test_that("stores that do not settle are an error that keeps the last run", {
   ## A heavy rain beside stores that grow with each run.
   p <- landscape_parameters(20, every = 0.5)
   sc <- scenario(p, events = events(stand_replacing(0.15), partial(0.1)))
-  dispersal <- plant:::offspring_dispersal(dispersed = 0.5, store_lifetime = 10,
+  dispersal <- offspring_dispersal(dispersed = 0.5, store_lifetime = 10,
                                 arrivals = "prescribed")
-  settings <- plant:::trajectory_graph(n_fork_ages = 3, max_depth = 1)
+  settings <- trajectory_graph(n_fork_ages = 3, max_depth = 1)
   solve <- function(structure, starts) {
     plant:::graph_solve(sc, dispersal, settings, 20, structure, 1L, starts)
   }
@@ -402,23 +402,23 @@ test_that("a species holding seed has no ratio, and the stores still settle", {
   p <- landscape_parameters(20)
   sc <- scenario(p, events = events(stand_replacing(0.1)),
                  control = control(node_density_coordinate = "birth_date"))
-  closed <- landscape(sc, dispersal = plant:::offspring_dispersal(dispersed = 0.5,
+  closed <- landscape(sc, dispersal = offspring_dispersal(dispersed = 0.5,
                                                        store_lifetime = 10))
-  res <- run(closed, as = plant:::trajectory_graph(n_fork_ages = 3,
+  res <- run(closed, as = trajectory_graph(n_fork_ages = 3,
                                                    max_depth = 1))
   releases <- vapply(res$trajectories, function(t) t$start$release, numeric(1))
   expect_gt(sum(releases > 0), 0)
   expect_true(res$fixed_point$converged)
   ## The ratio with a store is not built: the graph reports none.
   expect_identical(res$net_reproduction_ratios, NA_real_)
-  open <- landscape(sc, dispersal = plant:::offspring_dispersal(
+  open <- landscape(sc, dispersal = offspring_dispersal(
     dispersed = 1 - 1e-6, store_lifetime = 10, arrivals = "prescribed"))
-  expect_identical(run(open, as = plant:::trajectory_graph(
+  expect_identical(run(open, as = trajectory_graph(
     n_fork_ages = 3, max_depth = 1))$net_reproduction_ratios, NA_real_)
 
   ## With every seed dispersed the ratio is seed output over seed rain.
-  everything <- run(landscape(sc, dispersal = plant:::offspring_dispersal(arrivals = "prescribed")),
-                    as = plant:::trajectory_graph(n_fork_ages = 3))
+  everything <- run(landscape(sc, dispersal = offspring_dispersal(arrivals = "prescribed")),
+                    as = trajectory_graph(n_fork_ages = 3))
   expect_identical(everything$net_reproduction_ratios,
                    everything$offspring_production / everything$birth_rate)
 })
@@ -430,7 +430,7 @@ test_that("the graph refuses drivers that vary in time, and takes constant ones"
     landscape(scenario(p, env = env, events = events(stand_replacing(0.1))))
   }
   accepted <- function(x) {
-    plant:::check_graph_landscape(x, plant:::trajectory_graph(), NULL, NULL,
+    plant:::check_graph_landscape(x, trajectory_graph(), NULL, NULL,
                                   character(0), FALSE, "deterministic")
   }
   env$extrinsic_drivers_set_variable("rainfall", c(0, 50, 100), c(1, 2, 1))
@@ -468,8 +468,8 @@ test_that("a transition occurs only at entries bounding intervals where it can",
 test_that("a closed graph is at its fixed point, and refuses invaders by name", {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1))),
-                    dispersal = plant:::offspring_dispersal())
-  res <- run(land, as = plant:::trajectory_graph(n_fork_ages = 4))
+                    dispersal = offspring_dispersal())
+  res <- run(land, as = trajectory_graph(n_fork_ages = 4))
   expect_true(res$fixed_point$converged)
   expect_identical(res$fixed_point$arrivals, "closed")
   tolerance <- res$settings$tolerance
@@ -515,14 +515,14 @@ test_that("the graph refuses by name what it does not take", {
                                        stand_replacing(0.1)))
   expect_error(run(landscape(timed), as = "graph"), "fixed times")
   res <- run(landscape(sc, dispersal = prescribed_arrivals()),
-             as = plant:::trajectory_graph(n_fork_ages = 4))
+             as = trajectory_graph(n_fork_ages = 4))
   expect_error(run(res), "no time to continue")
 })
 
 test_that("a scenario with no transitions is one trajectory, reset at its end", {
   p <- landscape_parameters(5)
   res <- run(landscape(scenario(p), dispersal = prescribed_arrivals()),
-             as = plant:::trajectory_graph(n_fork_ages = 4))
+             as = trajectory_graph(n_fork_ages = 4))
   expect_identical(res$transitions$transition, "max_patch_lifetime")
   expect_identical(res$transitions$probability, 1)
   expect_identical(res$max_patch_lifetime_share, 1)
@@ -537,7 +537,7 @@ test_that("a landscape given no dispersal is closed, from its birth rate", {
   sc <- landscape_scenario(landscape_parameters(), stand_replacing(),
                            coordinate = "birth_date")
   default <- run(landscape(sc), as = "graph")
-  closed <- run(landscape(sc, dispersal = plant:::offspring_dispersal()), as = "graph")
+  closed <- run(landscape(sc, dispersal = offspring_dispersal()), as = "graph")
   expect_identical(default$landscape, closed$landscape)
   values <- function(g) {
     tables <- tidy(g)
@@ -559,7 +559,7 @@ test_that("the graph runs a model that declares no census metrics", {
   res <- run(landscape(scenario(p, events = events(stand_replacing(0.2),
                                                    partial(0.2))),
                        dispersal = prescribed_arrivals()),
-             as = plant:::trajectory_graph(n_fork_ages = 2, max_depth = 1))
+             as = trajectory_graph(n_fork_ages = 2, max_depth = 1))
   expect_named(res$trajectories[[1]]$census,
                c("time", "age", "height_max", "height_max_1", "density_1",
                  "offspring_1", "store_1"))
@@ -612,7 +612,7 @@ test_that("seed brought in by a reset starts the seeder, and a lost store does n
   ## seed arriving from outside: its rain, here none, and the seed brought in
   ## that arrives. Holding any share it has none, which is not built.
   dispersing <- function(dispersed) {
-    run(arrival_landscape(dispersed), as = plant:::trajectory_graph(
+    run(arrival_landscape(dispersed), as = trajectory_graph(
       n_fork_ages = 2, max_depth = 2, prune = 0))
   }
   open <- dispersing(1)
@@ -629,7 +629,7 @@ test_that("seed brought in arrives only into patches still on its trajectory", {
   ## and the ratio is the output over what does, read off the trajectories'
   ## survival, to the trapezium the graph weights by survival with.
   res <- run(arrival_landscape(1, disturbance = 0.5, release_period = 1),
-             as = plant:::trajectory_graph(n_fork_ages = 2, max_depth = 2,
+             as = trajectory_graph(n_fork_ages = 2, max_depth = 2,
                                            prune = 0))
   arriving <- brought_arriving(res, 1)
   expect_lt(arriving, 0.8 * store_balance(res, 1)[["brought"]])
@@ -643,10 +643,10 @@ test_that("seed brought in to a species dispersing all its seed gives the plain 
   p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
   sc <- scenario(p, control = control(node_density_coordinate = "birth_date",
                                       absorb_epsilon = 1e-3),
-                 events = events(plant:::transition("arrival", 0.2,
-                                                    plant:::patch_reset(offspring = 2))))
+                 events = events(transition("arrival", 0.2,
+                                                    patch_reset(offspring = 2))))
   res <- run(landscape(sc, dispersal = prescribed_arrivals()),
-             as = plant:::trajectory_graph(n_fork_ages = 2, max_depth = 2,
+             as = trajectory_graph(n_fork_ages = 2, max_depth = 2,
                                            prune = 0))
   expect_true(res$releasing)
   expect_false(res$kept)
@@ -670,11 +670,11 @@ test_that("a store's release small beside the seed brought in with it settles", 
   ## that part is what the stores, read from the trajectories, release.
   p <- landscape_parameters(20, birth_rate = 0, every = 0.25)
   land <- landscape(
-    scenario(p, events = events(plant:::transition(
-      "arrival", 0.2, plant:::patch_reset(offspring = 2)))),
-    dispersal = plant:::offspring_dispersal(dispersed = 0.9999, store_lifetime = 10,
+    scenario(p, events = events(transition(
+      "arrival", 0.2, patch_reset(offspring = 2)))),
+    dispersal = offspring_dispersal(dispersed = 0.9999, store_lifetime = 10,
                                  arrivals = "prescribed"))
-  res <- run(land, as = plant:::trajectory_graph(n_fork_ages = 2,
+  res <- run(land, as = trajectory_graph(n_fork_ages = 2,
                                                   max_depth = 2, prune = 0))
   starts <- res$structure$starts
   share <- starts$brought / starts$release
@@ -696,14 +696,14 @@ test_that("a reset can keep the store, and a harvest can lose it", {
   ## brought in, the store leaving by the disturbance and at the end of life.
   p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
   sc <- scenario(p, events = events(
-    plant:::transition("arrival", 0.1, plant:::patch_reset(offspring = 0.05),
+    transition("arrival", 0.1, patch_reset(offspring = 0.05),
                        store = "keep"),
-    plant:::transition("thinning", 0.1, harvest(fraction = 0.5),
+    transition("thinning", 0.1, harvest(fraction = 0.5),
                        store = "lose"),
     stand_replacing(0.05)))
-  res <- run(landscape(sc, dispersal = plant:::offspring_dispersal(
+  res <- run(landscape(sc, dispersal = offspring_dispersal(
     dispersed = 0.5, store_lifetime = 10, arrivals = "prescribed")),
-    as = plant:::trajectory_graph(n_fork_ages = 1, max_depth = 2, prune = 0))
+    as = trajectory_graph(n_fork_ages = 1, max_depth = 2, prune = 0))
   balance <- store_balance(res, 0.5)
   expect_gt(balance[["thinning"]], 0)
   expect_equal(balance[["carried"]], balance[["arrival"]], tolerance = 1e-4)

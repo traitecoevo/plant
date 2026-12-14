@@ -195,9 +195,11 @@ print.plant_scenario <- function(x, ...) {
 ##' @param method \code{"deterministic"} (the default) or \code{"stochastic"}.
 ##' @param as For a landscape, how it is solved: \code{"patches"}, the default,
 ##'   its patches side by side, or \code{"graph"}, the stationary landscape of
-##'   many patches on start points and trajectories. A landscape with no
-##'   transitions and no dispersal is run under \code{"patches"} as
-##'   described above. Anything else is refused, by name.
+##'   many patches on start points and trajectories; or a solver's settings,
+##'   \code{\link{finite_patches}()}, \code{\link{trajectory_graph}()} or
+##'   \code{\link{declared_graph}()}. A landscape with no transitions and no
+##'   dispersal is run under \code{"patches"} as described above. Anything
+##'   else is refused, by name.
 ##' @param threads How many threads rate a patch's cohorts, 1 by default or
 ##'   \code{getOption("plant.threads")} where that is set. A run's result does
 ##'   not depend on it: every count gives the same states, steps and outputs,

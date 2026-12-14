@@ -58,7 +58,7 @@
 ##'   point>"}, \code{"offspring_production:<species>"} and
 ##'   \code{"class:<class>"}; and \code{gradient}, a matrix of outputs by
 ##'   traits.
-##' @noRd
+##' @export
 landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   if (!inherits(res, "plant_declared_graph")) {
     stop("landscape_gradient() takes the result of a landscape run as a ",

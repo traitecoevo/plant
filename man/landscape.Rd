@@ -5,7 +5,7 @@
 \alias{flow}
 \title{Describe a landscape of linked patches}
 \usage{
-landscape(patches, ..., area = NULL, n = NULL, layout = NULL, seed = NULL)
+landscape(patches, ..., area = NULL, n = NULL, layout = NULL, dispersal = NULL)
 
 flow(from, to, type, out_of = 1L, into = out_of, weight = 1, ...)
 }
@@ -31,17 +31,17 @@ alone is one patch.}
 patch names: the landscape holds one copy per cell, named by the cells,
 and keeps the matrix, as \code{\link{lattice_flows}} takes it.}
 
-\item{seed}{How seed is coupled between patches during the run, as
-\code{seed_coupling()} gives it. \code{NULL}, the default, is
-\code{seed_coupling()} wherever the landscape's solvers run it (as
+\item{dispersal}{How offspring disperse between patches during the run,
+as \code{\link{offspring_dispersal}()} gives it. \code{NULL}, the default, is
+\code{offspring_dispersal()} wherever the landscape's solvers run it (as
 \code{"graph"}, or as finite patches): the seed rain is closed, the
-landscape's own dispersed seed, with none from outside, and each
+landscape's own dispersed offspring, with none from outside, and each
 species' birth rate is only the solver's starting value. A seed rain
 prescribed from outside, at each patch's birth rate, is
-\code{seed_coupling(closed = FALSE)}. A landscape with no transitions
-and no seed coupling run under \code{as = "patches"} is run patch by
-patch, each whole, and there each patch's birth rate is its seed rain,
-prescribed.}
+\code{offspring_dispersal(arrivals = "prescribed")}. A landscape with no
+transitions and no dispersal run under \code{as = "patches"} is run
+patch by patch, each whole, and there each patch's birth rate is its seed
+rain, prescribed.}
 
 \item{from, to}{The names of the patch the flow leaves and the patch it
 reaches.}
@@ -197,5 +197,6 @@ res$patches$gully$offspring_production
 }
 \seealso{
 \code{\link{run}}, \code{\link{scenario}},
-  \code{\link{resource_pulse}}, \code{\link{lattice_flows}}
+  \code{\link{resource_pulse}}, \code{\link{lattice_flows}},
+  \code{\link{transition}}, \code{\link{offspring_dispersal}}
 }

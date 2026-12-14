@@ -9,26 +9,26 @@ test_that("transition() and the hazards check what they are given", {
   expect_identical(tr$outcome$type, "reset")
   expect_identical(tr$store, "release")
 
-  surface <- plant:::transition("partial", plant:::hazard_weibull(20),
+  surface <- transition("partial", hazard_weibull(20),
                                 harvest(fraction = 0.999, size_max = 2))
   expect_identical(surface$store, "keep")
   expect_identical(surface$outcome$params,
                    list(fraction = 0.999, size_min = 0, size_max = 2))
-  expect_identical(plant:::transition("f", 1, harvest(fraction = 0.5),
+  expect_identical(transition("f", 1, harvest(fraction = 0.5),
                                       store = "lose")$store, "lose")
 
-  expect_error(plant:::transition("", 1), "one string")
-  expect_error(plant:::transition("f", "often"), "hazard")
-  expect_error(plant:::transition("f", -1), "zero or more")
-  expect_error(plant:::transition("f", 1, outcome = "reset"), "patch_reset()")
-  expect_error(plant:::transition("f", 1, harvest(fraction = 1)), "below 1")
-  expect_error(plant:::transition("f", 1, store = TRUE), "\"lose\"")
-  expect_error(plant:::transition("f", 1, store = "spill"), "\"lose\"")
-  expect_identical(plant:::patch_reset(offspring = c(2, 0))$offspring, c(2, 0))
-  expect_error(plant:::patch_reset(offspring = -1), "zero or more")
-  expect_error(plant:::patch_reset(offspring = NA), "zero or more")
+  expect_error(transition("", 1), "one string")
+  expect_error(transition("f", "often"), "hazard")
+  expect_error(transition("f", -1), "zero or more")
+  expect_error(transition("f", 1, outcome = "reset"), "patch_reset()")
+  expect_error(transition("f", 1, harvest(fraction = 1)), "below 1")
+  expect_error(transition("f", 1, store = TRUE), "\"lose\"")
+  expect_error(transition("f", 1, store = "spill"), "\"lose\"")
+  expect_identical(patch_reset(offspring = c(2, 0))$offspring, c(2, 0))
+  expect_error(patch_reset(offspring = -1), "zero or more")
+  expect_error(patch_reset(offspring = NA), "zero or more")
   ## A reset brings one amount of seed per species the patch holds.
-  two <- plant:::transition("arrival", 1, plant:::patch_reset(offspring = c(1, 2)))
+  two <- transition("arrival", 1, patch_reset(offspring = c(1, 2)))
   expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(two))),
                "\"arrival\" brings 2 amount\\(s\\).*holds 1 species: give 1")
@@ -40,18 +40,18 @@ test_that("transition() and the hazards check what they are given", {
   ## refused.
   thinning <- harvest(fraction = 0.5)
   thinning$offspring <- 2
-  thin <- plant:::transition("thinning", 1, thinning)
+  thin <- transition("thinning", 1, thinning)
   expect_error(plant:::landscape_patch_runner(scenario(landscape_parameters(5),
                                              events = events(thin))),
                "\"thinning\": only reset\\(\\) brings seed in")
 
-  expect_error(plant:::hazard_weibull(-30), "mean_interval")
-  expect_error(plant:::hazard_weibull(30, shape = 0), "shape")
-  expect_error(plant:::hazard_age("f"), "function of age")
-  expect_error(plant:::hazard_age(function(a) -a), "finite rates")
-  expect_error(plant:::hazard_age(function(a) 1), "finite rates")
-  expect_error(plant:::hazard_state(function(state) 1), "max")
-  expect_error(plant:::hazard_state(function(state) 1, max = Inf), "max")
+  expect_error(hazard_weibull(-30), "mean_interval")
+  expect_error(hazard_weibull(30, shape = 0), "shape")
+  expect_error(hazard_age("f"), "function of age")
+  expect_error(hazard_age(function(a) -a), "finite rates")
+  expect_error(hazard_age(function(a) 1), "finite rates")
+  expect_error(hazard_state(function(state) 1), "max")
+  expect_error(hazard_state(function(state) 1, max = Inf), "max")
 
   expect_error(harvest(), "fraction")
   expect_error(harvest(fraction = 2), "between 0 and 1")
@@ -116,7 +116,7 @@ test_that("landscape() without its new arguments is as before; n and layout copy
   expect_identical(grid$layout, cells)
   expect_gt(nrow(grid$flows), 0)
 
-  dispersal <- plant:::offspring_dispersal(dispersed = 0.2, store_lifetime = 10)
+  dispersal <- offspring_dispersal(dispersed = 0.2, store_lifetime = 10)
   coupled <- landscape(sc, n = 2, dispersal = dispersal)
   expect_identical(coupled$dispersal, dispersal)
   expect_named(coupled, c("patches", "flows", "area", "dispersal"))
@@ -128,39 +128,39 @@ test_that("landscape() without its new arguments is as before; n and layout copy
   expect_error(landscape(sc, layout = matrix(1:4, 2)), "character matrix")
   expect_error(landscape(sc, layout = matrix("a", 1, 2)), "its own")
   expect_error(landscape(sc, dispersal = "even"), "offspring_dispersal")
-  expect_error(landscape(sc, dispersal = plant:::offspring_dispersal(dispersed = c(0.1, 0.2))),
+  expect_error(landscape(sc, dispersal = offspring_dispersal(dispersed = c(0.1, 0.2))),
                "1 species")
 })
 
 test_that("offspring_dispersal(), finite_patches() and trajectory_graph() check settings", {
-  dispersal <- plant:::offspring_dispersal()
+  dispersal <- offspring_dispersal()
   expect_identical(unclass(dispersal), list(dispersed = 1, store_lifetime = Inf,
                                        release_period = 0.1,
                                        arrivals = "closed"))
-  expect_identical(plant:::offspring_dispersal(arrivals = "prescribed")$arrivals,
+  expect_identical(offspring_dispersal(arrivals = "prescribed")$arrivals,
                    "prescribed")
   expect_identical(plant:::dispersal_per_species(
-    plant:::offspring_dispersal(dispersed = c(0.1, 0.3)), 2)$dispersed, c(0.1, 0.3))
+    offspring_dispersal(dispersed = c(0.1, 0.3)), 2)$dispersed, c(0.1, 0.3))
   expect_identical(plant:::dispersal_per_species(dispersal, 3)$store_lifetime, rep(Inf, 3))
-  expect_error(plant:::offspring_dispersal(dispersed = 1.5), "between 0 and 1")
-  expect_error(plant:::offspring_dispersal(store_lifetime = 0), "positive")
-  expect_error(plant:::offspring_dispersal(release_period = 0), "positive")
-  expect_error(plant:::offspring_dispersal(arrivals = NA), "closed.*prescribed")
-  expect_error(plant:::offspring_dispersal(arrivals = "open"), "should be one of")
+  expect_error(offspring_dispersal(dispersed = 1.5), "between 0 and 1")
+  expect_error(offspring_dispersal(store_lifetime = 0), "positive")
+  expect_error(offspring_dispersal(release_period = 0), "positive")
+  expect_error(offspring_dispersal(arrivals = NA), "closed.*prescribed")
+  expect_error(offspring_dispersal(arrivals = "open"), "should be one of")
 
-  fp <- plant:::finite_patches(census_interval = 1, window = c(100, 200))
+  fp <- finite_patches(census_interval = 1, window = c(100, 200))
   expect_s3_class(fp, "plant_finite_patches")
-  expect_error(plant:::finite_patches(census_interval = 0), "interval")
-  expect_error(plant:::finite_patches(window = c(5, 1)), "window")
+  expect_error(finite_patches(census_interval = 0), "interval")
+  expect_error(finite_patches(window = c(5, 1)), "window")
 
-  tg <- plant:::trajectory_graph(merge_on = "leaf_area")
+  tg <- trajectory_graph(merge_on = "leaf_area")
   expect_s3_class(tg, "plant_graph_settings")
   expect_identical(tg$n_fork_ages, 16L)
-  expect_error(plant:::trajectory_graph(n_fork_ages = 0), "n_fork_ages")
-  expect_error(plant:::trajectory_graph(prune = 1), "prune")
-  expect_error(plant:::trajectory_graph(merge_tolerance = -1), "merge_tolerance")
-  expect_error(plant:::trajectory_graph(max_depth = -1), "max_depth")
-  expect_error(plant:::trajectory_graph(merge_on = 1), "merge_on")
+  expect_error(trajectory_graph(n_fork_ages = 0), "n_fork_ages")
+  expect_error(trajectory_graph(prune = 1), "prune")
+  expect_error(trajectory_graph(merge_tolerance = -1), "merge_tolerance")
+  expect_error(trajectory_graph(max_depth = -1), "max_depth")
+  expect_error(trajectory_graph(merge_on = 1), "merge_on")
 
   expect_s3_class(plant:::landscape_solver("patches"), "plant_finite_patches")
   expect_s3_class(plant:::landscape_solver("graph"), "plant_graph_settings")
@@ -190,7 +190,7 @@ test_that("run(landscape) is unchanged without transitions or dispersal", {
 test_that("finite_patches() given runs finite patches, whatever the landscape", {
   ## No transitions, at a prescribed rain: each patch runs from bare ground
   ## and is reset only at its lifetime.
-  settings <- plant:::finite_patches(census_interval = 1)
+  settings <- finite_patches(census_interval = 1)
   land <- landscape(scenario(landscape_parameters(5)), n = 2,
                     dispersal = prescribed_arrivals())
   res <- run(land, as = settings, until = 8)
@@ -224,7 +224,7 @@ test_that("run(landscape) runs finite patches and refuses the rest by name", {
   expect_error(run(landscape(disturbed, n = 2)),
                "independent.*not built")
   expect_error(run(landscape(scenario(p), n = 2,
-                             dispersal = plant:::offspring_dispersal(dispersed = 0.5)),
+                             dispersal = offspring_dispersal(dispersed = 0.5)),
                    until = 1), "independent")
   expect_error(run(open, method = "stochastic"), "deterministic")
   expect_error(run(open, as = "trees"), "`as`")
@@ -399,11 +399,11 @@ test_that("a state hazard reads a species' census metric in the graph and finite
   ## above-ground mass, which it does from some age on.
   p <- landscape_parameters(10, every = 0.5)
   p <- add_strategies(p, trait_matrix(0.15, "lma"), birth_rate = 5)
-  gated <- plant:::transition("disturbance", plant:::hazard_state(
+  gated <- transition("disturbance", hazard_state(
     function(s) 0.2 * (s$mass_above_ground_1 > 0.5 * s$mass_above_ground), 0.2))
   land <- landscape(scenario(p, events = events(gated)),
                     dispersal = prescribed_arrivals())
-  g <- run(land, as = plant:::trajectory_graph(n_fork_ages = 2, max_depth = 1))
+  g <- run(land, as = trajectory_graph(n_fork_ages = 2, max_depth = 1))
   expect_gt(nrow(g$transitions), 0)
   census <- tidy(g)$census
   expect_setequal(census$species[census$metric == "mass_above_ground"],
@@ -411,7 +411,7 @@ test_that("a state hazard reads a species' census metric in the graph and finite
   set.seed(2)
   fp <- run(landscape(scenario(p, events = events(gated)), n = 2,
                       dispersal = prescribed_arrivals()),
-            as = plant:::finite_patches(census_interval = 1), until = 30)
+            as = finite_patches(census_interval = 1), until = 30)
   expect_gt(nrow(fp$history$transitions), 0)
   census <- tidy(fp)$census
   expect_setequal(census$species[census$metric == "mass_above_ground"],
@@ -430,7 +430,7 @@ test_that("transition times are drawn with the right distributions", {
 
   ## The same regime written as a rate in age, drawn by numerical inversion.
   rate <- function(a) plant:::weibull_at(weibull$hazard, "rate", a)
-  by_age <- plant:::transition("disturbance", plant:::hazard_age(rate))
+  by_age <- transition("disturbance", hazard_age(rate))
   m <- 400
   ages <- vapply(seq_len(m), function(i) {
     plant:::draw_transitions(list(by_age), 0, 1e4)$time
@@ -442,8 +442,8 @@ test_that("transition times are drawn with the right distributions", {
   ## A state hazard by thinning: proposals at max, each accepted with
   ## probability h / max. Here h is 0.1 after age 10 and 0 before, so the
   ## first transition comes at 10 plus an exponential of mean 10.
-  thinned <- plant:::transition(
-    "disturbance", plant:::hazard_state(function(state) 0.1 * (state$age > 10), max = 0.25))
+  thinned <- transition(
+    "disturbance", hazard_state(function(state) 0.1 * (state$age > 10), max = 0.25))
   n <- 2000
   first <- numeric(n)
   accepted <- 0
@@ -467,7 +467,7 @@ test_that("a Weibull hazard's numbers are the patch-age regime's", {
   regime <- Weibull_Disturbance_Regime(105.32)
   expect_identical(plant:::weibull_patch_age_cpp(105.32),
                    c(mean_interval = regime$mean_interval(), shape = 2))
-  h <- plant:::hazard_weibull(regime$mean_interval(), 2)
+  h <- hazard_weibull(regime$mean_interval(), 2)
   ages <- c(0.5, 3, 30, 80, 105.32)
   survival <- vapply(ages, regime$pr_survival, numeric(1))
   expect_equal(exp(-plant:::hazard_cumulative(h, ages)), survival,
@@ -487,7 +487,7 @@ test_that("a Weibull hazard's numbers are the patch-age regime's", {
 
   ## Other shapes, against R's Weibull distribution of the same mean.
   for (k in c(0.7, 1, 1.5, 3)) {
-    h <- plant:::hazard_weibull(20, k)
+    h <- hazard_weibull(20, k)
     s <- 20 / gamma(1 + 1 / k)
     a <- c(0.1, 1, 10, 40)
     expect_equal(plant:::hazard_cumulative(h, a),
@@ -534,8 +534,8 @@ test_that("a patch's transitions occur at their draws and start new trajectories
   expect_error(plant:::patch_advance(lpr, 20), "past `to`")
 
   ## A state hazard above its max stops the run, naming it.
-  hot <- scenario(p, events = events(plant:::transition(
-    "partial", plant:::hazard_state(function(state) rep(5, nrow(state)),
+  hot <- scenario(p, events = events(transition(
+    "partial", hazard_state(function(state) rep(5, nrow(state)),
                                          max = 2),
     harvest(fraction = 0.5))))
   lpr <- plant:::landscape_patch_runner(hot)
@@ -599,7 +599,7 @@ test_that("a harvest outcome removes what it should", {
   expect_identical(unlist(resumed[1, same]), unlist(census[k, same]))
   plant:::patch_advance(child, child$cpp$entries[[2]])
   expect_identical(child$cpp$event_log$type, "harvest")
-  expect_error(plant:::patch_start_point(lpr, plant:::patch_reset(), "release",
+  expect_error(plant:::patch_start_point(lpr, patch_reset(), "release",
                                          step = 1),
                "keep_states = TRUE")
 })
@@ -612,7 +612,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   sc <- scenario(p)
   d <- 0.25
   L <- 7
-  decaying <- plant:::landscape_patch_runner(sc, dispersal = plant:::offspring_dispersal(
+  decaying <- plant:::landscape_patch_runner(sc, dispersal = offspring_dispersal(
     dispersed = d, store_lifetime = L, arrivals = "prescribed"))
   plant:::patch_start(decaying, 0)
   plant:::patch_advance(decaying, decaying$cpp$horizon)
@@ -628,7 +628,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   expect_gt(max(census$store_1), 0)
 
   ## A store that never decays holds the share kept of all that was produced.
-  dispersal <- plant:::offspring_dispersal(dispersed = d, arrivals = "prescribed")
+  dispersal <- offspring_dispersal(dispersed = d, arrivals = "prescribed")
   lpr <- plant:::landscape_patch_runner(sc, dispersal = dispersal, stops = c(15, 16))
   plant:::patch_start(lpr, 0)
   plant:::patch_advance(lpr, 15)
@@ -645,7 +645,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   ## A releasing reset empties it into the next trajectory, which receives it
   ## over the release period beside the dispersed rain.
   account <- plant:::patch_seed_account(lpr)
-  start <- plant:::patch_start_point(lpr, plant:::patch_reset(), "release")
+  start <- plant:::patch_start_point(lpr, patch_reset(), "release")
   expect_identical(start$release, kept)
   expect_identical(start$store, 0)
   plant:::patch_start(lpr, 15, start)
@@ -655,7 +655,7 @@ test_that("the store follows its closed form, and a release delivers it", {
   expect_equal(arrived, 20 * 1 + kept, tolerance = 1e-12)
 
   ## Under closed coupling the seed rain is the landscape's, given by the solver.
-  closed <- plant:::landscape_patch_runner(sc, dispersal = plant:::offspring_dispersal(dispersed = d))
+  closed <- plant:::landscape_patch_runner(sc, dispersal = offspring_dispersal(dispersed = d))
   expect_error(plant:::patch_start(closed, 0), "give `birth_rate`")
   plant:::patch_start(closed, 0, birth_rate = 5)
   expect_identical(closed$rain, 5)
@@ -667,7 +667,7 @@ test_that("seed a reset brings in arrives as a release of the store does", {
   ## that a start point releasing `a` starts.
   p <- landscape_parameters(10)
   a <- 3
-  arrival <- plant:::transition("arrival", 1, plant:::patch_reset(offspring = a))
+  arrival <- transition("arrival", 1, patch_reset(offspring = a))
   lpr <- plant:::landscape_patch_runner(scenario(p, events = events(arrival)), stops = 5)
   plant:::patch_start(lpr, 0, draw = FALSE)
   plant:::patch_advance(lpr, 5)
@@ -693,7 +693,7 @@ test_that("seed a reset brings in arrives as a release of the store does", {
 
 test_that("a store a reset keeps reappears at the next release; a lost one does not", {
   p <- landscape_parameters(20)
-  dispersal <- plant:::offspring_dispersal(dispersed = 0.25, arrivals = "prescribed")
+  dispersal <- offspring_dispersal(dispersed = 0.25, arrivals = "prescribed")
   ## The store held at 15, and the release at 16 after a reset at 15 that
   ## does `store` to it, or (NULL) after a start on bare ground with none.
   next_release <- function(store) {
@@ -702,11 +702,11 @@ test_that("a store a reset keeps reappears at the next release; a lost one does 
     plant:::patch_advance(lpr, 15)
     held <- plant:::patch_seed_account(lpr)$store
     plant:::patch_start(lpr, 15, if (!is.null(store)) {
-      plant:::patch_start_point(lpr, plant:::patch_reset(), store)
+      plant:::patch_start_point(lpr, patch_reset(), store)
     })
     plant:::patch_advance(lpr, 16)
     c(held = held, release = plant:::patch_start_point(
-      lpr, plant:::patch_reset(), "release")$release)
+      lpr, patch_reset(), "release")$release)
   }
   kept <- next_release("keep")
   expect_gt(kept[["held"]], 0)

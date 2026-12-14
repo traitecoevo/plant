@@ -38,7 +38,7 @@
 ##' @return A data frame with \code{class} and \code{share}; with
 ##'   \code{by_time}, \code{time} (the end of each interval), \code{class} and
 ##'   \code{share}, every class seen in the window at every time.
-##' @noRd
+##' @export
 landscape_class_shares <- function(res, classify, window = NULL,
                                    by_time = FALSE) {
   if (is_finite_patches_run(res)) {
@@ -90,7 +90,7 @@ landscape_class_shares <- function(res, classify, window = NULL,
 ##'   at or after its start and ended by its end. By default the window the run
 ##'   averages its values over.
 ##' @return A data frame with \code{class}, \code{duration} and \code{weight}.
-##' @noRd
+##' @export
 landscape_class_residence_times <- function(res, classify, window = NULL) {
   if (is_finite_patches_run(res)) {
     return(finite_class_residence_times(res, classify, window))
@@ -152,7 +152,7 @@ landscape_class_residence_times <- function(res, classify, window = NULL) {
 ##'   transition summed; each row sums to zero); \code{shares}, its stationary
 ##'   distribution, as \code{class}, \code{share}; and \code{flows}, the
 ##'   rates by kind, which \code{tidy()} returns.
-##' @noRd
+##' @export
 landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
   if (is_finite_patches_run(res)) {
     return(finite_class_chain(res, classify, check_count(stages, "stages"),

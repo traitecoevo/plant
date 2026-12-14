@@ -41,8 +41,8 @@ patch's result is used up, as a single resident's is; if a patch refuses
 the invaders after others have run them, the landscape must be run again.
 
 Against a landscape solved as a trajectory graph, or run as finite
-patches, \code{run_mutant()} refuses: invader fitness on those is on the
-branch \code{landscape-910-parked-invaders}.
+patches, \code{run_mutant()} refuses: invader fitness on those is not
+built.
 
 Invaders meet every event of the resident's run: its pulses,
   harvests and climate extremes, and are introduced around a harvest or

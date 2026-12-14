@@ -11,14 +11,14 @@ test_that("the solve's tangent in a crossing age matches a difference", {
                     density_1 = 1)
     list(A = d, B = d)
   }
-  disturbance <- plant:::hazard_age(function(age) 0.3 + 0.002 * age)
+  disturbance <- hazard_age(function(age) 0.3 + 0.002 * age)
   tr <- list(
-    plant:::transition("fork", plant:::hazard_gated(disturbance, "x", 2.3, "below",
+    transition("fork", hazard_gated(disturbance, "x", 2.3, "below",
                                                    max = 1), to = "B", from = "A"),
-    plant:::transition("back", plant:::hazard_gated(disturbance, "x", 2.3, "above",
+    transition("back", hazard_gated(disturbance, "x", 2.3, "above",
                                                    max = 1), to = "A", from = "A"),
-    plant:::transition("other", 0.05, to = "B", from = "A"),
-    plant:::transition("recover", 0.1, to = "A", from = "B"))
+    transition("other", 0.05, to = "B", from = "A"),
+    transition("recover", 0.1, to = "A", from = "B"))
   classify <- function(d) ifelse(d$age < 5, "young", "old")
   held <- function(shift) {
     census <- make(shift)
@@ -55,13 +55,13 @@ test_that("a gate on a store reads seed produced through the store's recurrence"
     d$store_1 <- store_of(d$time, c)
     d
   }
-  disturbance <- plant:::hazard_age(function(age) 0.3 + 0.002 * age)
+  disturbance <- hazard_age(function(age) 0.3 + 0.002 * age)
   tr <- list(
-    plant:::transition("fork", plant:::hazard_gated(disturbance, "store_1", 1, "below",
+    transition("fork", hazard_gated(disturbance, "store_1", 1, "below",
                                                    max = 1), to = "B", from = "A"),
-    plant:::transition("back", plant:::hazard_gated(disturbance, "store_1", 1, "above",
+    transition("back", hazard_gated(disturbance, "store_1", 1, "above",
                                                    max = 1), to = "A", from = "A"),
-    plant:::transition("recover", 0.1, to = "A", from = "B"))
+    transition("recover", 0.1, to = "A", from = "B"))
   held <- function(c) {
     census <- list(A = make(c), B = make(c0))
     g <- plant:::declared_solve(census, tr)
@@ -99,24 +99,24 @@ test_that("a declared graph's gradient matches a difference on its structure", {
     q$node_schedule_times <- list(sort(unique(c(
       q$node_schedule_times[[1]], seq(0, q$max_patch_lifetime - 1e-9,
                                       by = 0.5)))))
-    disturbance <- plant:::hazard_age(function(age) 0.03 + 0 * age)
+    disturbance <- hazard_age(function(age) 0.03 + 0 * age)
     sc <- scenario(q, control = control(node_density_coordinate = "birth_date"),
                    events = events(
-      plant:::transition("early", plant:::hazard_gated(disturbance, "store_1", 5,
+      transition("early", hazard_gated(disturbance, "store_1", 5,
                                                       "below", max = 0.03),
                          to = "bare"),
-      plant:::transition("late", plant:::hazard_gated(disturbance, "store_1", 5,
+      transition("late", hazard_gated(disturbance, "store_1", 5,
                                                      "above", max = 0.03),
                          to = "seeded")))
-    land <- landscape(sc, dispersal = plant:::offspring_dispersal(
+    land <- landscape(sc, dispersal = offspring_dispersal(
       dispersed = 0.5, store_lifetime = 10, arrivals = "prescribed"))
-    run(land, as = plant:::declared_graph(
+    run(land, as = declared_graph(
       start_points = list(bare = 0, seeded = 10)))
   }
   hmat <- add_strategies(p0, trait_matrix(0.0825, "lma"),
                          birth_rate = 20)$strategies[[1]]$pars$hmat
   res <- graph(hmat)
-  g <- plant:::landscape_gradient(res, traits = "1.hmat")
+  g <- landscape_gradient(res, traits = "1.hmat")
   expect_gt(length(plant:::declared_held(res, plant:::scenario_transitions(
     res$landscape$patches[[1]]))$crossings), 0L)
   h <- 1e-6 * hmat
@@ -144,11 +144,11 @@ test_that("the gradient refuses a hazard on the state that moves with it", {
   ## held as recorded; a hazard proportional to density is not.
   census <- list(A = data.frame(age = 0:5, time = 0:5,
                                 density_1 = c(0, 0, 1, 2, 3, 4)))
-  absent <- plant:::transition("arrival", plant:::hazard_state(
+  absent <- transition("arrival", hazard_state(
     function(s) 0.005 * (s$density_1 <= 0), 0.005), to = "A")
-  gated <- plant:::transition("disturbance", plant:::hazard_gated(
+  gated <- transition("disturbance", hazard_gated(
     0.1, "density_1", 2, "below"), to = "A")
-  thinning <- plant:::transition("thinning", plant:::hazard_state(
+  thinning <- transition("thinning", hazard_state(
     function(s) 0.01 * s$density_1, 1), to = "A")
   expect_true(plant:::declared_check_state_hazards(list(absent, gated), census))
   expect_error(plant:::declared_check_state_hazards(list(absent, thinning),
@@ -158,7 +158,7 @@ test_that("the gradient refuses a hazard on the state that moves with it", {
 
 test_that("what the gradient refuses", {
   census <- list(A = data.frame(age = 0:5))
-  expect_error(plant:::landscape_gradient(list()), "declared trajectory graph")
+  expect_error(landscape_gradient(list()), "declared trajectory graph")
 })
 
 ## ---- the sweep it rests on --------------------------------------------------
@@ -189,7 +189,7 @@ test_that("a trajectory's census row is swept at several entries at once", {
     ## is not floored by it.
     scn$control$offspring_height_tol <- 1e-12
     x <- landscape(scn,
-                   dispersal = plant:::offspring_dispersal(dispersed = 0.5,
+                   dispersal = offspring_dispersal(dispersed = 0.5,
                                                 store_lifetime = 10,
                                                 arrivals = "prescribed"))
     sc <- x$patches[[1L]]

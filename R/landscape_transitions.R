@@ -32,7 +32,7 @@
 ##'   start point from the outcome.
 ##' @return A \code{plant_transition}: a list with \code{name}, \code{hazard},
 ##'   \code{outcome}, \code{store}, \code{to} and \code{from}.
-##' @noRd
+##' @export
 transition <- function(name, hazard, outcome = patch_reset(), store = NULL,
                        to = NULL, from = NULL) {
   if (missing(name) || !is.character(name) || length(name) != 1L ||
@@ -96,7 +96,7 @@ store_actions <- c("release", "keep", "lose")
 ##'   reset, one amount per species, zero or more; \code{NULL}, the default,
 ##'   brings none.
 ##' @return A \code{plant_outcome}.
-##' @noRd
+##' @export
 patch_reset <- function(offspring = NULL) {
   if (is.null(offspring)) {
     return(structure(list(type = "reset"), class = "plant_outcome"))
@@ -179,7 +179,8 @@ hazard_constant <- function(rate) {
 ##' @param f The rate, per year: a function of age (\code{hazard_age}) or of
 ##'   rows of the patch census (\code{hazard_state}).
 ##' @param max The largest rate \code{f} returns, per year.
-##' @noRd
+##' @return A \code{plant_hazard}, for \code{\link{transition}()}.
+##' @export
 hazard_weibull <- function(mean_interval = 30, shape = 2) {
   positive <- function(x) is.finite(x) && x > 0
   structure(list(kind = "weibull",
@@ -197,7 +198,7 @@ weibull_at <- function(hazard, what, x) {
 }
 
 ##' @rdname hazard_weibull
-##' @noRd
+##' @export
 hazard_age <- function(f) {
   if (!is.function(f)) {
     stop("hazard_age() takes a function of age, f(age), or of age and ",
@@ -238,7 +239,7 @@ age_rate <- function(hazard, age, time) {
 }
 
 ##' @rdname hazard_weibull
-##' @noRd
+##' @export
 hazard_state <- function(f, max) {
   if (!is.function(f)) {
     stop("hazard_state() takes a function of the patch census, f(state), ",
@@ -271,7 +272,8 @@ hazard_state <- function(f, max) {
 ##' @param side \code{"below"} or \code{"above"}.
 ##' @param max The largest rate, per year, as \code{hazard_state()} takes it;
 ##'   for a constant hazard, the rate by default.
-##' @noRd
+##' @return A \code{plant_hazard}, for \code{\link{transition}()}.
+##' @export
 hazard_gated <- function(hazard, column, threshold, side = c("below", "above"),
                          max = NULL) {
   side <- match.arg(side)
@@ -541,7 +543,7 @@ check_transitions <- function(transitions) {
 ##' @return A \code{plant_offspring_dispersal}. \code{dispersed},
 ##'   \code{store_lifetime} and \code{release_period} may each be one value or
 ##'   one per species.
-##' @noRd
+##' @export
 offspring_dispersal <- function(dispersed = 1, store_lifetime = Inf,
                                 release_period = 0.1,
                                 arrivals = c("closed", "prescribed")) {
@@ -619,7 +621,9 @@ dispersal_per_species_fields <- c("dispersed", "store_lifetime",
 ##'   time average over patches can be taken exactly with a long census
 ##'   interval (each census time enters the schedule and moves the patch's
 ##'   steps).
-##' @noRd
+##' @return Settings for \code{run(land, as = )}, of class
+##'   \code{plant_finite_patches}.
+##' @export
 finite_patches <- function(census_interval = 0.5, window = NULL,
                            census = c("interval", "entries")) {
   census <- match.arg(census)
@@ -692,8 +696,8 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##'
 ##' @param n_fork_ages The number of fork ages per transition and
 ##'   trajectory. A disturbance that does nothing, beside a constant
-##'   stand-replacing hazard, is reproduced to about 1% at 16 and to about
-##'   14% at 4: the error falls about threefold per doubling.
+##'   stand-replacing hazard, is reproduced to about 1\% at 16 and to about
+##'   14\% at 4: the error falls about threefold per doubling.
 ##' @param merge_on Census columns start points are compared on, or NULL.
 ##' @param merge_tolerance The largest distance at which a start point joins
 ##'   an existing trajectory.
@@ -702,7 +706,9 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##'   may lie.
 ##' @param tolerance The largest relative difference between each species'
 ##'   dispersed output and its seed rain at the fixed point.
-##' @noRd
+##' @return Settings for \code{run(land, as = )}, of class
+##'   \code{plant_graph_settings}.
+##' @export
 trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
                              merge_tolerance = 0.05, prune = 1e-3,
                              max_depth = 3, tolerance = 1e-4) {
@@ -758,7 +764,9 @@ trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
 ##' @param initial With \code{until}: the landscape at time 0,
 ##'   \code{"stationary"} (the stationary landscape under the conditions at
 ##'   time 0) or shares of the landscape at named start points.
-##' @noRd
+##' @return Settings for \code{run(land, as = )}, of class
+##'   \code{plant_declared_graph_settings}.
+##' @export
 declared_graph <- function(start_points, end = NULL, tolerance = 1e-4,
                            time_step = 1, start_dates = NULL,
                            initial = "stationary") {
