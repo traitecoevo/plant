@@ -187,7 +187,7 @@ Resolved. The appended birth rate this hazard described (`DeterministicPatchRunn
 
 ### 22. What the gradient and the march assume of the census and the hazards
 
-The declared graph's gradient (`R/declared_gradient.R`) and its march in time (`declared_march_solve()`) rest on four things that no test fails on at once if they drift.
+The declared graph's gradient (`landscape_gradient()`, `R/landscape_gradient.R`) and its march in time (`declared_march_solve()`) rest on four things that no test fails on at once if they drift.
 
 - **The census the graph reads is the census the sweep differentiates.** `PatchEngine::record()` writes the columns `PatchEngine::census_state()` gives, in its order, putting each species' store after the first three columns of that species' block. A column added to `record()` but not to `census_state()` (or the other way round) shifts every later column under the sweep's seeds, and `declared_seeds()` reads the column order from the census itself. `test-census-sweep.R` checks the sweep's values against the census, identical.
 - **The store's recurrence is mirrored in R.** `declared_store_seed()` is the transpose of `patch_engine::store_after()`, and carries a seed on a store back onto seed produced at every engine row, the release ramp's stops included (`patch_census(pe)` before the stops are dropped). A change to how the store decays or fills changes both, or a fork gated on a store gets a finite wrong gradient.

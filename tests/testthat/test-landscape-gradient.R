@@ -1,4 +1,4 @@
-## Gradients of a declared graph on its held structure.
+## landscape_gradient(): how a declared graph's outputs change with traits, on its held structure.
 
 test_that("the solve's tangent in a crossing age matches a difference", {
   ## Constant trajectories with a column x = age - shift gated at 2.3, so the
@@ -114,7 +114,7 @@ test_that("a declared graph's gradient matches a difference on its structure", {
   hmat <- add_strategies(p0, trait_matrix(0.0825, "lma"),
                          birth_rate = 20)$strategies[[1]]$pars$hmat
   res <- graph(hmat)
-  g <- plant:::declared_gradient(res, traits = "1.hmat")
+  g <- plant:::landscape_gradient(res, traits = "1.hmat")
   expect_gt(length(plant:::declared_held(res, plant:::scenario_transitions(
     res$landscape$patches[[1]]))$crossings), 0L)
   h <- 1e-6 * hmat
@@ -156,5 +156,5 @@ test_that("the gradient refuses a hazard on the state that moves with it", {
 
 test_that("what the gradient refuses", {
   census <- list(A = data.frame(age = 0:5))
-  expect_error(plant:::declared_gradient(list()), "declared graph's result")
+  expect_error(plant:::landscape_gradient(list()), "declared trajectory graph")
 })

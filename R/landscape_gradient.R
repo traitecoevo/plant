@@ -18,23 +18,51 @@
 ## taken, and the gradient refuses one whose rate moves with the census
 ## (declared_check_state_hazards()).
 
-##' Gradient of a declared graph's landscape
+##' How a landscape's outputs change with species' traits
 ##'
-##' @param res A \code{plant_declared_graph} under a prescribed seed rain.
-##' @param traits Trait columns, as \code{stand_gradient()} names them
-##'   (\code{"1.lma"}); every trait by default.
+##' Run a landscape as a declared trajectory graph, then ask how much each of
+##' its outputs would change if a trait of one species changed a little: the
+##' share of the landscape that starts from each start point, the seed each
+##' species produces per unit area, and, given \code{classify}, the share in
+##' each state class. Each answer is a derivative, an output's change per unit
+##' change in the trait, so a positive value means the output rises with the
+##' trait. This is the landscape's counterpart of \code{stand_gradient()},
+##' which answers the same question for one stand, and it is computed the same
+##' way, exactly rather than by rerunning the landscape at nearby trait values.
+##'
+##' The derivative holds the graph's structure fixed: its start points, its
+##' transitions, and the ages at which each trajectory was recorded. A trait
+##' moves the stand along each trajectory, and so moves the age at which a
+##' fork is taken, the chance of each branch and the shares that follow. A
+##' change large enough to move a fork past a recorded age changes the
+##' structure, and there the outputs have a kink: compare the gradient with a
+##' rerun at a small step (a millionth of the trait), not a large one.
+##'
+##' The seed rain must be prescribed, \code{seed_coupling(closed = FALSE)}.
+##' A hazard on the stand's state must be a gate (\code{hazard_gated()}) or an
+##' indicator, such as an arrival only where a species is absent; one whose
+##' rate moves with the stand is refused.
+##'
+##' @param res The result of \code{run(land, as = trajectory_graph(start_points
+##'   = ...))}, run without \code{until}.
+##' @param traits Which traits, named as \code{stand_gradient()} names them
+##'   (\code{"1.lma"} is species 1's leaf mass per area); all by default.
 ##' @param classify Optional: a function giving each census row a state
-##'   class, as for \code{class_shares()}; the class shares are then outputs,
-##'   their boundaries held where the recorded entries put them.
-##' @param hyperpar The trade-offs the traits act through, as for
-##'   \code{stand_gradient()}; NULL for partial derivatives.
-##' @return A list: \code{value}, the outputs (each start point's share,
-##'   each species' seed produced per unit area, and each class's share), and
-##'   \code{gradient}, outputs by traits.
+##'   class, as for \code{class_shares()}, whose class shares are then
+##'   outputs too.
+##' @param hyperpar The trade-offs through which the traits act, as for
+##'   \code{stand_gradient()}; NULL for derivatives with every other trait
+##'   held.
+##' @return A list: \code{value}, the outputs, named \code{"share:<start
+##'   point>"}, \code{"offspring_production:<species>"} and
+##'   \code{"class:<class>"}; and \code{gradient}, a matrix of outputs by
+##'   traits.
 ##' @noRd
-declared_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
+landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   if (!inherits(res, "plant_declared_graph")) {
-    stop("declared_gradient() takes a declared graph's result", call. = FALSE)
+    stop("landscape_gradient() takes the result of a landscape run as a ",
+         "declared trajectory graph, run(land, as = trajectory_graph(",
+         "start_points = ...)), without `until`", call. = FALSE)
   }
   if (!is.na(res$fixed_point$converged)) {
     stop("The gradient of a declared graph under a closed seed rain needs ",
