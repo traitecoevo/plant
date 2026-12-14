@@ -687,11 +687,9 @@ declared_cumulative <- function(tr, census, at = census$age, clock = NULL) {
       return(c(0, cumsum(timed(hazard, utils::head(at, -1L),
                                utils::tail(at, -1L)))))
     }
-    return(switch(hazard$kind,
-      constant = , weibull = hazard_cumulative(hazard, at),
-      age = cumulative_by_interval(hazard, at),
-      stats::approx(census$age, cumulative_trapezium(
-        census$age, hazard_rate(hazard, census, tr$name)), at)$y))
+    h <- if (hazard$kind %in% c("constant", "weibull", "age")) NULL else
+      hazard_rate(hazard, census, tr$name)
+    return(cumulative_by_kind(hazard, census, h, at))
   }
   base <- function(lo, hi) {
     if (!(hi > lo)) 0 else if (identical(gate$hazard$kind, "age"))

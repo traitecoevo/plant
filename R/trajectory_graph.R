@@ -776,11 +776,7 @@ trajectory_hazards <- function(census, transitions) {
   for (k in seq_len(K)) {
     hazard <- transitions[[k]]$hazard
     h[, k] <- hazard_rate(hazard, census, names[[k]])
-    H[, k] <- switch(hazard$kind,
-      constant = ,
-      weibull = hazard_cumulative(hazard, a),
-      age = cumulative_by_interval(hazard, a),
-      cumulative_trapezium(a, h[, k]))
+    H[, k] <- cumulative_by_kind(hazard, census, h[, k])
   }
   S <- exp(-rowSums(H))
   dH <- matrix(diff(H), n - 1L, K)
@@ -789,6 +785,22 @@ trajectory_hazards <- function(census, transitions) {
   pi <- -diff(S) * share
   dimnames(pi) <- list(NULL, names)
   list(age = a, h = h, H = H, S = S, pi = pi)
+}
+
+## An ungated hazard's cumulative hazard, given its rate `h` at the census
+## entries: exact for a constant, Weibull or age hazard, and the trapezium on
+## the entries for a hazard on the state. At ages `at` other than the entries
+## the state case is interpolated linearly between them.
+cumulative_by_kind <- function(hazard, census, h, at = NULL) {
+  a <- if (is.null(at)) census$age else at
+  switch(hazard$kind,
+    constant = ,
+    weibull = hazard_cumulative(hazard, a),
+    age = cumulative_by_interval(hazard, a),
+    {
+      cum <- cumulative_trapezium(census$age, h)
+      if (is.null(at)) cum else stats::approx(census$age, cum, at)$y
+    })
 }
 
 ## A hazard in age's cumulative hazard at each of `a`, integrated interval by
