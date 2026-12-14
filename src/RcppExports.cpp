@@ -20138,6 +20138,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// trajectory_census_seeded_sweep
+SEXP trajectory_census_seeded_sweep(SEXP x, std::string model, std::vector<std::vector<double>> seed, std::vector<double> times, std::vector<double> offspring0);
+RcppExport SEXP _plant_trajectory_census_seeded_sweep(SEXP xSEXP, SEXP modelSEXP, SEXP seedSEXP, SEXP timesSEXP, SEXP offspring0SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type x(xSEXP);
+    Rcpp::traits::input_parameter< std::string >::type model(modelSEXP);
+    Rcpp::traits::input_parameter< std::vector<std::vector<double>> >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type offspring0(offspring0SEXP);
+    rcpp_result_gen = Rcpp::wrap(trajectory_census_seeded_sweep(x, model, seed, times, offspring0));
+    return rcpp_result_gen;
+END_RCPP
+}
 // census_gradient_control
 SEXP census_gradient_control(SEXP x, std::string model);
 RcppExport SEXP _plant_census_gradient_control(SEXP xSEXP, SEXP modelSEXP) {
@@ -22785,6 +22800,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_node_census_rows", (DL_FUNC) &_plant_node_census_rows, 3},
     {"_plant_node_census_jacobian_forward", (DL_FUNC) &_plant_node_census_jacobian_forward, 4},
     {"_plant_node_census_seeded_sweep", (DL_FUNC) &_plant_node_census_seeded_sweep, 4},
+    {"_plant_trajectory_census_seeded_sweep", (DL_FUNC) &_plant_trajectory_census_seeded_sweep, 5},
     {"_plant_census_gradient_control", (DL_FUNC) &_plant_census_gradient_control, 2},
     {"_plant_census_operating_point_counts", (DL_FUNC) &_plant_census_operating_point_counts, 2},
     {"_plant_census_operating_point_names", (DL_FUNC) &_plant_census_operating_point_names, 0},

@@ -151,6 +151,8 @@ declared_trajectory <- function(release, sc, seed, rain, threads = 1L,
   census <- patch_census(pe)
   census <- census[!(census$time %in% pe$engine$stops), , drop = FALSE]
   rownames(census) <- NULL
+  ## The engine is kept for a replay of the trajectory.
+  attr(census, "engine") <- pe
   census
 }
 

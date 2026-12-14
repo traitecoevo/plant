@@ -403,6 +403,72 @@ public:
   parameters_type r_parameters() const { return runner().r_parameters(); }
   EventLog r_event_log() const { return runner().r_event_log(); }
 
+  // Each species' seed output so far, per unit area, at whatever scalar the
+  // patch carries, read as zero where a species holds too few cohorts to have
+  // one.
+  template <class P>
+  static std::vector<typename P::value_type> offspring_now(const P& patch) {
+    std::vector<typename P::value_type> ret;
+    ret.reserve(patch.size());
+    for (size_t i = 0; i < patch.size(); ++i) {
+      ret.push_back(patch.offspring_production_of(i));
+      if (std::isnan(odelia::util::to_passive(ret[i])) &&
+          patch.at_species(i).size() < 2) {
+        ret[i] = 0.0;
+      }
+    }
+    return ret;
+  }
+
+  template <class M>
+  static typename M::value_type one(const M&,
+                                    const Internals<typename M::value_type>&) {
+    return 1.0;
+  }
+
+  // The columns of a census row that are functions of the patch's state, in
+  // the row's order, at whatever scalar the patch carries: the tallest plant
+  // and the model's census metrics, then per species its tallest plant, its
+  // density, the seed it has produced since `offspring0`, and its term of each
+  // census metric. record() writes them at double between the time and age
+  // before them and, per species, puts the store after the first three of that
+  // species' block; the seeded sweep over a trajectory's census differentiates
+  // them at the active scalar, so the census the graph reads and the census the
+  // sweep differentiates are this one function. The store is not a function of
+  // the state, and is not here.
+  template <class P>
+  static std::vector<typename P::value_type>
+  census_state(const P& patch, const std::vector<double>& offspring0) {
+    using M = typename P::strategy_type;
+    using V = typename P::value_type;
+    const size_t n = patch.size();
+    std::vector<V> ret;
+    ret.push_back(patch.height_max());
+    // Each metric's terms, metric by metric and species by species within.
+    std::vector<V> terms;
+    size_t n_metric = 0;
+    if constexpr (Censusable<M>) {
+      n_metric = M::census_metrics().size();
+      terms.reserve(n_metric * n);
+      for (const census_metric<M>& m : M::census_metrics()) {
+        ret.push_back(runner_type::census_sum(patch, m, &terms));
+      }
+    }
+    std::vector<V> produced = offspring_now(patch);
+    util::check_length(offspring0.size(), produced.size());
+    const census_metric<M> unit{"density", &PatchEngine::one<M>};
+    for (size_t i = 0; i < n; ++i) {
+      const auto& species = patch.at_species(i);
+      ret.push_back(species.height_max());
+      ret.push_back(species.census_integral(unit));
+      ret.push_back(produced[i] - offspring0[i]);
+      for (size_t k = 0; k < n_metric; ++k) {
+        ret.push_back(terms[k * n + i]);
+      }
+    }
+    return ret;
+  }
+
 private:
   size_t n_species() const { return dispersed.size(); }
 
@@ -794,23 +860,6 @@ private:
     return ret;
   }
 
-  // Each species' seed output so far, per unit area, read as zero where a
-  // species holds too few cohorts to have one.
-  static std::vector<double> offspring_now(const patch_type& patch) {
-    std::vector<double> ret = patch.offspring_production();
-    for (size_t i = 0; i < ret.size(); ++i) {
-      if (std::isnan(ret[i]) && patch.at_species(i).size() < 2) {
-        ret[i] = 0.0;
-      }
-    }
-    return ret;
-  }
-
-  static typename T::value_type one(const T&,
-                                    const Internals<typename T::value_type>&) {
-    return 1.0;
-  }
-
   size_t census_columns() const { return columns_.size(); }
 
   // The current trajectory run on to `t`, a schedule entry, and its census
@@ -835,39 +884,29 @@ private:
     const double time = r.time();
     const size_t n = n_species();
     const size_t nc = census_columns();
-    std::vector<double> produced = offspring_now(patch);
-    for (size_t i = 0; i < n; ++i) {
-      produced[i] = produced[i] - offspring0[i];
-    }
+    const std::vector<double> state = census_state(patch, offspring0);
+    // census_state() is the tallest plant, the metrics, then a block per
+    // species: tallest plant, density, seed produced, and the species' terms of
+    // the metrics. The store goes in after the first three of each block.
+    const size_t m = metric_names_.size();
+    const size_t head = 1 + m;
+    const size_t block = 3 + m;
     if (n_rows > 0) {
       const double* before = &census_[(n_rows - 1) * nc];
       for (size_t i = 0; i < n; ++i) {
         store_[i] = patch_engine::store_after(
-          store_[i], produced[i] - before[offspring_column(i)],
+          store_[i], state[head + block * i + 2] - before[offspring_column(i)],
           time - before[0], dispersed[i], store_lifetime[i]);
       }
     }
     census_.push_back(time);
     census_.push_back(time - t0_);
-    census_.push_back(patch.height_max());
-    // Each metric's terms, metric by metric and species by species within.
-    std::vector<double> terms;
-    if constexpr (Censusable<T>) {
-      terms.reserve(metric_names_.size() * n);
-      for (const census_metric<T>& m : T::census_metrics()) {
-        census_.push_back(runner_type::census_sum(patch, m, &terms));
-      }
-    }
-    const census_metric<T> unit{"density", &PatchEngine::one};
+    census_.insert(census_.end(), state.begin(), state.begin() + head);
     for (size_t i = 0; i < n; ++i) {
-      const auto& species = patch.at_species(i);
-      census_.push_back(species.height_max());
-      census_.push_back(species.census_integral(unit));
-      census_.push_back(produced[i]);
+      const auto species = state.begin() + head + block * i;
+      census_.insert(census_.end(), species, species + 3);
       census_.push_back(store_[i]);
-      for (size_t k = 0; k < metric_names_.size(); ++k) {
-        census_.push_back(terms[k * n + i]);
-      }
+      census_.insert(census_.end(), species + 3, species + block);
     }
     if (collect) {
       forks_.push_back(fork_of(patch));

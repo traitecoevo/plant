@@ -555,9 +555,26 @@ public:
   // rows or times. The sweep runs back from the last time and takes each
   // earlier time's share of the seed on as it reaches that time's row. One row
   // of the census gradient's columns. Requirements and refusals are
-  // census_trait_gradient's.
+  // census_trait_gradient's. It is the sweep below with the node census as
+  // the outputs and one seed row.
   census_gradient seeded_trait_gradient(const std::vector<double>& seed,
                                         const std::vector<double>& times = {});
+
+  // The trait gradient of sum_a seed[k]_a . outputs(patch at times[a]) for
+  // each row k of `seed`, by one reverse sweep carrying every row: one row of
+  // the census gradient's columns per seed row, and each row's adjoint at the
+  // first recorded state. `outputs(p)` is any function of the patch at one
+  // time, templated on the patch so that it is read at double here and
+  // recorded at the active scalar in the sweep; how many outputs it gives may
+  // differ from time to time. A seed row lists, time after time, one weight
+  // per output there. With `values`, the outputs at double at each time are
+  // written there in the same layout. Times are found as node_census_at()
+  // finds them, and `entry` names the caller in a refusal.
+  template <class Outputs>
+  census_gradient seeded_trait_gradient(
+      const std::vector<std::vector<double>>& seed,
+      const std::vector<double>& times, Outputs outputs, const char* entry,
+      std::vector<double>* values = nullptr);
 
   // The four references the ladder checks census_trait_gradient against.
 
@@ -1972,56 +1989,80 @@ DeterministicPatchRunner<T, E>::census_trait_gradient(const std::vector<size_t>&
   return ret;
 }
 
-// The seed's share at each time is one output, the share's weighting of the
-// node census at that time, recorded as the census's metrics are
+// The seed's share at each time is one weighting of the outputs at that time
+// per seed row, recorded as the census's metrics are
 // (census_state_and_trait_rows) on the patch put at that time's row: the traits
-// placed first, the state loaded with its boundary node after, every row
-// written into the outputs, and the share the one output adjoint that picks out
-// their weighted sum. Its trait half is the census's own reading of the traits
-// there, and is added where the sweep accumulates; its state half is where the
-// sweep starts, at the last time, or what it takes on at an earlier one.
+// placed first, the state loaded with its boundary node after, every output
+// written, and each row's share the output adjoint that picks out its weighted
+// sum. Its trait half is the outputs' own reading of the traits there, and is
+// added where the sweep accumulates; its state half is where the sweep starts,
+// at the last time, or what it takes on at an earlier one.
 //
 // The sweep is linear in its adjoint, so one sweep carrying every time's share
 // from where each is taken on is the sum of a sweep per time, at the cost of
-// the longest.
+// the longest; and the rows share one recording at each time and one walk
+// back, as census_trait_gradient's metrics do.
 template <typename T, typename E>
 census_gradient
 DeterministicPatchRunner<T, E>::seeded_trait_gradient(const std::vector<double>& seed,
                                                       const std::vector<double>& times) {
-  const char* entry = "seeded_trait_gradient";
+  return seeded_trait_gradient(
+      std::vector<std::vector<double>>{seed}, times,
+      [](const auto& p) { return node_outputs(p); }, "seeded_trait_gradient");
+}
+
+template <typename T, typename E>
+template <class Outputs>
+census_gradient
+DeterministicPatchRunner<T, E>::seeded_trait_gradient(
+    const std::vector<std::vector<double>>& seed,
+    const std::vector<double>& times, Outputs outputs, const char* entry,
+    std::vector<double>* values) {
   require_birth_date_coordinate(entry);
   require_differentiable_rates(entry);
   require_transposable_events(entry);
   const recording rec = store_recording();
   const std::vector<size_t> rows = census_rows_at(rec, times, entry);
-  const node_table table = node_census_at(times);
-  if (seed.size() != table.values.size()) {
-    util::stop(std::string(entry) + ": the seed has " +
-               util::to_string(static_cast<int>(seed.size())) +
-               " entries and the node census " +
-               util::to_string(static_cast<int>(table.values.size())) +
-               " (rows times quantities, as node_census() returns it)");
+  if (seed.empty()) {
+    util::stop(std::string(entry) + ": the seed needs at least one row");
   }
-  // Where each time's share of the seed starts: its rows, times the quantities.
-  const size_t n_quantity = node_quantity_names().size();
-  std::vector<size_t> offset(rows.size() + 1, 0);
-  for (size_t r = 0, a = 0; a < rows.size(); ++a) {
-    const double t = rec[rows[a]].time;
-    size_t n = 0;
-    while (r < table.time.size() && util::identical(table.time[r], t)) {
-      ++n;
-      ++r;
-    }
-    offset[a + 1] = offset[a] + n * n_quantity;
-  }
-  util::check_length(offset.back(), seed.size());
-
   patch_type& live = solver.get_system_ref();
+
+  // Where each time's share of a seed row starts, from the outputs read at
+  // double at that time's row.
+  std::vector<size_t> offset(rows.size() + 1, 0);
+  if (values != nullptr) {
+    values->clear();
+  }
+  try {
+    for (size_t a = 0; a < rows.size(); ++a) {
+      odelia::ode::be_at_step(live, rec, rows[a]);
+      const std::vector<double> v = outputs(static_cast<const patch_type&>(live));
+      offset[a + 1] = offset[a] + v.size();
+      if (values != nullptr) {
+        values->insert(values->end(), v.begin(), v.end());
+      }
+    }
+  } catch (...) {
+    odelia::ode::be_at_step(live, rec, rec.size() - 1);
+    throw;
+  }
+  for (const std::vector<double>& row : seed) {
+    if (row.size() != offset.back()) {
+      odelia::ode::be_at_step(live, rec, rec.size() - 1);
+      util::stop(std::string(entry) + ": a seed row has " +
+                 util::to_string(static_cast<int>(row.size())) +
+                 " entries and the outputs at those times " +
+                 util::to_string(static_cast<int>(offset.back())));
+    }
+  }
+
+  const size_t n_seed = seed.size();
   clear_recorded_refusal(live);
   const size_t width = live.trait_adjoint_size();
-  odelia::ode::adjoint_batch trait_adjoint(1, width);
+  odelia::ode::adjoint_batch trait_adjoint(n_seed, width);
 
-  // The share at time `a`: its state adjoint returned, its trait half added
+  // The share at time `a`: its state adjoints returned, its trait half added
   // into trait_adjoint. A share of zeros, which includes a time with no
   // cohorts, adds nothing and is not recorded.
   using scalar = odelia::ode::adjoint_scalar<double>;
@@ -2029,24 +2070,28 @@ DeterministicPatchRunner<T, E>::seeded_trait_gradient(const std::vector<double>&
     odelia::ode::be_at_step(live, rec, rows[a]);
     std::vector<double> state(live.ode_size());
     live.ode_state(state.begin());
-    const std::vector<double> part(seed.begin() + offset[a],
-                                   seed.begin() + offset[a + 1]);
-    odelia::ode::adjoint_batch ret(1, state.size());
-    if (std::all_of(part.begin(), part.end(),
-                    [](double w) { return w == 0.0; })) {
+    odelia::ode::adjoint_batch part(n_seed, offset[a + 1] - offset[a]);
+    bool zero = true;
+    for (size_t k = 0; k < n_seed; ++k) {
+      std::copy(seed[k].begin() + offset[a], seed[k].begin() + offset[a + 1],
+                part[k].begin());
+      zero = zero && std::all_of(part[k].begin(), part[k].end(),
+                                 [](double w) { return w == 0.0; });
+    }
+    odelia::ode::adjoint_batch ret(n_seed, state.size());
+    if (zero) {
       return ret;
     }
     const double t = rec[rows[a]].time;
     auto reduce = [&](auto& active, typename std::vector<scalar>::const_iterator x,
                       std::vector<scalar>& y) -> void {
       active.set_state_and_boundary(x, t);
-      const std::vector<scalar> v = node_outputs(active);
+      const std::vector<scalar> v = outputs(active);
       util::check_length(v.size(), y.size());
       std::copy(v.begin(), v.end(), y.begin());
     };
-    odelia::ode::state_and_parameter_adjoints(
-        live, state, odelia::ode::adjoint_batch::one(part), reduce, ret,
-        trait_adjoint);
+    odelia::ode::state_and_parameter_adjoints(live, state, part, reduce, ret,
+                                              trait_adjoint);
     return ret;
   };
 
@@ -2070,8 +2115,10 @@ DeterministicPatchRunner<T, E>::seeded_trait_gradient(const std::vector<double>&
       if (a > 0 && !why.happened()) {
         const odelia::ode::adjoint_batch taken = share(a - 1);
         util::check_length(taken.width(), lambda.width());
-        for (size_t i = 0; i < lambda.width(); ++i) {
-          lambda[0][i] += taken[0][i];
+        for (size_t k = 0; k < n_seed; ++k) {
+          for (size_t i = 0; i < lambda.width(); ++i) {
+            lambda[k][i] += taken[k][i];
+          }
         }
         why = recorded_refusal(live);
       }
@@ -2087,13 +2134,17 @@ DeterministicPatchRunner<T, E>::seeded_trait_gradient(const std::vector<double>&
   odelia::ode::be_at_step(live, rec, rec.size() - 1);
 
   census_gradient ret;
-  if (why.happened()) {
-    ret.gradient.push_back(
-        std::vector<double>(width, std::numeric_limits<double>::quiet_NaN()));
-    ret.why.push_back(why);
-  } else {
-    ret.gradient.emplace_back(trait_adjoint[0].begin(), trait_adjoint[0].end());
-    ret.why.emplace_back();
+  for (size_t k = 0; k < n_seed; ++k) {
+    if (why.happened()) {
+      ret.gradient.push_back(
+          std::vector<double>(width, std::numeric_limits<double>::quiet_NaN()));
+      ret.why.push_back(why);
+    } else {
+      ret.gradient.emplace_back(trait_adjoint[k].begin(), trait_adjoint[k].end());
+      ret.why.emplace_back();
+    }
+  }
+  if (!why.happened()) {
     ret.segments = segments;
     ret.at_first_state = std::move(at_first_state);
   }
