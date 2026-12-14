@@ -220,7 +220,7 @@ landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
 ## The chain from its rates by kind (`from`, `to`, `kind`, `rate`, over the
 ## labels of `classes`, in their order): the generator, its stationary
 ## distribution, and the rates as tidy() gives them.
-lumped_chain <- function(flows, classes, stages) {
+new_class_chain <- function(flows, classes, stages) {
   Q <- matrix(0, length(classes), length(classes),
               dimnames = list(from = classes, to = classes))
   for (r in seq_len(nrow(flows))) {
