@@ -149,8 +149,8 @@ test_that("a declared graph refuses what it cannot place", {
                                                  end = c(bare = "nowhere"))),
                "`end` names \"nowhere\"")
   expect_error(plant:::trajectory_graph(start_points = list(bare = 0),
-                                        firing_ages = 4),
-               "takes no `firing_ages`")
+                                        n_fork_ages = 4),
+               "takes no `n_fork_ages`")
   expect_error(plant:::trajectory_graph(start_points = list(0)), "named once")
   expect_error(plant:::trajectory_graph(end = c(a = "b")), "give `start_points`")
   sc <- landscape_scenario(landscape_parameters(10), plant:::transition(

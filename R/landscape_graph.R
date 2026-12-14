@@ -26,9 +26,9 @@
 ## leads to bare ground whatever came before, so it is one arrow to the root,
 ## pooled over every age. Any other transition, and any other reset, occurs at a
 ## few weighted ages: its probability along the trajectory is cut into
-## `firing_ages` consecutive stretches of equal probability, and each stretch
+## `n_fork_ages` consecutive stretches of equal probability, and each stretch
 ## occurs at the two recorded entries that bound it, its probability shared
-## between them so that its mean firing age is kept. The start point an outcome
+## between them so that its mean fork age is kept. The start point an outcome
 ## makes there joins an existing trajectory where its state lies within
 ## `merge_tolerance` of a recorded entry: at the trajectory's start (merging
 ## with its start point), or partway along, where it is a start point lying on
@@ -373,7 +373,7 @@ midpoints <- function(x) {
 ## trajectory of its own is run; each start point that lies on another's
 ## trajectory reads that trajectory from where it joins. Along each, the
 ## hazards are evaluated and each transition occurs: to the root where that
-## is exact, else at the recorded entries that bound its firing stretches,
+## is exact, else at the recorded entries that bound its fork stretches,
 ## each leading to the start point its outcome makes there. That start point
 ## joins an existing trajectory at the recorded entry nearest its state
 ## (its start, or partway along) where that lies within merge_tolerance; is
@@ -383,7 +383,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
   nodes <- list(graph_node(parent = NA_integer_, k = NA_integer_,
                            source = NA_integer_, source_row = NA_integer_,
                            on = 1L, entry = 1L, transition = NA_character_,
-                           firing_age = NA_real_, depth = 0L, weight = 1,
+                           fork_age = NA_real_, depth = 0L, weight = 1,
                            start = root, lpr = patch_runners(list(root))[[1L]]))
   arrows <- list()
   merge <- NULL
@@ -441,7 +441,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
         occur(k, tr, seq_along(pik), 1, NA_integer_, sum(pik))
         next
       }
-      for (g in firing_groups(pik, settings$firing_ages, census$age)) {
+      for (g in fork_groups(pik, settings$n_fork_ages, census$age)) {
         for (e in seq_along(g$steps)) {
           occur(k, tr, g$rows, g$shares[[e]], g$steps[[e]],
                 g$mass * g$shares[[e]])
@@ -505,7 +505,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
         nodes[[to]] <<- graph_node(
           parent = i, k = o$k, source = node$on, source_row = row, on = to,
           entry = 1L, transition = o$name,
-          firing_age = host$census$age[[row]], depth = node$depth + 1L,
+          fork_age = host$census$age[[row]], depth = node$depth + 1L,
           weight = weight, start = start, lpr = child, descriptor = d)
         out <- list(to = to, distance = 0)
       } else if (best$row == 1L) {
@@ -520,7 +520,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
           nodes[[to]] <<- graph_node(
             parent = i, k = o$k, source = best$on, source_row = best$row,
             on = best$on, entry = best$row, transition = o$name,
-            firing_age = host$census$age[[row]], depth = on$depth,
+            fork_age = host$census$age[[row]], depth = on$depth,
             weight = weight,
             start = start_point(on$census$time[[best$row]],
                                 store = graph_store_at(on, best$row),
@@ -536,7 +536,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
     for (o in occurrences) {
       if (o$to_root) {
         arrows[[length(arrows) + 1L]] <- list(
-          from = i, to = 1L, transition = o$name, firing_age = NA_real_,
+          from = i, to = 1L, transition = o$name, fork_age = NA_real_,
           k = o$k, step = NA_integer_, rows = o$rows, share = 1, distance = 0)
         next
       }
@@ -544,7 +544,7 @@ graph_build <- function(patch_runners, finish, root, transitions, settings, kept
       went <- place(o, row, node$weight * o$probability)
       arrows[[length(arrows) + 1L]] <- list(
         from = i, to = went$to, transition = o$name,
-        firing_age = census$age[[o$step]], k = o$k, step = o$step,
+        fork_age = census$age[[o$step]], k = o$k, step = o$step,
         rows = o$rows, share = o$share, distance = went$distance)
     }
     i <- i + 1L
@@ -568,12 +568,12 @@ graph_to_root <- function(tr, held, n) {
 ## trajectory of its own is made from the state at recorded entry
 ## `source_row` of trajectory `source`.
 graph_node <- function(parent, k, source, source_row, on, entry, transition,
-                       firing_age, depth, weight, start, lpr = NULL,
+                       fork_age, depth, weight, start, lpr = NULL,
                        descriptor = NULL) {
   list(parent = as.integer(parent), k = as.integer(k),
        source = as.integer(source), source_row = as.integer(source_row),
        on = as.integer(on), entry = as.integer(entry), transition = transition,
-       firing_age = firing_age, depth = as.integer(depth), weight = weight,
+       fork_age = fork_age, depth = as.integer(depth), weight = weight,
        start = start, lpr = lpr, descriptor = descriptor)
 }
 
@@ -658,7 +658,7 @@ graph_rebuild <- function(patch_runners, finish, root, transitions, structure,
                source = sp$source[[j]], source_row = sp$source_row[[j]],
                on = sp$on[[j]], entry = sp$entry[[j]],
                transition = sp$transition[[j]],
-               firing_age = sp$firing_age[[j]], depth = sp$depth[[j]],
+               fork_age = sp$fork_age[[j]], depth = sp$depth[[j]],
                weight = sp$weight[[j]], start = seat(start, j))
   }
   ## The start points with trajectories of their own are run in waves, each
@@ -720,7 +720,7 @@ graph_arrows <- function(arrows) {
   column <- function(what) unlist(lapply(arrows, `[[`, what))
   out <- data.frame(from = column("from"), to = column("to"),
                     transition = column("transition"),
-                    firing_age = column("firing_age"), k = column("k"),
+                    fork_age = column("fork_age"), k = column("k"),
                     step = column("step"), share = column("share"),
                     distance = column("distance"), stringsAsFactors = FALSE)
   out$rows <- lapply(arrows, `[[`, "rows")
@@ -740,11 +740,11 @@ graph_structure <- function(nodes, arrows, merge) {
                           on = field("on", integer(1)),
                           entry = field("entry", integer(1)),
                           transition = field("transition", character(1)),
-                          firing_age = field("firing_age", numeric(1)),
+                          fork_age = field("fork_age", numeric(1)),
                           depth = field("depth", integer(1)),
                           weight = field("weight", numeric(1)),
                           stringsAsFactors = FALSE),
-       arrows = arrows[c("from", "to", "transition", "firing_age", "k", "step",
+       arrows = arrows[c("from", "to", "transition", "fork_age", "k", "step",
                          "share", "distance", "rows")],
        ages = lapply(nodes, function(nd) nd$census$age), merge = merge,
        starts = graph_starts(nodes))
@@ -825,20 +825,20 @@ cumulative_trapezium <- function(x, y) {
   c(0, cumsum(interval_trapezia(x, y)))
 }
 
-## A transition's firing ages along a trajectory: its probability in each
+## A transition's fork ages along a trajectory: its probability in each
 ## interval, `pik`, cut into `K` consecutive stretches of equal probability.
 ## Each stretch occurs at the two recorded entries that bound the intervals
 ## in it holding probability (never the start point itself, so the first
 ## stretch is bounded below by the first entry after it), its probability
 ## shared between them so that the mean age at which it occurs is kept: the
-## share at the upper entry is how far the stretch's mean firing age lies
+## share at the upper entry is how far the stretch's mean fork age lies
 ## between the two. The intervals where the transition cannot occur, before
 ## its hazard starts or after it stops, fall into the first and last
 ## stretches but do not bound them: an entry there would place the
 ## transition where it has no hazard, and the start point it makes would be
 ## that of a stand at the wrong age. A stretch holding no probability is
 ## dropped.
-firing_groups <- function(pik, K, age) {
+fork_groups <- function(pik, K, age) {
   total <- sum(pik)
   middle <- cumsum(pik) - pik / 2
   group <- pmin(K, floor(middle / (total / K)) + 1L)
@@ -962,7 +962,7 @@ graph_store_columns <- function(nodes, own, lifetime) {
 }
 
 ## The store the patches entering each start point bring, per column of
-## `columns$base`. A patch leaving over a firing stretch brings the store
+## `columns$base`. A patch leaving over a fork stretch brings the store
 ## along it weighted as the stretch's probability is; one reaching the end of
 ## its trajectory, the store there. A start point's carried store and release
 ## are the means over its inflow, by the transitions that keep the store and
@@ -1261,7 +1261,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
                   dimnames = list(NULL, species_column("store", seq_len(n_species))))
   start_points <- data.frame(
     start_point = seq_len(n), parent = made$parent,
-    transition = made$transition, firing_age = made$firing_age,
+    transition = made$transition, fork_age = made$fork_age,
     depth = made$depth, inflow = g$J, share = g$J * g$mass,
     residence = g$mass, trajectory = made$on,
     entry_age = vapply(nodes, function(nd) {
@@ -1271,7 +1271,7 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
   arrows <- g$arrows
   transitions <- data.frame(from = arrows$from, to = arrows$to,
                             transition = arrows$transition,
-                            firing_age = arrows$firing_age,
+                            fork_age = arrows$fork_age,
                             probability = arrows$probability,
                             flux = g$J[arrows$from] * arrows$probability,
                             stringsAsFactors = FALSE)

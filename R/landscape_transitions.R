@@ -634,7 +634,7 @@ finite_patches <- function(interval = 0.5, window = NULL,
 ##' The trajectory graph: the solver settings
 ##'
 ##' The stationary landscape of many patches, solved on start points and
-##' trajectories. \code{firing_ages} start points per transition that does not
+##' trajectories. \code{n_fork_ages} start points per transition that does not
 ##' reset, on each trajectory; start points merge where their census on
 ##' \code{merge_on} differs by at most \code{merge_tolerance}; a branch whose
 ##' share falls below \code{prune}, or deeper than \code{max_depth}, joins the
@@ -643,13 +643,13 @@ finite_patches <- function(interval = 0.5, window = NULL,
 ##' \code{tolerance}, starting from each species' birth rate, and under
 ##' \code{offspring_dispersal(arrivals = "prescribed")} it is the birth rate, prescribed.
 ##'
-##' A transition's firing ages cut its probability along a trajectory into
-##' \code{firing_ages} consecutive stretches of equal probability; each
+##' A transition's fork ages cut its probability along a trajectory into
+##' \code{n_fork_ages} consecutive stretches of equal probability; each
 ##' occurs at the two recorded entries that bound it, its probability shared
-##' between them so that the stretch's mean firing age is kept. A reset that
+##' between them so that the stretch's mean fork age is kept. A reset that
 ##' brings no seed in occurs at every age to bare ground, as one arrow, while
 ##' the trajectory holds no store or the reset loses it; otherwise a reset
-##' occurs at firing ages too, since the store it releases or carries, or the
+##' occurs at fork ages too, since the store it releases or carries, or the
 ##' seed it brings in, makes its start point. Where an outcome other than a
 ##' reset can occur, every recorded entry of a trajectory has an introduction
 ##' just before it, so that a start point made there begins with a cohort that
@@ -682,7 +682,7 @@ finite_patches <- function(interval = 0.5, window = NULL,
 ##' the probability of reaching it from bare ground along the arrows that
 ##' made it.
 ##'
-##' @param firing_ages The number of firing ages per transition and
+##' @param n_fork_ages The number of fork ages per transition and
 ##'   trajectory. A disturbance that does nothing, beside a constant
 ##'   stand-replacing hazard, is reproduced to about 1% at 16 and to about
 ##'   14% at 4: the error falls about threefold per doubling.
@@ -715,13 +715,13 @@ finite_patches <- function(interval = 0.5, window = NULL,
 ##'   at time 0, \code{"stationary"} (the stationary landscape under the
 ##'   conditions at time 0) or shares of the landscape at named start points.
 ##' @noRd
-trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
+trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
                              merge_tolerance = 0.05, prune = 1e-3,
                              max_depth = 3, tolerance = 1e-4,
                              start_points = NULL, end = NULL, time_step = 1,
                              start_dates = NULL, initial = "stationary") {
   if (!is.null(start_points)) {
-    given <- c(firing_ages = !missing(firing_ages),
+    given <- c(n_fork_ages = !missing(n_fork_ages),
                merge_on = !missing(merge_on),
                merge_tolerance = !missing(merge_tolerance),
                prune = !missing(prune), max_depth = !missing(max_depth))
@@ -767,7 +767,7 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
     stop("trajectory_graph()'s `start_dates` is increasing calendar dates, ",
          "or one positive spacing in years", call. = FALSE)
   }
-  firing_ages <- check_count(firing_ages, "firing_ages")
+  n_fork_ages <- check_count(n_fork_ages, "n_fork_ages")
   if (!is.null(merge_on) &&
       (!is.character(merge_on) || length(merge_on) == 0L || anyNA(merge_on))) {
     stop("trajectory_graph()'s `merge_on` names columns of the patch census, ",
@@ -777,7 +777,7 @@ trajectory_graph <- function(firing_ages = 16, merge_on = NULL,
     check_scalar(x, "trajectory_graph()", what, ok, says)
   }
   structure(list(
-    firing_ages = firing_ages,
+    n_fork_ages = n_fork_ages,
     merge_on = merge_on,
     merge_tolerance = scalar(merge_tolerance, "merge_tolerance",
                              function(x) is.finite(x) && x >= 0,

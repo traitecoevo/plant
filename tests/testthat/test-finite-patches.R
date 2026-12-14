@@ -169,7 +169,7 @@ test_that("a seeder holding seed has no ratio, one dispersing all of it has", {
   ## is brought in.
   graph <- function(dispersed, arrival) {
     run(arrival_landscape(dispersed, arrival), as = plant:::trajectory_graph(
-      firing_ages = 2, max_depth = 2, prune = 0))$net_reproduction_ratios
+      n_fork_ages = 2, max_depth = 2, prune = 0))$net_reproduction_ratios
   }
   patches <- function(dispersed, arrival) {
     set.seed(3)

@@ -155,8 +155,8 @@ test_that("offspring_dispersal(), finite_patches() and trajectory_graph() check 
 
   tg <- plant:::trajectory_graph(merge_on = "leaf_area")
   expect_s3_class(tg, "plant_graph_settings")
-  expect_identical(tg$firing_ages, 16L)
-  expect_error(plant:::trajectory_graph(firing_ages = 0), "firing_ages")
+  expect_identical(tg$n_fork_ages, 16L)
+  expect_error(plant:::trajectory_graph(n_fork_ages = 0), "n_fork_ages")
   expect_error(plant:::trajectory_graph(prune = 1), "prune")
   expect_error(plant:::trajectory_graph(merge_tolerance = -1), "merge_tolerance")
   expect_error(plant:::trajectory_graph(max_depth = -1), "max_depth")
@@ -403,7 +403,7 @@ test_that("a state hazard reads a species' census metric in the graph and finite
     function(s) 0.2 * (s$mass_above_ground_1 > 0.5 * s$mass_above_ground), 0.2))
   land <- landscape(scenario(p, events = events(gated)),
                     dispersal = prescribed_arrivals())
-  g <- run(land, as = plant:::trajectory_graph(firing_ages = 2, max_depth = 1))
+  g <- run(land, as = plant:::trajectory_graph(n_fork_ages = 2, max_depth = 1))
   expect_gt(nrow(g$transitions), 0)
   census <- tidy(g)$census
   expect_setequal(census$species[census$metric == "mass_above_ground"],
@@ -583,7 +583,7 @@ test_that("a harvest outcome removes what it should", {
   expect_equal(change[tall], rep(0, sum(tall)), tolerance = 1e-3)
 
   ## A patch that keeps its states makes a start point at any census row, as
-  ## the graph does at a firing age, from the state recorded there.
+  ## the graph does at a fork age, from the state recorded there.
   kept <- plant:::landscape_patch_runner(scenario(p), keep_states = TRUE)
   plant:::patch_start(kept, 0, draw = FALSE)
   plant:::patch_advance(kept, kept$cpp$horizon)
