@@ -725,9 +725,11 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##' @param max_depth The most transitions from bare ground a new start point
 ##'   may lie.
 ##' @param tolerance The largest relative difference between each species'
-##'   dispersed output and its seed rain at the fixed point. A seed rain that
+##'   dispersed output and its seed rain at the fixed point, and the largest
+##'   relative change in the seed stores between iterations. A seed rain that
 ##'   does not reach it in 30 iterations is an error, of class
-##'   \code{plant_seed_rain_unconverged}.
+##'   \code{plant_seed_rain_unconverged}, or of class
+##'   \code{plant_graph_unsettled} when the stores have not settled either.
 ##' @return Settings for \code{run(land, as = )}, of class
 ##'   \code{plant_graph_settings}.
 ##' @export

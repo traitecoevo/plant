@@ -53,7 +53,9 @@ run_declared_graph <- function(x, settings, threads = 1L,
   if (is_closed_seed_rain(dispersal)) {
     ## The dispersed seed rain at its fixed point, by iteration on its log,
     ## each step at most tenfold; the declared releases do not move. A
-    ## species that disperses nothing, or has died out, has a rain of 0.
+    ## species that disperses nothing has a rain of 0. One dying out keeps a
+    ## small positive output, so its rain falls tenfold a step and the
+    ## iteration ends unconverged.
     birth_rate <- prescribed_birth_rate(sc$p)
     table <- NULL
     settled <- function(out, birth_rate) {
@@ -69,7 +71,8 @@ run_declared_graph <- function(x, settings, threads = 1L,
         converged <- TRUE
         break
       }
-      change <- max(abs(out - birth_rate) / pmax(out, birth_rate), na.rm = TRUE)
+      change <- max(ifelse(out == 0 & birth_rate == 0, 0,
+                           abs(out - birth_rate) / pmax(out, birth_rate)))
       birth_rate <- ifelse(out == 0, 0, ifelse(birth_rate == 0, out,
                      birth_rate * pmin(pmax(out / birth_rate, 0.1), 10)))
     }
