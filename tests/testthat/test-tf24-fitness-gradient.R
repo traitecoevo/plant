@@ -60,26 +60,13 @@ test_that("TF24's fitness and census gradients are the pinned-step central diffe
   expect_gt(kinds[["interior"]], 0)
 
   pinned <- pin_steps(solver)
-  # lma and omega set the seed height, a root a difference reads at the root
-  # tolerance: at offspring_height_tol = 1e-8 their columns fail this test,
-  # so it also guards that tolerance. a_d0's difference is flat from 1e-3 to
-  # 1e-4 and rounds below it, so it takes 1e-4. Every other column is
-  # differenced at 1e-5. All are extrapolated over h and 2h, because the
-  # census rows' truncation falls as the step's square and at 1e-5 sits above
-  # the tolerance where this stand is starting to reproduce (it is at
-  # root_depth_shape_eta = 1): hmat 4.3e-4, birth_rate 4.0e-4, stem_P50
-  # 1.3e-4, each a hundredth of that at 1e-6. A smaller step instead would
-  # reach d_I's noise floor, 1.6e-6 at 1e-5 rising to 2.9e-5 at 1e-6. All are
-  # held to 1e-4.
-  rounding_floor <- "a_d0"
+  # Held to 1e-4.
   measure <- function(q) {
     s <- tf24_fitness_stand_run(q, record = FALSE)
     c(stand_fitness(s), stand_census(s))[metrics]
   }
   for (name in c(names, "birth_rate")) {
-    rel <- if (name %in% rounding_floor) 1e-4 else 1e-5
-    fd <- central_difference(pinned, 1, name, NULL, measure, rel = rel,
-                             richardson = TRUE)
+    fd <- referee_difference(pinned, 1, name, measure, tolerance = 1e-4)$value
     for (metric in metrics) {
       got <- g$gradient[metric, paste0("1.", name)]
       if (metric %in% census && name %in% fecundity_only) {
@@ -132,17 +119,13 @@ test_that("Newton on d ln J / d b finds the equilibrium birth rate, and an invad
   expect_false(any(stand_gradient_refused(gi)))
   expect_gt(gi$value[["1.net_reproduction_ratio"]], 1)
   resident$keep_states <- FALSE
+  ratio_of <- function(q) {
+    resident$run_mutant(q)
+    c("1.net_reproduction_ratio" = resident$patch$net_reproduction_ratios)
+  }
   for (name in c("lma", "hmat")) {
-    x <- invader$strategies[[1]]$pars[[name]]
-    h <- 1e-4 * x
-    at <- function(v) {
-      q <- invader
-      q$strategies[[1]]$pars[[name]] <- v
-      resident$run_mutant(q)
-      resident$patch$net_reproduction_ratios
-    }
-    fd <- (at(x + h) - at(x - h)) / (2 * h)
-    expect_equal(gi$gradient["1.net_reproduction_ratio", paste0("1.", name)],
-                 fd, tolerance = if (name == "lma") 1e-3 else 1e-4, label = name)
+    fd <- referee_difference(invader, 1, name, ratio_of, tolerance = 1e-4)$value
+    expect_lt(abs(gi$gradient["1.net_reproduction_ratio", paste0("1.", name)] -
+                    fd[[1]]), 1e-4 * abs(fd[[1]]), label = name)
   }
 })

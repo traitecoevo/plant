@@ -49,10 +49,11 @@ tf24f_default_run <- local({
   }
 })
 
-# The gradient of `metrics` and its central difference over runs pinned to the
-# recorded steps, as relative errors: one row per metric, one column per trait.
-# `solver` is the recorded run of p in env(), or NULL to run it here.
-tf24f_gradient_errors <- function(p, env, metrics, traits, rel = 1e-5,
+# The gradient of `metrics` and its refereed difference over runs pinned to the
+# recorded steps (referee_difference() at `tolerance`), as relative errors: one
+# row per metric, one column per trait. `solver` is the recorded run of p in
+# env(), or NULL to run it here.
+tf24f_gradient_errors <- function(p, env, metrics, traits, tolerance,
                                   solver = NULL) {
   ctrl <- Control()
   if (is.null(solver)) {
@@ -68,8 +69,7 @@ tf24f_gradient_errors <- function(p, env, metrics, traits, rel = 1e-5,
   }
   expect_equal(metrics_of(pinned), g$value[metrics], tolerance = 1e-12)
   vapply(traits, function(name) {
-    step <- if (is.null(names(rel))) rel else rel[[name]]
-    fd <- central_difference(pinned, 1, name, NULL, metrics_of, rel = step)
+    fd <- referee_difference(pinned, 1, name, metrics_of, tolerance)$value
     abs(g$gradient[metrics, paste0("1.", name)] - fd) / abs(fd)
   }, numeric(length(metrics)))
 }
@@ -95,20 +95,16 @@ test_that("TF24f's stand gradient is the pinned-step central difference", {
   # moves both ends of the interval and the marginal (stem_P50), the
   # acclimation gain, which reaches the position's rate alone, and the birth
   # rate. Held to 1e-5, and on a second stand whose acclimation column reads
-  # the uptake's rows next to a layer's potential. Differenced at a relative
-  # step of 1e-6, where hmat's leaf-area row, whose truncation falls as the
-  # step's square, carries 1.4e-7 (1.4e-5 at 1e-5); k_acclim at 1e-5, because
-  # its difference meets its noise below that (1.1e-6 at 1e-6, 4e-8 at 1e-5).
+  # the uptake's rows next to a layer's potential.
   traits <- c("lma", "hmat", "stem_P50", "k_acclim", "birth_rate")
-  rel <- stats::setNames(ifelse(traits == "k_acclim", 1e-5, 1e-6), traits)
   metrics <- c("leaf_area", "1.offspring_production")
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(), function() Environment("TF24f"),
-    metrics, traits, rel = rel, solver = tf24f_default_run())
+    metrics, traits, tolerance = 1e-5, solver = tf24f_default_run())
   expect_lt(max(errors), 1e-5)
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(lma = 0.095), function() Environment("TF24f"),
-    metrics, traits, rel = rel)
+    metrics, traits, tolerance = 1e-5)
   expect_lt(max(errors), 1e-5)
 })
 
@@ -135,7 +131,7 @@ test_that("the gradient holds where the barrier holds the collar at its dry end"
   expect_gt(mean(z > 6), 0.1)
   errors <- tf24f_gradient_errors(
     p, env, "1.offspring_production", c("lma", "stem_P50", "K_s", "k_acclim"),
-    solver = solver)
+    tolerance = 1e-4, solver = solver)
   expect_lt(max(errors), 1e-4)
 
   # A newborn is seated at its optimum's place in the interval, held to
@@ -169,16 +165,13 @@ test_that("an invader's gradient holds where its collar meets a dry layer's pote
   g <- stand_gradient(solver, metrics = metric, traits = "1.stem_P50",
                       hyperpar = NULL)
   expect_false(any(stand_gradient_refused(g)))
-  x <- pm$strategies[[1]]$pars$stem_P50
-  h <- 1e-5 * x
-  at <- function(v) {
-    q <- pm
-    q$strategies[[1]]$pars$stem_P50 <- v
+  ratio_of <- function(q) {
     solver$run_mutant(q)
-    stand_fitness(solver)[[metric]]
+    stand_fitness(solver)[metric]
   }
-  fd <- (at(x + h) - at(x - h)) / (2 * h)
-  expect_lt(abs(g$gradient[metric, "1.stem_P50"] - fd), 1e-4 * abs(fd))
+  fd <- referee_difference(pm, 1, "stem_P50", ratio_of, tolerance = 1e-4)$value
+  expect_lt(abs(g$gradient[metric, "1.stem_P50"] - fd[[metric]]),
+            1e-4 * abs(fd[[metric]]))
 })
 
 test_that("the gradient holds where the cooling cap sets the dry end", {
@@ -224,7 +217,8 @@ test_that("the gradient holds where the cooling cap sets the dry end", {
 
   errors <- tf24f_gradient_errors(cap_parameters(), cap_env,
                                   c("leaf_area", "1.offspring_production"),
-                                  c("lma", "stem_P50", "K_s", "birth_rate"))
+                                  c("lma", "stem_P50", "K_s", "birth_rate"),
+                                  tolerance = 1e-5)
   expect_lt(max(errors), 1e-5)
 })
 

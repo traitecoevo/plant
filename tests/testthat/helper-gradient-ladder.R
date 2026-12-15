@@ -1707,11 +1707,10 @@ ladder_run_difference_pair <- function(name, species = 2L,
   # steps, so a single reading at 1e-05 is off by a factor of two from the
   # converged one.
   g <- vapply(steps, at, numeric(length(stand_census(base))))
-  # The most-agreeing adjacent pair brackets where truncation crosses round-off;
-  # its coarser member carries the less round-off of the two. One step for the
-  # whole column, so a metric is not read at a different place from its neighbour.
+  # One step for the whole column, so a metric is not read at a different place
+  # from its neighbour.
   gaps <- abs(g[, -1L, drop = FALSE] - g[, -ncol(g), drop = FALSE])
-  best <- which.min(apply(gaps, 2, max))
+  at <- difference_plateau(apply(gaps, 2, max), steps)
   # ⚠️ THE SPREAD IS ABSOLUTE, IN THE METRIC'S OWN UNITS, AND THE ONE CONSUMER
   # DIVIDES IT BY THE SAME SCALE IT DIVIDES ITS RESIDUAL BY. Normalising here too
   # is the second of two divisions and each hides the other: against the column's
@@ -1719,11 +1718,11 @@ ladder_run_difference_pair <- function(name, species = 2L,
   # against the largest of the four readings -- which on a series falling like
   # 1/h is its noisiest -- 79 of drought's 86 columns keep a reading further from
   # its neighbour than from zero and would report 0.03% to 34% for it.
-  list(gradient = g[, best + 1L],
+  list(gradient = g[, at$index],
        column = paste0(species, ".", name),
-       step = steps[[best + 1L]],
+       step = at$step,
        values = g,
-       spread = gaps[, best])
+       spread = gaps[, at$index - 1L])
 }
 
 ladder_shortlist <- function() {
@@ -1822,18 +1821,15 @@ ladder_run_difference_stable_uncached <- function(traits, name, ...,
     vapply(seq_len(n - 1L),
            function(i) max(abs(g[, i] - g[, i + 1L])) / scale, numeric(1))
   } else rep(0, n - 1L)
-  # The most-agreeing adjacent pair brackets the crossing of the two error terms;
-  # take its coarser member, which carries the less round-off of the two.
-  at <- which.min(adjacent)
-  list(gradient = got[[at + 1L]]$gradient,
-       seed_height_slope = got[[at + 1L]]$seed_height_slope,
-       step = steps[[at + 1L]],
+  at <- difference_plateau(adjacent, steps)
+  list(gradient = got[[at$index]]$gradient,
+       seed_height_slope = got[[at$index]]$seed_height_slope,
+       step = at$step,
        steps = steps,
        values = g,
        adjacent = adjacent,
-       plateau_at = if (at == 1L) "the small-step end"
-                    else if (at == n - 1L) "the large-step end" else "the middle",
-       spread = adjacent[[at]],
+       plateau_at = at$plateau_at,
+       spread = at$spread,
        spread_all = if (scale > 0) {
          max(apply(g, 1, function(r) diff(range(r)))) / scale
        } else 0)
