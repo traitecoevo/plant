@@ -39,7 +39,9 @@ treated as the identity too, and said so once per session.}
 vector (constant birth rate, set as \code{strategy$birth_rate_y}) or a
 list with \code{x}, \code{y} control points (a varying birth rate, which
 also sets \code{strategy$birth_rate_x} and
-\code{is_variable_birth_rate = TRUE}).}
+\code{is_variable_birth_rate = TRUE}). A varying birth rate is read as a
+monotone cubic between its points, or as straight lines where the
+strategy's \code{birth_rate_interpolation} is \code{"linear"}.}
 
 \item{x}{Deprecated (\code{strategy_list}); use \code{traits}.}
 

@@ -422,6 +422,23 @@ test_that("a seed rain that does not converge is an error, for both graphs", {
   expect_true(plant:::run_declared_graph(declared, settings)$fixed_point$converged)
 })
 
+test_that("a species dying out is said not to persist, by both graphs", {
+  ## At a rain of 20 this species brings back about 2e-7 seeds a seed, so
+  ## its rain falls tenfold a step; without the stop, each graph would end
+  ## reporting an unconverged rain.
+  sc <- landscape_scenario(landscape_parameters(10),
+                           stand_replacing(0.2, to = "bare"),
+                           coordinate = "birth_date")
+  land <- landscape(sc, dispersal = offspring_dispersal())
+  expect_error(plant:::solve_seed_rain_fixed_point(
+    sc, plant:::dispersal_per_species(offspring_dispersal(), 1L),
+    trajectory_graph(), 20, 1L),
+    "Species 1 do not persist in this landscape: .* brings back 2.09e-07")
+  expect_error(plant:::run_declared_graph(
+    land, declared_graph(start_points = list(bare = 0))),
+    "Species 1 do not persist in this landscape: .* brings back 2.09e-07")
+})
+
 test_that("a species holding seed has no ratio, and the stores still settle", {
   p <- landscape_parameters(20)
   sc <- scenario(p, events = events(stand_replacing(0.1)),
