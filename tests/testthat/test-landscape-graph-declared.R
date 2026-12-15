@@ -22,7 +22,7 @@ test_that("a two-class Markov chain is a graph of constant trajectories", {
   tr <- list(transition("A to B", r1, to = "B", from = "A"),
              transition("B to A", r2, to = "A", from = "B"))
   g <- plant:::declared_graph_solve(list(A = constant_trajectory(),
-                                   B = constant_trajectory()), tr)
+                                         B = constant_trajectory()), tr)
   expect_equal(g$share[["A"]], r2 / (r1 + r2), tolerance = 1e-5)
   expect_equal(sum(g$share), 1, tolerance = 1e-12)
   expect_equal(unname(rowSums(g$P)), c(1, 1), tolerance = 1e-12)
@@ -42,7 +42,7 @@ test_that("Levins' metapopulation is a graph whose hazard reads the landscape", 
                transition("colonisation", c * p, to = "occupied",
                                   from = "empty"))
     g <- plant:::declared_graph_solve(list(empty = constant_trajectory(),
-                                     occupied = constant_trajectory()), tr)
+                                           occupied = constant_trajectory()), tr)
     p <- g$share[["occupied"]]
   }
   expect_equal(p, 1 - e / c, tolerance = 1e-5)

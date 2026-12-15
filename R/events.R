@@ -280,9 +280,9 @@ harvest <- function(time, fraction, size_min = 0, size_max = Inf,
       stop("A harvest's `fraction` is one share, between 0 and 1", call. = FALSE)
     }
     return(new_event_outcome("harvest", target = scope_of(species),
-                         target_index = if (is.null(species)) 1L else species,
-                         params = list(fraction = fraction, size_min = size_min,
-                                       size_max = size_max)))
+                             target_index = if (is.null(species)) 1L else species,
+                             params = list(fraction = fraction, size_min = size_min,
+                                           size_max = size_max)))
   }
   event_rows("harvest", time = time, target = scope_of(species),
              target_index = if (is.null(species)) 1L else species,

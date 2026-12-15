@@ -390,8 +390,8 @@ test_that("stores that do not settle are an error that keeps the last run", {
     plant:::graph_solve(sc, dispersal, settings, 20, structure, 1L, starts)
   }
   err <- tryCatch(plant:::iterate_stores_to_fixed_point(solve, solve(NULL, NULL),
-                                       settings$tolerance,
-                                       max_iterations = 2L),
+                                                        settings$tolerance,
+                                                        max_iterations = 2L),
                   plant_graph_unsettled = function(e) e)
   expect_s3_class(err, "plant_graph_unsettled")
   expect_match(conditionMessage(err), "did not settle in 2 runs")

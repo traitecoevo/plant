@@ -90,12 +90,12 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
     g <- iterate_stores_to_fixed_point(solve, solve(NULL, NULL), settings$tolerance)
     fixed_point <- list(
       table = seed_rain_fixed_point_rows(1L, prescribed, g, rep(NA_real_,
-                                                            length(prescribed))),
+                                                                length(prescribed))),
       converged = NA, arrivals = "prescribed")
     cost <- g$counts
   } else {
     fp <- solve_seed_rain_fixed_point(sc, dispersal, settings, prescribed, threads,
-                            record)
+                                      record)
     g <- fp$graph
     fixed_point <- list(table = fp$table, converged = fp$converged,
                         arrivals = "closed")
@@ -341,7 +341,7 @@ graph_solve <- function(sc, dispersal, settings, birth_rate, structure = NULL,
   arrow_seed <- matrix(unlist(lapply(arrows$k, function(k) {
     if (k == 0L) rep(0, n_species) else
       check_outcome_offspring(transitions[[k]]$outcome, n_species,
-                        transitions[[k]]$name)
+                              transitions[[k]]$name)
   })), nrow(arrows), n_species, byrow = TRUE)
   g <- list(nodes = nodes, arrows = arrows, P = P, J = J, mass = mass,
             produced = produced, dispersed = dispersed,
@@ -466,8 +466,8 @@ graph_build <- function(start_runners, finish, root, transitions, settings,
     fresh <- Filter(function(o) is.null(probes[[key(o)]]), fresh)
     starts <- lapply(fresh, function(o) {
       start_point_after_transition(host$lpr, o$outcome, o$store,
-                        step = host$rows[[node$entry + o$step - 1L]],
-                        transition = o$name)
+                                   step = host$rows[[node$entry + o$step - 1L]],
+                                   transition = o$name)
     })
     children <- if (length(fresh) > 0L) {
       start_runners(starts)
@@ -683,8 +683,8 @@ graph_rebuild <- function(start_runners, finish, root, transitions, structure,
         transitions[[k]]
       source <- nodes[[sp$source[[j]]]]
       start_point_after_transition(source$lpr, tr$outcome, tr$store,
-                        step = source$rows[[sp$source_row[[j]]]],
-                        transition = sp$transition[[j]])
+                                   step = source$rows[[sp$source_row[[j]]]],
+                                   transition = sp$transition[[j]])
     })
     made <- Map(node_at, wave, begun)
     lprs <- start_runners(lapply(made, `[[`, "start"))
@@ -1064,7 +1064,7 @@ stores_implied_by_inflow <- function(g) {
       as.matrix(nd$census[[species_column("store", i)]] - nd$start$store[[i]] * decay)
     }
     graph_store_inflow(g, store_base_and_decay_by_node(nodes, own,
-                                              g$store_lifetime[[i]]))
+                                                       g$store_lifetime[[i]]))
   })
   take <- function(what) {
     matrix(vapply(by_species, function(x) x[[what]][, 1L], numeric(n)), n)
@@ -1172,7 +1172,7 @@ graph_net_reproduction_ratios <- function(g) {
 ## by the secant through the last two solves where that is a sound step, and
 ## otherwise by plain iteration (the rain set to the output).
 solve_seed_rain_fixed_point <- function(sc, dispersal, settings, birth_rate, threads,
-                              record = character(0), max_iterations = 30L) {
+                                        record = character(0), max_iterations = 30L) {
   tolerance <- settings$tolerance
   rows <- list()
   structure <- NULL

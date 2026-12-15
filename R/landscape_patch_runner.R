@@ -326,7 +326,7 @@ start_point <- function(time, from = NULL, outcome = NULL, store, release,
 ##' @param transition The transition's name.
 ##' @noRd
 start_point_after_transition <- function(lpr, outcome, store, step = NULL,
-                              transition = NA_character_) {
+                                         transition = NA_character_) {
   check_patch_runner_started(lpr)
   if (is.null(step)) {
     step <- lpr$cpp$rows

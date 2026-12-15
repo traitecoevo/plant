@@ -30,7 +30,7 @@ run_declared_graph <- function(x, settings, threads = 1L) {
   dispersal <- dispersal_per_species(x[["dispersal"]], n_species)
   transitions <- scenario_transitions(sc)
   releases <- check_declared_graph(transitions, settings$start_points, n_species,
-                             settings$end)
+                                   settings$end)
   run_count <- 0L
   solve_at <- function(birth_rate) {
     census <- lapply(releases, run_declared_trajectory, sc = sc,
@@ -137,7 +137,7 @@ check_declared_graph <- function(transitions, start_points, n_species, end = NUL
 ## One trajectory from bare ground releasing `release`, run to its end under
 ## seed rain `rain`: its census at the entries of its schedule.
 run_declared_trajectory <- function(release, sc, dispersal, birth_rate, threads = 1L,
-                                start = 0) {
+                                    start = 0) {
   n <- length(release)
   lpr <- landscape_patch_runner(sc, dispersal, name = "declared graph",
                                 threads = threads)
@@ -148,7 +148,7 @@ run_declared_trajectory <- function(release, sc, dispersal, birth_rate, threads 
                                    lpr$cpp$release_ramp_ends(start))))
   }
   start_trajectories(list(lpr), list(start_point(start, store = rep(0, n),
-                                            release = release)), birth_rate)
+                                                 release = release)), birth_rate)
   patches_advance(list(lpr), lpr$cpp$horizon)
   census <- patch_census(lpr)
   census <- census[!(census$time %in% lpr$cpp$stops), , drop = FALSE]
@@ -301,7 +301,7 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
     K <- length(edges) - 1L
     d <- census_at(census[[i]], tau, stepped)
     lv <- declared_trajectory_hazards(d, on[[i]], extra = edges,
-                           clock = function(a) pmax(tau + a, t0), name = i)
+                                      clock = function(a) pmax(tau + a, t0), name = i)
     band <- findInterval(utils::head(lv$age, -1L), edges[seq_len(K)])
     leave <- matrix(0, K + 1L, length(on[[i]]) + 1L)
     if (length(on[[i]]) > 0L) {
@@ -466,7 +466,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   }
   transitions <- scenario_transitions(sc)
   releases <- check_declared_graph(transitions, settings$start_points, n_species,
-                             settings$end)
+                                   settings$end)
   birth_rate <- prescribed_birth_rate(sc$p)
   recipe <- environment_recipe(sc$env)
   varying <- any(vapply(recipe$drivers[series_drivers(recipe)], function(d) {
@@ -488,7 +488,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
     census <- lapply(releases, function(release) {
       list(start_dates = dates, runs = lapply(dates, function(tau) {
         d <- run_declared_trajectory(release, moved, dispersal, birth_rate, threads,
-                                 start = tau + shift)
+                                     start = tau + shift)
         d$time <- d$time - shift
         d
       }))
@@ -636,7 +636,7 @@ transitions_from <- function(transitions, i) {
 ## each age, which hazards that read time are evaluated at; NULL holds it at
 ## 0, the conditions of the stationary landscape.
 declared_trajectory_hazards <- function(d, on, extra = numeric(0), clock = NULL,
-                             name = "") {
+                                        name = "") {
   if (nrow(d) < 2L) {
     stop("Trajectory \"", name, "\" has ", nrow(d), " recorded entry; it ",
          "needs two or more", call. = FALSE)

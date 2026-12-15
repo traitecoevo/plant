@@ -24,7 +24,7 @@ test_that("the solve's tangent in a crossing age matches a difference", {
     census <- make(shift)
     g <- plant:::declared_graph_solve(census, tr)
     plant:::declared_graph_outputs_and_tangents(list(census = census, P = g$P, transitions = g$arrows),
-                          tr, classify)
+                                                tr, classify)
   }
   at <- held(0.1)
   expect_length(at$crossings, 1L)
@@ -66,12 +66,12 @@ test_that("a gate on a store reads seed produced through the store's recurrence"
     census <- list(A = make(c), B = make(c0))
     g <- plant:::declared_graph_solve(census, tr)
     plant:::declared_graph_outputs_and_tangents(list(census = census, P = g$P, transitions = g$arrows),
-                          tr)
+                                                tr)
   }
   at <- held(c0)
   seeds <- plant:::declared_graph_adjoint_seeds(at, list(A = make(c0), B = make(c0)),
-                                  list(dispersed = dispersed,
-                                       store_lifetime = lifetime))$A
+                                                list(dispersed = dispersed,
+                                                     store_lifetime = lifetime))$A
   for (r in c(2L, 5L, 8L, 30L)) {
     eps <- 1e-6
     up <- c0
@@ -152,7 +152,7 @@ test_that("the gradient refuses a hazard on the state that moves with it", {
     function(s) 0.01 * s$density_1, 1), to = "A")
   expect_true(plant:::check_declared_graph_state_hazards(list(absent, gated), census))
   expect_error(plant:::check_declared_graph_state_hazards(list(absent, thinning),
-                                                    census),
+                                                          census),
                "moves with the census")
 })
 
@@ -194,8 +194,8 @@ test_that("a trajectory's census row is swept at several entries at once", {
                                                 arrivals = "prescribed"))
     sc <- x$patches[[1L]]
     plant:::run_declared_trajectory(c(0.5, 0.2), sc,
-                                plant:::dispersal_per_species(x[["dispersal"]], 2L),
-                                plant:::prescribed_birth_rate(sc$p))
+                                    plant:::dispersal_per_species(x[["dispersal"]], 2L),
+                                    plant:::prescribed_birth_rate(sc$p))
   }
   census <- trajectory()
   lpr <- attr(census, "patch_runner")

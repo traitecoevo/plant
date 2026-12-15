@@ -165,7 +165,7 @@ landscape_class_residence_times <- function(res, classify, window = NULL) {
 landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
   if (is_finite_patches_run(res)) {
     return(finite_patches_class_chain(res, classify, check_count(stages, "stages"),
-                              window))
+                                      window))
   }
   check_trajectory_graph_result(res, "landscape_class_chain", window)
   stages <- check_count(stages, "stages")
@@ -466,7 +466,7 @@ finite_patches_class_chain <- function(res, classify, stages, window) {
   }
   flows$rate <- as.numeric(flows$flux / mass[flows$from])
   new_landscape_class_chain(flows, unique(rows$class[rows$class %in% names(mass)]),
-                  stages)
+                            stages)
 }
 
 ## Runs of equal labels, numbered from 1; `new` starts one regardless.

@@ -91,9 +91,9 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
     lpr <- attr(res$census[[i]], "patch_runner")
     expected <- fulls[[i]][s$rows, colnames(s$seeds[[1L]]), drop = FALSE]
     if (by_default) declared_graph_census_sweep(lpr, s$seeds, s$times, traits,
-                                          expected = expected)
+                                                expected = expected)
     else declared_graph_census_sweep(lpr, s$seeds, s$times, traits, hyperpar,
-                               expected)
+                                     expected)
   })
   gradient <- Reduce(`+`, lapply(sweeps, `[[`, "gradient"))
   rownames(gradient) <- names(g$value)
@@ -315,7 +315,7 @@ declared_graph_adjoint_seeds <- function(g, fulls, dispersal) {
           col <- paste0("offspring_", s)
           out[[f]][, col] <- out[[f]][, col] +
             store_adjoint_onto_offspring(full, on, dispersal$dispersed[[s]],
-                                dispersal$store_lifetime[[s]])
+                                         dispersal$store_lifetime[[s]])
         } else {
           if (!(c0$column %in% columns)) {
             stop("A gate on \"", c0$column, "\", which the sweep does not ",
@@ -356,7 +356,7 @@ store_adjoint_onto_offspring <- function(full, on, dispersed, lifetime) {
 ## of patch runner `lpr`, for each seed (rows at `times`), by one reverse sweep
 ## of the trajectory as its patch runner replays it.
 declared_graph_census_sweep <- function(lpr, seeds, times, traits = NULL, hyperpar,
-                                  expected = NULL) {
+                                        expected = NULL) {
   runner <- lpr$cpp$replay(1L, max(times))
   b <- census_backend(runner)
   model <- extract_RcppR6_template_types(runner, "DeterministicPatchRunner")[[1L]]

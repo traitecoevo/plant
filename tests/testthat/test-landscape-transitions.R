@@ -552,8 +552,8 @@ test_that("a harvest outcome removes what it should", {
   before <- lpr$cpp$patch$species[[1]]
   arrival <- plant:::patch_census(lpr)[lpr$cpp$rows, ]
   start <- plant:::start_point_after_transition(lpr, harvest(fraction = 0.999, size_max = 2),
-                                     store = "keep",
-                                     transition = "partial")
+                                                store = "keep",
+                                                transition = "partial")
   expect_identical(start$time, 20)
   expect_identical(start$outcome$type, "harvest")
 
@@ -590,7 +590,7 @@ test_that("a harvest outcome removes what it should", {
   census <- plant:::patch_census(kept)
   k <- which(census$time >= 20)[[1]]
   start <- plant:::start_point_after_transition(kept, harvest(fraction = 0.5), "keep",
-                                     step = k)
+                                                step = k)
   expect_identical(start$time, census$time[[k]])
   expect_identical(start$from$row, k)
   child <- plant:::landscape_patch_runner(scenario(p))
@@ -600,7 +600,7 @@ test_that("a harvest outcome removes what it should", {
   plant:::patch_advance(child, child$cpp$entries[[2]])
   expect_identical(child$cpp$event_log$type, "harvest")
   expect_error(plant:::start_point_after_transition(lpr, patch_reset(), "release",
-                                         step = 1),
+                                                    step = 1),
                "keep_states = TRUE")
 })
 
@@ -679,7 +679,7 @@ test_that("seed a reset brings in arrives as a release of the store does", {
 
   released <- plant:::landscape_patch_runner(scenario(p))
   plant:::start_trajectory(released, 5, plant:::start_point(5, store = 0,
-                                                       release = a))
+                                                            release = a))
   plant:::patch_advance(released, released$cpp$horizon)
   expect_identical(plant:::patch_census(lpr), plant:::patch_census(released))
   ## What arrives over the trajectory is the rain and the seed brought in,
@@ -724,7 +724,7 @@ test_that("a patch's strategy reads the runner's birth-rate curve as straight li
     lpr <- plant:::landscape_patch_runner(
       scenario(landscape_parameters(30, model = model)))
     plant:::start_trajectory(lpr, 0, plant:::start_point(0, store = 0, release = 5),
-                        draw = FALSE)
+                             draw = FALSE)
     s <- lpr$cpp$patch$parameters$strategies[[1]]
     expect_identical(s$birth_rate_interpolation, "linear")
     x <- s$birth_rate_x
@@ -747,7 +747,7 @@ test_that("a trajectory resumes from a state within a ramp's width of its start"
     plant:::patch_advance(kept, kept$cpp$entries[[3]])
     census <- plant:::patch_census(kept)
     start <- plant:::start_point_after_transition(kept, harvest(fraction = 0.5), "keep",
-                                       step = which(census$time == dt)[[1]])
+                                                  step = which(census$time == dt)[[1]])
     child <- plant:::landscape_patch_runner(scenario(p))
     expect_no_error(plant:::start_trajectory(child, start$time, start, draw = FALSE))
     expect_no_error(plant:::patch_advance(child, child$cpp$entries[[2]]))
