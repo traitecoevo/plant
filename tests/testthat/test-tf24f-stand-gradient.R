@@ -68,7 +68,8 @@ tf24f_gradient_errors <- function(p, env, metrics, traits, rel = 1e-5,
   }
   expect_equal(metrics_of(pinned), g$value[metrics], tolerance = 1e-12)
   vapply(traits, function(name) {
-    fd <- central_difference(pinned, 1, name, NULL, metrics_of, rel = rel)
+    step <- if (is.null(names(rel))) rel else rel[[name]]
+    fd <- central_difference(pinned, 1, name, NULL, metrics_of, rel = step)
     abs(g$gradient[metrics, paste0("1.", name)] - fd) / abs(fd)
   }, numeric(length(metrics)))
 }
@@ -93,18 +94,21 @@ test_that("TF24f's stand gradient is the pinned-step central difference", {
   # The seed (lma), the reproduction schedule (hmat), the stem curve, which
   # moves both ends of the interval and the marginal (stem_P50), the
   # acclimation gain, which reaches the position's rate alone, and the birth
-  # rate. Held to 1e-5, near the reference's own truncation at this step, and
-  # on a second stand whose acclimation column reads the uptake's rows next to
-  # a layer's potential.
+  # rate. Held to 1e-5, and on a second stand whose acclimation column reads
+  # the uptake's rows next to a layer's potential. Differenced at a relative
+  # step of 1e-6, where hmat's leaf-area row, whose truncation falls as the
+  # step's square, carries 1.4e-7 (1.4e-5 at 1e-5); k_acclim at 1e-5, because
+  # its difference meets its noise below that (1.1e-6 at 1e-6, 4e-8 at 1e-5).
   traits <- c("lma", "hmat", "stem_P50", "k_acclim", "birth_rate")
+  rel <- stats::setNames(ifelse(traits == "k_acclim", 1e-5, 1e-6), traits)
   metrics <- c("leaf_area", "1.offspring_production")
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(), function() Environment("TF24f"),
-    metrics, traits, solver = tf24f_default_run())
+    metrics, traits, rel = rel, solver = tf24f_default_run())
   expect_lt(max(errors), 1e-5)
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(lma = 0.095), function() Environment("TF24f"),
-    metrics, traits)
+    metrics, traits, rel = rel)
   expect_lt(max(errors), 1e-5)
 })
 
