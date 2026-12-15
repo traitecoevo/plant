@@ -283,7 +283,10 @@ test_that("the grid check's copy carries a bare runner's environment and control
   ## Not TF24's default rainfall, which the default environment would carry.
   env <- Environment("TF24")
   env$extrinsic_drivers_set_constant("rainfall", 0.4)
-  ctrl <- Control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05)
+  ## At an ODE tolerance of 1e-8, so the two runs' step sequences agree closely
+  ## enough to read every entry on its own scale (below).
+  ctrl <- Control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05,
+                  ode_tol_rel = 1e-8, ode_tol_abs = 1e-8)
   solver <- DeterministicPatchRunner("TF24", "TF24_Env")(p, env, empty_events(), ctrl)
   solver$run_to(5)
   mid <- mid_interval_scenario(solver)
@@ -295,14 +298,12 @@ test_that("the grid check's copy carries a bare runner's environment and control
   ref <- run(p, env = env, control = ctrl)$solver$patch$ode_state
   ## Entry by entry: the copy takes its own steps, so it agrees to what two
   ## step sequences agree to; in the default rain it would be off by tens of
-  ## times (21 at root_depth_shape_eta = 1, 5.8 at 0.2). Each entry is read
-  ## against itself or 1e-2, whichever is larger. A reserve nearly spent moves
-  ## by its absolute share of that and no less: at eta 1 the third cohort's
-  ## storage, at 1.9e-3, moves by 3.5e-6, which on its own value reads 1.9e-3,
-  ## and the steps are capped at 0.05 years, so a tighter tolerance does not
-  ## shrink it. Measured: 3.5e-4 at eta 1, 3.7e-6 at 0.2.
+  ## times (21 at root_depth_shape_eta = 1, 51 at 0.2). At eta 1 the third
+  ## cohort's reserve is nearly spent (1.9e-3) and is the entry that moves
+  ## most: 1.9e-3 of itself at the default tolerance, 6.2e-5 at 1e-8 (8.3e-7
+  ## at eta 0.2).
   y <- copy$patch$ode_state
-  expect_lt(max(abs(y - ref) / pmax(abs(ref), 1e-2)), 1e-3)
+  expect_lt(max(abs(y - ref) / pmax(abs(ref), 1e-8)), 1e-3)
 })
 
 test_that("the grid check reads half the longest species interval on", {
