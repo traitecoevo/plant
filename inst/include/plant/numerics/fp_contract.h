@@ -17,11 +17,20 @@
 // src/Makevars, because R CMD check reports any -f flag in PKG_CXXFLAGS as a
 // non-portable WARNING.
 //
-// GCC has no equivalent for C++. It contracts only where the target has fma, so
-// x86-64 built for the generic target (CRAN, the CI runners) is unaffected;
-// aarch64 Linux under GCC is not covered.
+// GCC contracts by default too, and through an operator call once it is
+// inlined, wherever the target has a fused multiply-add: every aarch64 build,
+// and x86-64 built with -mfma or -march=native. It announces such a target by
+// defining __FP_FAST_FMA, and there its optimize pragma sets the contraction
+// of every function defined below this line, and of whatever they inline. An
+// x86-64 build for the generic target (CRAN, the CI runners) has no such
+// instruction, defines nothing, and is compiled exactly as it was.
+//
+// test-fp-contract.R asks a compiled a * b + c for the answer that tells the
+// two apart, on every platform the tests run on.
 #if defined(__clang__)
 #pragma clang fp contract(off)
+#elif defined(__GNUC__) && defined(__FP_FAST_FMA)
+#pragma GCC optimize("fp-contract=off")
 #endif
 
 #endif

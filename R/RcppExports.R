@@ -6520,6 +6520,10 @@ TF24w_strategy_expand_allometry <- function(s, height, area_heartwood, mass_hear
     .Call('_plant_TF24w_strategy_expand_allometry', PACKAGE = 'plant', s, height, area_heartwood, mass_heartwood)
 }
 
+test_multiply_add <- function(a, b, c) {
+    .Call('_plant_test_multiply_add', PACKAGE = 'plant', a, b, c)
+}
+
 test_gradient_fd1 <- function(f, x, dx, direction, fx = NA_real_) {
     .Call('_plant_test_gradient_fd1', PACKAGE = 'plant', f, x, dx, direction, fx)
 }
