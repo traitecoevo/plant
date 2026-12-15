@@ -1,10 +1,14 @@
-## Plant (development version)
+## plant 3.0.0
 
-While the reverse-mode gradient work is in progress this file carries **breaking
-changes only**, and they are kept current because the `plant-update-interface`
-skill reads them as its spec. Everything else that was here -- what has been
-measured, what each defect excludes, and what is open -- was a development record
-rather than release notes, and is in the git history rather than the tree.
+The first release since 2.0.0 (February 2021), and the first to build on
+odelia and phylloptim, which it pins by tag: odelia 0.13.1 and phylloptim
+0.42.4. The interface has changed throughout, so code written for 2.0.0 needs
+migrating. Every interface change is listed under "Breaking changes" below as
+an `old -> new` mapping, and the `plant-update-interface` skill in this
+repository reads that list to apply it to a downstream repository. Which models
+and runners the family stands behind, and which are experimental, is set out in
+plant-meta's
+[support tiers](https://github.com/traitecoevo/plant-meta/blob/main/governance/support-tiers.md).
 
 ### Breaking changes
 

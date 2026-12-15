@@ -151,7 +151,7 @@ knowing before you go looking for a leaf bug here:
 - **Fix leaf physiology in `phylloptim`, not here.** It has its own golden-file
   regression baseline over 288 operating points and its own hazard list; a change
   made here would be invisible to both.
-- **The two repos move together.** plant pins phylloptim to a commit in
+- **The two repos move together.** plant pins phylloptim to a tag in
   `Remotes:` (and an exact version in `LinkingTo`), so bumping that pin is what
   changes results here. Any coupled change
   lands as a pair of PRs, and the plant half is what re-baselines the stand values.
@@ -177,7 +177,7 @@ arguments, argument order, `Control`/`Parameters` fields, R6 types) breaks
 downstream products (analysis repos, `regnans`, notebooks). Two
 obligations whenever you make such a change:
 
-1. **Record an `old -> new` mapping in [NEWS.md](NEWS.md)** under the development version's **"Breaking changes"** subsection. Write it to be *machine-actionable* — explicit `old(...)` -> `new(...)` lines, one per affected symbol, the way the existing NEWS entries are. This section is the single source of truth for migration; agents.md narrates the *why*, NEWS carries the *exactly what changed*. Pure-internal/perf changes go under "Internals & performance" instead and need no migration line.
+1. **Record an `old -> new` mapping in [NEWS.md](NEWS.md)** under the top block's **"Breaking changes"** subsection: `## plant (development version)`, which the first such change after a release opens above the release's own block. Write it to be *machine-actionable* — explicit `old(...)` -> `new(...)` lines, one per affected symbol, the way the existing NEWS entries are. This section is the single source of truth for migration; agents.md narrates the *why*, NEWS carries the *exactly what changed*. Pure-internal/perf changes go under "Internals & performance" instead and need no migration line.
 2. **Downstream migration is a skill, not a manual chase.** The
    **`plant-update-interface` skill** (`.claude/skills/plant-update-interface/`)
    reads NEWS's "Breaking changes" entries and applies them to a product repo
@@ -569,7 +569,7 @@ The one-line rules. The invariants behind the solver, the reverse sweep, the soi
   Both are compiled into plant and plant's baselines are bit-exact, so a `>=`
   bound lets a later upstream release change plant's arithmetic with no local
   change to explain the red baseline. Upgrading means bumping the pin *and* the
-  `Remotes:` sha together, rebuilding, and recording the baseline diff.
+  `Remotes:` tag together, rebuilding, and recording the baseline diff.
 - ℹ️ Active bindings ending in `_` generally expose internal C++ fields for
   inspection/testing, not part of the stable user API.
 - ℹ️ Two solvers (deterministic, stochastic) share the same model classes —
