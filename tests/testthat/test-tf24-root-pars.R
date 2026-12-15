@@ -132,8 +132,15 @@ test_that("exposing the root parameters left default behaviour unchanged", {
 # Per-layer layer thickness in the root network
 # ---------------------------------------------------------------------------
 
+# At root_depth_shape_eta = 0.2, where the table below was measured: about two
+# thirds of the fine roots of a plant rooted to 1.5 m sit in the top 2 cm, so
+# that layer's thickness decides the operating point. At the default of 1 it
+# holds about 3%, and thinning it moves opt_root_psi by 4% and 13%, which says
+# little about which thickness the leaf was handed.
 probe_root_operating_point <- function(widths, theta = 0.25) {
-  ind <- TF24_Individual(TF24_Model())
+  s <- TF24_Model()
+  s$pars$root_depth_shape_eta <- 0.2
+  ind <- TF24_Individual(s)
   ind$set_state("height", 5)
   env <- TF24_Environment()
   env$set_soil_layer_widths(widths)
