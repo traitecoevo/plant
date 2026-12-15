@@ -11,7 +11,7 @@ template <typename T> class RcppR6;
 }
 }
 
-namespace plant { namespace ode { namespace test { class OdeR; } } }
+
 
 namespace Rcpp {
 template <typename T> SEXP wrap(const plant::RcppR6::RcppR6<T>&);
@@ -19,134 +19,215 @@ namespace traits {
 template <typename T> class Exporter<plant::RcppR6::RcppR6<T> >;
 }
 
-template <> SEXP wrap(const plant::ode::test::Lorenz&);
-template <> plant::ode::test::Lorenz as(SEXP);
-template <> SEXP wrap(const plant::ode::test::OdeR&);
-template <> plant::ode::test::OdeR as(SEXP);
-template <> SEXP wrap(const plant::ode::Runner<plant::ode::test::Lorenz>&);
-template <> plant::ode::Runner<plant::ode::test::Lorenz> as(SEXP);
-
-template <> SEXP wrap(const plant::ode::Runner<plant::ode::test::OdeR>&);
-template <> plant::ode::Runner<plant::ode::test::OdeR> as(SEXP);
-
-template <> SEXP wrap(const plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> >&);
-template <> plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > as(SEXP);
-
-template <> SEXP wrap(const plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> >&);
-template <> plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > as(SEXP);
-
-template <> SEXP wrap(const plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> >&);
-template <> plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > as(SEXP);
-template <> SEXP wrap(const plant::CohortScheduleEvent&);
-template <> plant::CohortScheduleEvent as(SEXP);
-template <> SEXP wrap(const plant::CohortSchedule&);
-template <> plant::CohortSchedule as(SEXP);
-template <> SEXP wrap(const plant::Disturbance&);
-template <> plant::Disturbance as(SEXP);
+template <> SEXP wrap(const phylloptim::RootNetwork&);
+template <> phylloptim::RootNetwork as(SEXP);
+template <> SEXP wrap(const plant::Leaf&);
+template <> plant::Leaf as(SEXP);
+template <> SEXP wrap(const plant::ScheduleEvent&);
+template <> plant::ScheduleEvent as(SEXP);
+template <> SEXP wrap(const plant::Events&);
+template <> plant::Events as(SEXP);
+template <> SEXP wrap(const plant::EventLog&);
+template <> plant::EventLog as(SEXP);
+template <> SEXP wrap(const plant::Schedule&);
+template <> plant::Schedule as(SEXP);
 template <> SEXP wrap(const plant::Control&);
 template <> plant::Control as(SEXP);
-template <> SEXP wrap(const plant::ode::OdeControl&);
-template <> plant::ode::OdeControl as(SEXP);
+template <> SEXP wrap(const odelia::ode::OdeControl&);
+template <> odelia::ode::OdeControl as(SEXP);
 template <> SEXP wrap(const plant::quadrature::QK&);
 template <> plant::quadrature::QK as(SEXP);
 template <> SEXP wrap(const plant::quadrature::QAG&);
 template <> plant::quadrature::QAG as(SEXP);
-template <> SEXP wrap(const plant::interpolator::Interpolator&);
-template <> plant::interpolator::Interpolator as(SEXP);
-template <> SEXP wrap(const plant::Individual<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Individual<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::Individual<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::Internals&);
-template <> plant::Internals as(SEXP);
-template <> SEXP wrap(const plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Individual<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::Individual<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Internals<double>&);
+template <> plant::Internals<double> as(SEXP);
+template <> SEXP wrap(const plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Parameters<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::Parameters<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Cohort<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::Cohort<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::Species<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::Species<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Species<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Species<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::Species<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::Patch<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Parameters<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::Parameters<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::Patch<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::Patch<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::SCM<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::SCM<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::SCM<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Node<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::Node<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment>&);
-template <> plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment>&);
-template <> plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
 
-template <> SEXP wrap(const plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment>&);
-template <> plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> as(SEXP);
-template <> SEXP wrap(const plant::Canopy&);
-template <> plant::Canopy as(SEXP);
-template <> SEXP wrap(const plant::FF16_Strategy&);
-template <> plant::FF16_Strategy as(SEXP);
-template <> SEXP wrap(const plant::FF16_Environment&);
-template <> plant::FF16_Environment as(SEXP);
-template <> SEXP wrap(const plant::FF16r_Strategy&);
-template <> plant::FF16r_Strategy as(SEXP);
-template <> SEXP wrap(const plant::K93_Strategy&);
-template <> plant::K93_Strategy as(SEXP);
+template <> SEXP wrap(const plant::Species<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::Species<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::Patch<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::Patch<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatch<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >&);
+template <> plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >&);
+template <> plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP);
+
+template <> SEXP wrap(const plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment>&);
+template <> plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP);
+template <> SEXP wrap(const plant::ResourceSpline<double>&);
+template <> plant::ResourceSpline<double> as(SEXP);
+template <> SEXP wrap(const plant::Disturbance_Regime&);
+template <> plant::Disturbance_Regime as(SEXP);
+template <> SEXP wrap(const plant::No_Disturbance&);
+template <> plant::No_Disturbance as(SEXP);
+template <> SEXP wrap(const plant::Weibull_Disturbance_Regime&);
+template <> plant::Weibull_Disturbance_Regime as(SEXP);
+template <> SEXP wrap(const plant::FF16_Pars<double>&);
+template <> plant::FF16_Pars<double> as(SEXP);
+template <> SEXP wrap(const plant::FF16_Model<double>&);
+template <> plant::FF16_Model<double> as(SEXP);
+template <> SEXP wrap(const plant::FF16_Environment<double>&);
+template <> plant::FF16_Environment<double> as(SEXP);
+template <> SEXP wrap(const plant::K93_Pars&);
+template <> plant::K93_Pars as(SEXP);
+template <> SEXP wrap(const plant::K93_Model&);
+template <> plant::K93_Model as(SEXP);
 template <> SEXP wrap(const plant::K93_Environment&);
 template <> plant::K93_Environment as(SEXP);
+template <> SEXP wrap(const plant::ExtrinsicDrivers&);
+template <> plant::ExtrinsicDrivers as(SEXP);
+template <> SEXP wrap(const plant::TF24_Pars<double>&);
+template <> plant::TF24_Pars<double> as(SEXP);
+template <> SEXP wrap(const plant::TF24_Model<double>&);
+template <> plant::TF24_Model<double> as(SEXP);
+template <> SEXP wrap(const plant::TF24_Environment<double>&);
+template <> plant::TF24_Environment<double> as(SEXP);
+template <> SEXP wrap(const plant::TF24f_Model<double>&);
+template <> plant::TF24f_Model<double> as(SEXP);
+template <> SEXP wrap(const plant::TF24t_Model<double>&);
+template <> plant::TF24t_Model<double> as(SEXP);
+template <> SEXP wrap(const plant::TF24w_Model<double>&);
+template <> plant::TF24w_Model<double> as(SEXP);
 }
 
 #endif

@@ -8,186 +8,297 @@
 namespace plant {
 namespace RcppR6 {
 namespace traits {
-template <> inline std::string   class_name_r<plant::ode::test::Lorenz >() {return "Lorenz";}
-template <> inline std::string   package_name<plant::ode::test::Lorenz >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::test::Lorenz >() {return ".R6_Lorenz";}
-template <> inline std::string   class_name_r<plant::ode::test::OdeR >() {return "OdeR";}
-template <> inline std::string   package_name<plant::ode::test::OdeR >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::test::OdeR >() {return ".R6_OdeR";}
-template <> inline std::string   class_name_r<plant::ode::Runner<plant::ode::test::Lorenz> >() {return "OdeRunner<Lorenz>";}
-template <> inline std::string   package_name<plant::ode::Runner<plant::ode::test::Lorenz> >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::Runner<plant::ode::test::Lorenz> >() {return ".R6_OdeRunner___Lorenz";}
-
-template <> inline std::string   class_name_r<plant::ode::Runner<plant::ode::test::OdeR> >() {return "OdeRunner<OdeR>";}
-template <> inline std::string   package_name<plant::ode::Runner<plant::ode::test::OdeR> >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::Runner<plant::ode::test::OdeR> >() {return ".R6_OdeRunner___OdeR";}
-
-template <> inline std::string   class_name_r<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > >() {return "OdeRunner<FF16>";}
-template <> inline std::string   package_name<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > >() {return ".R6_OdeRunner___FF16";}
-
-template <> inline std::string   class_name_r<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > >() {return "OdeRunner<FF16r>";}
-template <> inline std::string   package_name<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > >() {return ".R6_OdeRunner___FF16r";}
-
-template <> inline std::string   class_name_r<plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > >() {return "OdeRunner<K93>";}
-template <> inline std::string   package_name<plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > >() {return ".R6_OdeRunner___K93";}
-template <> inline std::string   class_name_r<plant::CohortScheduleEvent >() {return "CohortScheduleEvent";}
-template <> inline std::string   package_name<plant::CohortScheduleEvent >() {return "plant";}
-template <> inline std::string generator_name<plant::CohortScheduleEvent >() {return ".R6_CohortScheduleEvent";}
-template <> inline std::string   class_name_r<plant::CohortSchedule >() {return "CohortSchedule";}
-template <> inline std::string   package_name<plant::CohortSchedule >() {return "plant";}
-template <> inline std::string generator_name<plant::CohortSchedule >() {return ".R6_CohortSchedule";}
-template <> inline std::string   class_name_r<plant::Disturbance >() {return "Disturbance";}
-template <> inline std::string   package_name<plant::Disturbance >() {return "plant";}
-template <> inline std::string generator_name<plant::Disturbance >() {return ".R6_Disturbance";}
+template <> inline std::string   class_name_r<phylloptim::RootNetwork >() {return "RootNetwork";}
+template <> inline std::string   package_name<phylloptim::RootNetwork >() {return "plant";}
+template <> inline std::string generator_name<phylloptim::RootNetwork >() {return "";}
+template <> inline std::string   class_name_r<plant::Leaf >() {return "Leaf";}
+template <> inline std::string   package_name<plant::Leaf >() {return "plant";}
+template <> inline std::string generator_name<plant::Leaf >() {return ".R6_Leaf";}
+template <> inline std::string   class_name_r<plant::ScheduleEvent >() {return "ScheduleEvent";}
+template <> inline std::string   package_name<plant::ScheduleEvent >() {return "plant";}
+template <> inline std::string generator_name<plant::ScheduleEvent >() {return ".R6_ScheduleEvent";}
+template <> inline std::string   class_name_r<plant::Events >() {return "Events";}
+template <> inline std::string   package_name<plant::Events >() {return "plant";}
+template <> inline std::string generator_name<plant::Events >() {return "";}
+template <> inline std::string   class_name_r<plant::EventLog >() {return "EventLog";}
+template <> inline std::string   package_name<plant::EventLog >() {return "plant";}
+template <> inline std::string generator_name<plant::EventLog >() {return "";}
+template <> inline std::string   class_name_r<plant::Schedule >() {return "Schedule";}
+template <> inline std::string   package_name<plant::Schedule >() {return "plant";}
+template <> inline std::string generator_name<plant::Schedule >() {return ".R6_Schedule";}
 template <> inline std::string   class_name_r<plant::Control >() {return "Control";}
 template <> inline std::string   package_name<plant::Control >() {return "plant";}
 template <> inline std::string generator_name<plant::Control >() {return "";}
-template <> inline std::string   class_name_r<plant::ode::OdeControl >() {return "OdeControl";}
-template <> inline std::string   package_name<plant::ode::OdeControl >() {return "plant";}
-template <> inline std::string generator_name<plant::ode::OdeControl >() {return "";}
+template <> inline std::string   class_name_r<odelia::ode::OdeControl >() {return "OdeControl";}
+template <> inline std::string   package_name<odelia::ode::OdeControl >() {return "plant";}
+template <> inline std::string generator_name<odelia::ode::OdeControl >() {return "";}
 template <> inline std::string   class_name_r<plant::quadrature::QK >() {return "QK";}
 template <> inline std::string   package_name<plant::quadrature::QK >() {return "plant";}
 template <> inline std::string generator_name<plant::quadrature::QK >() {return ".R6_QK";}
 template <> inline std::string   class_name_r<plant::quadrature::QAG >() {return "QAG";}
 template <> inline std::string   package_name<plant::quadrature::QAG >() {return "plant";}
 template <> inline std::string generator_name<plant::quadrature::QAG >() {return ".R6_QAG";}
-template <> inline std::string   class_name_r<plant::interpolator::Interpolator >() {return "Interpolator";}
-template <> inline std::string   package_name<plant::interpolator::Interpolator >() {return "plant";}
-template <> inline std::string generator_name<plant::interpolator::Interpolator >() {return ".R6_Interpolator";}
-template <> inline std::string   class_name_r<plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> >() {return "Individual<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_Individual___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "Individual<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_Individual___FF16__FF16_Env";}
 
-template <> inline std::string   class_name_r<plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "Individual<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_Individual___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "Individual<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Individual___TF24__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::Individual<plant::K93_Strategy,plant::K93_Environment> >() {return "Individual<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::Individual<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Individual<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_Individual___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> >() {return "IndividualRunner<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_IndividualRunner___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "Individual<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Individual___TF24f__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "IndividualRunner<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_IndividualRunner___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "Individual<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Individual___TF24t__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> >() {return "IndividualRunner<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_IndividualRunner___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::Internals >() {return "Internals";}
-template <> inline std::string   package_name<plant::Internals >() {return "plant";}
-template <> inline std::string generator_name<plant::Internals >() {return ".R6_Internals";}
-template <> inline std::string   class_name_r<plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> >() {return "Parameters<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> >() {return "";}
+template <> inline std::string   class_name_r<plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "Individual<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Individual___TF24w__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "Parameters<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "";}
+template <> inline std::string   class_name_r<plant::Individual<plant::K93_Model,plant::K93_Environment> >() {return "Individual<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::Individual<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::Individual<plant::K93_Model,plant::K93_Environment> >() {return ".R6_Individual___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::Internals<double> >() {return "Internals";}
+template <> inline std::string   package_name<plant::Internals<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::Internals<double> >() {return ".R6_Internals";}
+template <> inline std::string   class_name_r<plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "Parameters<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "";}
 
-template <> inline std::string   class_name_r<plant::Parameters<plant::K93_Strategy,plant::K93_Environment> >() {return "Parameters<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::Parameters<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Parameters<plant::K93_Strategy,plant::K93_Environment> >() {return "";}
-template <> inline std::string   class_name_r<plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> >() {return "Cohort<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_Cohort___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "Parameters<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "";}
 
-template <> inline std::string   class_name_r<plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "Cohort<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_Cohort___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "Parameters<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "";}
 
-template <> inline std::string   class_name_r<plant::Cohort<plant::K93_Strategy,plant::K93_Environment> >() {return "Cohort<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::Cohort<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Cohort<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_Cohort___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::Species<plant::FF16_Strategy,plant::FF16_Environment> >() {return "Species<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::Species<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Species<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_Species___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "Parameters<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "";}
 
-template <> inline std::string   class_name_r<plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "Species<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_Species___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "Parameters<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "";}
 
-template <> inline std::string   class_name_r<plant::Species<plant::K93_Strategy,plant::K93_Environment> >() {return "Species<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::Species<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Species<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_Species___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> >() {return "Patch<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_Patch___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Parameters<plant::K93_Model,plant::K93_Environment> >() {return "Parameters<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::Parameters<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::Parameters<plant::K93_Model,plant::K93_Environment> >() {return "";}
+template <> inline std::string   class_name_r<plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "Node<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_Node___FF16__FF16_Env";}
 
-template <> inline std::string   class_name_r<plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "Patch<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_Patch___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "Node<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Node___TF24__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::Patch<plant::K93_Strategy,plant::K93_Environment> >() {return "Patch<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::Patch<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::Patch<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_Patch___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> >() {return "SCM<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_SCM___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "Node<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Node___TF24f__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "SCM<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_SCM___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "Node<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Node___TF24t__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::SCM<plant::K93_Strategy,plant::K93_Environment> >() {return "SCM<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::SCM<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::SCM<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_SCM___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> >() {return "StochasticSpecies<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_StochasticSpecies___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "Node<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Node___TF24w__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "StochasticSpecies<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_StochasticSpecies___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Node<plant::K93_Model,plant::K93_Environment> >() {return "Node<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::Node<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::Node<plant::K93_Model,plant::K93_Environment> >() {return ".R6_Node___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "Species<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_Species___FF16__FF16_Env";}
 
-template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> >() {return "StochasticSpecies<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_StochasticSpecies___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> >() {return "StochasticPatch<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_StochasticPatch___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "Species<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Species___TF24__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "StochasticPatch<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_StochasticPatch___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "Species<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Species___TF24f__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> >() {return "StochasticPatch<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_StochasticPatch___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> >() {return "StochasticPatchRunner<FF16,FF16_Env>";}
-template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> >() {return ".R6_StochasticPatchRunner___FF16__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "Species<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Species___TF24t__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "StochasticPatchRunner<FF16r,FF16_Env>";}
-template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> >() {return ".R6_StochasticPatchRunner___FF16r__FF16_Env";}
+template <> inline std::string   class_name_r<plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "Species<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Species___TF24w__TF24_Env";}
 
-template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> >() {return "StochasticPatchRunner<K93,K93_Env>";}
-template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> >() {return "plant";}
-template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> >() {return ".R6_StochasticPatchRunner___K93__K93_Env";}
-template <> inline std::string   class_name_r<plant::Canopy >() {return "Canopy";}
-template <> inline std::string   package_name<plant::Canopy >() {return "plant";}
-template <> inline std::string generator_name<plant::Canopy >() {return ".R6_Canopy";}
-template <> inline std::string   class_name_r<plant::FF16_Strategy >() {return "FF16_Strategy";}
-template <> inline std::string   package_name<plant::FF16_Strategy >() {return "plant";}
-template <> inline std::string generator_name<plant::FF16_Strategy >() {return "";}
-template <> inline std::string   class_name_r<plant::FF16_Environment >() {return "FF16_Environment";}
-template <> inline std::string   package_name<plant::FF16_Environment >() {return "plant";}
-template <> inline std::string generator_name<plant::FF16_Environment >() {return ".R6_FF16_Environment";}
-template <> inline std::string   class_name_r<plant::FF16r_Strategy >() {return "FF16r_Strategy";}
-template <> inline std::string   package_name<plant::FF16r_Strategy >() {return "plant";}
-template <> inline std::string generator_name<plant::FF16r_Strategy >() {return "";}
-template <> inline std::string   class_name_r<plant::K93_Strategy >() {return "K93_Strategy";}
-template <> inline std::string   package_name<plant::K93_Strategy >() {return "plant";}
-template <> inline std::string generator_name<plant::K93_Strategy >() {return "";}
+template <> inline std::string   class_name_r<plant::Species<plant::K93_Model,plant::K93_Environment> >() {return "Species<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::Species<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::Species<plant::K93_Model,plant::K93_Environment> >() {return ".R6_Species___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "Patch<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_Patch___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "Patch<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Patch___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "Patch<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Patch___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "Patch<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Patch___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "Patch<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_Patch___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::Patch<plant::K93_Model,plant::K93_Environment> >() {return "Patch<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::Patch<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::Patch<plant::K93_Model,plant::K93_Environment> >() {return ".R6_Patch___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "DeterministicPatchRunner<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_DeterministicPatchRunner___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "DeterministicPatchRunner<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_DeterministicPatchRunner___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "DeterministicPatchRunner<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_DeterministicPatchRunner___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "DeterministicPatchRunner<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_DeterministicPatchRunner___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "DeterministicPatchRunner<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_DeterministicPatchRunner___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "DeterministicPatchRunner<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return ".R6_DeterministicPatchRunner___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "StochasticSpecies<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_StochasticSpecies___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticSpecies<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticSpecies___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticSpecies<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticSpecies___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticSpecies<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticSpecies___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticSpecies<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticSpecies___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> >() {return "StochasticSpecies<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> >() {return ".R6_StochasticSpecies___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "StochasticPatch<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_StochasticPatch___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatch<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatch___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatch<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatch___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatch<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatch___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatch<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatch___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> >() {return "StochasticPatch<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> >() {return ".R6_StochasticPatch___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "StochasticPatchRunner<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_StochasticPatchRunner___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatchRunner<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatchRunner___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatchRunner<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatchRunner___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatchRunner<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatchRunner___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "StochasticPatchRunner<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_StochasticPatchRunner___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "StochasticPatchRunner<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return ".R6_StochasticPatchRunner___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::ResourceSpline<double> >() {return "ResourceSpline";}
+template <> inline std::string   package_name<plant::ResourceSpline<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::ResourceSpline<double> >() {return ".R6_ResourceSpline";}
+template <> inline std::string   class_name_r<plant::Disturbance_Regime >() {return "Disturbance_Regime";}
+template <> inline std::string   package_name<plant::Disturbance_Regime >() {return "plant";}
+template <> inline std::string generator_name<plant::Disturbance_Regime >() {return ".R6_Disturbance_Regime";}
+template <> inline std::string   class_name_r<plant::No_Disturbance >() {return "No_Disturbance";}
+template <> inline std::string   package_name<plant::No_Disturbance >() {return "plant";}
+template <> inline std::string generator_name<plant::No_Disturbance >() {return ".R6_No_Disturbance";}
+template <> inline std::string   class_name_r<plant::Weibull_Disturbance_Regime >() {return "Weibull_Disturbance_Regime";}
+template <> inline std::string   package_name<plant::Weibull_Disturbance_Regime >() {return "plant";}
+template <> inline std::string generator_name<plant::Weibull_Disturbance_Regime >() {return ".R6_Weibull_Disturbance_Regime";}
+template <> inline std::string   class_name_r<plant::FF16_Pars<double> >() {return "FF16_Pars";}
+template <> inline std::string   package_name<plant::FF16_Pars<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::FF16_Pars<double> >() {return "";}
+template <> inline std::string   class_name_r<plant::FF16_Model<double> >() {return "FF16_Model";}
+template <> inline std::string   package_name<plant::FF16_Model<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::FF16_Model<double> >() {return "";}
+template <> inline std::string   class_name_r<plant::FF16_Environment<double> >() {return "FF16_Environment";}
+template <> inline std::string   package_name<plant::FF16_Environment<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::FF16_Environment<double> >() {return ".R6_FF16_Environment";}
+template <> inline std::string   class_name_r<plant::K93_Pars >() {return "K93_Pars";}
+template <> inline std::string   package_name<plant::K93_Pars >() {return "plant";}
+template <> inline std::string generator_name<plant::K93_Pars >() {return "";}
+template <> inline std::string   class_name_r<plant::K93_Model >() {return "K93_Model";}
+template <> inline std::string   package_name<plant::K93_Model >() {return "plant";}
+template <> inline std::string generator_name<plant::K93_Model >() {return "";}
 template <> inline std::string   class_name_r<plant::K93_Environment >() {return "K93_Environment";}
 template <> inline std::string   package_name<plant::K93_Environment >() {return "plant";}
 template <> inline std::string generator_name<plant::K93_Environment >() {return ".R6_K93_Environment";}
+template <> inline std::string   class_name_r<plant::ExtrinsicDrivers >() {return "ExtrinsicDrivers";}
+template <> inline std::string   package_name<plant::ExtrinsicDrivers >() {return "plant";}
+template <> inline std::string generator_name<plant::ExtrinsicDrivers >() {return ".R6_ExtrinsicDrivers";}
+template <> inline std::string   class_name_r<plant::TF24_Pars<double> >() {return "TF24_Pars";}
+template <> inline std::string   package_name<plant::TF24_Pars<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::TF24_Pars<double> >() {return "";}
+template <> inline std::string   class_name_r<plant::TF24_Model<double> >() {return "TF24_Model";}
+template <> inline std::string   package_name<plant::TF24_Model<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::TF24_Model<double> >() {return "";}
+template <> inline std::string   class_name_r<plant::TF24_Environment<double> >() {return "TF24_Environment";}
+template <> inline std::string   package_name<plant::TF24_Environment<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::TF24_Environment<double> >() {return ".R6_TF24_Environment";}
+template <> inline std::string   class_name_r<plant::TF24f_Model<double> >() {return "TF24f_Model";}
+template <> inline std::string   package_name<plant::TF24f_Model<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::TF24f_Model<double> >() {return "";}
+template <> inline std::string   class_name_r<plant::TF24t_Model<double> >() {return "TF24t_Model";}
+template <> inline std::string   package_name<plant::TF24t_Model<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::TF24t_Model<double> >() {return "";}
+template <> inline std::string   class_name_r<plant::TF24w_Model<double> >() {return "TF24w_Model";}
+template <> inline std::string   package_name<plant::TF24w_Model<double> >() {return "plant";}
+template <> inline std::string generator_name<plant::TF24w_Model<double> >() {return "";}
 }
 }
 }
@@ -209,87 +320,135 @@ private:
 };
 }
 
-template <> inline SEXP wrap(const plant::ode::test::Lorenz& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::test::Lorenz>(x));
+template <> inline SEXP wrap(const phylloptim::RootNetwork& x) {
+  Rcpp::List ret;
+  ret["r_R_H_min"] = Rcpp::wrap(x.r_R_H_min);
+  ret["r_R_V_sum"] = Rcpp::wrap(x.r_R_V_sum);
+  ret["c_r_V"] = Rcpp::wrap(x.c_r_V);
+  ret["c_r_H"] = Rcpp::wrap(x.c_r_H);
+  ret["r_R_V"] = Rcpp::wrap(x.r_R_V);
+  ret.attr("class") = "RootNetwork";
+  return ret;
 }
-template <> inline plant::ode::test::Lorenz as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::test::Lorenz>(x));
+template <> inline phylloptim::RootNetwork as(SEXP x) {
+  if (!plant::RcppR6::is<phylloptim::RootNetwork >(x)) {
+    Rcpp::stop("Expected an object of type RootNetwork");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  phylloptim::RootNetwork ret;
+  Rcpp::List xl(x);
+  // ret.r_R_H_min = Rcpp::as<decltype(retr_R_H_min) >(xl["r_R_H_min"]);
+  ret.r_R_H_min = Rcpp::as<std::vector<double> >(xl["r_R_H_min"]);
+  // ret.r_R_V_sum = Rcpp::as<decltype(retr_R_V_sum) >(xl["r_R_V_sum"]);
+  ret.r_R_V_sum = Rcpp::as<std::vector<double> >(xl["r_R_V_sum"]);
+  // ret.c_r_V = Rcpp::as<decltype(retc_r_V) >(xl["c_r_V"]);
+  ret.c_r_V = Rcpp::as<std::vector<double> >(xl["c_r_V"]);
+  // ret.c_r_H = Rcpp::as<decltype(retc_r_H) >(xl["c_r_H"]);
+  ret.c_r_H = Rcpp::as<std::vector<double> >(xl["c_r_H"]);
+  // ret.r_R_V = Rcpp::as<decltype(retr_R_V) >(xl["r_R_V"]);
+  ret.r_R_V = Rcpp::as<std::vector<double> >(xl["r_R_V"]);
+  return ret;
 }
-template <> inline SEXP wrap(const plant::ode::test::OdeR& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::test::OdeR>(x));
+template <> inline SEXP wrap(const plant::Leaf& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Leaf>(x));
 }
-template <> inline plant::ode::test::OdeR as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::test::OdeR>(x));
+template <> inline plant::Leaf as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Leaf>(x));
 }
-template <> inline SEXP wrap(const plant::ode::Runner<plant::ode::test::Lorenz>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::Runner<plant::ode::test::Lorenz> >(x));
+template <> inline SEXP wrap(const plant::ScheduleEvent& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::ScheduleEvent>(x));
 }
-template <> inline plant::ode::Runner<plant::ode::test::Lorenz> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::Runner<plant::ode::test::Lorenz> >(x));
+template <> inline plant::ScheduleEvent as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::ScheduleEvent>(x));
 }
-
-template <> inline SEXP wrap(const plant::ode::Runner<plant::ode::test::OdeR>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::Runner<plant::ode::test::OdeR> >(x));
+template <> inline SEXP wrap(const plant::Events& x) {
+  Rcpp::List ret;
+  ret["time"] = Rcpp::wrap(x.time);
+  ret["type"] = Rcpp::wrap(x.type);
+  ret["target"] = Rcpp::wrap(x.target);
+  ret["target_index"] = Rcpp::wrap(x.target_index);
+  ret["params"] = Rcpp::wrap(x.params);
+  ret.attr("class") = "Events";
+  return ret;
 }
-template <> inline plant::ode::Runner<plant::ode::test::OdeR> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::Runner<plant::ode::test::OdeR> >(x));
+template <> inline plant::Events as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Events >(x)) {
+    Rcpp::stop("Expected an object of type Events");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::Events ret;
+  Rcpp::List xl(x);
+  // ret.time = Rcpp::as<decltype(rettime) >(xl["time"]);
+  ret.time = Rcpp::as<std::vector<double> >(xl["time"]);
+  // ret.type = Rcpp::as<decltype(rettype) >(xl["type"]);
+  ret.type = Rcpp::as<std::vector<std::string> >(xl["type"]);
+  // ret.target = Rcpp::as<decltype(rettarget) >(xl["target"]);
+  ret.target = Rcpp::as<std::vector<std::string> >(xl["target"]);
+  // ret.target_index = Rcpp::as<decltype(rettarget_index) >(xl["target_index"]);
+  ret.target_index = Rcpp::as<std::vector<size_t> >(xl["target_index"]);
+  // ret.params = Rcpp::as<decltype(retparams) >(xl["params"]);
+  ret.params = Rcpp::as<std::vector<std::vector<double> > >(xl["params"]);
+  ret.validate();
+  return ret;
 }
-
-template <> inline SEXP wrap(const plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> >& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > >(x));
+template <> inline SEXP wrap(const plant::EventLog& x) {
+  Rcpp::List ret;
+  ret["time"] = Rcpp::wrap(x.time);
+  ret["type"] = Rcpp::wrap(x.type);
+  ret["target"] = Rcpp::wrap(x.target);
+  ret["target_index"] = Rcpp::wrap(x.target_index);
+  ret["requested"] = Rcpp::wrap(x.requested);
+  ret["applied"] = Rcpp::wrap(x.applied);
+  ret.attr("class") = "EventLog";
+  return ret;
 }
-template <> inline plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment> > >(x));
+template <> inline plant::EventLog as(SEXP x) {
+  if (!plant::RcppR6::is<plant::EventLog >(x)) {
+    Rcpp::stop("Expected an object of type EventLog");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::EventLog ret;
+  Rcpp::List xl(x);
+  // ret.time = Rcpp::as<decltype(rettime) >(xl["time"]);
+  ret.time = Rcpp::as<std::vector<double> >(xl["time"]);
+  // ret.type = Rcpp::as<decltype(rettype) >(xl["type"]);
+  ret.type = Rcpp::as<std::vector<std::string> >(xl["type"]);
+  // ret.target = Rcpp::as<decltype(rettarget) >(xl["target"]);
+  ret.target = Rcpp::as<std::vector<std::string> >(xl["target"]);
+  // ret.target_index = Rcpp::as<decltype(rettarget_index) >(xl["target_index"]);
+  ret.target_index = Rcpp::as<std::vector<size_t> >(xl["target_index"]);
+  // ret.requested = Rcpp::as<decltype(retrequested) >(xl["requested"]);
+  ret.requested = Rcpp::as<std::vector<std::vector<double> > >(xl["requested"]);
+  // ret.applied = Rcpp::as<decltype(retapplied) >(xl["applied"]);
+  ret.applied = Rcpp::as<std::vector<std::vector<double> > >(xl["applied"]);
+  ret.validate();
+  return ret;
 }
-
-template <> inline SEXP wrap(const plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> >& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > >(x));
+template <> inline SEXP wrap(const plant::Schedule& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Schedule>(x));
 }
-template <> inline plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::Runner<plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment> > >(x));
-}
-
-template <> inline SEXP wrap(const plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> >& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > >(x));
-}
-template <> inline plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::ode::Runner<plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment> > >(x));
-}
-template <> inline SEXP wrap(const plant::CohortScheduleEvent& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::CohortScheduleEvent>(x));
-}
-template <> inline plant::CohortScheduleEvent as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::CohortScheduleEvent>(x));
-}
-template <> inline SEXP wrap(const plant::CohortSchedule& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::CohortSchedule>(x));
-}
-template <> inline plant::CohortSchedule as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::CohortSchedule>(x));
-}
-template <> inline SEXP wrap(const plant::Disturbance& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Disturbance>(x));
-}
-template <> inline plant::Disturbance as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Disturbance>(x));
+template <> inline plant::Schedule as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Schedule>(x));
 }
 template <> inline SEXP wrap(const plant::Control& x) {
   Rcpp::List ret;
-  ret["plant_assimilation_adaptive"] = Rcpp::wrap(x.plant_assimilation_adaptive);
-  ret["plant_assimilation_over_distribution"] = Rcpp::wrap(x.plant_assimilation_over_distribution);
-  ret["plant_assimilation_tol"] = Rcpp::wrap(x.plant_assimilation_tol);
-  ret["plant_assimilation_iterations"] = Rcpp::wrap(x.plant_assimilation_iterations);
-  ret["plant_assimilation_rule"] = Rcpp::wrap(x.plant_assimilation_rule);
-  ret["plant_seed_tol"] = Rcpp::wrap(x.plant_seed_tol);
-  ret["plant_seed_iterations"] = Rcpp::wrap(x.plant_seed_iterations);
-  ret["cohort_gradient_eps"] = Rcpp::wrap(x.cohort_gradient_eps);
-  ret["cohort_gradient_direction"] = Rcpp::wrap(x.cohort_gradient_direction);
-  ret["cohort_gradient_richardson"] = Rcpp::wrap(x.cohort_gradient_richardson);
-  ret["cohort_gradient_richardson_depth"] = Rcpp::wrap(x.cohort_gradient_richardson_depth);
-  ret["environment_light_tol"] = Rcpp::wrap(x.environment_light_tol);
-  ret["environment_light_nbase"] = Rcpp::wrap(x.environment_light_nbase);
-  ret["environment_light_max_depth"] = Rcpp::wrap(x.environment_light_max_depth);
-  ret["environment_rescale_usually"] = Rcpp::wrap(x.environment_rescale_usually);
+  ret["function_integration_rule"] = Rcpp::wrap(x.function_integration_rule);
+  ret["shading_model"] = Rcpp::wrap(x.shading_model);
+  ret["ppa_layer_optical_depth"] = Rcpp::wrap(x.ppa_layer_optical_depth);
+  ret["ppa_layer_smoothing"] = Rcpp::wrap(x.ppa_layer_smoothing);
+  ret["offspring_height_tol"] = Rcpp::wrap(x.offspring_height_tol);
+  ret["node_gradient_eps"] = Rcpp::wrap(x.node_gradient_eps);
+  ret["node_gradient_direction"] = Rcpp::wrap(x.node_gradient_direction);
+  ret["node_gradient_richardson"] = Rcpp::wrap(x.node_gradient_richardson);
+  ret["node_gradient_richardson_depth"] = Rcpp::wrap(x.node_gradient_richardson_depth);
+  ret["node_density_coordinate"] = Rcpp::wrap(x.node_density_coordinate);
+  ret["absorb_epsilon"] = Rcpp::wrap(x.absorb_epsilon);
   ret["ode_step_size_initial"] = Rcpp::wrap(x.ode_step_size_initial);
   ret["ode_step_size_min"] = Rcpp::wrap(x.ode_step_size_min);
   ret["ode_step_size_max"] = Rcpp::wrap(x.ode_step_size_max);
@@ -297,19 +456,21 @@ template <> inline SEXP wrap(const plant::Control& x) {
   ret["ode_tol_abs"] = Rcpp::wrap(x.ode_tol_abs);
   ret["ode_a_y"] = Rcpp::wrap(x.ode_a_y);
   ret["ode_a_dydt"] = Rcpp::wrap(x.ode_a_dydt);
+  ret["ode_soil_substep"] = Rcpp::wrap(x.ode_soil_substep);
+  ret["ode_soil_substep_tol"] = Rcpp::wrap(x.ode_soil_substep_tol);
+  ret["ode_tol_scale_soil"] = Rcpp::wrap(x.ode_tol_scale_soil);
+  ret["ode_soil_uptake_response"] = Rcpp::wrap(x.ode_soil_uptake_response);
+  ret["fixed_time_step"] = Rcpp::wrap(x.fixed_time_step);
   ret["schedule_nsteps"] = Rcpp::wrap(x.schedule_nsteps);
   ret["schedule_eps"] = Rcpp::wrap(x.schedule_eps);
   ret["schedule_verbose"] = Rcpp::wrap(x.schedule_verbose);
-  ret["schedule_patch_survival"] = Rcpp::wrap(x.schedule_patch_survival);
-  ret["equilibrium_nsteps"] = Rcpp::wrap(x.equilibrium_nsteps);
-  ret["equilibrium_eps"] = Rcpp::wrap(x.equilibrium_eps);
-  ret["equilibrium_large_seed_rain_change"] = Rcpp::wrap(x.equilibrium_large_seed_rain_change);
-  ret["equilibrium_verbose"] = Rcpp::wrap(x.equilibrium_verbose);
-  ret["equilibrium_solver_name"] = Rcpp::wrap(x.equilibrium_solver_name);
-  ret["equilibrium_extinct_seed_rain"] = Rcpp::wrap(x.equilibrium_extinct_seed_rain);
-  ret["equilibrium_nattempts"] = Rcpp::wrap(x.equilibrium_nattempts);
-  ret["equilibrium_solver_logN"] = Rcpp::wrap(x.equilibrium_solver_logN);
-  ret["equilibrium_solver_try_keep"] = Rcpp::wrap(x.equilibrium_solver_try_keep);
+  ret["gradient_curvature_floor"] = Rcpp::wrap(x.gradient_curvature_floor);
+  ret["GSS_tol_abs"] = Rcpp::wrap(x.GSS_tol_abs);
+  ret["vulnerability_curve_ncontrol"] = Rcpp::wrap(x.vulnerability_curve_ncontrol);
+  ret["ci_abs_tol"] = Rcpp::wrap(x.ci_abs_tol);
+  ret["ci_niter"] = Rcpp::wrap(x.ci_niter);
+  ret["stochastic_death_interval"] = Rcpp::wrap(x.stochastic_death_interval);
+  ret["stochastic_patch_area"] = Rcpp::wrap(x.stochastic_patch_area);
   ret.attr("class") = "Control";
   return ret;
 }
@@ -322,79 +483,83 @@ template <> inline plant::Control as(SEXP x) {
   // field twice.  No current support for a hook.
   plant::Control ret;
   Rcpp::List xl(x);
-  // ret.plant_assimilation_adaptive = Rcpp::as<decltype(retplant_assimilation_adaptive) >(xl["plant_assimilation_adaptive"]);
-  ret.plant_assimilation_adaptive = Rcpp::as<bool >(xl["plant_assimilation_adaptive"]);
-  // ret.plant_assimilation_over_distribution = Rcpp::as<decltype(retplant_assimilation_over_distribution) >(xl["plant_assimilation_over_distribution"]);
-  ret.plant_assimilation_over_distribution = Rcpp::as<bool >(xl["plant_assimilation_over_distribution"]);
-  // ret.plant_assimilation_tol = Rcpp::as<decltype(retplant_assimilation_tol) >(xl["plant_assimilation_tol"]);
-  ret.plant_assimilation_tol = Rcpp::as<double >(xl["plant_assimilation_tol"]);
-  // ret.plant_assimilation_iterations = Rcpp::as<decltype(retplant_assimilation_iterations) >(xl["plant_assimilation_iterations"]);
-  ret.plant_assimilation_iterations = Rcpp::as<size_t >(xl["plant_assimilation_iterations"]);
-  // ret.plant_assimilation_rule = Rcpp::as<decltype(retplant_assimilation_rule) >(xl["plant_assimilation_rule"]);
-  ret.plant_assimilation_rule = Rcpp::as<size_t >(xl["plant_assimilation_rule"]);
-  // ret.plant_seed_tol = Rcpp::as<decltype(retplant_seed_tol) >(xl["plant_seed_tol"]);
-  ret.plant_seed_tol = Rcpp::as<double >(xl["plant_seed_tol"]);
-  // ret.plant_seed_iterations = Rcpp::as<decltype(retplant_seed_iterations) >(xl["plant_seed_iterations"]);
-  ret.plant_seed_iterations = Rcpp::as<int >(xl["plant_seed_iterations"]);
-  // ret.cohort_gradient_eps = Rcpp::as<decltype(retcohort_gradient_eps) >(xl["cohort_gradient_eps"]);
-  ret.cohort_gradient_eps = Rcpp::as<double >(xl["cohort_gradient_eps"]);
-  // ret.cohort_gradient_direction = Rcpp::as<decltype(retcohort_gradient_direction) >(xl["cohort_gradient_direction"]);
-  ret.cohort_gradient_direction = Rcpp::as<int >(xl["cohort_gradient_direction"]);
-  // ret.cohort_gradient_richardson = Rcpp::as<decltype(retcohort_gradient_richardson) >(xl["cohort_gradient_richardson"]);
-  ret.cohort_gradient_richardson = Rcpp::as<bool >(xl["cohort_gradient_richardson"]);
-  // ret.cohort_gradient_richardson_depth = Rcpp::as<decltype(retcohort_gradient_richardson_depth) >(xl["cohort_gradient_richardson_depth"]);
-  ret.cohort_gradient_richardson_depth = Rcpp::as<size_t >(xl["cohort_gradient_richardson_depth"]);
-  // ret.environment_light_tol = Rcpp::as<decltype(retenvironment_light_tol) >(xl["environment_light_tol"]);
-  ret.environment_light_tol = Rcpp::as<double >(xl["environment_light_tol"]);
-  // ret.environment_light_nbase = Rcpp::as<decltype(retenvironment_light_nbase) >(xl["environment_light_nbase"]);
-  ret.environment_light_nbase = Rcpp::as<size_t >(xl["environment_light_nbase"]);
-  // ret.environment_light_max_depth = Rcpp::as<decltype(retenvironment_light_max_depth) >(xl["environment_light_max_depth"]);
-  ret.environment_light_max_depth = Rcpp::as<size_t >(xl["environment_light_max_depth"]);
-  // ret.environment_rescale_usually = Rcpp::as<decltype(retenvironment_rescale_usually) >(xl["environment_rescale_usually"]);
-  ret.environment_rescale_usually = Rcpp::as<bool >(xl["environment_rescale_usually"]);
+  // ret.function_integration_rule = Rcpp::as<decltype(retfunction_integration_rule) >(xl["function_integration_rule"]);
+  if (xl.containsElementNamed("function_integration_rule")) ret.function_integration_rule = Rcpp::as<size_t >(xl["function_integration_rule"]);
+  // ret.shading_model = Rcpp::as<decltype(retshading_model) >(xl["shading_model"]);
+  if (xl.containsElementNamed("shading_model")) ret.shading_model = Rcpp::as<std::string >(xl["shading_model"]);
+  // ret.ppa_layer_optical_depth = Rcpp::as<decltype(retppa_layer_optical_depth) >(xl["ppa_layer_optical_depth"]);
+  if (xl.containsElementNamed("ppa_layer_optical_depth")) ret.ppa_layer_optical_depth = Rcpp::as<double >(xl["ppa_layer_optical_depth"]);
+  // ret.ppa_layer_smoothing = Rcpp::as<decltype(retppa_layer_smoothing) >(xl["ppa_layer_smoothing"]);
+  if (xl.containsElementNamed("ppa_layer_smoothing")) ret.ppa_layer_smoothing = Rcpp::as<double >(xl["ppa_layer_smoothing"]);
+  // ret.offspring_height_tol = Rcpp::as<decltype(retoffspring_height_tol) >(xl["offspring_height_tol"]);
+  if (xl.containsElementNamed("offspring_height_tol")) ret.offspring_height_tol = Rcpp::as<double >(xl["offspring_height_tol"]);
+  // ret.node_gradient_eps = Rcpp::as<decltype(retnode_gradient_eps) >(xl["node_gradient_eps"]);
+  if (xl.containsElementNamed("node_gradient_eps")) ret.node_gradient_eps = Rcpp::as<double >(xl["node_gradient_eps"]);
+  // ret.node_gradient_direction = Rcpp::as<decltype(retnode_gradient_direction) >(xl["node_gradient_direction"]);
+  if (xl.containsElementNamed("node_gradient_direction")) ret.node_gradient_direction = Rcpp::as<int >(xl["node_gradient_direction"]);
+  // ret.node_gradient_richardson = Rcpp::as<decltype(retnode_gradient_richardson) >(xl["node_gradient_richardson"]);
+  if (xl.containsElementNamed("node_gradient_richardson")) ret.node_gradient_richardson = Rcpp::as<bool >(xl["node_gradient_richardson"]);
+  // ret.node_gradient_richardson_depth = Rcpp::as<decltype(retnode_gradient_richardson_depth) >(xl["node_gradient_richardson_depth"]);
+  if (xl.containsElementNamed("node_gradient_richardson_depth")) ret.node_gradient_richardson_depth = Rcpp::as<size_t >(xl["node_gradient_richardson_depth"]);
+  // ret.node_density_coordinate = Rcpp::as<decltype(retnode_density_coordinate) >(xl["node_density_coordinate"]);
+  if (xl.containsElementNamed("node_density_coordinate")) ret.node_density_coordinate = Rcpp::as<std::string >(xl["node_density_coordinate"]);
+  // ret.absorb_epsilon = Rcpp::as<decltype(retabsorb_epsilon) >(xl["absorb_epsilon"]);
+  if (xl.containsElementNamed("absorb_epsilon")) ret.absorb_epsilon = Rcpp::as<double >(xl["absorb_epsilon"]);
   // ret.ode_step_size_initial = Rcpp::as<decltype(retode_step_size_initial) >(xl["ode_step_size_initial"]);
-  ret.ode_step_size_initial = Rcpp::as<double >(xl["ode_step_size_initial"]);
+  if (xl.containsElementNamed("ode_step_size_initial")) ret.ode_step_size_initial = Rcpp::as<double >(xl["ode_step_size_initial"]);
   // ret.ode_step_size_min = Rcpp::as<decltype(retode_step_size_min) >(xl["ode_step_size_min"]);
-  ret.ode_step_size_min = Rcpp::as<double >(xl["ode_step_size_min"]);
+  if (xl.containsElementNamed("ode_step_size_min")) ret.ode_step_size_min = Rcpp::as<double >(xl["ode_step_size_min"]);
   // ret.ode_step_size_max = Rcpp::as<decltype(retode_step_size_max) >(xl["ode_step_size_max"]);
-  ret.ode_step_size_max = Rcpp::as<double >(xl["ode_step_size_max"]);
+  if (xl.containsElementNamed("ode_step_size_max")) ret.ode_step_size_max = Rcpp::as<double >(xl["ode_step_size_max"]);
   // ret.ode_tol_rel = Rcpp::as<decltype(retode_tol_rel) >(xl["ode_tol_rel"]);
-  ret.ode_tol_rel = Rcpp::as<double >(xl["ode_tol_rel"]);
+  if (xl.containsElementNamed("ode_tol_rel")) ret.ode_tol_rel = Rcpp::as<double >(xl["ode_tol_rel"]);
   // ret.ode_tol_abs = Rcpp::as<decltype(retode_tol_abs) >(xl["ode_tol_abs"]);
-  ret.ode_tol_abs = Rcpp::as<double >(xl["ode_tol_abs"]);
+  if (xl.containsElementNamed("ode_tol_abs")) ret.ode_tol_abs = Rcpp::as<double >(xl["ode_tol_abs"]);
   // ret.ode_a_y = Rcpp::as<decltype(retode_a_y) >(xl["ode_a_y"]);
-  ret.ode_a_y = Rcpp::as<double >(xl["ode_a_y"]);
+  if (xl.containsElementNamed("ode_a_y")) ret.ode_a_y = Rcpp::as<double >(xl["ode_a_y"]);
   // ret.ode_a_dydt = Rcpp::as<decltype(retode_a_dydt) >(xl["ode_a_dydt"]);
-  ret.ode_a_dydt = Rcpp::as<double >(xl["ode_a_dydt"]);
+  if (xl.containsElementNamed("ode_a_dydt")) ret.ode_a_dydt = Rcpp::as<double >(xl["ode_a_dydt"]);
+  // ret.ode_soil_substep = Rcpp::as<decltype(retode_soil_substep) >(xl["ode_soil_substep"]);
+  if (xl.containsElementNamed("ode_soil_substep")) ret.ode_soil_substep = Rcpp::as<bool >(xl["ode_soil_substep"]);
+  // ret.ode_soil_substep_tol = Rcpp::as<decltype(retode_soil_substep_tol) >(xl["ode_soil_substep_tol"]);
+  if (xl.containsElementNamed("ode_soil_substep_tol")) ret.ode_soil_substep_tol = Rcpp::as<double >(xl["ode_soil_substep_tol"]);
+  // ret.ode_tol_scale_soil = Rcpp::as<decltype(retode_tol_scale_soil) >(xl["ode_tol_scale_soil"]);
+  if (xl.containsElementNamed("ode_tol_scale_soil")) ret.ode_tol_scale_soil = Rcpp::as<double >(xl["ode_tol_scale_soil"]);
+  // ret.ode_soil_uptake_response = Rcpp::as<decltype(retode_soil_uptake_response) >(xl["ode_soil_uptake_response"]);
+  if (xl.containsElementNamed("ode_soil_uptake_response")) ret.ode_soil_uptake_response = Rcpp::as<bool >(xl["ode_soil_uptake_response"]);
+  // ret.fixed_time_step = Rcpp::as<decltype(retfixed_time_step) >(xl["fixed_time_step"]);
+  if (xl.containsElementNamed("fixed_time_step")) ret.fixed_time_step = Rcpp::as<double >(xl["fixed_time_step"]);
   // ret.schedule_nsteps = Rcpp::as<decltype(retschedule_nsteps) >(xl["schedule_nsteps"]);
-  ret.schedule_nsteps = Rcpp::as<size_t >(xl["schedule_nsteps"]);
+  if (xl.containsElementNamed("schedule_nsteps")) ret.schedule_nsteps = Rcpp::as<size_t >(xl["schedule_nsteps"]);
   // ret.schedule_eps = Rcpp::as<decltype(retschedule_eps) >(xl["schedule_eps"]);
-  ret.schedule_eps = Rcpp::as<double >(xl["schedule_eps"]);
+  if (xl.containsElementNamed("schedule_eps")) ret.schedule_eps = Rcpp::as<double >(xl["schedule_eps"]);
   // ret.schedule_verbose = Rcpp::as<decltype(retschedule_verbose) >(xl["schedule_verbose"]);
-  ret.schedule_verbose = Rcpp::as<bool >(xl["schedule_verbose"]);
-  // ret.schedule_patch_survival = Rcpp::as<decltype(retschedule_patch_survival) >(xl["schedule_patch_survival"]);
-  ret.schedule_patch_survival = Rcpp::as<double >(xl["schedule_patch_survival"]);
-  // ret.equilibrium_nsteps = Rcpp::as<decltype(retequilibrium_nsteps) >(xl["equilibrium_nsteps"]);
-  ret.equilibrium_nsteps = Rcpp::as<size_t >(xl["equilibrium_nsteps"]);
-  // ret.equilibrium_eps = Rcpp::as<decltype(retequilibrium_eps) >(xl["equilibrium_eps"]);
-  ret.equilibrium_eps = Rcpp::as<double >(xl["equilibrium_eps"]);
-  // ret.equilibrium_large_seed_rain_change = Rcpp::as<decltype(retequilibrium_large_seed_rain_change) >(xl["equilibrium_large_seed_rain_change"]);
-  ret.equilibrium_large_seed_rain_change = Rcpp::as<double >(xl["equilibrium_large_seed_rain_change"]);
-  // ret.equilibrium_verbose = Rcpp::as<decltype(retequilibrium_verbose) >(xl["equilibrium_verbose"]);
-  ret.equilibrium_verbose = Rcpp::as<bool >(xl["equilibrium_verbose"]);
-  // ret.equilibrium_solver_name = Rcpp::as<decltype(retequilibrium_solver_name) >(xl["equilibrium_solver_name"]);
-  ret.equilibrium_solver_name = Rcpp::as<std::string >(xl["equilibrium_solver_name"]);
-  // ret.equilibrium_extinct_seed_rain = Rcpp::as<decltype(retequilibrium_extinct_seed_rain) >(xl["equilibrium_extinct_seed_rain"]);
-  ret.equilibrium_extinct_seed_rain = Rcpp::as<double >(xl["equilibrium_extinct_seed_rain"]);
-  // ret.equilibrium_nattempts = Rcpp::as<decltype(retequilibrium_nattempts) >(xl["equilibrium_nattempts"]);
-  ret.equilibrium_nattempts = Rcpp::as<int >(xl["equilibrium_nattempts"]);
-  // ret.equilibrium_solver_logN = Rcpp::as<decltype(retequilibrium_solver_logN) >(xl["equilibrium_solver_logN"]);
-  ret.equilibrium_solver_logN = Rcpp::as<bool >(xl["equilibrium_solver_logN"]);
-  // ret.equilibrium_solver_try_keep = Rcpp::as<decltype(retequilibrium_solver_try_keep) >(xl["equilibrium_solver_try_keep"]);
-  ret.equilibrium_solver_try_keep = Rcpp::as<bool >(xl["equilibrium_solver_try_keep"]);
+  if (xl.containsElementNamed("schedule_verbose")) ret.schedule_verbose = Rcpp::as<bool >(xl["schedule_verbose"]);
+  // ret.gradient_curvature_floor = Rcpp::as<decltype(retgradient_curvature_floor) >(xl["gradient_curvature_floor"]);
+  if (xl.containsElementNamed("gradient_curvature_floor")) ret.gradient_curvature_floor = Rcpp::as<double >(xl["gradient_curvature_floor"]);
+  // ret.GSS_tol_abs = Rcpp::as<decltype(retGSS_tol_abs) >(xl["GSS_tol_abs"]);
+  if (xl.containsElementNamed("GSS_tol_abs")) ret.GSS_tol_abs = Rcpp::as<double >(xl["GSS_tol_abs"]);
+  // ret.vulnerability_curve_ncontrol = Rcpp::as<decltype(retvulnerability_curve_ncontrol) >(xl["vulnerability_curve_ncontrol"]);
+  if (xl.containsElementNamed("vulnerability_curve_ncontrol")) ret.vulnerability_curve_ncontrol = Rcpp::as<double >(xl["vulnerability_curve_ncontrol"]);
+  // ret.ci_abs_tol = Rcpp::as<decltype(retci_abs_tol) >(xl["ci_abs_tol"]);
+  if (xl.containsElementNamed("ci_abs_tol")) ret.ci_abs_tol = Rcpp::as<double >(xl["ci_abs_tol"]);
+  // ret.ci_niter = Rcpp::as<decltype(retci_niter) >(xl["ci_niter"]);
+  if (xl.containsElementNamed("ci_niter")) ret.ci_niter = Rcpp::as<double >(xl["ci_niter"]);
+  // ret.stochastic_death_interval = Rcpp::as<decltype(retstochastic_death_interval) >(xl["stochastic_death_interval"]);
+  if (xl.containsElementNamed("stochastic_death_interval")) ret.stochastic_death_interval = Rcpp::as<double >(xl["stochastic_death_interval"]);
+  // ret.stochastic_patch_area = Rcpp::as<decltype(retstochastic_patch_area) >(xl["stochastic_patch_area"]);
+  if (xl.containsElementNamed("stochastic_patch_area")) ret.stochastic_patch_area = Rcpp::as<double >(xl["stochastic_patch_area"]);
+  // A Control saved before node_density_coordinate replaced the boolean
+  // node_density_in_birth_date carries the boolean: read it as the explicit
+  // coordinate it named, not as "auto".
+  if (!xl.containsElementNamed("node_density_coordinate") &&
+      xl.containsElementNamed("node_density_in_birth_date")) {
+    ret.node_density_coordinate =
+      Rcpp::as<bool>(xl["node_density_in_birth_date"]) ? "birth_date" : "height";
+  }
   return ret;
 }
-template <> inline SEXP wrap(const plant::ode::OdeControl& x) {
+template <> inline SEXP wrap(const odelia::ode::OdeControl& x) {
   Rcpp::List ret;
   ret["tol_abs"] = Rcpp::wrap(x.tol_abs);
   ret["tol_rel"] = Rcpp::wrap(x.tol_rel);
@@ -406,14 +571,14 @@ template <> inline SEXP wrap(const plant::ode::OdeControl& x) {
   ret.attr("class") = "OdeControl";
   return ret;
 }
-template <> inline plant::ode::OdeControl as(SEXP x) {
-  if (!plant::RcppR6::is<plant::ode::OdeControl >(x)) {
+template <> inline odelia::ode::OdeControl as(SEXP x) {
+  if (!plant::RcppR6::is<odelia::ode::OdeControl >(x)) {
     Rcpp::stop("Expected an object of type OdeControl");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::ode::OdeControl ret;
+  odelia::ode::OdeControl ret;
   Rcpp::List xl(x);
   // ret.tol_abs = Rcpp::as<decltype(rettol_abs) >(xl["tol_abs"]);
   ret.tol_abs = Rcpp::as<double >(xl["tol_abs"]);
@@ -443,375 +608,1006 @@ template <> inline SEXP wrap(const plant::quadrature::QAG& x) {
 template <> inline plant::quadrature::QAG as(SEXP x) {
   return *(plant::RcppR6::RcppR6<plant::quadrature::QAG>(x));
 }
-template <> inline SEXP wrap(const plant::interpolator::Interpolator& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::interpolator::Interpolator>(x));
+template <> inline SEXP wrap(const plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
-template <> inline plant::interpolator::Interpolator as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::interpolator::Interpolator>(x));
-}
-template <> inline SEXP wrap(const plant::Individual<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Individual<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Individual<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Individual<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
-}
-
-template <> inline SEXP wrap(const plant::Individual<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline plant::Individual<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Individual<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::tools::IndividualRunner<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Individual<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::tools::IndividualRunner<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Individual<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> >(x));
+template <> inline SEXP wrap(const plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::tools::IndividualRunner<plant::K93_Strategy,plant::K93_Environment> >(x));
+template <> inline plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Individual<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline SEXP wrap(const plant::Internals& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Internals>(x));
+
+template <> inline SEXP wrap(const plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::Internals as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Internals>(x));
+template <> inline plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Individual<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline SEXP wrap(const plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment>& x) {
+
+template <> inline SEXP wrap(const plant::Individual<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Individual<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::Individual<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Individual<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::Internals<double>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Internals<double> >(x));
+}
+template <> inline plant::Internals<double> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Internals<double> >(x));
+}
+template <> inline SEXP wrap(const plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
   Rcpp::List ret;
-  ret["k_I"] = Rcpp::wrap(x.k_I);
-  ret["patch_area"] = Rcpp::wrap(x.patch_area);
   ret["n_patches"] = Rcpp::wrap(x.n_patches);
-  ret["disturbance_mean_interval"] = Rcpp::wrap(x.disturbance_mean_interval);
+  ret["fitness_weighting"] = Rcpp::wrap(x.fitness_weighting);
+  ret["max_patch_lifetime"] = Rcpp::wrap(x.max_patch_lifetime);
+  ret["fitness_window_start"] = Rcpp::wrap(x.fitness_window_start);
+  ret["fitness_window_end"] = Rcpp::wrap(x.fitness_window_end);
+  ret["fitness_window_weight_x"] = Rcpp::wrap(x.fitness_window_weight_x);
+  ret["fitness_window_weight_y"] = Rcpp::wrap(x.fitness_window_weight_y);
   ret["strategies"] = Rcpp::wrap(x.strategies);
-  ret["seed_rain"] = Rcpp::wrap(x.seed_rain);
-  ret["is_resident"] = Rcpp::wrap(x.is_resident);
-  ret["control"] = Rcpp::wrap(x.control);
   ret["strategy_default"] = Rcpp::wrap(x.strategy_default);
-  ret["cohort_schedule_max_time"] = Rcpp::wrap(x.cohort_schedule_max_time);
-  ret["cohort_schedule_times_default"] = Rcpp::wrap(x.cohort_schedule_times_default);
-  ret["cohort_schedule_times"] = Rcpp::wrap(x.cohort_schedule_times);
-  ret["cohort_schedule_ode_times"] = Rcpp::wrap(x.cohort_schedule_ode_times);
+  ret["node_schedule_times_default"] = Rcpp::wrap(x.node_schedule_times_default);
+  ret["node_schedule_times"] = Rcpp::wrap(x.node_schedule_times);
+  ret["ode_times"] = Rcpp::wrap(x.ode_times);
+  ret["ode_step_sizes"] = Rcpp::wrap(x.ode_step_sizes);
+  ret["ode_soil_input_slopes"] = Rcpp::wrap(x.ode_soil_input_slopes);
+  ret["ode_soil_substep_ends"] = Rcpp::wrap(x.ode_soil_substep_ends);
+  ret["initial_state"] = Rcpp::wrap(x.initial_state);
+  ret["n_initial_cohorts"] = Rcpp::wrap(x.n_initial_cohorts);
+  ret["initial_node_times"] = Rcpp::wrap(x.initial_node_times);
+  ret["initial_patch_density"] = Rcpp::wrap(x.initial_patch_density);
+  ret["initial_pr_patch_survival"] = Rcpp::wrap(x.initial_pr_patch_survival);
+  ret["initial_time"] = Rcpp::wrap(x.initial_time);
+  ret["initial_established"] = Rcpp::wrap(x.initial_established);
+  ret["hyperpar"] = Rcpp::wrap(x.hyperpar);
   ret.attr("class") = Rcpp::CharacterVector::create("Parameters<FF16,FF16_Env>", "Parameters");
   return ret;
 }
-template <> inline plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  if (!plant::RcppR6::is<plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> >(x)) {
+template <> inline plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x)) {
     Rcpp::stop("Expected an object of type Parameters<FF16,FF16_Env>");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::Parameters<plant::FF16_Strategy,plant::FF16_Environment> ret;
+  plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > ret;
   Rcpp::List xl(x);
-  // ret.k_I = Rcpp::as<decltype(retk_I) >(xl["k_I"]);
-  ret.k_I = Rcpp::as<double >(xl["k_I"]);
-  // ret.patch_area = Rcpp::as<decltype(retpatch_area) >(xl["patch_area"]);
-  ret.patch_area = Rcpp::as<double >(xl["patch_area"]);
   // ret.n_patches = Rcpp::as<decltype(retn_patches) >(xl["n_patches"]);
-  ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
-  // ret.disturbance_mean_interval = Rcpp::as<decltype(retdisturbance_mean_interval) >(xl["disturbance_mean_interval"]);
-  ret.disturbance_mean_interval = Rcpp::as<double >(xl["disturbance_mean_interval"]);
+  if (xl.containsElementNamed("n_patches")) ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
+  // ret.fitness_weighting = Rcpp::as<decltype(retfitness_weighting) >(xl["fitness_weighting"]);
+  if (xl.containsElementNamed("fitness_weighting")) ret.fitness_weighting = Rcpp::as<std::string >(xl["fitness_weighting"]);
+  // ret.max_patch_lifetime = Rcpp::as<decltype(retmax_patch_lifetime) >(xl["max_patch_lifetime"]);
+  if (xl.containsElementNamed("max_patch_lifetime")) ret.max_patch_lifetime = Rcpp::as<double >(xl["max_patch_lifetime"]);
+  // ret.fitness_window_start = Rcpp::as<decltype(retfitness_window_start) >(xl["fitness_window_start"]);
+  if (xl.containsElementNamed("fitness_window_start")) ret.fitness_window_start = Rcpp::as<double >(xl["fitness_window_start"]);
+  // ret.fitness_window_end = Rcpp::as<decltype(retfitness_window_end) >(xl["fitness_window_end"]);
+  if (xl.containsElementNamed("fitness_window_end")) ret.fitness_window_end = Rcpp::as<double >(xl["fitness_window_end"]);
+  // ret.fitness_window_weight_x = Rcpp::as<decltype(retfitness_window_weight_x) >(xl["fitness_window_weight_x"]);
+  if (xl.containsElementNamed("fitness_window_weight_x")) ret.fitness_window_weight_x = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_x"]);
+  // ret.fitness_window_weight_y = Rcpp::as<decltype(retfitness_window_weight_y) >(xl["fitness_window_weight_y"]);
+  if (xl.containsElementNamed("fitness_window_weight_y")) ret.fitness_window_weight_y = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_y"]);
   // ret.strategies = Rcpp::as<decltype(retstrategies) >(xl["strategies"]);
-  ret.strategies = Rcpp::as<std::vector<plant::FF16_Strategy> >(xl["strategies"]);
-  // ret.seed_rain = Rcpp::as<decltype(retseed_rain) >(xl["seed_rain"]);
-  ret.seed_rain = Rcpp::as<std::vector<double> >(xl["seed_rain"]);
-  // ret.is_resident = Rcpp::as<decltype(retis_resident) >(xl["is_resident"]);
-  ret.is_resident = Rcpp::as<std::vector<bool> >(xl["is_resident"]);
-  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
-  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  if (xl.containsElementNamed("strategies")) ret.strategies = Rcpp::as<std::vector<plant::FF16_Model<double> > >(xl["strategies"]);
   // ret.strategy_default = Rcpp::as<decltype(retstrategy_default) >(xl["strategy_default"]);
-  ret.strategy_default = Rcpp::as<plant::FF16_Strategy >(xl["strategy_default"]);
-  // ret.cohort_schedule_max_time = Rcpp::as<decltype(retcohort_schedule_max_time) >(xl["cohort_schedule_max_time"]);
-  ret.cohort_schedule_max_time = Rcpp::as<double >(xl["cohort_schedule_max_time"]);
-  // ret.cohort_schedule_times_default = Rcpp::as<decltype(retcohort_schedule_times_default) >(xl["cohort_schedule_times_default"]);
-  ret.cohort_schedule_times_default = Rcpp::as<std::vector<double> >(xl["cohort_schedule_times_default"]);
-  // ret.cohort_schedule_times = Rcpp::as<decltype(retcohort_schedule_times) >(xl["cohort_schedule_times"]);
-  ret.cohort_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["cohort_schedule_times"]);
-  // ret.cohort_schedule_ode_times = Rcpp::as<decltype(retcohort_schedule_ode_times) >(xl["cohort_schedule_ode_times"]);
-  ret.cohort_schedule_ode_times = Rcpp::as<std::vector<double> >(xl["cohort_schedule_ode_times"]);
+  if (xl.containsElementNamed("strategy_default")) ret.strategy_default = Rcpp::as<plant::FF16_Model<double> >(xl["strategy_default"]);
+  // ret.node_schedule_times_default = Rcpp::as<decltype(retnode_schedule_times_default) >(xl["node_schedule_times_default"]);
+  if (xl.containsElementNamed("node_schedule_times_default")) ret.node_schedule_times_default = Rcpp::as<std::vector<double> >(xl["node_schedule_times_default"]);
+  // ret.node_schedule_times = Rcpp::as<decltype(retnode_schedule_times) >(xl["node_schedule_times"]);
+  if (xl.containsElementNamed("node_schedule_times")) ret.node_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["node_schedule_times"]);
+  // ret.ode_times = Rcpp::as<decltype(retode_times) >(xl["ode_times"]);
+  if (xl.containsElementNamed("ode_times")) ret.ode_times = Rcpp::as<std::vector<double> >(xl["ode_times"]);
+  // ret.ode_step_sizes = Rcpp::as<decltype(retode_step_sizes) >(xl["ode_step_sizes"]);
+  if (xl.containsElementNamed("ode_step_sizes")) ret.ode_step_sizes = Rcpp::as<std::vector<double> >(xl["ode_step_sizes"]);
+  // ret.ode_soil_input_slopes = Rcpp::as<decltype(retode_soil_input_slopes) >(xl["ode_soil_input_slopes"]);
+  if (xl.containsElementNamed("ode_soil_input_slopes")) ret.ode_soil_input_slopes = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_input_slopes"]);
+  // ret.ode_soil_substep_ends = Rcpp::as<decltype(retode_soil_substep_ends) >(xl["ode_soil_substep_ends"]);
+  if (xl.containsElementNamed("ode_soil_substep_ends")) ret.ode_soil_substep_ends = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_substep_ends"]);
+  // ret.initial_state = Rcpp::as<decltype(retinitial_state) >(xl["initial_state"]);
+  if (xl.containsElementNamed("initial_state")) ret.initial_state = Rcpp::as<std::vector<double> >(xl["initial_state"]);
+  // ret.n_initial_cohorts = Rcpp::as<decltype(retn_initial_cohorts) >(xl["n_initial_cohorts"]);
+  if (xl.containsElementNamed("n_initial_cohorts")) ret.n_initial_cohorts = Rcpp::as<std::vector<size_t> >(xl["n_initial_cohorts"]);
+  // ret.initial_node_times = Rcpp::as<decltype(retinitial_node_times) >(xl["initial_node_times"]);
+  if (xl.containsElementNamed("initial_node_times")) ret.initial_node_times = Rcpp::as<std::vector<double> >(xl["initial_node_times"]);
+  // ret.initial_patch_density = Rcpp::as<decltype(retinitial_patch_density) >(xl["initial_patch_density"]);
+  if (xl.containsElementNamed("initial_patch_density")) ret.initial_patch_density = Rcpp::as<std::vector<double> >(xl["initial_patch_density"]);
+  // ret.initial_pr_patch_survival = Rcpp::as<decltype(retinitial_pr_patch_survival) >(xl["initial_pr_patch_survival"]);
+  if (xl.containsElementNamed("initial_pr_patch_survival")) ret.initial_pr_patch_survival = Rcpp::as<std::vector<double> >(xl["initial_pr_patch_survival"]);
+  // ret.initial_time = Rcpp::as<decltype(retinitial_time) >(xl["initial_time"]);
+  if (xl.containsElementNamed("initial_time")) ret.initial_time = Rcpp::as<double >(xl["initial_time"]);
+  // ret.initial_established = Rcpp::as<decltype(retinitial_established) >(xl["initial_established"]);
+  if (xl.containsElementNamed("initial_established")) ret.initial_established = Rcpp::as<bool >(xl["initial_established"]);
+  // ret.hyperpar = Rcpp::as<decltype(rethyperpar) >(xl["hyperpar"]);
+  if (xl.containsElementNamed("hyperpar")) ret.hyperpar = Rcpp::as<SEXP >(xl["hyperpar"]);
+  // patch_type, renamed fitness_weighting: translated on an old saved
+  // object, refused beside the new field.
+  if (xl.containsElementNamed("patch_type")) {
+    if (xl.containsElementNamed("fitness_weighting")) {
+      Rcpp::stop("`p$patch_type` is now `p$fitness_weighting`, with \"patch_age\", "
+                 "\"none\" and \"window\" for \"meta-population\", \"fixed\" and "
+                 "\"fitness_window\": set that, and remove patch_type");
+    }
+    const std::string old = Rcpp::as<std::string>(xl["patch_type"]);
+    ret.fitness_weighting = old == "meta-population" ? "patch_age" :
+      old == "fixed" ? "none" : old == "fitness_window" ? "window" : old;
+  }
+  // patch_area, retired: 1 (what every deterministic run had) is ignored, and
+  // anything else is refused.
+  if (xl.containsElementNamed("patch_area") &&
+      Rcpp::as<double>(xl["patch_area"]) != 1.0) {
+    Rcpp::stop("`p$patch_area` is retired. A deterministic patch is per m2 "
+               "and has no area; set a stochastic patch's area with "
+               "control(stochastic_patch_area = ), and remove patch_area");
+  }
   ret.validate();
   return ret;
 }
 
-template <> inline SEXP wrap(const plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
+template <> inline SEXP wrap(const plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
   Rcpp::List ret;
-  ret["k_I"] = Rcpp::wrap(x.k_I);
-  ret["patch_area"] = Rcpp::wrap(x.patch_area);
   ret["n_patches"] = Rcpp::wrap(x.n_patches);
-  ret["disturbance_mean_interval"] = Rcpp::wrap(x.disturbance_mean_interval);
+  ret["fitness_weighting"] = Rcpp::wrap(x.fitness_weighting);
+  ret["max_patch_lifetime"] = Rcpp::wrap(x.max_patch_lifetime);
+  ret["fitness_window_start"] = Rcpp::wrap(x.fitness_window_start);
+  ret["fitness_window_end"] = Rcpp::wrap(x.fitness_window_end);
+  ret["fitness_window_weight_x"] = Rcpp::wrap(x.fitness_window_weight_x);
+  ret["fitness_window_weight_y"] = Rcpp::wrap(x.fitness_window_weight_y);
   ret["strategies"] = Rcpp::wrap(x.strategies);
-  ret["seed_rain"] = Rcpp::wrap(x.seed_rain);
-  ret["is_resident"] = Rcpp::wrap(x.is_resident);
-  ret["control"] = Rcpp::wrap(x.control);
   ret["strategy_default"] = Rcpp::wrap(x.strategy_default);
-  ret["cohort_schedule_max_time"] = Rcpp::wrap(x.cohort_schedule_max_time);
-  ret["cohort_schedule_times_default"] = Rcpp::wrap(x.cohort_schedule_times_default);
-  ret["cohort_schedule_times"] = Rcpp::wrap(x.cohort_schedule_times);
-  ret["cohort_schedule_ode_times"] = Rcpp::wrap(x.cohort_schedule_ode_times);
-  ret.attr("class") = Rcpp::CharacterVector::create("Parameters<FF16r,FF16_Env>", "Parameters");
+  ret["node_schedule_times_default"] = Rcpp::wrap(x.node_schedule_times_default);
+  ret["node_schedule_times"] = Rcpp::wrap(x.node_schedule_times);
+  ret["ode_times"] = Rcpp::wrap(x.ode_times);
+  ret["ode_step_sizes"] = Rcpp::wrap(x.ode_step_sizes);
+  ret["ode_soil_input_slopes"] = Rcpp::wrap(x.ode_soil_input_slopes);
+  ret["ode_soil_substep_ends"] = Rcpp::wrap(x.ode_soil_substep_ends);
+  ret["initial_state"] = Rcpp::wrap(x.initial_state);
+  ret["n_initial_cohorts"] = Rcpp::wrap(x.n_initial_cohorts);
+  ret["initial_node_times"] = Rcpp::wrap(x.initial_node_times);
+  ret["initial_patch_density"] = Rcpp::wrap(x.initial_patch_density);
+  ret["initial_pr_patch_survival"] = Rcpp::wrap(x.initial_pr_patch_survival);
+  ret["initial_time"] = Rcpp::wrap(x.initial_time);
+  ret["initial_established"] = Rcpp::wrap(x.initial_established);
+  ret["hyperpar"] = Rcpp::wrap(x.hyperpar);
+  ret.attr("class") = Rcpp::CharacterVector::create("Parameters<TF24,TF24_Env>", "Parameters");
   return ret;
 }
-template <> inline plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  if (!plant::RcppR6::is<plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> >(x)) {
-    Rcpp::stop("Expected an object of type Parameters<FF16r,FF16_Env>");
+template <> inline plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x)) {
+    Rcpp::stop("Expected an object of type Parameters<TF24,TF24_Env>");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::Parameters<plant::FF16r_Strategy,plant::FF16_Environment> ret;
+  plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > ret;
   Rcpp::List xl(x);
-  // ret.k_I = Rcpp::as<decltype(retk_I) >(xl["k_I"]);
-  ret.k_I = Rcpp::as<double >(xl["k_I"]);
-  // ret.patch_area = Rcpp::as<decltype(retpatch_area) >(xl["patch_area"]);
-  ret.patch_area = Rcpp::as<double >(xl["patch_area"]);
   // ret.n_patches = Rcpp::as<decltype(retn_patches) >(xl["n_patches"]);
-  ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
-  // ret.disturbance_mean_interval = Rcpp::as<decltype(retdisturbance_mean_interval) >(xl["disturbance_mean_interval"]);
-  ret.disturbance_mean_interval = Rcpp::as<double >(xl["disturbance_mean_interval"]);
+  if (xl.containsElementNamed("n_patches")) ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
+  // ret.fitness_weighting = Rcpp::as<decltype(retfitness_weighting) >(xl["fitness_weighting"]);
+  if (xl.containsElementNamed("fitness_weighting")) ret.fitness_weighting = Rcpp::as<std::string >(xl["fitness_weighting"]);
+  // ret.max_patch_lifetime = Rcpp::as<decltype(retmax_patch_lifetime) >(xl["max_patch_lifetime"]);
+  if (xl.containsElementNamed("max_patch_lifetime")) ret.max_patch_lifetime = Rcpp::as<double >(xl["max_patch_lifetime"]);
+  // ret.fitness_window_start = Rcpp::as<decltype(retfitness_window_start) >(xl["fitness_window_start"]);
+  if (xl.containsElementNamed("fitness_window_start")) ret.fitness_window_start = Rcpp::as<double >(xl["fitness_window_start"]);
+  // ret.fitness_window_end = Rcpp::as<decltype(retfitness_window_end) >(xl["fitness_window_end"]);
+  if (xl.containsElementNamed("fitness_window_end")) ret.fitness_window_end = Rcpp::as<double >(xl["fitness_window_end"]);
+  // ret.fitness_window_weight_x = Rcpp::as<decltype(retfitness_window_weight_x) >(xl["fitness_window_weight_x"]);
+  if (xl.containsElementNamed("fitness_window_weight_x")) ret.fitness_window_weight_x = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_x"]);
+  // ret.fitness_window_weight_y = Rcpp::as<decltype(retfitness_window_weight_y) >(xl["fitness_window_weight_y"]);
+  if (xl.containsElementNamed("fitness_window_weight_y")) ret.fitness_window_weight_y = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_y"]);
   // ret.strategies = Rcpp::as<decltype(retstrategies) >(xl["strategies"]);
-  ret.strategies = Rcpp::as<std::vector<plant::FF16r_Strategy> >(xl["strategies"]);
-  // ret.seed_rain = Rcpp::as<decltype(retseed_rain) >(xl["seed_rain"]);
-  ret.seed_rain = Rcpp::as<std::vector<double> >(xl["seed_rain"]);
-  // ret.is_resident = Rcpp::as<decltype(retis_resident) >(xl["is_resident"]);
-  ret.is_resident = Rcpp::as<std::vector<bool> >(xl["is_resident"]);
-  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
-  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  if (xl.containsElementNamed("strategies")) ret.strategies = Rcpp::as<std::vector<plant::TF24_Model<double> > >(xl["strategies"]);
   // ret.strategy_default = Rcpp::as<decltype(retstrategy_default) >(xl["strategy_default"]);
-  ret.strategy_default = Rcpp::as<plant::FF16r_Strategy >(xl["strategy_default"]);
-  // ret.cohort_schedule_max_time = Rcpp::as<decltype(retcohort_schedule_max_time) >(xl["cohort_schedule_max_time"]);
-  ret.cohort_schedule_max_time = Rcpp::as<double >(xl["cohort_schedule_max_time"]);
-  // ret.cohort_schedule_times_default = Rcpp::as<decltype(retcohort_schedule_times_default) >(xl["cohort_schedule_times_default"]);
-  ret.cohort_schedule_times_default = Rcpp::as<std::vector<double> >(xl["cohort_schedule_times_default"]);
-  // ret.cohort_schedule_times = Rcpp::as<decltype(retcohort_schedule_times) >(xl["cohort_schedule_times"]);
-  ret.cohort_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["cohort_schedule_times"]);
-  // ret.cohort_schedule_ode_times = Rcpp::as<decltype(retcohort_schedule_ode_times) >(xl["cohort_schedule_ode_times"]);
-  ret.cohort_schedule_ode_times = Rcpp::as<std::vector<double> >(xl["cohort_schedule_ode_times"]);
+  if (xl.containsElementNamed("strategy_default")) ret.strategy_default = Rcpp::as<plant::TF24_Model<double> >(xl["strategy_default"]);
+  // ret.node_schedule_times_default = Rcpp::as<decltype(retnode_schedule_times_default) >(xl["node_schedule_times_default"]);
+  if (xl.containsElementNamed("node_schedule_times_default")) ret.node_schedule_times_default = Rcpp::as<std::vector<double> >(xl["node_schedule_times_default"]);
+  // ret.node_schedule_times = Rcpp::as<decltype(retnode_schedule_times) >(xl["node_schedule_times"]);
+  if (xl.containsElementNamed("node_schedule_times")) ret.node_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["node_schedule_times"]);
+  // ret.ode_times = Rcpp::as<decltype(retode_times) >(xl["ode_times"]);
+  if (xl.containsElementNamed("ode_times")) ret.ode_times = Rcpp::as<std::vector<double> >(xl["ode_times"]);
+  // ret.ode_step_sizes = Rcpp::as<decltype(retode_step_sizes) >(xl["ode_step_sizes"]);
+  if (xl.containsElementNamed("ode_step_sizes")) ret.ode_step_sizes = Rcpp::as<std::vector<double> >(xl["ode_step_sizes"]);
+  // ret.ode_soil_input_slopes = Rcpp::as<decltype(retode_soil_input_slopes) >(xl["ode_soil_input_slopes"]);
+  if (xl.containsElementNamed("ode_soil_input_slopes")) ret.ode_soil_input_slopes = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_input_slopes"]);
+  // ret.ode_soil_substep_ends = Rcpp::as<decltype(retode_soil_substep_ends) >(xl["ode_soil_substep_ends"]);
+  if (xl.containsElementNamed("ode_soil_substep_ends")) ret.ode_soil_substep_ends = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_substep_ends"]);
+  // ret.initial_state = Rcpp::as<decltype(retinitial_state) >(xl["initial_state"]);
+  if (xl.containsElementNamed("initial_state")) ret.initial_state = Rcpp::as<std::vector<double> >(xl["initial_state"]);
+  // ret.n_initial_cohorts = Rcpp::as<decltype(retn_initial_cohorts) >(xl["n_initial_cohorts"]);
+  if (xl.containsElementNamed("n_initial_cohorts")) ret.n_initial_cohorts = Rcpp::as<std::vector<size_t> >(xl["n_initial_cohorts"]);
+  // ret.initial_node_times = Rcpp::as<decltype(retinitial_node_times) >(xl["initial_node_times"]);
+  if (xl.containsElementNamed("initial_node_times")) ret.initial_node_times = Rcpp::as<std::vector<double> >(xl["initial_node_times"]);
+  // ret.initial_patch_density = Rcpp::as<decltype(retinitial_patch_density) >(xl["initial_patch_density"]);
+  if (xl.containsElementNamed("initial_patch_density")) ret.initial_patch_density = Rcpp::as<std::vector<double> >(xl["initial_patch_density"]);
+  // ret.initial_pr_patch_survival = Rcpp::as<decltype(retinitial_pr_patch_survival) >(xl["initial_pr_patch_survival"]);
+  if (xl.containsElementNamed("initial_pr_patch_survival")) ret.initial_pr_patch_survival = Rcpp::as<std::vector<double> >(xl["initial_pr_patch_survival"]);
+  // ret.initial_time = Rcpp::as<decltype(retinitial_time) >(xl["initial_time"]);
+  if (xl.containsElementNamed("initial_time")) ret.initial_time = Rcpp::as<double >(xl["initial_time"]);
+  // ret.initial_established = Rcpp::as<decltype(retinitial_established) >(xl["initial_established"]);
+  if (xl.containsElementNamed("initial_established")) ret.initial_established = Rcpp::as<bool >(xl["initial_established"]);
+  // ret.hyperpar = Rcpp::as<decltype(rethyperpar) >(xl["hyperpar"]);
+  if (xl.containsElementNamed("hyperpar")) ret.hyperpar = Rcpp::as<SEXP >(xl["hyperpar"]);
+  // patch_type, renamed fitness_weighting: translated on an old saved
+  // object, refused beside the new field.
+  if (xl.containsElementNamed("patch_type")) {
+    if (xl.containsElementNamed("fitness_weighting")) {
+      Rcpp::stop("`p$patch_type` is now `p$fitness_weighting`, with \"patch_age\", "
+                 "\"none\" and \"window\" for \"meta-population\", \"fixed\" and "
+                 "\"fitness_window\": set that, and remove patch_type");
+    }
+    const std::string old = Rcpp::as<std::string>(xl["patch_type"]);
+    ret.fitness_weighting = old == "meta-population" ? "patch_age" :
+      old == "fixed" ? "none" : old == "fitness_window" ? "window" : old;
+  }
+  // patch_area, retired: 1 (what every deterministic run had) is ignored, and
+  // anything else is refused.
+  if (xl.containsElementNamed("patch_area") &&
+      Rcpp::as<double>(xl["patch_area"]) != 1.0) {
+    Rcpp::stop("`p$patch_area` is retired. A deterministic patch is per m2 "
+               "and has no area; set a stochastic patch's area with "
+               "control(stochastic_patch_area = ), and remove patch_area");
+  }
   ret.validate();
   return ret;
 }
 
-template <> inline SEXP wrap(const plant::Parameters<plant::K93_Strategy,plant::K93_Environment>& x) {
+template <> inline SEXP wrap(const plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
   Rcpp::List ret;
-  ret["k_I"] = Rcpp::wrap(x.k_I);
-  ret["patch_area"] = Rcpp::wrap(x.patch_area);
   ret["n_patches"] = Rcpp::wrap(x.n_patches);
-  ret["disturbance_mean_interval"] = Rcpp::wrap(x.disturbance_mean_interval);
+  ret["fitness_weighting"] = Rcpp::wrap(x.fitness_weighting);
+  ret["max_patch_lifetime"] = Rcpp::wrap(x.max_patch_lifetime);
+  ret["fitness_window_start"] = Rcpp::wrap(x.fitness_window_start);
+  ret["fitness_window_end"] = Rcpp::wrap(x.fitness_window_end);
+  ret["fitness_window_weight_x"] = Rcpp::wrap(x.fitness_window_weight_x);
+  ret["fitness_window_weight_y"] = Rcpp::wrap(x.fitness_window_weight_y);
   ret["strategies"] = Rcpp::wrap(x.strategies);
-  ret["seed_rain"] = Rcpp::wrap(x.seed_rain);
-  ret["is_resident"] = Rcpp::wrap(x.is_resident);
-  ret["control"] = Rcpp::wrap(x.control);
   ret["strategy_default"] = Rcpp::wrap(x.strategy_default);
-  ret["cohort_schedule_max_time"] = Rcpp::wrap(x.cohort_schedule_max_time);
-  ret["cohort_schedule_times_default"] = Rcpp::wrap(x.cohort_schedule_times_default);
-  ret["cohort_schedule_times"] = Rcpp::wrap(x.cohort_schedule_times);
-  ret["cohort_schedule_ode_times"] = Rcpp::wrap(x.cohort_schedule_ode_times);
+  ret["node_schedule_times_default"] = Rcpp::wrap(x.node_schedule_times_default);
+  ret["node_schedule_times"] = Rcpp::wrap(x.node_schedule_times);
+  ret["ode_times"] = Rcpp::wrap(x.ode_times);
+  ret["ode_step_sizes"] = Rcpp::wrap(x.ode_step_sizes);
+  ret["ode_soil_input_slopes"] = Rcpp::wrap(x.ode_soil_input_slopes);
+  ret["ode_soil_substep_ends"] = Rcpp::wrap(x.ode_soil_substep_ends);
+  ret["initial_state"] = Rcpp::wrap(x.initial_state);
+  ret["n_initial_cohorts"] = Rcpp::wrap(x.n_initial_cohorts);
+  ret["initial_node_times"] = Rcpp::wrap(x.initial_node_times);
+  ret["initial_patch_density"] = Rcpp::wrap(x.initial_patch_density);
+  ret["initial_pr_patch_survival"] = Rcpp::wrap(x.initial_pr_patch_survival);
+  ret["initial_time"] = Rcpp::wrap(x.initial_time);
+  ret["initial_established"] = Rcpp::wrap(x.initial_established);
+  ret["hyperpar"] = Rcpp::wrap(x.hyperpar);
+  ret.attr("class") = Rcpp::CharacterVector::create("Parameters<TF24f,TF24_Env>", "Parameters");
+  return ret;
+}
+template <> inline plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x)) {
+    Rcpp::stop("Expected an object of type Parameters<TF24f,TF24_Env>");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > ret;
+  Rcpp::List xl(x);
+  // ret.n_patches = Rcpp::as<decltype(retn_patches) >(xl["n_patches"]);
+  if (xl.containsElementNamed("n_patches")) ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
+  // ret.fitness_weighting = Rcpp::as<decltype(retfitness_weighting) >(xl["fitness_weighting"]);
+  if (xl.containsElementNamed("fitness_weighting")) ret.fitness_weighting = Rcpp::as<std::string >(xl["fitness_weighting"]);
+  // ret.max_patch_lifetime = Rcpp::as<decltype(retmax_patch_lifetime) >(xl["max_patch_lifetime"]);
+  if (xl.containsElementNamed("max_patch_lifetime")) ret.max_patch_lifetime = Rcpp::as<double >(xl["max_patch_lifetime"]);
+  // ret.fitness_window_start = Rcpp::as<decltype(retfitness_window_start) >(xl["fitness_window_start"]);
+  if (xl.containsElementNamed("fitness_window_start")) ret.fitness_window_start = Rcpp::as<double >(xl["fitness_window_start"]);
+  // ret.fitness_window_end = Rcpp::as<decltype(retfitness_window_end) >(xl["fitness_window_end"]);
+  if (xl.containsElementNamed("fitness_window_end")) ret.fitness_window_end = Rcpp::as<double >(xl["fitness_window_end"]);
+  // ret.fitness_window_weight_x = Rcpp::as<decltype(retfitness_window_weight_x) >(xl["fitness_window_weight_x"]);
+  if (xl.containsElementNamed("fitness_window_weight_x")) ret.fitness_window_weight_x = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_x"]);
+  // ret.fitness_window_weight_y = Rcpp::as<decltype(retfitness_window_weight_y) >(xl["fitness_window_weight_y"]);
+  if (xl.containsElementNamed("fitness_window_weight_y")) ret.fitness_window_weight_y = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_y"]);
+  // ret.strategies = Rcpp::as<decltype(retstrategies) >(xl["strategies"]);
+  if (xl.containsElementNamed("strategies")) ret.strategies = Rcpp::as<std::vector<plant::TF24f_Model<double> > >(xl["strategies"]);
+  // ret.strategy_default = Rcpp::as<decltype(retstrategy_default) >(xl["strategy_default"]);
+  if (xl.containsElementNamed("strategy_default")) ret.strategy_default = Rcpp::as<plant::TF24f_Model<double> >(xl["strategy_default"]);
+  // ret.node_schedule_times_default = Rcpp::as<decltype(retnode_schedule_times_default) >(xl["node_schedule_times_default"]);
+  if (xl.containsElementNamed("node_schedule_times_default")) ret.node_schedule_times_default = Rcpp::as<std::vector<double> >(xl["node_schedule_times_default"]);
+  // ret.node_schedule_times = Rcpp::as<decltype(retnode_schedule_times) >(xl["node_schedule_times"]);
+  if (xl.containsElementNamed("node_schedule_times")) ret.node_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["node_schedule_times"]);
+  // ret.ode_times = Rcpp::as<decltype(retode_times) >(xl["ode_times"]);
+  if (xl.containsElementNamed("ode_times")) ret.ode_times = Rcpp::as<std::vector<double> >(xl["ode_times"]);
+  // ret.ode_step_sizes = Rcpp::as<decltype(retode_step_sizes) >(xl["ode_step_sizes"]);
+  if (xl.containsElementNamed("ode_step_sizes")) ret.ode_step_sizes = Rcpp::as<std::vector<double> >(xl["ode_step_sizes"]);
+  // ret.ode_soil_input_slopes = Rcpp::as<decltype(retode_soil_input_slopes) >(xl["ode_soil_input_slopes"]);
+  if (xl.containsElementNamed("ode_soil_input_slopes")) ret.ode_soil_input_slopes = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_input_slopes"]);
+  // ret.ode_soil_substep_ends = Rcpp::as<decltype(retode_soil_substep_ends) >(xl["ode_soil_substep_ends"]);
+  if (xl.containsElementNamed("ode_soil_substep_ends")) ret.ode_soil_substep_ends = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_substep_ends"]);
+  // ret.initial_state = Rcpp::as<decltype(retinitial_state) >(xl["initial_state"]);
+  if (xl.containsElementNamed("initial_state")) ret.initial_state = Rcpp::as<std::vector<double> >(xl["initial_state"]);
+  // ret.n_initial_cohorts = Rcpp::as<decltype(retn_initial_cohorts) >(xl["n_initial_cohorts"]);
+  if (xl.containsElementNamed("n_initial_cohorts")) ret.n_initial_cohorts = Rcpp::as<std::vector<size_t> >(xl["n_initial_cohorts"]);
+  // ret.initial_node_times = Rcpp::as<decltype(retinitial_node_times) >(xl["initial_node_times"]);
+  if (xl.containsElementNamed("initial_node_times")) ret.initial_node_times = Rcpp::as<std::vector<double> >(xl["initial_node_times"]);
+  // ret.initial_patch_density = Rcpp::as<decltype(retinitial_patch_density) >(xl["initial_patch_density"]);
+  if (xl.containsElementNamed("initial_patch_density")) ret.initial_patch_density = Rcpp::as<std::vector<double> >(xl["initial_patch_density"]);
+  // ret.initial_pr_patch_survival = Rcpp::as<decltype(retinitial_pr_patch_survival) >(xl["initial_pr_patch_survival"]);
+  if (xl.containsElementNamed("initial_pr_patch_survival")) ret.initial_pr_patch_survival = Rcpp::as<std::vector<double> >(xl["initial_pr_patch_survival"]);
+  // ret.initial_time = Rcpp::as<decltype(retinitial_time) >(xl["initial_time"]);
+  if (xl.containsElementNamed("initial_time")) ret.initial_time = Rcpp::as<double >(xl["initial_time"]);
+  // ret.initial_established = Rcpp::as<decltype(retinitial_established) >(xl["initial_established"]);
+  if (xl.containsElementNamed("initial_established")) ret.initial_established = Rcpp::as<bool >(xl["initial_established"]);
+  // ret.hyperpar = Rcpp::as<decltype(rethyperpar) >(xl["hyperpar"]);
+  if (xl.containsElementNamed("hyperpar")) ret.hyperpar = Rcpp::as<SEXP >(xl["hyperpar"]);
+  // patch_type, renamed fitness_weighting: translated on an old saved
+  // object, refused beside the new field.
+  if (xl.containsElementNamed("patch_type")) {
+    if (xl.containsElementNamed("fitness_weighting")) {
+      Rcpp::stop("`p$patch_type` is now `p$fitness_weighting`, with \"patch_age\", "
+                 "\"none\" and \"window\" for \"meta-population\", \"fixed\" and "
+                 "\"fitness_window\": set that, and remove patch_type");
+    }
+    const std::string old = Rcpp::as<std::string>(xl["patch_type"]);
+    ret.fitness_weighting = old == "meta-population" ? "patch_age" :
+      old == "fixed" ? "none" : old == "fitness_window" ? "window" : old;
+  }
+  // patch_area, retired: 1 (what every deterministic run had) is ignored, and
+  // anything else is refused.
+  if (xl.containsElementNamed("patch_area") &&
+      Rcpp::as<double>(xl["patch_area"]) != 1.0) {
+    Rcpp::stop("`p$patch_area` is retired. A deterministic patch is per m2 "
+               "and has no area; set a stochastic patch's area with "
+               "control(stochastic_patch_area = ), and remove patch_area");
+  }
+  ret.validate();
+  return ret;
+}
+
+template <> inline SEXP wrap(const plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  Rcpp::List ret;
+  ret["n_patches"] = Rcpp::wrap(x.n_patches);
+  ret["fitness_weighting"] = Rcpp::wrap(x.fitness_weighting);
+  ret["max_patch_lifetime"] = Rcpp::wrap(x.max_patch_lifetime);
+  ret["fitness_window_start"] = Rcpp::wrap(x.fitness_window_start);
+  ret["fitness_window_end"] = Rcpp::wrap(x.fitness_window_end);
+  ret["fitness_window_weight_x"] = Rcpp::wrap(x.fitness_window_weight_x);
+  ret["fitness_window_weight_y"] = Rcpp::wrap(x.fitness_window_weight_y);
+  ret["strategies"] = Rcpp::wrap(x.strategies);
+  ret["strategy_default"] = Rcpp::wrap(x.strategy_default);
+  ret["node_schedule_times_default"] = Rcpp::wrap(x.node_schedule_times_default);
+  ret["node_schedule_times"] = Rcpp::wrap(x.node_schedule_times);
+  ret["ode_times"] = Rcpp::wrap(x.ode_times);
+  ret["ode_step_sizes"] = Rcpp::wrap(x.ode_step_sizes);
+  ret["ode_soil_input_slopes"] = Rcpp::wrap(x.ode_soil_input_slopes);
+  ret["ode_soil_substep_ends"] = Rcpp::wrap(x.ode_soil_substep_ends);
+  ret["initial_state"] = Rcpp::wrap(x.initial_state);
+  ret["n_initial_cohorts"] = Rcpp::wrap(x.n_initial_cohorts);
+  ret["initial_node_times"] = Rcpp::wrap(x.initial_node_times);
+  ret["initial_patch_density"] = Rcpp::wrap(x.initial_patch_density);
+  ret["initial_pr_patch_survival"] = Rcpp::wrap(x.initial_pr_patch_survival);
+  ret["initial_time"] = Rcpp::wrap(x.initial_time);
+  ret["initial_established"] = Rcpp::wrap(x.initial_established);
+  ret["hyperpar"] = Rcpp::wrap(x.hyperpar);
+  ret.attr("class") = Rcpp::CharacterVector::create("Parameters<TF24t,TF24_Env>", "Parameters");
+  return ret;
+}
+template <> inline plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x)) {
+    Rcpp::stop("Expected an object of type Parameters<TF24t,TF24_Env>");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > ret;
+  Rcpp::List xl(x);
+  // ret.n_patches = Rcpp::as<decltype(retn_patches) >(xl["n_patches"]);
+  if (xl.containsElementNamed("n_patches")) ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
+  // ret.fitness_weighting = Rcpp::as<decltype(retfitness_weighting) >(xl["fitness_weighting"]);
+  if (xl.containsElementNamed("fitness_weighting")) ret.fitness_weighting = Rcpp::as<std::string >(xl["fitness_weighting"]);
+  // ret.max_patch_lifetime = Rcpp::as<decltype(retmax_patch_lifetime) >(xl["max_patch_lifetime"]);
+  if (xl.containsElementNamed("max_patch_lifetime")) ret.max_patch_lifetime = Rcpp::as<double >(xl["max_patch_lifetime"]);
+  // ret.fitness_window_start = Rcpp::as<decltype(retfitness_window_start) >(xl["fitness_window_start"]);
+  if (xl.containsElementNamed("fitness_window_start")) ret.fitness_window_start = Rcpp::as<double >(xl["fitness_window_start"]);
+  // ret.fitness_window_end = Rcpp::as<decltype(retfitness_window_end) >(xl["fitness_window_end"]);
+  if (xl.containsElementNamed("fitness_window_end")) ret.fitness_window_end = Rcpp::as<double >(xl["fitness_window_end"]);
+  // ret.fitness_window_weight_x = Rcpp::as<decltype(retfitness_window_weight_x) >(xl["fitness_window_weight_x"]);
+  if (xl.containsElementNamed("fitness_window_weight_x")) ret.fitness_window_weight_x = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_x"]);
+  // ret.fitness_window_weight_y = Rcpp::as<decltype(retfitness_window_weight_y) >(xl["fitness_window_weight_y"]);
+  if (xl.containsElementNamed("fitness_window_weight_y")) ret.fitness_window_weight_y = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_y"]);
+  // ret.strategies = Rcpp::as<decltype(retstrategies) >(xl["strategies"]);
+  if (xl.containsElementNamed("strategies")) ret.strategies = Rcpp::as<std::vector<plant::TF24t_Model<double> > >(xl["strategies"]);
+  // ret.strategy_default = Rcpp::as<decltype(retstrategy_default) >(xl["strategy_default"]);
+  if (xl.containsElementNamed("strategy_default")) ret.strategy_default = Rcpp::as<plant::TF24t_Model<double> >(xl["strategy_default"]);
+  // ret.node_schedule_times_default = Rcpp::as<decltype(retnode_schedule_times_default) >(xl["node_schedule_times_default"]);
+  if (xl.containsElementNamed("node_schedule_times_default")) ret.node_schedule_times_default = Rcpp::as<std::vector<double> >(xl["node_schedule_times_default"]);
+  // ret.node_schedule_times = Rcpp::as<decltype(retnode_schedule_times) >(xl["node_schedule_times"]);
+  if (xl.containsElementNamed("node_schedule_times")) ret.node_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["node_schedule_times"]);
+  // ret.ode_times = Rcpp::as<decltype(retode_times) >(xl["ode_times"]);
+  if (xl.containsElementNamed("ode_times")) ret.ode_times = Rcpp::as<std::vector<double> >(xl["ode_times"]);
+  // ret.ode_step_sizes = Rcpp::as<decltype(retode_step_sizes) >(xl["ode_step_sizes"]);
+  if (xl.containsElementNamed("ode_step_sizes")) ret.ode_step_sizes = Rcpp::as<std::vector<double> >(xl["ode_step_sizes"]);
+  // ret.ode_soil_input_slopes = Rcpp::as<decltype(retode_soil_input_slopes) >(xl["ode_soil_input_slopes"]);
+  if (xl.containsElementNamed("ode_soil_input_slopes")) ret.ode_soil_input_slopes = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_input_slopes"]);
+  // ret.ode_soil_substep_ends = Rcpp::as<decltype(retode_soil_substep_ends) >(xl["ode_soil_substep_ends"]);
+  if (xl.containsElementNamed("ode_soil_substep_ends")) ret.ode_soil_substep_ends = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_substep_ends"]);
+  // ret.initial_state = Rcpp::as<decltype(retinitial_state) >(xl["initial_state"]);
+  if (xl.containsElementNamed("initial_state")) ret.initial_state = Rcpp::as<std::vector<double> >(xl["initial_state"]);
+  // ret.n_initial_cohorts = Rcpp::as<decltype(retn_initial_cohorts) >(xl["n_initial_cohorts"]);
+  if (xl.containsElementNamed("n_initial_cohorts")) ret.n_initial_cohorts = Rcpp::as<std::vector<size_t> >(xl["n_initial_cohorts"]);
+  // ret.initial_node_times = Rcpp::as<decltype(retinitial_node_times) >(xl["initial_node_times"]);
+  if (xl.containsElementNamed("initial_node_times")) ret.initial_node_times = Rcpp::as<std::vector<double> >(xl["initial_node_times"]);
+  // ret.initial_patch_density = Rcpp::as<decltype(retinitial_patch_density) >(xl["initial_patch_density"]);
+  if (xl.containsElementNamed("initial_patch_density")) ret.initial_patch_density = Rcpp::as<std::vector<double> >(xl["initial_patch_density"]);
+  // ret.initial_pr_patch_survival = Rcpp::as<decltype(retinitial_pr_patch_survival) >(xl["initial_pr_patch_survival"]);
+  if (xl.containsElementNamed("initial_pr_patch_survival")) ret.initial_pr_patch_survival = Rcpp::as<std::vector<double> >(xl["initial_pr_patch_survival"]);
+  // ret.initial_time = Rcpp::as<decltype(retinitial_time) >(xl["initial_time"]);
+  if (xl.containsElementNamed("initial_time")) ret.initial_time = Rcpp::as<double >(xl["initial_time"]);
+  // ret.initial_established = Rcpp::as<decltype(retinitial_established) >(xl["initial_established"]);
+  if (xl.containsElementNamed("initial_established")) ret.initial_established = Rcpp::as<bool >(xl["initial_established"]);
+  // ret.hyperpar = Rcpp::as<decltype(rethyperpar) >(xl["hyperpar"]);
+  if (xl.containsElementNamed("hyperpar")) ret.hyperpar = Rcpp::as<SEXP >(xl["hyperpar"]);
+  // patch_type, renamed fitness_weighting: translated on an old saved
+  // object, refused beside the new field.
+  if (xl.containsElementNamed("patch_type")) {
+    if (xl.containsElementNamed("fitness_weighting")) {
+      Rcpp::stop("`p$patch_type` is now `p$fitness_weighting`, with \"patch_age\", "
+                 "\"none\" and \"window\" for \"meta-population\", \"fixed\" and "
+                 "\"fitness_window\": set that, and remove patch_type");
+    }
+    const std::string old = Rcpp::as<std::string>(xl["patch_type"]);
+    ret.fitness_weighting = old == "meta-population" ? "patch_age" :
+      old == "fixed" ? "none" : old == "fitness_window" ? "window" : old;
+  }
+  // patch_area, retired: 1 (what every deterministic run had) is ignored, and
+  // anything else is refused.
+  if (xl.containsElementNamed("patch_area") &&
+      Rcpp::as<double>(xl["patch_area"]) != 1.0) {
+    Rcpp::stop("`p$patch_area` is retired. A deterministic patch is per m2 "
+               "and has no area; set a stochastic patch's area with "
+               "control(stochastic_patch_area = ), and remove patch_area");
+  }
+  ret.validate();
+  return ret;
+}
+
+template <> inline SEXP wrap(const plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  Rcpp::List ret;
+  ret["n_patches"] = Rcpp::wrap(x.n_patches);
+  ret["fitness_weighting"] = Rcpp::wrap(x.fitness_weighting);
+  ret["max_patch_lifetime"] = Rcpp::wrap(x.max_patch_lifetime);
+  ret["fitness_window_start"] = Rcpp::wrap(x.fitness_window_start);
+  ret["fitness_window_end"] = Rcpp::wrap(x.fitness_window_end);
+  ret["fitness_window_weight_x"] = Rcpp::wrap(x.fitness_window_weight_x);
+  ret["fitness_window_weight_y"] = Rcpp::wrap(x.fitness_window_weight_y);
+  ret["strategies"] = Rcpp::wrap(x.strategies);
+  ret["strategy_default"] = Rcpp::wrap(x.strategy_default);
+  ret["node_schedule_times_default"] = Rcpp::wrap(x.node_schedule_times_default);
+  ret["node_schedule_times"] = Rcpp::wrap(x.node_schedule_times);
+  ret["ode_times"] = Rcpp::wrap(x.ode_times);
+  ret["ode_step_sizes"] = Rcpp::wrap(x.ode_step_sizes);
+  ret["ode_soil_input_slopes"] = Rcpp::wrap(x.ode_soil_input_slopes);
+  ret["ode_soil_substep_ends"] = Rcpp::wrap(x.ode_soil_substep_ends);
+  ret["initial_state"] = Rcpp::wrap(x.initial_state);
+  ret["n_initial_cohorts"] = Rcpp::wrap(x.n_initial_cohorts);
+  ret["initial_node_times"] = Rcpp::wrap(x.initial_node_times);
+  ret["initial_patch_density"] = Rcpp::wrap(x.initial_patch_density);
+  ret["initial_pr_patch_survival"] = Rcpp::wrap(x.initial_pr_patch_survival);
+  ret["initial_time"] = Rcpp::wrap(x.initial_time);
+  ret["initial_established"] = Rcpp::wrap(x.initial_established);
+  ret["hyperpar"] = Rcpp::wrap(x.hyperpar);
+  ret.attr("class") = Rcpp::CharacterVector::create("Parameters<TF24w,TF24_Env>", "Parameters");
+  return ret;
+}
+template <> inline plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x)) {
+    Rcpp::stop("Expected an object of type Parameters<TF24w,TF24_Env>");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > ret;
+  Rcpp::List xl(x);
+  // ret.n_patches = Rcpp::as<decltype(retn_patches) >(xl["n_patches"]);
+  if (xl.containsElementNamed("n_patches")) ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
+  // ret.fitness_weighting = Rcpp::as<decltype(retfitness_weighting) >(xl["fitness_weighting"]);
+  if (xl.containsElementNamed("fitness_weighting")) ret.fitness_weighting = Rcpp::as<std::string >(xl["fitness_weighting"]);
+  // ret.max_patch_lifetime = Rcpp::as<decltype(retmax_patch_lifetime) >(xl["max_patch_lifetime"]);
+  if (xl.containsElementNamed("max_patch_lifetime")) ret.max_patch_lifetime = Rcpp::as<double >(xl["max_patch_lifetime"]);
+  // ret.fitness_window_start = Rcpp::as<decltype(retfitness_window_start) >(xl["fitness_window_start"]);
+  if (xl.containsElementNamed("fitness_window_start")) ret.fitness_window_start = Rcpp::as<double >(xl["fitness_window_start"]);
+  // ret.fitness_window_end = Rcpp::as<decltype(retfitness_window_end) >(xl["fitness_window_end"]);
+  if (xl.containsElementNamed("fitness_window_end")) ret.fitness_window_end = Rcpp::as<double >(xl["fitness_window_end"]);
+  // ret.fitness_window_weight_x = Rcpp::as<decltype(retfitness_window_weight_x) >(xl["fitness_window_weight_x"]);
+  if (xl.containsElementNamed("fitness_window_weight_x")) ret.fitness_window_weight_x = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_x"]);
+  // ret.fitness_window_weight_y = Rcpp::as<decltype(retfitness_window_weight_y) >(xl["fitness_window_weight_y"]);
+  if (xl.containsElementNamed("fitness_window_weight_y")) ret.fitness_window_weight_y = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_y"]);
+  // ret.strategies = Rcpp::as<decltype(retstrategies) >(xl["strategies"]);
+  if (xl.containsElementNamed("strategies")) ret.strategies = Rcpp::as<std::vector<plant::TF24w_Model<double> > >(xl["strategies"]);
+  // ret.strategy_default = Rcpp::as<decltype(retstrategy_default) >(xl["strategy_default"]);
+  if (xl.containsElementNamed("strategy_default")) ret.strategy_default = Rcpp::as<plant::TF24w_Model<double> >(xl["strategy_default"]);
+  // ret.node_schedule_times_default = Rcpp::as<decltype(retnode_schedule_times_default) >(xl["node_schedule_times_default"]);
+  if (xl.containsElementNamed("node_schedule_times_default")) ret.node_schedule_times_default = Rcpp::as<std::vector<double> >(xl["node_schedule_times_default"]);
+  // ret.node_schedule_times = Rcpp::as<decltype(retnode_schedule_times) >(xl["node_schedule_times"]);
+  if (xl.containsElementNamed("node_schedule_times")) ret.node_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["node_schedule_times"]);
+  // ret.ode_times = Rcpp::as<decltype(retode_times) >(xl["ode_times"]);
+  if (xl.containsElementNamed("ode_times")) ret.ode_times = Rcpp::as<std::vector<double> >(xl["ode_times"]);
+  // ret.ode_step_sizes = Rcpp::as<decltype(retode_step_sizes) >(xl["ode_step_sizes"]);
+  if (xl.containsElementNamed("ode_step_sizes")) ret.ode_step_sizes = Rcpp::as<std::vector<double> >(xl["ode_step_sizes"]);
+  // ret.ode_soil_input_slopes = Rcpp::as<decltype(retode_soil_input_slopes) >(xl["ode_soil_input_slopes"]);
+  if (xl.containsElementNamed("ode_soil_input_slopes")) ret.ode_soil_input_slopes = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_input_slopes"]);
+  // ret.ode_soil_substep_ends = Rcpp::as<decltype(retode_soil_substep_ends) >(xl["ode_soil_substep_ends"]);
+  if (xl.containsElementNamed("ode_soil_substep_ends")) ret.ode_soil_substep_ends = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_substep_ends"]);
+  // ret.initial_state = Rcpp::as<decltype(retinitial_state) >(xl["initial_state"]);
+  if (xl.containsElementNamed("initial_state")) ret.initial_state = Rcpp::as<std::vector<double> >(xl["initial_state"]);
+  // ret.n_initial_cohorts = Rcpp::as<decltype(retn_initial_cohorts) >(xl["n_initial_cohorts"]);
+  if (xl.containsElementNamed("n_initial_cohorts")) ret.n_initial_cohorts = Rcpp::as<std::vector<size_t> >(xl["n_initial_cohorts"]);
+  // ret.initial_node_times = Rcpp::as<decltype(retinitial_node_times) >(xl["initial_node_times"]);
+  if (xl.containsElementNamed("initial_node_times")) ret.initial_node_times = Rcpp::as<std::vector<double> >(xl["initial_node_times"]);
+  // ret.initial_patch_density = Rcpp::as<decltype(retinitial_patch_density) >(xl["initial_patch_density"]);
+  if (xl.containsElementNamed("initial_patch_density")) ret.initial_patch_density = Rcpp::as<std::vector<double> >(xl["initial_patch_density"]);
+  // ret.initial_pr_patch_survival = Rcpp::as<decltype(retinitial_pr_patch_survival) >(xl["initial_pr_patch_survival"]);
+  if (xl.containsElementNamed("initial_pr_patch_survival")) ret.initial_pr_patch_survival = Rcpp::as<std::vector<double> >(xl["initial_pr_patch_survival"]);
+  // ret.initial_time = Rcpp::as<decltype(retinitial_time) >(xl["initial_time"]);
+  if (xl.containsElementNamed("initial_time")) ret.initial_time = Rcpp::as<double >(xl["initial_time"]);
+  // ret.initial_established = Rcpp::as<decltype(retinitial_established) >(xl["initial_established"]);
+  if (xl.containsElementNamed("initial_established")) ret.initial_established = Rcpp::as<bool >(xl["initial_established"]);
+  // ret.hyperpar = Rcpp::as<decltype(rethyperpar) >(xl["hyperpar"]);
+  if (xl.containsElementNamed("hyperpar")) ret.hyperpar = Rcpp::as<SEXP >(xl["hyperpar"]);
+  // patch_type, renamed fitness_weighting: translated on an old saved
+  // object, refused beside the new field.
+  if (xl.containsElementNamed("patch_type")) {
+    if (xl.containsElementNamed("fitness_weighting")) {
+      Rcpp::stop("`p$patch_type` is now `p$fitness_weighting`, with \"patch_age\", "
+                 "\"none\" and \"window\" for \"meta-population\", \"fixed\" and "
+                 "\"fitness_window\": set that, and remove patch_type");
+    }
+    const std::string old = Rcpp::as<std::string>(xl["patch_type"]);
+    ret.fitness_weighting = old == "meta-population" ? "patch_age" :
+      old == "fixed" ? "none" : old == "fitness_window" ? "window" : old;
+  }
+  // patch_area, retired: 1 (what every deterministic run had) is ignored, and
+  // anything else is refused.
+  if (xl.containsElementNamed("patch_area") &&
+      Rcpp::as<double>(xl["patch_area"]) != 1.0) {
+    Rcpp::stop("`p$patch_area` is retired. A deterministic patch is per m2 "
+               "and has no area; set a stochastic patch's area with "
+               "control(stochastic_patch_area = ), and remove patch_area");
+  }
+  ret.validate();
+  return ret;
+}
+
+template <> inline SEXP wrap(const plant::Parameters<plant::K93_Model,plant::K93_Environment>& x) {
+  Rcpp::List ret;
+  ret["n_patches"] = Rcpp::wrap(x.n_patches);
+  ret["fitness_weighting"] = Rcpp::wrap(x.fitness_weighting);
+  ret["max_patch_lifetime"] = Rcpp::wrap(x.max_patch_lifetime);
+  ret["fitness_window_start"] = Rcpp::wrap(x.fitness_window_start);
+  ret["fitness_window_end"] = Rcpp::wrap(x.fitness_window_end);
+  ret["fitness_window_weight_x"] = Rcpp::wrap(x.fitness_window_weight_x);
+  ret["fitness_window_weight_y"] = Rcpp::wrap(x.fitness_window_weight_y);
+  ret["strategies"] = Rcpp::wrap(x.strategies);
+  ret["strategy_default"] = Rcpp::wrap(x.strategy_default);
+  ret["node_schedule_times_default"] = Rcpp::wrap(x.node_schedule_times_default);
+  ret["node_schedule_times"] = Rcpp::wrap(x.node_schedule_times);
+  ret["ode_times"] = Rcpp::wrap(x.ode_times);
+  ret["ode_step_sizes"] = Rcpp::wrap(x.ode_step_sizes);
+  ret["ode_soil_input_slopes"] = Rcpp::wrap(x.ode_soil_input_slopes);
+  ret["ode_soil_substep_ends"] = Rcpp::wrap(x.ode_soil_substep_ends);
+  ret["initial_state"] = Rcpp::wrap(x.initial_state);
+  ret["n_initial_cohorts"] = Rcpp::wrap(x.n_initial_cohorts);
+  ret["initial_node_times"] = Rcpp::wrap(x.initial_node_times);
+  ret["initial_patch_density"] = Rcpp::wrap(x.initial_patch_density);
+  ret["initial_pr_patch_survival"] = Rcpp::wrap(x.initial_pr_patch_survival);
+  ret["initial_time"] = Rcpp::wrap(x.initial_time);
+  ret["initial_established"] = Rcpp::wrap(x.initial_established);
+  ret["hyperpar"] = Rcpp::wrap(x.hyperpar);
   ret.attr("class") = Rcpp::CharacterVector::create("Parameters<K93,K93_Env>", "Parameters");
   return ret;
 }
-template <> inline plant::Parameters<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  if (!plant::RcppR6::is<plant::Parameters<plant::K93_Strategy,plant::K93_Environment> >(x)) {
+template <> inline plant::Parameters<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::Parameters<plant::K93_Model,plant::K93_Environment> >(x)) {
     Rcpp::stop("Expected an object of type Parameters<K93,K93_Env>");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::Parameters<plant::K93_Strategy,plant::K93_Environment> ret;
+  plant::Parameters<plant::K93_Model,plant::K93_Environment> ret;
   Rcpp::List xl(x);
-  // ret.k_I = Rcpp::as<decltype(retk_I) >(xl["k_I"]);
-  ret.k_I = Rcpp::as<double >(xl["k_I"]);
-  // ret.patch_area = Rcpp::as<decltype(retpatch_area) >(xl["patch_area"]);
-  ret.patch_area = Rcpp::as<double >(xl["patch_area"]);
   // ret.n_patches = Rcpp::as<decltype(retn_patches) >(xl["n_patches"]);
-  ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
-  // ret.disturbance_mean_interval = Rcpp::as<decltype(retdisturbance_mean_interval) >(xl["disturbance_mean_interval"]);
-  ret.disturbance_mean_interval = Rcpp::as<double >(xl["disturbance_mean_interval"]);
+  if (xl.containsElementNamed("n_patches")) ret.n_patches = Rcpp::as<size_t >(xl["n_patches"]);
+  // ret.fitness_weighting = Rcpp::as<decltype(retfitness_weighting) >(xl["fitness_weighting"]);
+  if (xl.containsElementNamed("fitness_weighting")) ret.fitness_weighting = Rcpp::as<std::string >(xl["fitness_weighting"]);
+  // ret.max_patch_lifetime = Rcpp::as<decltype(retmax_patch_lifetime) >(xl["max_patch_lifetime"]);
+  if (xl.containsElementNamed("max_patch_lifetime")) ret.max_patch_lifetime = Rcpp::as<double >(xl["max_patch_lifetime"]);
+  // ret.fitness_window_start = Rcpp::as<decltype(retfitness_window_start) >(xl["fitness_window_start"]);
+  if (xl.containsElementNamed("fitness_window_start")) ret.fitness_window_start = Rcpp::as<double >(xl["fitness_window_start"]);
+  // ret.fitness_window_end = Rcpp::as<decltype(retfitness_window_end) >(xl["fitness_window_end"]);
+  if (xl.containsElementNamed("fitness_window_end")) ret.fitness_window_end = Rcpp::as<double >(xl["fitness_window_end"]);
+  // ret.fitness_window_weight_x = Rcpp::as<decltype(retfitness_window_weight_x) >(xl["fitness_window_weight_x"]);
+  if (xl.containsElementNamed("fitness_window_weight_x")) ret.fitness_window_weight_x = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_x"]);
+  // ret.fitness_window_weight_y = Rcpp::as<decltype(retfitness_window_weight_y) >(xl["fitness_window_weight_y"]);
+  if (xl.containsElementNamed("fitness_window_weight_y")) ret.fitness_window_weight_y = Rcpp::as<std::vector<double> >(xl["fitness_window_weight_y"]);
   // ret.strategies = Rcpp::as<decltype(retstrategies) >(xl["strategies"]);
-  ret.strategies = Rcpp::as<std::vector<plant::K93_Strategy> >(xl["strategies"]);
-  // ret.seed_rain = Rcpp::as<decltype(retseed_rain) >(xl["seed_rain"]);
-  ret.seed_rain = Rcpp::as<std::vector<double> >(xl["seed_rain"]);
-  // ret.is_resident = Rcpp::as<decltype(retis_resident) >(xl["is_resident"]);
-  ret.is_resident = Rcpp::as<std::vector<bool> >(xl["is_resident"]);
-  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
-  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  if (xl.containsElementNamed("strategies")) ret.strategies = Rcpp::as<std::vector<plant::K93_Model> >(xl["strategies"]);
   // ret.strategy_default = Rcpp::as<decltype(retstrategy_default) >(xl["strategy_default"]);
-  ret.strategy_default = Rcpp::as<plant::K93_Strategy >(xl["strategy_default"]);
-  // ret.cohort_schedule_max_time = Rcpp::as<decltype(retcohort_schedule_max_time) >(xl["cohort_schedule_max_time"]);
-  ret.cohort_schedule_max_time = Rcpp::as<double >(xl["cohort_schedule_max_time"]);
-  // ret.cohort_schedule_times_default = Rcpp::as<decltype(retcohort_schedule_times_default) >(xl["cohort_schedule_times_default"]);
-  ret.cohort_schedule_times_default = Rcpp::as<std::vector<double> >(xl["cohort_schedule_times_default"]);
-  // ret.cohort_schedule_times = Rcpp::as<decltype(retcohort_schedule_times) >(xl["cohort_schedule_times"]);
-  ret.cohort_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["cohort_schedule_times"]);
-  // ret.cohort_schedule_ode_times = Rcpp::as<decltype(retcohort_schedule_ode_times) >(xl["cohort_schedule_ode_times"]);
-  ret.cohort_schedule_ode_times = Rcpp::as<std::vector<double> >(xl["cohort_schedule_ode_times"]);
+  if (xl.containsElementNamed("strategy_default")) ret.strategy_default = Rcpp::as<plant::K93_Model >(xl["strategy_default"]);
+  // ret.node_schedule_times_default = Rcpp::as<decltype(retnode_schedule_times_default) >(xl["node_schedule_times_default"]);
+  if (xl.containsElementNamed("node_schedule_times_default")) ret.node_schedule_times_default = Rcpp::as<std::vector<double> >(xl["node_schedule_times_default"]);
+  // ret.node_schedule_times = Rcpp::as<decltype(retnode_schedule_times) >(xl["node_schedule_times"]);
+  if (xl.containsElementNamed("node_schedule_times")) ret.node_schedule_times = Rcpp::as<std::vector<std::vector<double> > >(xl["node_schedule_times"]);
+  // ret.ode_times = Rcpp::as<decltype(retode_times) >(xl["ode_times"]);
+  if (xl.containsElementNamed("ode_times")) ret.ode_times = Rcpp::as<std::vector<double> >(xl["ode_times"]);
+  // ret.ode_step_sizes = Rcpp::as<decltype(retode_step_sizes) >(xl["ode_step_sizes"]);
+  if (xl.containsElementNamed("ode_step_sizes")) ret.ode_step_sizes = Rcpp::as<std::vector<double> >(xl["ode_step_sizes"]);
+  // ret.ode_soil_input_slopes = Rcpp::as<decltype(retode_soil_input_slopes) >(xl["ode_soil_input_slopes"]);
+  if (xl.containsElementNamed("ode_soil_input_slopes")) ret.ode_soil_input_slopes = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_input_slopes"]);
+  // ret.ode_soil_substep_ends = Rcpp::as<decltype(retode_soil_substep_ends) >(xl["ode_soil_substep_ends"]);
+  if (xl.containsElementNamed("ode_soil_substep_ends")) ret.ode_soil_substep_ends = Rcpp::as<std::vector<std::vector<double> > >(xl["ode_soil_substep_ends"]);
+  // ret.initial_state = Rcpp::as<decltype(retinitial_state) >(xl["initial_state"]);
+  if (xl.containsElementNamed("initial_state")) ret.initial_state = Rcpp::as<std::vector<double> >(xl["initial_state"]);
+  // ret.n_initial_cohorts = Rcpp::as<decltype(retn_initial_cohorts) >(xl["n_initial_cohorts"]);
+  if (xl.containsElementNamed("n_initial_cohorts")) ret.n_initial_cohorts = Rcpp::as<std::vector<size_t> >(xl["n_initial_cohorts"]);
+  // ret.initial_node_times = Rcpp::as<decltype(retinitial_node_times) >(xl["initial_node_times"]);
+  if (xl.containsElementNamed("initial_node_times")) ret.initial_node_times = Rcpp::as<std::vector<double> >(xl["initial_node_times"]);
+  // ret.initial_patch_density = Rcpp::as<decltype(retinitial_patch_density) >(xl["initial_patch_density"]);
+  if (xl.containsElementNamed("initial_patch_density")) ret.initial_patch_density = Rcpp::as<std::vector<double> >(xl["initial_patch_density"]);
+  // ret.initial_pr_patch_survival = Rcpp::as<decltype(retinitial_pr_patch_survival) >(xl["initial_pr_patch_survival"]);
+  if (xl.containsElementNamed("initial_pr_patch_survival")) ret.initial_pr_patch_survival = Rcpp::as<std::vector<double> >(xl["initial_pr_patch_survival"]);
+  // ret.initial_time = Rcpp::as<decltype(retinitial_time) >(xl["initial_time"]);
+  if (xl.containsElementNamed("initial_time")) ret.initial_time = Rcpp::as<double >(xl["initial_time"]);
+  // ret.initial_established = Rcpp::as<decltype(retinitial_established) >(xl["initial_established"]);
+  if (xl.containsElementNamed("initial_established")) ret.initial_established = Rcpp::as<bool >(xl["initial_established"]);
+  // ret.hyperpar = Rcpp::as<decltype(rethyperpar) >(xl["hyperpar"]);
+  if (xl.containsElementNamed("hyperpar")) ret.hyperpar = Rcpp::as<SEXP >(xl["hyperpar"]);
+  // patch_type, renamed fitness_weighting: translated on an old saved
+  // object, refused beside the new field.
+  if (xl.containsElementNamed("patch_type")) {
+    if (xl.containsElementNamed("fitness_weighting")) {
+      Rcpp::stop("`p$patch_type` is now `p$fitness_weighting`, with \"patch_age\", "
+                 "\"none\" and \"window\" for \"meta-population\", \"fixed\" and "
+                 "\"fitness_window\": set that, and remove patch_type");
+    }
+    const std::string old = Rcpp::as<std::string>(xl["patch_type"]);
+    ret.fitness_weighting = old == "meta-population" ? "patch_age" :
+      old == "fixed" ? "none" : old == "fitness_window" ? "window" : old;
+  }
+  // patch_area, retired: 1 (what every deterministic run had) is ignored, and
+  // anything else is refused.
+  if (xl.containsElementNamed("patch_area") &&
+      Rcpp::as<double>(xl["patch_area"]) != 1.0) {
+    Rcpp::stop("`p$patch_area` is retired. A deterministic patch is per m2 "
+               "and has no area; set a stochastic patch's area with "
+               "control(stochastic_patch_area = ), and remove patch_area");
+  }
   ret.validate();
   return ret;
 }
-template <> inline SEXP wrap(const plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
-template <> inline plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Cohort<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-
-template <> inline SEXP wrap(const plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Cohort<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Node<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::Cohort<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Cohort<plant::K93_Strategy,plant::K93_Environment> >(x));
+template <> inline SEXP wrap(const plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::Cohort<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Cohort<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::Species<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::Species<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Species<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Node<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::Species<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Species<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
-}
-
-template <> inline SEXP wrap(const plant::Species<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline plant::Species<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Species<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::Patch<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Node<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Patch<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
-}
-
-template <> inline SEXP wrap(const plant::Patch<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline plant::Patch<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::SCM<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::SCM<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Node<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::SCM<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
-}
-
-template <> inline SEXP wrap(const plant::SCM<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::SCM<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline plant::SCM<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::SCM<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Node<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Node<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Node<plant::K93_Model,plant::K93_Environment> >(x));
 }
-template <> inline plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Node<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Node<plant::K93_Model,plant::K93_Environment> >(x));
 }
-
-template <> inline SEXP wrap(const plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> >(x));
+template <> inline SEXP wrap(const plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
-template <> inline plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Species<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
-}
-
-template <> inline SEXP wrap(const plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::K93_Strategy,plant::K93_Environment> >(x));
-}
-template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> >(x));
-}
-template <> inline plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::FF16_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Species<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline SEXP wrap(const plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::FF16r_Strategy,plant::FF16_Environment> >(x));
+template <> inline plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Species<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
 
-template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment>& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> >(x));
+template <> inline SEXP wrap(const plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::K93_Strategy,plant::K93_Environment> >(x));
+template <> inline plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Species<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline SEXP wrap(const plant::Canopy& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::Canopy>(x));
+
+template <> inline SEXP wrap(const plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline plant::Canopy as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::Canopy>(x));
+template <> inline plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Species<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
 }
-template <> inline SEXP wrap(const plant::FF16_Strategy& x) {
+
+template <> inline SEXP wrap(const plant::Species<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Species<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::Species<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Species<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::Patch<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::Patch<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatch<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatch<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::StochasticPatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline SEXP wrap(const plant::ResourceSpline<double>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::ResourceSpline<double> >(x));
+}
+template <> inline plant::ResourceSpline<double> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::ResourceSpline<double> >(x));
+}
+template <> inline SEXP wrap(const plant::Disturbance_Regime& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Disturbance_Regime>(x));
+}
+template <> inline plant::Disturbance_Regime as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Disturbance_Regime>(x));
+}
+template <> inline SEXP wrap(const plant::No_Disturbance& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::No_Disturbance>(x));
+}
+template <> inline plant::No_Disturbance as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::No_Disturbance>(x));
+}
+template <> inline SEXP wrap(const plant::Weibull_Disturbance_Regime& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::Weibull_Disturbance_Regime>(x));
+}
+template <> inline plant::Weibull_Disturbance_Regime as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::Weibull_Disturbance_Regime>(x));
+}
+template <> inline SEXP wrap(const plant::FF16_Pars<double>& x) {
   Rcpp::List ret;
   ret["lma"] = Rcpp::wrap(x.lma);
   ret["rho"] = Rcpp::wrap(x.rho);
@@ -822,10 +1618,12 @@ template <> inline SEXP wrap(const plant::FF16_Strategy& x) {
   ret["a_l1"] = Rcpp::wrap(x.a_l1);
   ret["a_l2"] = Rcpp::wrap(x.a_l2);
   ret["a_r1"] = Rcpp::wrap(x.a_r1);
+  ret["a_cr1"] = Rcpp::wrap(x.a_cr1);
   ret["a_b1"] = Rcpp::wrap(x.a_b1);
   ret["r_s"] = Rcpp::wrap(x.r_s);
   ret["r_b"] = Rcpp::wrap(x.r_b);
   ret["r_r"] = Rcpp::wrap(x.r_r);
+  ret["r_cr"] = Rcpp::wrap(x.r_cr);
   ret["r_l"] = Rcpp::wrap(x.r_l);
   ret["a_y"] = Rcpp::wrap(x.a_y);
   ret["a_bio"] = Rcpp::wrap(x.a_bio);
@@ -833,6 +1631,7 @@ template <> inline SEXP wrap(const plant::FF16_Strategy& x) {
   ret["k_b"] = Rcpp::wrap(x.k_b);
   ret["k_s"] = Rcpp::wrap(x.k_s);
   ret["k_r"] = Rcpp::wrap(x.k_r);
+  ret["k_cr"] = Rcpp::wrap(x.k_cr);
   ret["a_p1"] = Rcpp::wrap(x.a_p1);
   ret["a_p2"] = Rcpp::wrap(x.a_p2);
   ret["a_f3"] = Rcpp::wrap(x.a_f3);
@@ -843,19 +1642,19 @@ template <> inline SEXP wrap(const plant::FF16_Strategy& x) {
   ret["d_I"] = Rcpp::wrap(x.d_I);
   ret["a_dG1"] = Rcpp::wrap(x.a_dG1);
   ret["a_dG2"] = Rcpp::wrap(x.a_dG2);
-  ret["control"] = Rcpp::wrap(x.control);
-  ret["collect_all_auxillary"] = Rcpp::wrap(x.collect_all_auxillary);
-  ret.attr("class") = "FF16_Strategy";
+  ret["k_I"] = Rcpp::wrap(x.k_I);
+  ret["recruitment_decay"] = Rcpp::wrap(x.recruitment_decay);
+  ret.attr("class") = "FF16_Pars";
   return ret;
 }
-template <> inline plant::FF16_Strategy as(SEXP x) {
-  if (!plant::RcppR6::is<plant::FF16_Strategy >(x)) {
-    Rcpp::stop("Expected an object of type FF16_Strategy");
+template <> inline plant::FF16_Pars<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::FF16_Pars<double> >(x)) {
+    Rcpp::stop("Expected an object of type FF16_Pars");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::FF16_Strategy ret;
+  plant::FF16_Pars<double> ret;
   Rcpp::List xl(x);
   // ret.lma = Rcpp::as<decltype(retlma) >(xl["lma"]);
   ret.lma = Rcpp::as<double >(xl["lma"]);
@@ -875,6 +1674,8 @@ template <> inline plant::FF16_Strategy as(SEXP x) {
   ret.a_l2 = Rcpp::as<double >(xl["a_l2"]);
   // ret.a_r1 = Rcpp::as<decltype(reta_r1) >(xl["a_r1"]);
   ret.a_r1 = Rcpp::as<double >(xl["a_r1"]);
+  // ret.a_cr1 = Rcpp::as<decltype(reta_cr1) >(xl["a_cr1"]);
+  ret.a_cr1 = Rcpp::as<double >(xl["a_cr1"]);
   // ret.a_b1 = Rcpp::as<decltype(reta_b1) >(xl["a_b1"]);
   ret.a_b1 = Rcpp::as<double >(xl["a_b1"]);
   // ret.r_s = Rcpp::as<decltype(retr_s) >(xl["r_s"]);
@@ -883,6 +1684,8 @@ template <> inline plant::FF16_Strategy as(SEXP x) {
   ret.r_b = Rcpp::as<double >(xl["r_b"]);
   // ret.r_r = Rcpp::as<decltype(retr_r) >(xl["r_r"]);
   ret.r_r = Rcpp::as<double >(xl["r_r"]);
+  // ret.r_cr = Rcpp::as<decltype(retr_cr) >(xl["r_cr"]);
+  ret.r_cr = Rcpp::as<double >(xl["r_cr"]);
   // ret.r_l = Rcpp::as<decltype(retr_l) >(xl["r_l"]);
   ret.r_l = Rcpp::as<double >(xl["r_l"]);
   // ret.a_y = Rcpp::as<decltype(reta_y) >(xl["a_y"]);
@@ -897,6 +1700,8 @@ template <> inline plant::FF16_Strategy as(SEXP x) {
   ret.k_s = Rcpp::as<double >(xl["k_s"]);
   // ret.k_r = Rcpp::as<decltype(retk_r) >(xl["k_r"]);
   ret.k_r = Rcpp::as<double >(xl["k_r"]);
+  // ret.k_cr = Rcpp::as<decltype(retk_cr) >(xl["k_cr"]);
+  ret.k_cr = Rcpp::as<double >(xl["k_cr"]);
   // ret.a_p1 = Rcpp::as<decltype(reta_p1) >(xl["a_p1"]);
   ret.a_p1 = Rcpp::as<double >(xl["a_p1"]);
   // ret.a_p2 = Rcpp::as<decltype(reta_p2) >(xl["a_p2"]);
@@ -917,131 +1722,53 @@ template <> inline plant::FF16_Strategy as(SEXP x) {
   ret.a_dG1 = Rcpp::as<double >(xl["a_dG1"]);
   // ret.a_dG2 = Rcpp::as<decltype(reta_dG2) >(xl["a_dG2"]);
   ret.a_dG2 = Rcpp::as<double >(xl["a_dG2"]);
-  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
-  ret.control = Rcpp::as<plant::Control >(xl["control"]);
-  // ret.collect_all_auxillary = Rcpp::as<decltype(retcollect_all_auxillary) >(xl["collect_all_auxillary"]);
-  ret.collect_all_auxillary = Rcpp::as<bool >(xl["collect_all_auxillary"]);
+  // ret.k_I = Rcpp::as<decltype(retk_I) >(xl["k_I"]);
+  ret.k_I = Rcpp::as<double >(xl["k_I"]);
+  // ret.recruitment_decay = Rcpp::as<decltype(retrecruitment_decay) >(xl["recruitment_decay"]);
+  ret.recruitment_decay = Rcpp::as<double >(xl["recruitment_decay"]);
   return ret;
 }
-template <> inline SEXP wrap(const plant::FF16_Environment& x) {
-  return wrap(plant::RcppR6::RcppR6<plant::FF16_Environment>(x));
-}
-template <> inline plant::FF16_Environment as(SEXP x) {
-  return *(plant::RcppR6::RcppR6<plant::FF16_Environment>(x));
-}
-template <> inline SEXP wrap(const plant::FF16r_Strategy& x) {
+template <> inline SEXP wrap(const plant::FF16_Model<double>& x) {
   Rcpp::List ret;
-  ret["lma"] = Rcpp::wrap(x.lma);
-  ret["rho"] = Rcpp::wrap(x.rho);
-  ret["hmat"] = Rcpp::wrap(x.hmat);
-  ret["omega"] = Rcpp::wrap(x.omega);
-  ret["eta"] = Rcpp::wrap(x.eta);
-  ret["theta"] = Rcpp::wrap(x.theta);
-  ret["a_l1"] = Rcpp::wrap(x.a_l1);
-  ret["a_l2"] = Rcpp::wrap(x.a_l2);
-  ret["a_r1"] = Rcpp::wrap(x.a_r1);
-  ret["a_b1"] = Rcpp::wrap(x.a_b1);
-  ret["r_s"] = Rcpp::wrap(x.r_s);
-  ret["r_b"] = Rcpp::wrap(x.r_b);
-  ret["r_r"] = Rcpp::wrap(x.r_r);
-  ret["r_l"] = Rcpp::wrap(x.r_l);
-  ret["a_y"] = Rcpp::wrap(x.a_y);
-  ret["a_bio"] = Rcpp::wrap(x.a_bio);
-  ret["k_l"] = Rcpp::wrap(x.k_l);
-  ret["k_b"] = Rcpp::wrap(x.k_b);
-  ret["k_s"] = Rcpp::wrap(x.k_s);
-  ret["k_r"] = Rcpp::wrap(x.k_r);
-  ret["a_p1"] = Rcpp::wrap(x.a_p1);
-  ret["a_p2"] = Rcpp::wrap(x.a_p2);
-  ret["a_f3"] = Rcpp::wrap(x.a_f3);
-  ret["a_f1"] = Rcpp::wrap(x.a_f1);
-  ret["a_f2"] = Rcpp::wrap(x.a_f2);
-  ret["S_D"] = Rcpp::wrap(x.S_D);
-  ret["a_d0"] = Rcpp::wrap(x.a_d0);
-  ret["d_I"] = Rcpp::wrap(x.d_I);
-  ret["a_dG1"] = Rcpp::wrap(x.a_dG1);
-  ret["a_dG2"] = Rcpp::wrap(x.a_dG2);
+  ret["pars"] = Rcpp::wrap(x.pars);
   ret["control"] = Rcpp::wrap(x.control);
-  ret["collect_all_auxillary"] = Rcpp::wrap(x.collect_all_auxillary);
-  ret.attr("class") = "FF16r_Strategy";
+  ret["collect_all_auxiliary"] = Rcpp::wrap(x.collect_all_auxiliary);
+  ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
+  ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
+  ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret.attr("class") = "FF16_Model";
   return ret;
 }
-template <> inline plant::FF16r_Strategy as(SEXP x) {
-  if (!plant::RcppR6::is<plant::FF16r_Strategy >(x)) {
-    Rcpp::stop("Expected an object of type FF16r_Strategy");
+template <> inline plant::FF16_Model<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::FF16_Model<double> >(x)) {
+    Rcpp::stop("Expected an object of type FF16_Model");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::FF16r_Strategy ret;
+  plant::FF16_Model<double> ret;
   Rcpp::List xl(x);
-  // ret.lma = Rcpp::as<decltype(retlma) >(xl["lma"]);
-  ret.lma = Rcpp::as<double >(xl["lma"]);
-  // ret.rho = Rcpp::as<decltype(retrho) >(xl["rho"]);
-  ret.rho = Rcpp::as<double >(xl["rho"]);
-  // ret.hmat = Rcpp::as<decltype(rethmat) >(xl["hmat"]);
-  ret.hmat = Rcpp::as<double >(xl["hmat"]);
-  // ret.omega = Rcpp::as<decltype(retomega) >(xl["omega"]);
-  ret.omega = Rcpp::as<double >(xl["omega"]);
-  // ret.eta = Rcpp::as<decltype(reteta) >(xl["eta"]);
-  ret.eta = Rcpp::as<double >(xl["eta"]);
-  // ret.theta = Rcpp::as<decltype(rettheta) >(xl["theta"]);
-  ret.theta = Rcpp::as<double >(xl["theta"]);
-  // ret.a_l1 = Rcpp::as<decltype(reta_l1) >(xl["a_l1"]);
-  ret.a_l1 = Rcpp::as<double >(xl["a_l1"]);
-  // ret.a_l2 = Rcpp::as<decltype(reta_l2) >(xl["a_l2"]);
-  ret.a_l2 = Rcpp::as<double >(xl["a_l2"]);
-  // ret.a_r1 = Rcpp::as<decltype(reta_r1) >(xl["a_r1"]);
-  ret.a_r1 = Rcpp::as<double >(xl["a_r1"]);
-  // ret.a_b1 = Rcpp::as<decltype(reta_b1) >(xl["a_b1"]);
-  ret.a_b1 = Rcpp::as<double >(xl["a_b1"]);
-  // ret.r_s = Rcpp::as<decltype(retr_s) >(xl["r_s"]);
-  ret.r_s = Rcpp::as<double >(xl["r_s"]);
-  // ret.r_b = Rcpp::as<decltype(retr_b) >(xl["r_b"]);
-  ret.r_b = Rcpp::as<double >(xl["r_b"]);
-  // ret.r_r = Rcpp::as<decltype(retr_r) >(xl["r_r"]);
-  ret.r_r = Rcpp::as<double >(xl["r_r"]);
-  // ret.r_l = Rcpp::as<decltype(retr_l) >(xl["r_l"]);
-  ret.r_l = Rcpp::as<double >(xl["r_l"]);
-  // ret.a_y = Rcpp::as<decltype(reta_y) >(xl["a_y"]);
-  ret.a_y = Rcpp::as<double >(xl["a_y"]);
-  // ret.a_bio = Rcpp::as<decltype(reta_bio) >(xl["a_bio"]);
-  ret.a_bio = Rcpp::as<double >(xl["a_bio"]);
-  // ret.k_l = Rcpp::as<decltype(retk_l) >(xl["k_l"]);
-  ret.k_l = Rcpp::as<double >(xl["k_l"]);
-  // ret.k_b = Rcpp::as<decltype(retk_b) >(xl["k_b"]);
-  ret.k_b = Rcpp::as<double >(xl["k_b"]);
-  // ret.k_s = Rcpp::as<decltype(retk_s) >(xl["k_s"]);
-  ret.k_s = Rcpp::as<double >(xl["k_s"]);
-  // ret.k_r = Rcpp::as<decltype(retk_r) >(xl["k_r"]);
-  ret.k_r = Rcpp::as<double >(xl["k_r"]);
-  // ret.a_p1 = Rcpp::as<decltype(reta_p1) >(xl["a_p1"]);
-  ret.a_p1 = Rcpp::as<double >(xl["a_p1"]);
-  // ret.a_p2 = Rcpp::as<decltype(reta_p2) >(xl["a_p2"]);
-  ret.a_p2 = Rcpp::as<double >(xl["a_p2"]);
-  // ret.a_f3 = Rcpp::as<decltype(reta_f3) >(xl["a_f3"]);
-  ret.a_f3 = Rcpp::as<double >(xl["a_f3"]);
-  // ret.a_f1 = Rcpp::as<decltype(reta_f1) >(xl["a_f1"]);
-  ret.a_f1 = Rcpp::as<double >(xl["a_f1"]);
-  // ret.a_f2 = Rcpp::as<decltype(reta_f2) >(xl["a_f2"]);
-  ret.a_f2 = Rcpp::as<double >(xl["a_f2"]);
-  // ret.S_D = Rcpp::as<decltype(retS_D) >(xl["S_D"]);
-  ret.S_D = Rcpp::as<double >(xl["S_D"]);
-  // ret.a_d0 = Rcpp::as<decltype(reta_d0) >(xl["a_d0"]);
-  ret.a_d0 = Rcpp::as<double >(xl["a_d0"]);
-  // ret.d_I = Rcpp::as<decltype(retd_I) >(xl["d_I"]);
-  ret.d_I = Rcpp::as<double >(xl["d_I"]);
-  // ret.a_dG1 = Rcpp::as<decltype(reta_dG1) >(xl["a_dG1"]);
-  ret.a_dG1 = Rcpp::as<double >(xl["a_dG1"]);
-  // ret.a_dG2 = Rcpp::as<decltype(reta_dG2) >(xl["a_dG2"]);
-  ret.a_dG2 = Rcpp::as<double >(xl["a_dG2"]);
+  // ret.pars = Rcpp::as<decltype(retpars) >(xl["pars"]);
+  ret.pars = Rcpp::as<plant::FF16_Pars<double> >(xl["pars"]);
   // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
   ret.control = Rcpp::as<plant::Control >(xl["control"]);
-  // ret.collect_all_auxillary = Rcpp::as<decltype(retcollect_all_auxillary) >(xl["collect_all_auxillary"]);
-  ret.collect_all_auxillary = Rcpp::as<bool >(xl["collect_all_auxillary"]);
+  // ret.collect_all_auxiliary = Rcpp::as<decltype(retcollect_all_auxiliary) >(xl["collect_all_auxiliary"]);
+  ret.collect_all_auxiliary = Rcpp::as<bool >(xl["collect_all_auxiliary"]);
+  // ret.birth_rate_x = Rcpp::as<decltype(retbirth_rate_x) >(xl["birth_rate_x"]);
+  ret.birth_rate_x = Rcpp::as<std::vector<double> >(xl["birth_rate_x"]);
+  // ret.birth_rate_y = Rcpp::as<decltype(retbirth_rate_y) >(xl["birth_rate_y"]);
+  ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
+  // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
+  ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
   return ret;
 }
-template <> inline SEXP wrap(const plant::K93_Strategy& x) {
+template <> inline SEXP wrap(const plant::FF16_Environment<double>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::FF16_Environment<double> >(x));
+}
+template <> inline plant::FF16_Environment<double> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::FF16_Environment<double> >(x));
+}
+template <> inline SEXP wrap(const plant::K93_Pars& x) {
   Rcpp::List ret;
   ret["height_0"] = Rcpp::wrap(x.height_0);
   ret["b_0"] = Rcpp::wrap(x.b_0);
@@ -1052,18 +1779,19 @@ template <> inline SEXP wrap(const plant::K93_Strategy& x) {
   ret["d_0"] = Rcpp::wrap(x.d_0);
   ret["d_1"] = Rcpp::wrap(x.d_1);
   ret["S_D"] = Rcpp::wrap(x.S_D);
-  ret["control"] = Rcpp::wrap(x.control);
-  ret.attr("class") = "K93_Strategy";
+  ret["eta"] = Rcpp::wrap(x.eta);
+  ret["k_I"] = Rcpp::wrap(x.k_I);
+  ret.attr("class") = "K93_Pars";
   return ret;
 }
-template <> inline plant::K93_Strategy as(SEXP x) {
-  if (!plant::RcppR6::is<plant::K93_Strategy >(x)) {
-    Rcpp::stop("Expected an object of type K93_Strategy");
+template <> inline plant::K93_Pars as(SEXP x) {
+  if (!plant::RcppR6::is<plant::K93_Pars >(x)) {
+    Rcpp::stop("Expected an object of type K93_Pars");
     // NOTE: Won't drop through or return anything.
   }
   // NOTE: assumes default constructable, and will assign *every*
   // field twice.  No current support for a hook.
-  plant::K93_Strategy ret;
+  plant::K93_Pars ret;
   Rcpp::List xl(x);
   // ret.height_0 = Rcpp::as<decltype(retheight_0) >(xl["height_0"]);
   ret.height_0 = Rcpp::as<double >(xl["height_0"]);
@@ -1083,8 +1811,41 @@ template <> inline plant::K93_Strategy as(SEXP x) {
   ret.d_1 = Rcpp::as<double >(xl["d_1"]);
   // ret.S_D = Rcpp::as<decltype(retS_D) >(xl["S_D"]);
   ret.S_D = Rcpp::as<double >(xl["S_D"]);
+  // ret.eta = Rcpp::as<decltype(reteta) >(xl["eta"]);
+  ret.eta = Rcpp::as<double >(xl["eta"]);
+  // ret.k_I = Rcpp::as<decltype(retk_I) >(xl["k_I"]);
+  ret.k_I = Rcpp::as<double >(xl["k_I"]);
+  return ret;
+}
+template <> inline SEXP wrap(const plant::K93_Model& x) {
+  Rcpp::List ret;
+  ret["pars"] = Rcpp::wrap(x.pars);
+  ret["control"] = Rcpp::wrap(x.control);
+  ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
+  ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
+  ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret.attr("class") = "K93_Model";
+  return ret;
+}
+template <> inline plant::K93_Model as(SEXP x) {
+  if (!plant::RcppR6::is<plant::K93_Model >(x)) {
+    Rcpp::stop("Expected an object of type K93_Model");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::K93_Model ret;
+  Rcpp::List xl(x);
+  // ret.pars = Rcpp::as<decltype(retpars) >(xl["pars"]);
+  ret.pars = Rcpp::as<plant::K93_Pars >(xl["pars"]);
   // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
   ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  // ret.birth_rate_x = Rcpp::as<decltype(retbirth_rate_x) >(xl["birth_rate_x"]);
+  ret.birth_rate_x = Rcpp::as<std::vector<double> >(xl["birth_rate_x"]);
+  // ret.birth_rate_y = Rcpp::as<decltype(retbirth_rate_y) >(xl["birth_rate_y"]);
+  ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
+  // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
+  ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
   return ret;
 }
 template <> inline SEXP wrap(const plant::K93_Environment& x) {
@@ -1092,6 +1853,476 @@ template <> inline SEXP wrap(const plant::K93_Environment& x) {
 }
 template <> inline plant::K93_Environment as(SEXP x) {
   return *(plant::RcppR6::RcppR6<plant::K93_Environment>(x));
+}
+template <> inline SEXP wrap(const plant::ExtrinsicDrivers& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::ExtrinsicDrivers>(x));
+}
+template <> inline plant::ExtrinsicDrivers as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::ExtrinsicDrivers>(x));
+}
+template <> inline SEXP wrap(const plant::TF24_Pars<double>& x) {
+  Rcpp::List ret;
+  ret["lma"] = Rcpp::wrap(x.lma);
+  ret["rho"] = Rcpp::wrap(x.rho);
+  ret["hmat"] = Rcpp::wrap(x.hmat);
+  ret["omega"] = Rcpp::wrap(x.omega);
+  ret["eta"] = Rcpp::wrap(x.eta);
+  ret["theta_tip"] = Rcpp::wrap(x.theta_tip);
+  ret["a_l1"] = Rcpp::wrap(x.a_l1);
+  ret["a_l2"] = Rcpp::wrap(x.a_l2);
+  ret["a_r1"] = Rcpp::wrap(x.a_r1);
+  ret["a_cr1"] = Rcpp::wrap(x.a_cr1);
+  ret["a_b1"] = Rcpp::wrap(x.a_b1);
+  ret["r_s"] = Rcpp::wrap(x.r_s);
+  ret["r_b"] = Rcpp::wrap(x.r_b);
+  ret["r_r"] = Rcpp::wrap(x.r_r);
+  ret["r_cr"] = Rcpp::wrap(x.r_cr);
+  ret["r_l"] = Rcpp::wrap(x.r_l);
+  ret["a_y"] = Rcpp::wrap(x.a_y);
+  ret["a_bio"] = Rcpp::wrap(x.a_bio);
+  ret["k_l"] = Rcpp::wrap(x.k_l);
+  ret["k_b"] = Rcpp::wrap(x.k_b);
+  ret["k_s"] = Rcpp::wrap(x.k_s);
+  ret["k_r"] = Rcpp::wrap(x.k_r);
+  ret["k_cr"] = Rcpp::wrap(x.k_cr);
+  ret["a_f3"] = Rcpp::wrap(x.a_f3);
+  ret["a_f1"] = Rcpp::wrap(x.a_f1);
+  ret["a_f2"] = Rcpp::wrap(x.a_f2);
+  ret["S_D"] = Rcpp::wrap(x.S_D);
+  ret["a_d0"] = Rcpp::wrap(x.a_d0);
+  ret["d_I"] = Rcpp::wrap(x.d_I);
+  ret["a_dG1"] = Rcpp::wrap(x.a_dG1);
+  ret["a_dG2"] = Rcpp::wrap(x.a_dG2);
+  ret["a_st1"] = Rcpp::wrap(x.a_st1);
+  ret["a_st2"] = Rcpp::wrap(x.a_st2);
+  ret["a_st3"] = Rcpp::wrap(x.a_st3);
+  ret["storage_relaxation_offset"] = Rcpp::wrap(x.storage_relaxation_offset);
+  ret["a_pl0"] = Rcpp::wrap(x.a_pl0);
+  ret["a_pl1"] = Rcpp::wrap(x.a_pl1);
+  ret["a_pl2"] = Rcpp::wrap(x.a_pl2);
+  ret["a_pl3"] = Rcpp::wrap(x.a_pl3);
+  ret["a_pl4"] = Rcpp::wrap(x.a_pl4);
+  ret["a_sw"] = Rcpp::wrap(x.a_sw);
+  ret["k_I"] = Rcpp::wrap(x.k_I);
+  ret["vcmax_25"] = Rcpp::wrap(x.vcmax_25);
+  ret["stem_P50"] = Rcpp::wrap(x.stem_P50);
+  ret["K_s"] = Rcpp::wrap(x.K_s);
+  ret["stem_c"] = Rcpp::wrap(x.stem_c);
+  ret["stem_b"] = Rcpp::wrap(x.stem_b);
+  ret["psi_crit"] = Rcpp::wrap(x.psi_crit);
+  ret["TF24_beta2"] = Rcpp::wrap(x.TF24_beta2);
+  ret["TF24_cost_scale"] = Rcpp::wrap(x.TF24_cost_scale);
+  ret["TF24_floor_lambda_o"] = Rcpp::wrap(x.TF24_floor_lambda_o);
+  ret["jmax_25"] = Rcpp::wrap(x.jmax_25);
+  ret["phi_J"] = Rcpp::wrap(x.phi_J);
+  ret["curv_fact_elec_trans"] = Rcpp::wrap(x.curv_fact_elec_trans);
+  ret["curv_fact_colim"] = Rcpp::wrap(x.curv_fact_colim);
+  ret["R_d_25"] = Rcpp::wrap(x.R_d_25);
+  ret["root_depth_shape_eta"] = Rcpp::wrap(x.root_depth_shape_eta);
+  ret["root_c"] = Rcpp::wrap(x.root_c);
+  ret["root_P50"] = Rcpp::wrap(x.root_P50);
+  ret["root_b"] = Rcpp::wrap(x.root_b);
+  ret["root_psi_crit"] = Rcpp::wrap(x.root_psi_crit);
+  ret["rooting_depth_max"] = Rcpp::wrap(x.rooting_depth_max);
+  ret["D_c"] = Rcpp::wrap(x.D_c);
+  ret["theta_c"] = Rcpp::wrap(x.theta_c);
+  ret["L_tip"] = Rcpp::wrap(x.L_tip);
+  ret["recruitment_decay"] = Rcpp::wrap(x.recruitment_decay);
+  ret["use_energy_balance"] = Rcpp::wrap(x.use_energy_balance);
+  ret["d"] = Rcpp::wrap(x.d);
+  ret["alpha_PAR"] = Rcpp::wrap(x.alpha_PAR);
+  ret["alpha_NIR"] = Rcpp::wrap(x.alpha_NIR);
+  ret["L_crown"] = Rcpp::wrap(x.L_crown);
+  ret["g_min"] = Rcpp::wrap(x.g_min);
+  ret["use_stem_gravity"] = Rcpp::wrap(x.use_stem_gravity);
+  ret.attr("class") = "TF24_Pars";
+  return ret;
+}
+template <> inline plant::TF24_Pars<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::TF24_Pars<double> >(x)) {
+    Rcpp::stop("Expected an object of type TF24_Pars");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::TF24_Pars<double> ret;
+  Rcpp::List xl(x);
+  // ret.lma = Rcpp::as<decltype(retlma) >(xl["lma"]);
+  ret.lma = Rcpp::as<double >(xl["lma"]);
+  // ret.rho = Rcpp::as<decltype(retrho) >(xl["rho"]);
+  ret.rho = Rcpp::as<double >(xl["rho"]);
+  // ret.hmat = Rcpp::as<decltype(rethmat) >(xl["hmat"]);
+  ret.hmat = Rcpp::as<double >(xl["hmat"]);
+  // ret.omega = Rcpp::as<decltype(retomega) >(xl["omega"]);
+  ret.omega = Rcpp::as<double >(xl["omega"]);
+  // ret.eta = Rcpp::as<decltype(reteta) >(xl["eta"]);
+  ret.eta = Rcpp::as<double >(xl["eta"]);
+  // ret.theta_tip = Rcpp::as<decltype(rettheta_tip) >(xl["theta_tip"]);
+  // theta, renamed theta_tip: translated on an object saved before the
+  // rename (theta_c = 0, where the two coincide), refused otherwise.
+  if (xl.containsElementNamed("theta")) {
+    if (xl.containsElementNamed("theta_tip")) {
+      Rcpp::stop("TF24's `theta` is now `theta_tip`, the Huber value of the "
+                 "stem's terminal segment: set theta_tip, and remove theta");
+    }
+    if (Rcpp::as<double>(xl["theta_c"]) != 0.0) {
+      Rcpp::stop("TF24's `theta` is now `theta_tip`, the Huber value of the "
+                 "stem's terminal segment; with theta_c != 0 it differs from "
+                 "a whole-stem value, so give theta_tip explicitly");
+    }
+    ret.theta_tip = Rcpp::as<double>(xl["theta"]);
+  } else {
+    ret.theta_tip = Rcpp::as<double >(xl["theta_tip"]);
+  }
+  // ret.a_l1 = Rcpp::as<decltype(reta_l1) >(xl["a_l1"]);
+  ret.a_l1 = Rcpp::as<double >(xl["a_l1"]);
+  // ret.a_l2 = Rcpp::as<decltype(reta_l2) >(xl["a_l2"]);
+  ret.a_l2 = Rcpp::as<double >(xl["a_l2"]);
+  // ret.a_r1 = Rcpp::as<decltype(reta_r1) >(xl["a_r1"]);
+  ret.a_r1 = Rcpp::as<double >(xl["a_r1"]);
+  // ret.a_cr1 = Rcpp::as<decltype(reta_cr1) >(xl["a_cr1"]);
+  ret.a_cr1 = Rcpp::as<double >(xl["a_cr1"]);
+  // ret.a_b1 = Rcpp::as<decltype(reta_b1) >(xl["a_b1"]);
+  ret.a_b1 = Rcpp::as<double >(xl["a_b1"]);
+  // ret.r_s = Rcpp::as<decltype(retr_s) >(xl["r_s"]);
+  ret.r_s = Rcpp::as<double >(xl["r_s"]);
+  // ret.r_b = Rcpp::as<decltype(retr_b) >(xl["r_b"]);
+  ret.r_b = Rcpp::as<double >(xl["r_b"]);
+  // ret.r_r = Rcpp::as<decltype(retr_r) >(xl["r_r"]);
+  ret.r_r = Rcpp::as<double >(xl["r_r"]);
+  // ret.r_cr = Rcpp::as<decltype(retr_cr) >(xl["r_cr"]);
+  ret.r_cr = Rcpp::as<double >(xl["r_cr"]);
+  // ret.r_l = Rcpp::as<decltype(retr_l) >(xl["r_l"]);
+  ret.r_l = Rcpp::as<double >(xl["r_l"]);
+  // ret.a_y = Rcpp::as<decltype(reta_y) >(xl["a_y"]);
+  ret.a_y = Rcpp::as<double >(xl["a_y"]);
+  // ret.a_bio = Rcpp::as<decltype(reta_bio) >(xl["a_bio"]);
+  ret.a_bio = Rcpp::as<double >(xl["a_bio"]);
+  // ret.k_l = Rcpp::as<decltype(retk_l) >(xl["k_l"]);
+  ret.k_l = Rcpp::as<double >(xl["k_l"]);
+  // ret.k_b = Rcpp::as<decltype(retk_b) >(xl["k_b"]);
+  ret.k_b = Rcpp::as<double >(xl["k_b"]);
+  // ret.k_s = Rcpp::as<decltype(retk_s) >(xl["k_s"]);
+  ret.k_s = Rcpp::as<double >(xl["k_s"]);
+  // ret.k_r = Rcpp::as<decltype(retk_r) >(xl["k_r"]);
+  ret.k_r = Rcpp::as<double >(xl["k_r"]);
+  // ret.k_cr = Rcpp::as<decltype(retk_cr) >(xl["k_cr"]);
+  ret.k_cr = Rcpp::as<double >(xl["k_cr"]);
+  // ret.a_f3 = Rcpp::as<decltype(reta_f3) >(xl["a_f3"]);
+  ret.a_f3 = Rcpp::as<double >(xl["a_f3"]);
+  // ret.a_f1 = Rcpp::as<decltype(reta_f1) >(xl["a_f1"]);
+  ret.a_f1 = Rcpp::as<double >(xl["a_f1"]);
+  // ret.a_f2 = Rcpp::as<decltype(reta_f2) >(xl["a_f2"]);
+  ret.a_f2 = Rcpp::as<double >(xl["a_f2"]);
+  // ret.S_D = Rcpp::as<decltype(retS_D) >(xl["S_D"]);
+  ret.S_D = Rcpp::as<double >(xl["S_D"]);
+  // ret.a_d0 = Rcpp::as<decltype(reta_d0) >(xl["a_d0"]);
+  ret.a_d0 = Rcpp::as<double >(xl["a_d0"]);
+  // ret.d_I = Rcpp::as<decltype(retd_I) >(xl["d_I"]);
+  ret.d_I = Rcpp::as<double >(xl["d_I"]);
+  // ret.a_dG1 = Rcpp::as<decltype(reta_dG1) >(xl["a_dG1"]);
+  ret.a_dG1 = Rcpp::as<double >(xl["a_dG1"]);
+  // ret.a_dG2 = Rcpp::as<decltype(reta_dG2) >(xl["a_dG2"]);
+  ret.a_dG2 = Rcpp::as<double >(xl["a_dG2"]);
+  // ret.a_st1 = Rcpp::as<decltype(reta_st1) >(xl["a_st1"]);
+  ret.a_st1 = Rcpp::as<double >(xl["a_st1"]);
+  // ret.a_st2 = Rcpp::as<decltype(reta_st2) >(xl["a_st2"]);
+  ret.a_st2 = Rcpp::as<double >(xl["a_st2"]);
+  // ret.a_st3 = Rcpp::as<decltype(reta_st3) >(xl["a_st3"]);
+  ret.a_st3 = Rcpp::as<double >(xl["a_st3"]);
+  // ret.storage_relaxation_offset = Rcpp::as<decltype(retstorage_relaxation_offset) >(xl["storage_relaxation_offset"]);
+  ret.storage_relaxation_offset = Rcpp::as<double >(xl["storage_relaxation_offset"]);
+  // ret.a_pl0 = Rcpp::as<decltype(reta_pl0) >(xl["a_pl0"]);
+  ret.a_pl0 = Rcpp::as<double >(xl["a_pl0"]);
+  // ret.a_pl1 = Rcpp::as<decltype(reta_pl1) >(xl["a_pl1"]);
+  ret.a_pl1 = Rcpp::as<double >(xl["a_pl1"]);
+  // ret.a_pl2 = Rcpp::as<decltype(reta_pl2) >(xl["a_pl2"]);
+  ret.a_pl2 = Rcpp::as<double >(xl["a_pl2"]);
+  // ret.a_pl3 = Rcpp::as<decltype(reta_pl3) >(xl["a_pl3"]);
+  ret.a_pl3 = Rcpp::as<double >(xl["a_pl3"]);
+  // ret.a_pl4 = Rcpp::as<decltype(reta_pl4) >(xl["a_pl4"]);
+  ret.a_pl4 = Rcpp::as<double >(xl["a_pl4"]);
+  // ret.a_sw = Rcpp::as<decltype(reta_sw) >(xl["a_sw"]);
+  ret.a_sw = Rcpp::as<double >(xl["a_sw"]);
+  // ret.k_I = Rcpp::as<decltype(retk_I) >(xl["k_I"]);
+  ret.k_I = Rcpp::as<double >(xl["k_I"]);
+  // ret.vcmax_25 = Rcpp::as<decltype(retvcmax_25) >(xl["vcmax_25"]);
+  ret.vcmax_25 = Rcpp::as<double >(xl["vcmax_25"]);
+  // ret.stem_P50 = Rcpp::as<decltype(retstem_P50) >(xl["stem_P50"]);
+  ret.stem_P50 = Rcpp::as<double >(xl["stem_P50"]);
+  // ret.K_s = Rcpp::as<decltype(retK_s) >(xl["K_s"]);
+  ret.K_s = Rcpp::as<double >(xl["K_s"]);
+  // ret.stem_c = Rcpp::as<decltype(retstem_c) >(xl["stem_c"]);
+  ret.stem_c = Rcpp::as<double >(xl["stem_c"]);
+  // ret.stem_b = Rcpp::as<decltype(retstem_b) >(xl["stem_b"]);
+  ret.stem_b = Rcpp::as<double >(xl["stem_b"]);
+  // ret.psi_crit = Rcpp::as<decltype(retpsi_crit) >(xl["psi_crit"]);
+  ret.psi_crit = Rcpp::as<double >(xl["psi_crit"]);
+  // ret.TF24_beta2 = Rcpp::as<decltype(retTF24_beta2) >(xl["TF24_beta2"]);
+  ret.TF24_beta2 = Rcpp::as<double >(xl["TF24_beta2"]);
+  // ret.TF24_cost_scale = Rcpp::as<decltype(retTF24_cost_scale) >(xl["TF24_cost_scale"]);
+  ret.TF24_cost_scale = Rcpp::as<double >(xl["TF24_cost_scale"]);
+  // ret.TF24_floor_lambda_o = Rcpp::as<decltype(retTF24_floor_lambda_o) >(xl["TF24_floor_lambda_o"]);
+  ret.TF24_floor_lambda_o = Rcpp::as<double >(xl["TF24_floor_lambda_o"]);
+  // ret.jmax_25 = Rcpp::as<decltype(retjmax_25) >(xl["jmax_25"]);
+  ret.jmax_25 = Rcpp::as<double >(xl["jmax_25"]);
+  // ret.phi_J = Rcpp::as<decltype(retphi_J) >(xl["phi_J"]);
+  ret.phi_J = Rcpp::as<double >(xl["phi_J"]);
+  // ret.curv_fact_elec_trans = Rcpp::as<decltype(retcurv_fact_elec_trans) >(xl["curv_fact_elec_trans"]);
+  ret.curv_fact_elec_trans = Rcpp::as<double >(xl["curv_fact_elec_trans"]);
+  // ret.curv_fact_colim = Rcpp::as<decltype(retcurv_fact_colim) >(xl["curv_fact_colim"]);
+  ret.curv_fact_colim = Rcpp::as<double >(xl["curv_fact_colim"]);
+  // ret.R_d_25 = Rcpp::as<decltype(retR_d_25) >(xl["R_d_25"]);
+  ret.R_d_25 = Rcpp::as<double >(xl["R_d_25"]);
+  // ret.root_depth_shape_eta = Rcpp::as<decltype(retroot_depth_shape_eta) >(xl["root_depth_shape_eta"]);
+  ret.root_depth_shape_eta = Rcpp::as<double >(xl["root_depth_shape_eta"]);
+  // ret.root_c = Rcpp::as<decltype(retroot_c) >(xl["root_c"]);
+  ret.root_c = Rcpp::as<double >(xl["root_c"]);
+  // ret.root_P50 = Rcpp::as<decltype(retroot_P50) >(xl["root_P50"]);
+  ret.root_P50 = Rcpp::as<double >(xl["root_P50"]);
+  // ret.root_b = Rcpp::as<decltype(retroot_b) >(xl["root_b"]);
+  ret.root_b = Rcpp::as<double >(xl["root_b"]);
+  // ret.root_psi_crit = Rcpp::as<decltype(retroot_psi_crit) >(xl["root_psi_crit"]);
+  ret.root_psi_crit = Rcpp::as<double >(xl["root_psi_crit"]);
+  // ret.rooting_depth_max = Rcpp::as<decltype(retrooting_depth_max) >(xl["rooting_depth_max"]);
+  ret.rooting_depth_max = Rcpp::as<double >(xl["rooting_depth_max"]);
+  // ret.D_c = Rcpp::as<decltype(retD_c) >(xl["D_c"]);
+  ret.D_c = Rcpp::as<double >(xl["D_c"]);
+  // ret.theta_c = Rcpp::as<decltype(rettheta_c) >(xl["theta_c"]);
+  ret.theta_c = Rcpp::as<double >(xl["theta_c"]);
+  // ret.L_tip = Rcpp::as<decltype(retL_tip) >(xl["L_tip"]);
+  ret.L_tip = Rcpp::as<double >(xl["L_tip"]);
+  // ret.recruitment_decay = Rcpp::as<decltype(retrecruitment_decay) >(xl["recruitment_decay"]);
+  ret.recruitment_decay = Rcpp::as<double >(xl["recruitment_decay"]);
+  // ret.use_energy_balance = Rcpp::as<decltype(retuse_energy_balance) >(xl["use_energy_balance"]);
+  ret.use_energy_balance = Rcpp::as<double >(xl["use_energy_balance"]);
+  // ret.d = Rcpp::as<decltype(retd) >(xl["d"]);
+  ret.d = Rcpp::as<double >(xl["d"]);
+  // ret.alpha_PAR = Rcpp::as<decltype(retalpha_PAR) >(xl["alpha_PAR"]);
+  ret.alpha_PAR = Rcpp::as<double >(xl["alpha_PAR"]);
+  // ret.alpha_NIR = Rcpp::as<decltype(retalpha_NIR) >(xl["alpha_NIR"]);
+  ret.alpha_NIR = Rcpp::as<double >(xl["alpha_NIR"]);
+  // ret.L_crown = Rcpp::as<decltype(retL_crown) >(xl["L_crown"]);
+  ret.L_crown = Rcpp::as<double >(xl["L_crown"]);
+  // ret.g_min = Rcpp::as<decltype(retg_min) >(xl["g_min"]);
+  ret.g_min = Rcpp::as<double >(xl["g_min"]);
+  // ret.use_stem_gravity = Rcpp::as<decltype(retuse_stem_gravity) >(xl["use_stem_gravity"]);
+  ret.use_stem_gravity = Rcpp::as<double >(xl["use_stem_gravity"]);
+  return ret;
+}
+template <> inline SEXP wrap(const plant::TF24_Model<double>& x) {
+  Rcpp::List ret;
+  ret["pars"] = Rcpp::wrap(x.pars);
+  ret["control"] = Rcpp::wrap(x.control);
+  ret["collect_all_auxiliary"] = Rcpp::wrap(x.collect_all_auxiliary);
+  ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
+  ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
+  ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret.attr("class") = "TF24_Model";
+  return ret;
+}
+template <> inline plant::TF24_Model<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::TF24_Model<double> >(x)) {
+    Rcpp::stop("Expected an object of type TF24_Model");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::TF24_Model<double> ret;
+  Rcpp::List xl(x);
+  // ret.pars = Rcpp::as<decltype(retpars) >(xl["pars"]);
+  ret.pars = Rcpp::as<plant::TF24_Pars<double> >(xl["pars"]);
+  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
+  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  // ret.collect_all_auxiliary = Rcpp::as<decltype(retcollect_all_auxiliary) >(xl["collect_all_auxiliary"]);
+  ret.collect_all_auxiliary = Rcpp::as<bool >(xl["collect_all_auxiliary"]);
+  // ret.birth_rate_x = Rcpp::as<decltype(retbirth_rate_x) >(xl["birth_rate_x"]);
+  ret.birth_rate_x = Rcpp::as<std::vector<double> >(xl["birth_rate_x"]);
+  // ret.birth_rate_y = Rcpp::as<decltype(retbirth_rate_y) >(xl["birth_rate_y"]);
+  ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
+  // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
+  ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  return ret;
+}
+template <> inline SEXP wrap(const plant::TF24_Environment<double>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::TF24_Environment<double> >(x));
+}
+template <> inline plant::TF24_Environment<double> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::TF24_Environment<double> >(x));
+}
+template <> inline SEXP wrap(const plant::TF24f_Model<double>& x) {
+  Rcpp::List ret;
+  ret["pars"] = Rcpp::wrap(x.pars);
+  ret["control"] = Rcpp::wrap(x.control);
+  ret["collect_all_auxiliary"] = Rcpp::wrap(x.collect_all_auxiliary);
+  ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
+  ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
+  ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["k_acclim"] = Rcpp::wrap(x.k_acclim);
+  ret.attr("class") = "TF24f_Model";
+  return ret;
+}
+template <> inline plant::TF24f_Model<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::TF24f_Model<double> >(x)) {
+    Rcpp::stop("Expected an object of type TF24f_Model");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::TF24f_Model<double> ret;
+  Rcpp::List xl(x);
+  // ret.pars = Rcpp::as<decltype(retpars) >(xl["pars"]);
+  ret.pars = Rcpp::as<plant::TF24_Pars<double> >(xl["pars"]);
+  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
+  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  // ret.collect_all_auxiliary = Rcpp::as<decltype(retcollect_all_auxiliary) >(xl["collect_all_auxiliary"]);
+  ret.collect_all_auxiliary = Rcpp::as<bool >(xl["collect_all_auxiliary"]);
+  // ret.birth_rate_x = Rcpp::as<decltype(retbirth_rate_x) >(xl["birth_rate_x"]);
+  ret.birth_rate_x = Rcpp::as<std::vector<double> >(xl["birth_rate_x"]);
+  // ret.birth_rate_y = Rcpp::as<decltype(retbirth_rate_y) >(xl["birth_rate_y"]);
+  ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
+  // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
+  ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.k_acclim = Rcpp::as<decltype(retk_acclim) >(xl["k_acclim"]);
+  ret.k_acclim = Rcpp::as<double >(xl["k_acclim"]);
+  return ret;
+}
+template <> inline SEXP wrap(const plant::TF24t_Model<double>& x) {
+  Rcpp::List ret;
+  ret["pars"] = Rcpp::wrap(x.pars);
+  ret["control"] = Rcpp::wrap(x.control);
+  ret["collect_all_auxiliary"] = Rcpp::wrap(x.collect_all_auxiliary);
+  ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
+  ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
+  ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["topt_offset"] = Rcpp::wrap(x.topt_offset);
+  ret["k_i"] = Rcpp::wrap(x.k_i);
+  ret["k_i_Ea"] = Rcpp::wrap(x.k_i_Ea);
+  ret["k_i_Tiso"] = Rcpp::wrap(x.k_i_Tiso);
+  ret["k_rec"] = Rcpp::wrap(x.k_rec);
+  ret["k_rec_Ea"] = Rcpp::wrap(x.k_rec_Ea);
+  ret["k_mat"] = Rcpp::wrap(x.k_mat);
+  ret["k_mat_Ea"] = Rcpp::wrap(x.k_mat_Ea);
+  ret["dTopt_max"] = Rcpp::wrap(x.dTopt_max);
+  ret["dTimpair_max"] = Rcpp::wrap(x.dTimpair_max);
+  ret["K_A"] = Rcpp::wrap(x.K_A);
+  ret["alpha"] = Rcpp::wrap(x.alpha);
+  ret["beta"] = Rcpp::wrap(x.beta);
+  ret["t_accl"] = Rcpp::wrap(x.t_accl);
+  ret["softplus_s"] = Rcpp::wrap(x.softplus_s);
+  ret["k_mean_leaf_temp"] = Rcpp::wrap(x.k_mean_leaf_temp);
+  ret["c_acclim_maint"] = Rcpp::wrap(x.c_acclim_maint);
+  ret["c_repair_maint"] = Rcpp::wrap(x.c_repair_maint);
+  ret["c_protect_maint"] = Rcpp::wrap(x.c_protect_maint);
+  ret["c_repair_flux"] = Rcpp::wrap(x.c_repair_flux);
+  ret["c_build"] = Rcpp::wrap(x.c_build);
+  ret["c_accl_induct"] = Rcpp::wrap(x.c_accl_induct);
+  ret["induct_eps"] = Rcpp::wrap(x.induct_eps);
+  ret.attr("class") = "TF24t_Model";
+  return ret;
+}
+template <> inline plant::TF24t_Model<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::TF24t_Model<double> >(x)) {
+    Rcpp::stop("Expected an object of type TF24t_Model");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::TF24t_Model<double> ret;
+  Rcpp::List xl(x);
+  // ret.pars = Rcpp::as<decltype(retpars) >(xl["pars"]);
+  ret.pars = Rcpp::as<plant::TF24_Pars<double> >(xl["pars"]);
+  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
+  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  // ret.collect_all_auxiliary = Rcpp::as<decltype(retcollect_all_auxiliary) >(xl["collect_all_auxiliary"]);
+  ret.collect_all_auxiliary = Rcpp::as<bool >(xl["collect_all_auxiliary"]);
+  // ret.birth_rate_x = Rcpp::as<decltype(retbirth_rate_x) >(xl["birth_rate_x"]);
+  ret.birth_rate_x = Rcpp::as<std::vector<double> >(xl["birth_rate_x"]);
+  // ret.birth_rate_y = Rcpp::as<decltype(retbirth_rate_y) >(xl["birth_rate_y"]);
+  ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
+  // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
+  ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.topt_offset = Rcpp::as<decltype(rettopt_offset) >(xl["topt_offset"]);
+  ret.topt_offset = Rcpp::as<double >(xl["topt_offset"]);
+  // ret.k_i = Rcpp::as<decltype(retk_i) >(xl["k_i"]);
+  ret.k_i = Rcpp::as<double >(xl["k_i"]);
+  // ret.k_i_Ea = Rcpp::as<decltype(retk_i_Ea) >(xl["k_i_Ea"]);
+  ret.k_i_Ea = Rcpp::as<double >(xl["k_i_Ea"]);
+  // ret.k_i_Tiso = Rcpp::as<decltype(retk_i_Tiso) >(xl["k_i_Tiso"]);
+  ret.k_i_Tiso = Rcpp::as<double >(xl["k_i_Tiso"]);
+  // ret.k_rec = Rcpp::as<decltype(retk_rec) >(xl["k_rec"]);
+  ret.k_rec = Rcpp::as<double >(xl["k_rec"]);
+  // ret.k_rec_Ea = Rcpp::as<decltype(retk_rec_Ea) >(xl["k_rec_Ea"]);
+  ret.k_rec_Ea = Rcpp::as<double >(xl["k_rec_Ea"]);
+  // ret.k_mat = Rcpp::as<decltype(retk_mat) >(xl["k_mat"]);
+  ret.k_mat = Rcpp::as<double >(xl["k_mat"]);
+  // ret.k_mat_Ea = Rcpp::as<decltype(retk_mat_Ea) >(xl["k_mat_Ea"]);
+  ret.k_mat_Ea = Rcpp::as<double >(xl["k_mat_Ea"]);
+  // ret.dTopt_max = Rcpp::as<decltype(retdTopt_max) >(xl["dTopt_max"]);
+  ret.dTopt_max = Rcpp::as<double >(xl["dTopt_max"]);
+  // ret.dTimpair_max = Rcpp::as<decltype(retdTimpair_max) >(xl["dTimpair_max"]);
+  ret.dTimpair_max = Rcpp::as<double >(xl["dTimpair_max"]);
+  // ret.K_A = Rcpp::as<decltype(retK_A) >(xl["K_A"]);
+  ret.K_A = Rcpp::as<double >(xl["K_A"]);
+  // ret.alpha = Rcpp::as<decltype(retalpha) >(xl["alpha"]);
+  ret.alpha = Rcpp::as<double >(xl["alpha"]);
+  // ret.beta = Rcpp::as<decltype(retbeta) >(xl["beta"]);
+  ret.beta = Rcpp::as<double >(xl["beta"]);
+  // ret.t_accl = Rcpp::as<decltype(rett_accl) >(xl["t_accl"]);
+  ret.t_accl = Rcpp::as<double >(xl["t_accl"]);
+  // ret.softplus_s = Rcpp::as<decltype(retsoftplus_s) >(xl["softplus_s"]);
+  ret.softplus_s = Rcpp::as<double >(xl["softplus_s"]);
+  // ret.k_mean_leaf_temp = Rcpp::as<decltype(retk_mean_leaf_temp) >(xl["k_mean_leaf_temp"]);
+  ret.k_mean_leaf_temp = Rcpp::as<double >(xl["k_mean_leaf_temp"]);
+  // ret.c_acclim_maint = Rcpp::as<decltype(retc_acclim_maint) >(xl["c_acclim_maint"]);
+  ret.c_acclim_maint = Rcpp::as<double >(xl["c_acclim_maint"]);
+  // ret.c_repair_maint = Rcpp::as<decltype(retc_repair_maint) >(xl["c_repair_maint"]);
+  ret.c_repair_maint = Rcpp::as<double >(xl["c_repair_maint"]);
+  // ret.c_protect_maint = Rcpp::as<decltype(retc_protect_maint) >(xl["c_protect_maint"]);
+  ret.c_protect_maint = Rcpp::as<double >(xl["c_protect_maint"]);
+  // ret.c_repair_flux = Rcpp::as<decltype(retc_repair_flux) >(xl["c_repair_flux"]);
+  ret.c_repair_flux = Rcpp::as<double >(xl["c_repair_flux"]);
+  // ret.c_build = Rcpp::as<decltype(retc_build) >(xl["c_build"]);
+  ret.c_build = Rcpp::as<double >(xl["c_build"]);
+  // ret.c_accl_induct = Rcpp::as<decltype(retc_accl_induct) >(xl["c_accl_induct"]);
+  ret.c_accl_induct = Rcpp::as<double >(xl["c_accl_induct"]);
+  // ret.induct_eps = Rcpp::as<decltype(retinduct_eps) >(xl["induct_eps"]);
+  ret.induct_eps = Rcpp::as<double >(xl["induct_eps"]);
+  return ret;
+}
+template <> inline SEXP wrap(const plant::TF24w_Model<double>& x) {
+  Rcpp::List ret;
+  ret["pars"] = Rcpp::wrap(x.pars);
+  ret["control"] = Rcpp::wrap(x.control);
+  ret["collect_all_auxiliary"] = Rcpp::wrap(x.collect_all_auxiliary);
+  ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
+  ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
+  ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret.attr("class") = "TF24w_Model";
+  return ret;
+}
+template <> inline plant::TF24w_Model<double> as(SEXP x) {
+  if (!plant::RcppR6::is<plant::TF24w_Model<double> >(x)) {
+    Rcpp::stop("Expected an object of type TF24w_Model");
+    // NOTE: Won't drop through or return anything.
+  }
+  // NOTE: assumes default constructable, and will assign *every*
+  // field twice.  No current support for a hook.
+  plant::TF24w_Model<double> ret;
+  Rcpp::List xl(x);
+  // ret.pars = Rcpp::as<decltype(retpars) >(xl["pars"]);
+  ret.pars = Rcpp::as<plant::TF24_Pars<double> >(xl["pars"]);
+  // ret.control = Rcpp::as<decltype(retcontrol) >(xl["control"]);
+  ret.control = Rcpp::as<plant::Control >(xl["control"]);
+  // ret.collect_all_auxiliary = Rcpp::as<decltype(retcollect_all_auxiliary) >(xl["collect_all_auxiliary"]);
+  ret.collect_all_auxiliary = Rcpp::as<bool >(xl["collect_all_auxiliary"]);
+  // ret.birth_rate_x = Rcpp::as<decltype(retbirth_rate_x) >(xl["birth_rate_x"]);
+  ret.birth_rate_x = Rcpp::as<std::vector<double> >(xl["birth_rate_x"]);
+  // ret.birth_rate_y = Rcpp::as<decltype(retbirth_rate_y) >(xl["birth_rate_y"]);
+  ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
+  // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
+  ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  return ret;
 }
 }
 

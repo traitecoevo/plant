@@ -2,43 +2,51 @@
 #'
 #' @param strategy_types A list of name strategy types to be tests
 #' @param iterations The number of iterations to be run
+#' @details For branch-to-branch performance comparisons, run `make` before
+#' `devtools::load_all(quiet = TRUE)` so compiled code is rebuilt with the
+#' package's intended optimization flags.
 #'
 #' @return A dataframe of results
-#' @export
+#' @keywords internal
 
-run_plant_benchmarks <- function(strategy_types = list(FF16 = FF16_Strategy,
-                                                       FF16r = FF16r_Strategy,
-                                                       K93 = K93_Strategy),
+run_plant_benchmarks <- function(strategy_types = list(FF16 = FF16_Model),
                                  iterations = 1) {
-  f_scm <- function(x) {
-    p0 <- scm_base_parameters(x)
-    p <-
-      expand_parameters(trait_matrix(0.0825, "lma"), p0, mutant = FALSE)
-    if (grepl("K93", x))
-      p$k_I <- 1e-3
-    res <- run_scm(p)
+  f_run <- function(x) {
+    p0 <- default_parameters(x, quiet = TRUE)
+    p <- add_strategies(p0, trait_matrix(0.0825, "lma"))
+    run(p)
+    invisible(NULL)
   }
-  
+
   f_build_schedule <- function(x) {
-    p <- scm_base_parameters(x)
+    p <- default_parameters(x, quiet = TRUE)
     p$strategies <- list(strategy_types[[x]]())
-    p$seed_rain <- 0.1
-    
-    if (grepl("K93", x))
-      p$k_I <- 1e-3
-    
-    p <- build_schedule(p)
+    p$birth_rate <- 0.1
+    run(p, refine_schedule = TRUE)
+    invisible(NULL)
   }
-  
+
   message("Running benchmarks via `run_plant_benchmarks`")
-  bench::press(strategy = names(strategy_types),
+  strategy <- names(strategy_types)
+
+  exprs <- list(
+    run = quote(f_run(strategy)),
+    build_schedule = quote(f_build_schedule(strategy))
+  )
+  
+  bench::press(strategy = strategy,
                {
-                 bench::mark(
-                   check = FALSE,
-                   # We're not expecting different results to be equivalent
-                   iterations = iterations,
-                   scm = f_scm(strategy),
-                   build_schedule = f_build_schedule(strategy)
+                 do.call(
+                   bench::mark,
+                   c(
+                     list(
+                       check = FALSE,
+                       # We're not expecting different results to be equivalent
+                       iterations = iterations
+                     ),
+                     exprs
+                   )
                  )
                })
 }
+

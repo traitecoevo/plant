@@ -2,51 +2,55 @@
 #ifndef _PLANT_H_
 #define _PLANT_H_
 
+// First, before any header that defines arithmetic: see fp_contract.h.
+#include <plant/numerics/fp_contract.h>
+
 #include <plant/util.h>
 
-#include <plant/qk.h>
-#include <plant/qag.h>
-#include <plant/interpolator.h>
-#include <plant/adaptive_interpolator.h>
+#include <plant/numerics/qk.h>
+#include <plant/numerics/qag.h>
 
-#include <plant/ode_control.h>
-#include <plant/ode_step.h>
-#include <plant/ode_solver.h>
-#include <plant/ode_runner.h>
 
-#include <plant/disturbance.h>
-#include <plant/environment.h>
-#include <plant/canopy.h>
+#include <odelia/ode_control.hpp>
+#include <odelia/ode_step.hpp>
+#include <odelia/ode_solver.hpp>
+
+#include <plant/models/environment.h>
+#include <plant/models/resource_spline.h>
 
 #include <plant/control.h>
-#include <plant/strategy.h>
+#include <plant/models/model.h>
 #include <plant/parameters.h>
-#include <plant/cohort_schedule.h>
+#include <plant/solvers/schedule.h>
+#include <plant/solvers/events.h>
+
+// Disturbance regimes for meta-population
+#include <plant/disturbances/disturbance_regime.h>
+#include <plant/disturbances/no_disturbance.h>
+#include <plant/disturbances/weibull_disturbance.h>
 
 // Specific models
-#include <plant/models/ff16_strategy.h>
-#include <plant/models/ff16r_strategy.h>
-#include <plant/models/k93_strategy.h>
-// #include <plant/models/water_strategy.h>
+#include <plant/models/ff16_model.h>
+#include <plant/models/tf24_model.h>
+#include <plant/models/tf24f_model.h>
+#include <plant/models/tf24t_model.h>
+#include <plant/models/tf24w_model.h>
+#include <plant/models/k93_model.h>
+#include <plant/models/leaf_model.h>
 
 // Getting more serious down here.
-#include <plant/individual.h>
-#include <plant/internals.h>
+#include <plant/community/individual.h>
+#include <plant/community/internals.h>
 
-#include <plant/cohort.h>
-#include <plant/species.h>
-#include <plant/patch.h>
-#include <plant/scm.h>
+#include <plant/community/node.h>
+#include <plant/community/species.h>
+#include <plant/community/patch.h>
+#include <plant/solvers/deterministic_patch_runner.h>
 
 // Stochastic model
-#include <plant/stochastic_species.h>
-#include <plant/stochastic_patch.h>
-#include <plant/stochastic_patch_runner.h>
-
-#include <plant/plant_runner.h>
-
-// Purely for testing
-#include <plant/lorenz.h>
+#include <plant/community/stochastic_species.h>
+#include <plant/community/stochastic_patch.h>
+#include <plant/solvers/stochastic_patch_runner.h>
 
 // Include this early on.  It can be either after classes have been
 // declared (but before Rcpp has been loaded) or first.  This file will
@@ -60,13 +64,18 @@
 // them earlier up.
 
 #include <Rcpp.h>
-#include <plant/ode_r.h>
+// #include <plant/ode_solver/ode_r.h>
 
 // This line can safely be the last line in the file, but may go any
 // point after RcppR6_pre.hpp is included.
 #include <plant/RcppR6_post.hpp>
 #include <plant/util_post_rcpp.h>
-#include <plant/get_state.h>
-#include <plant/plant_tools.h>
+
+// Returns R lists holding Individuals, so it needs Rcpp and their wrap().
+#include <plant/solvers/individual_runner.h>
+
+// gperftools profiler
+// Uncomment next line if you want to use the profiler.
+// #include "gperftools/profiler.h"
 
 #endif

@@ -3,45 +3,54 @@ RSCRIPT = Rscript --no-init-file
 
 all: compile
 
-compile: RcppR6
-	Rscript -e 'pkgbuild::compile_dll()' \ 
+rebuild: clean RcppR6 full_compile roxygen
+
+compile:
+	Rscript -e 'pkgbuild::compile_dll(compile_attributes = FALSE, debug=FALSE)' 
+
+debug: RcppR6
+	Rscript -e 'pkgbuild::compile_dll(debug=TRUE)' \ 
 	make roxygen
 
-test:
-	Rscript -e 'library(methods); devtools::test()'
+# compared to compile, also generates src/RcppExports.cpp, R/RcppExports.R 
+full_compile:
+	Rscript -e 'pkgbuild::compile_dll(debug=FALSE)' 
 
+# generates 
 RcppR6:
 	Rscript -e "library(methods); RcppR6::RcppR6()"
+	Rscript scripts/rcppr6_tolerate_missing_fields.R
 
+# generates src/RcppExports.cpp, R/RcppExports.R from anything with Rcpp::export. 
 attributes:
 	Rscript -e "Rcpp::compileAttributes()"
 
+# generates documentation
 roxygen:
 	@mkdir -p man
 	Rscript -e "library(methods); devtools::document()"
 
-benchmark:
-	Rscript scripts/benchmark.R
+test: all
+	Rscript -e 'library(methods); devtools::test()'
+
+# Test the plant installed in R_LIBS (or the default library), not this
+# checkout. Each setting here is explained in agents.md, section 8.
+test-installed:
+	cd tests && TESTTHAT_PARALLEL=false NOT_CRAN=true $(RSCRIPT) -e \
+	  'library(testthat); library(plant); cat("plant from", find.package("plant"), "\n"); test_check("plant", reporter = "summary")'
 
 install:
 	R CMD INSTALL .
 
 build:
-	R CMD build --no-build-vignettes .
+	R CMD build .
 
 check: build
-	R CMD check --no-build-vignettes --no-manual `ls -1tr ${PACKAGE}*gz | tail -n1`
+	R CMD check --no-manual `ls -1tr ${PACKAGE}*gz | tail -n1`
 	@rm -f `ls -1tr ${PACKAGE}*gz | tail -n1`
 	@rm -rf ${PACKAGE}.Rcheck
 
 clean:
-	rm -f src/*.o src/*.so
+	rm -f src/*.o src/*.so src/*.o.tmp
 
-vignettes:
-	(cd inst/docs; ln -sfn ../../vignettes vignettes; remake install_vignettes)
-
-website: vignettes
-	Rscript -e "pkgdown::build_site()" /
-	open "inst/website/index.html"
-
-.PHONY: all compile doc clean test attributes roxygen install build check vignettes website push_website
+.PHONY: all compile doc clean test test-installed attributes roxygen install build check

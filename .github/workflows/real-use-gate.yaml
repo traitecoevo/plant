@@ -1,0 +1,171 @@
+# The gate on real use. R-CMD-check asks whether plant builds and its tests
+# pass; this asks what those tests are too short to: does a strategy anywhere
+# in a wide range of traits and environments still run, are the supported
+# models within the family's accuracy budget at the default Control, and what
+# do fieldtrial's parameter sets, the runs the science is waiting on, cost in
+# solver attempts. The budget and what it covers are in plant-meta,
+# governance/accuracy-contract.md and support-tiers.md.
+#
+# It runs on a night after the default branch has moved, on demand, and on a
+# pull request that changes the gate or DESCRIPTION, where a bump of odelia or
+# phylloptim arrives. A scheduled run that fails notifies whoever last changed its cron
+# line, and nobody else.
+on:
+  schedule:
+    # 15:00 UTC, the small hours in eastern Australia.
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - main
+      - master
+      - develop
+    paths:
+      - '.github/workflows/real-use-gate.yaml'
+      - 'scripts/gate-*'
+      - 'tests/testthat/test-robustness-sweep.R'
+      - 'tests/testthat/test-accuracy-contract.R'
+      - 'DESCRIPTION'
+
+name: real-use gate
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A night on which the default branch has not moved would measure again the
+  # commit the gate last passed, so the scheduled run asks first.
+  unmeasured:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft != true
+    permissions:
+      actions: read
+    outputs:
+      commit: ${{ steps.ask.outputs.commit }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          passed=""
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            passed=$(gh run list --repo "$GITHUB_REPOSITORY" \
+              --workflow real-use-gate.yaml --event schedule --status success \
+              --limit 1 --json headSha --jq '.[0].headSha // ""')
+          fi
+          echo "Last passed on a schedule at ${passed:-no commit}; this is $GITHUB_SHA"
+          if [ "$passed" != "$GITHUB_SHA" ]; then
+            echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+  gate:
+    needs: unmeasured
+    runs-on: ubuntu-latest
+    if: needs.unmeasured.outputs.commit != ''
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      MAKEFLAGS: -j4
+      # Without it testthat skips whatever is marked skip_on_cran().
+      NOT_CRAN: true
+      # The fieldtrial commit whose sets are run. The attempt records in
+      # scripts/gate-fieldtrial-attempts.tsv were counted at it, and the script
+      # stops if the two disagree, so they move together.
+      FIELDTRIAL_REF: d48063d3a0b7f3fcba3b037e80f2a736bac052ea
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # geodata and terra read the WorldClim grids fieldtrial's sets take their
+      # weather from. A pull request neither restores nor saves the library:
+      # its own copy would count against the repository's cache quota, which
+      # R-CMD-check's caches need (see that workflow).
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::geodata, any::terra
+          cache: ${{ github.event_name != 'pull_request' }}
+
+      - name: Install plant
+        run: R CMD INSTALL .
+
+      # fieldtrial names the plant commit it was built against in its Remotes.
+      # R CMD INSTALL reads no Remotes, so the plant under test stays the one
+      # just installed.
+      - uses: actions/checkout@v5
+        with:
+          repository: traitecoevo/fieldtrial
+          ref: ${{ env.FIELDTRIAL_REF }}
+          path: fieldtrial-source
+
+      - name: Install fieldtrial
+        run: R CMD INSTALL fieldtrial-source
+
+      - name: Robustness sweep
+        if: ${{ !cancelled() }}
+        working-directory: tests
+        env:
+          PLANT_RUN_SWEEP: 1
+          PLANT_SWEEP_OUT: ${{ runner.temp }}/gate/robustness-sweep.tsv
+          TESTTHAT_PARALLEL: false
+        shell: Rscript {0}
+        run: |
+          dir.create(dirname(Sys.getenv("PLANT_SWEEP_OUT")), showWarnings = FALSE)
+          library(testthat)
+          library(plant)
+          test_check("plant", filter = "^robustness-sweep$", reporter = "summary")
+          # A skipped test passes; only one that ran writes its results.
+          stopifnot(file.exists(Sys.getenv("PLANT_SWEEP_OUT")))
+
+      - name: Accuracy against the contract's budget
+        if: ${{ !cancelled() }}
+        working-directory: tests
+        env:
+          PLANT_RUN_ACCURACY: 1
+          PLANT_ACCURACY_OUT: ${{ runner.temp }}/gate/accuracy-contract.tsv
+          TESTTHAT_PARALLEL: false
+        shell: Rscript {0}
+        run: |
+          dir.create(dirname(Sys.getenv("PLANT_ACCURACY_OUT")), showWarnings = FALSE)
+          library(testthat)
+          library(plant)
+          test_check("plant", filter = "^accuracy-contract$", reporter = "summary")
+          stopifnot(file.exists(Sys.getenv("PLANT_ACCURACY_OUT")))
+
+      # The grids are the whole globe for seven variables, about 230 MB, and
+      # do not change: fetched once and kept. Saved whether or not the count
+      # that follows passes, and not from a pull request, whose copy only that
+      # pull request could restore.
+      - name: Restore the WorldClim grids
+        id: worldclim
+        if: ${{ !cancelled() }}
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/R/fieldtrial
+          key: fieldtrial-worldclim-2.1-10m
+
+      - name: Solver attempts on fieldtrial's sets
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gate"
+          Rscript scripts/gate-fieldtrial-attempts.R "$RUNNER_TEMP/gate/fieldtrial-attempts.tsv"
+
+      - name: Save the WorldClim grids
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.worldclim.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/R/fieldtrial
+          key: fieldtrial-worldclim-2.1-10m
+
+      - name: Keep what the gate measured
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: real-use-gate
+          path: ${{ runner.temp }}/gate
+          if-no-files-found: warn

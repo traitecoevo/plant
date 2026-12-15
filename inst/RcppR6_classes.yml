@@ -1,84 +1,367 @@
-Lorenz:
-  name_cpp: "plant::ode::test::Lorenz"
+# The root resistances plant hands the leaf (phylloptim #33). A `list:` class,
+# because the generated Rcpp::as/wrap is what makes it usable as a set_physiology
+# ARGUMENT. This is a duplicate of phylloptim's own binding and it is temporary --
+# phylloptim #34 deletes plant's whole Leaf block, this included.
+RootNetwork:
+  name_cpp: "phylloptim::RootNetwork"
+  roxygen: |
+    Root hydraulic resistances, per layer and per unit leaf area
+    @title Root resistance network
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+
+    Deliberately NOT exported: phylloptim exports its own `RootNetwork()`, and two
+    exported constructors of the same name would mask each other on
+    `library(phylloptim); library(plant)`. plant needs the CLASS for the generated
+    Rcpp::as/wrap -- which recognises the class attribute, not the package, so a
+    phylloptim-built network passes straight through this binding.
+    @keywords internal
+    @noRd
+  list:
+    - r_R_H_min: "std::vector<double>"
+    - r_R_V_sum: "std::vector<double>"
+    - c_r_V: "std::vector<double>"
+    - c_r_H: "std::vector<double>"
+    - r_R_V: "std::vector<double>"
+
+Leaf:
+  name_cpp: "plant::Leaf"
   constructor:
-    args: [sigma: double, R: double, b: double]
+    name_cpp: "plant::make_leaf"
+    roxygen: |
+      Leaf model
+
+      Argument names match phylloptim's own `Leaf()` binding exactly (#634): the
+      arguments are positional in C++, so a name here that disagrees with the slot
+      it lands in is a silent error rather than a compile one.
+      @param vcmax_25 maximum carboxylation rate at 25 C (umol m^-2 s^-1)
+      @param stem_c shape parameter of the STEM hydraulic vulnerability curve (unitless)
+      @param stem_P50 STEM potential at 50% loss of hydraulic conductivity (MPa,
+        positive magnitude). phylloptim derives `stem_b` and `psi_crit` from it --
+        do not pass the scale.
+      @param root_c shape parameter of the ROOT hydraulic vulnerability curve (unitless)
+      @param root_P50 ROOT potential at 50% loss of hydraulic conductivity (MPa,
+        positive magnitude)
+      @param TF24_beta2 exponent for the effect of hydraulic risk (unitless)
+      @param jmax_25 maximum rate of electron transport at 25 C (umol m^-2 s^-1)
+      @param phi_J quantum yield of electron transport per ABSORBED photon (mol mol^-1); J reads phi_J * alpha_PAR_ * PPFD. Was `a` (incident basis) before phylloptim 0.13.0: phi_J = a / alpha_PAR_.
+      @param curv_fact_elec_trans curvature factor for the light response curve (unitless)
+      @param curv_fact_colim curvature factor for the colimited photosynthesis equation
+      @param GSS_tol_abs tolerance parameter for golden section search
+      @param vulnerability_curve_ncontrol number of points for pre-calculating vulnerability curve
+      @param ci_abs_tol absolute tolerance value for root-solving ci
+      @param ci_niter maximum number of iterations for root-solving ci
+      @param TF24_cost_scale cost parameter for the TF24 profit model (umol m^-2 s^-1)
+
+      @keywords internal
+    args:
+      - vcmax_25: double
+      - stem_c: double
+      - stem_P50: double
+      - root_c: double
+      - root_P50: double
+      - TF24_beta2: double
+      - jmax_25: double
+      - phi_J: double
+      - curv_fact_elec_trans: double
+      - curv_fact_colim: double
+      - GSS_tol_abs: double
+      - vulnerability_curve_ncontrol: double
+      - ci_abs_tol: double
+      - ci_niter: double
+      - TF24_cost_scale: double
+
   active:
-    ode_size: {type: size_t, access: member}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state", name_cpp_set: "plant::ode::r_set_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
-    pars: {type: "std::vector<double>", access: member}
+    ci_: {type: double, access: field}
+    stom_cond_CO2_: {type: double, access: field}
+    assim_colimited_: {type: double, access: field}
+    transpiration_: {type: double, access: field}
+    soil_consumption_: {type: "std::vector<double>", access: field}
+    profit_: {type: double, access: field}
+    psi_stem: {type: double, access: field}
+    # phylloptim 0.6.0 scopes the marginal-cost field to the model that owns it.
+    # The R-side name is the YAML key, so plant's API is unchanged (#622).
+    lambda_: {type: double, access: field, name_cpp: "CF77_lambda_"}
+    # The TF24_floor curve's only parameter: the price of water as transpiration
+    # goes to zero, umol C (kg H2O)^-1. Mirrors `lambda_` above -- same units,
+    # same footing, never assigned by model code. phylloptim leaves it NA and
+    # refuses the curve without one; plant's TF24_Pars supplies an explicit 0.0
+    # (#634).
+    TF24_floor_lambda_o: {type: double, access: field}
+    # Derived from (P50, c) by phylloptim, not settable; exposed so R can read
+    # the curve the leaf is actually using rather than re-deriving it (#622).
+    psi_crit: {type: double, access: field, readonly: true}
+    stem_b: {type: double, access: field, readonly: true}
+    electron_transport_: {type: double, access: field}
+    gamma_: {type: double, access: field}
+    ko_: {type: double, access: field}
+    kc_: {type: double, access: field}
+    km_: {type: double, access: field}
+    R_d_: {type: double, access: field}
+    leaf_specific_conductance_max_: {type: double, access: field}
+    vcmax_: {type: double, access: field}
+    jmax_: {type: double, access: field}
+    c_r_V_: {type: "std::vector<double>", access: field, name_cpp: "roots_.network_.c_r_V"}
+    c_r_H_: {type: "std::vector<double>", access: field, name_cpp: "roots_.network_.c_r_H"}
 
-OdeR:
-  name_cpp: "plant::ode::test::OdeR"
-  forward_declare: true
-  constructor:
-    args: [derivs: "Rcpp::Function", state: "Rcpp::Function", time: double]
+    PPFD_: {type: double, access: field}
+    atm_vpd_: {type: double, access: field}
+    ca_: {type: double, access: field}
+    soil_depth_: {type: "std::vector<double>", access: field, name_cpp: "roots_.soil_depth_"}
+    z_soil_mid_: {type: "std::vector<double>", access: field, name_cpp: "roots_.z_soil_mid_"}
+
+    soil_number_of_depths_: {type: int, access: field, name_cpp: "roots_.soil_number_of_depths_"}
+    max_soil_layer: {type: int, access: field, name_cpp: "roots_.max_soil_layer"}
+    psi_soil_: {type: "std::vector<double>", access: field, name_cpp: "roots_.psi_soil_"}
+    r_R_H_min: {type: "std::vector<double>", access: field, name_cpp: "roots_.network_.r_R_H_min"}
+    r_R_V: {type: "std::vector<double>", access: field, name_cpp: "roots_.network_.r_R_V"}
+    r_R_V_sum: {type: "std::vector<double>", access: field, name_cpp: "roots_.network_.r_R_V_sum"}
+    assim_max_: {type: double, access: field}
+    opt_root_psi_: {type: double, access: field}
+    leaf_temp_: {type: double, access: field}
+    atm_o2_kpa_: {type: double, access: field}
+    atm_kpa_: {type: double, access: field}
+    use_energy_balance_: {type: bool, access: field}
+    d_: {type: double, access: field}
+    wind_speed_: {type: double, access: field}
+    alpha_PAR_: {type: double, access: field}
+    alpha_NIR_: {type: double, access: field}
+    NIR_int_: {type: double, access: field}
+    Tleaf_: {type: double, access: field, readonly: true}
+    use_thermal_damage_: {type: bool, access: field}
+    topt_offset_: {type: double, access: field}
+    k_i_: {type: double, access: field}
+    k_i_Ea_: {type: double, access: field}
+    k_i_Tiso_: {type: double, access: field}
+    k_i_baseline_: {type: double, access: field}
+    k_rec_: {type: double, access: field}
+    k_rec_Ea_: {type: double, access: field}
+    k_mat_: {type: double, access: field}
+    k_mat_Ea_: {type: double, access: field}
+    acclim_alpha_: {type: double, access: field}
+    acclim_beta_: {type: double, access: field}
+    acclim_T_: {type: double, access: field}
+    acclim_s_: {type: double, access: field}
+    dTopt_max_: {type: double, access: field}
+    dTimpair_max_: {type: double, access: field}
+    K_A_: {type: double, access: field}
+    A_: {type: double, access: field}
+    I_: {type: double, access: field}
+    D_: {type: double, access: field}
+    c_acclim_maint_: {type: double, access: field}
+    c_repair_maint_: {type: double, access: field}
+    c_protect_maint_: {type: double, access: field}
+    c_repair_flux_: {type: double, access: field}
+    k_imp_eff_: {type: double, access: field, readonly: true}
+    k_rec_eff_: {type: double, access: field, readonly: true}
+    functional_: {type: double, access: field, readonly: true}
+    Tair_: {type: double, access: field}
+    Rn_: {type: double, access: field}
+    ra_: {type: double, access: field}
+    hydraulic_cost_: {type: double, access: field}
+    opt_psi_leaf_: {type: double, access: field}
+    opt_ci_: {type: double, access: field}
+    E_up_: {type: double, access: field}
+    f_r: {type: "std::vector<double>", access: field}
+    count: {type: double, access: field}
+    # Medlyn stomatal-conductance model (from develop #450)
+    medlyn_model_gs_: {type: double, access: field}
+    g0: {type: double, access: field}
+    g1: {type: double, access: field}
+    theta_w_: {type: double, access: field}
+    theta_fc_: {type: double, access: field}
+    theta_: {type: double, access: field}
+
   methods:
-    update_state: {return_type: void}
+    initialize_integrator:
+      return_type: void
+      args: [integration_rule: int, integration_tol: double]
+    set_physiology:
+      return_type: void 
+      args: [root_network: "const phylloptim::RootNetwork&", PPFD: double, psi_soil: "const std::vector<double>&", soil_depth: "const std::vector<double>&", leaf_specific_conductance_max: double, atm_vpd: double, ca: double, leaf_temp: double, atm_o2_kpa: double, atm_kpa: double]
+    #transpiration functions
+    proportion_of_conductivity:
+      return_type: double
+      args: [psi: double]
+    arrh_curve:
+      return_type: double
+      args: [Ea: double, ref_value: double, leaf_temp: double]
+    peak_arrh_curve:
+      return_type: double
+      args: [Ea: double, ref_value: double, leaf_temp: double, H_d: double, d_S: double] 
+    transpiration:
+      return_type: double
+      args: [psi_stem: double, psi_upstream: double]
+    transpiration_full_integration:
+      return_type: double
+      args: [psi_stem: double, psi_upstream: double]
+    stom_cond_CO2:
+      return_type: double
+      args: [psi_stem: double, psi_upstream: double]
+    transpiration_to_psi_stem:
+      name_cpp: transpiration_to_psi_leaf
+      return_type: double
+      args: [transpiration_: double, psi_upstream: double]
+    # assimilation functions 
+    assim_rubisco_limited:
+      return_type: double
+      args: [ci_: double]
+    assim_electron_limited:
+      return_type: double
+      args: [ci_: double]
+    assim_colimited:
+      return_type: double
+      args: [ci_: double]
+    assim_minus_stom_cond_CO2:
+      return_type: double
+      args: [x: double, psi_stem: double, psi_upstream: double]
+    electron_transport:
+      return_type: double
+      args: []      
+    set_leaf_states_rates_from_psi_stem:
+      name_cpp: set_leaf_states_rates_from_psi_leaf
+      return_type: void
+      args: [psi_stem: double, psi_upstream: double]
+    E_from_Soil_to_Root_Collar:
+      return_type: void
+      args: [P_x_r: double, psi_soil: "std::vector<double>"]
+    find_root_collar_psi:
+      return_type: void
+      args: []
+    find_root_psi:
+      return_type: double
+      args: [wettest_soil_layer: double, psi_soil: "std::vector<double>", find_root_crit: int]
+    find_psi_stem_from_psi_root:
+      name_cpp: find_psi_leaf_from_psi_root
+      return_type: double
+      args: [psi_root: double, psi_soil: "std::vector<double>"]
 
-OdeRunner:
-  name_cpp: "plant::ode::Runner<T>"
-  templates:
-    parameters: T
-    concrete:
-      - ["Lorenz": "plant::ode::test::Lorenz"]
-      - ["OdeR":   "plant::ode::test::OdeR"]
-      - ["FF16": "plant::tools::IndividualRunner<plant::FF16_Strategy, plant::FF16_Environment>"]
-      - ["FF16r": "plant::tools::IndividualRunner<plant::FF16r_Strategy, plant::FF16_Environment>"]
-      - ["K93": "plant::tools::IndividualRunner<plant::K93_Strategy, plant::K93_Environment>"]
-  constructor:
-    args: [obj: T, control: "plant::ode::OdeControl=OdeControl()"]
-  active:
-    time: {type: double, access: member}
-    state: {type: "plant::ode::state_type", access: member}
-    times: {type: "std::vector<double>", access: member}
-    object: {type: T, access: member}
-  methods:
-    advance: {return_type: void, args: [time: double]}
-    advance_fixed: {return_type: void, args: [time: "std::vector<double>"]}
-    step: {return_type: void}
-    step_to: {return_type: void, args: [time: double]}
-    set_state: {return_type: void, args: [y: "plant::ode::state_type", time: double]}
-    set_state_from_system: {return_type: void}
+    evaluate_root_collar_psi:
+      return_type: double
+      args: [target_opt_root_psi: double]
 
-CohortScheduleEvent:
-  name_cpp: "plant::CohortScheduleEvent"
+    dprofit_droot_collar_psi:
+      return_type: double
+      args: [opt_root_psi: double]
+
+    psi_stem_to_ci:
+      name_cpp: psi_leaf_to_ci
+      return_type: double
+      args: [psi_stem: double, psi_upstream: double]
+    #leaf economics functions
+    hydraulic_cost_TF:
+      name_cpp: hydraulic_cost_TF24
+      return_type: double
+      args: [psi_stem: double]
+    profit_psi_stem_Sperry:
+      return_type: double
+      name_cpp: profit_psi_leaf_ProfitMax
+      args: [psi_stem: double, psi_upstream: double]
+    profit_psi_stem_TF:
+      name_cpp: profit_psi_leaf_TF24
+      return_type: double
+      args: [psi_stem: double, psi_upstream: double]
+      # optimiser functions
+    # phylloptim 0.6.0 makes the optimality model configuration rather than a
+    # call: set_model() seats the curve and route, optimise() solves whatever is
+    # seated. `optimise_psi_stem_TF()` is gone -- ("TF24", "stem") is it (#622).
+    # The third set_model argument (method) keeps its C++ default of "exact".
+    set_model:
+      return_type: void
+      args: [curve: "std::string", route: "std::string"]
+    optimise:
+      return_type: void
+      args: []
+    # The part of the cost that is a PRICE rather than carbon spent: `TF24_floor_lambda_o
+    # * transpiration_` on TF24_floor, 0 on TF24, the whole cost on CF77, JS22 and
+    # CMax, NA on the other curves (phylloptim 0.31, decision D6).
+    shadow_cost:
+      return_type: double
+      args: []
+    # The carbon the leaf kept, which TF24 grows on: the objective plus the price
+    # on TF24_floor, the objective itself on TF24.
+    carbon:
+      return_type: double
+      args: []
+    # Medlyn stomatal-conductance model (from develop #450)
+    medlyn_model_gs:
+      return_type: double
+      args: [assim_colimited_: double]
+    solve_medlyn_ci_numerical:
+      return_type: void
+      args: []
+    solve_medlyn_ci_analytical:
+      return_type: void
+      args: []
+
+ScheduleEvent:
+  name_cpp: "plant::ScheduleEvent"
   constructor:
     args: [introduction: double, species_index: "plant::util::index"]
   active:
-    species_index: {type: "plant::util::index", access: field, name_cpp: species_index}
+    target_index: {type: "plant::util::index", access: field, name_cpp: target_index}
     times: {type: "std::vector<double>", access: field, readonly: true}
     time_introduction: {type: double, access: member}
     time_end: {type: double, access: member}
     species_index_raw: {type: "size_t", access: member, name_cpp: species_index_raw}
 
-CohortSchedule:
-  name_cpp: "plant::CohortSchedule"
+Events:
+  name_cpp: "plant::Events"
+  validator:
+    name_cpp: validate
+  list:
+    - time: "std::vector<double>"
+    - type: "std::vector<std::string>"
+    - target: "std::vector<std::string>"
+    - target_index: "std::vector<size_t>"
+    - params: "std::vector<std::vector<double> >"
+
+EventLog:
+  name_cpp: "plant::EventLog"
+  validator:
+    name_cpp: validate
+  list:
+    - time: "std::vector<double>"
+    - type: "std::vector<std::string>"
+    - target: "std::vector<std::string>"
+    - target_index: "std::vector<size_t>"
+    - requested: "std::vector<std::vector<double> >"
+    - applied: "std::vector<std::vector<double> >"
+
+Schedule:
+  name_cpp: "plant::Schedule"
   constructor:
     roxygen: |
-      Schedule of cohort introduction times
+      The queue of scheduled events: node introductions, resource pulses, harvests and climate extremes
       @param n_species number of species
-      @export
+      @keywords internal
     args: [n_species: size_t]
   active:
     size: {type: size_t, access: member}
     n_species: {type: size_t, access: member, name_cpp: get_n_species}
-    next_event: {type: "plant::CohortScheduleEvent", access: member}
+    next_introduction: {type: SEXP, access: member, name_cpp: r_next_introduction}
     remaining: {type: size_t, access: member}
     max_time: {type: double, access: member, name_cpp: get_max_time, name_cpp_set: r_set_max_time}
-    ode_times: {type: "std::vector<double>", access: member, name_cpp: r_ode_times, name_cpp_set: r_set_ode_times}
-    use_ode_times: {type: bool, access: member, name_cpp: using_ode_times, name_cpp_set: r_set_use_ode_times}
+    ode_times: {type: "std::vector<double>", access: member, name_cpp: r_ode_times}
+    ode_step_sizes: {type: "std::vector<double>", access: member, name_cpp: r_ode_step_sizes}
+    ode_soil_input_slopes: {type: "std::vector<std::vector<double> >", access: member, name_cpp: r_ode_soil_input_slopes}
+    ode_soil_substep_ends: {type: "std::vector<std::vector<double> >", access: member, name_cpp: r_ode_soil_substep_ends}
+    using_ode_steps: {type: bool, access: member, name_cpp: using_ode_steps}
     all_times: {type: SEXP, access: member, name_cpp: r_all_times, name_cpp_set: r_set_all_times}
   methods:
     expand:
-      return_type: "plant::CohortSchedule"
+      return_type: "plant::Schedule"
       args: [n_extra: size_t, times: "std::vector<double>"]
     clear_times:
       return_type: void
       args: [species_index: "plant::util::index"]
-    clear_ode_times:
+    set_ode_steps:
       return_type: void
-      name_cpp: r_clear_ode_times
+      name_cpp: r_set_ode_steps
+      args: [times: "std::vector<double>", sizes: "std::vector<double>", input_slopes: "std::vector<std::vector<double> >", substep_ends: "std::vector<std::vector<double> >"]
+    clear_ode_steps:
+      return_type: void
+      name_cpp: r_clear_ode_steps
     set_times:
       return_type: void
       name_cpp: r_set_times
@@ -92,58 +375,43 @@ CohortSchedule:
     pop:
       return_type: void
     copy:
-      return_type: "plant::CohortSchedule"
+      return_type: "plant::Schedule"
       name_cpp: r_copy
-
-Disturbance:
-  name_cpp: "plant::Disturbance"
-  constructor:
-    roxygen: |
-      Disturbance control object
-      @param mean_interval Mean disturbance interval in years
-      @export
-    args: [mean_interval: double]
-  methods:
-    density:
-      args: [time: "std::vector<double>"]
-      return_type: "std::vector<double>"
-      name_cpp: r_density
-    pr_survival:
-      args: [time: double]
-      return_type: double
-    pr_survival_conditional:
-      args: [time: double, time_start: double]
-      return_type: double
-    cdf:
-      args: [time: double]
-      return_type: double
-  active:
-    mean_interval: {type: double, access: member, name_cpp: r_mean_interval}
+    add_events:
+      return_type: void
+      name_cpp: r_add_events
+      args: [events: "plant::Events"]
 
 Control:
   name_cpp: "plant::Control"
   roxygen: |
-    Control parameters that tune various aspects of the numerical solvers.
+    The numerical settings of a run: the stepper's tolerances, schedule
+    refinement, the leaf solves and the canopy approximation. None of them
+    is biology, and the defaults suit most runs; \code{control()} changes
+    a few fields, and \code{control_accurate()} and \code{control_tf24()}
+    are presets for high accuracy and for TF24.
     @title Control parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
+    @eval control_fields_section()
+    @seealso \code{\link{control}}, \code{\link{control_accurate}}
+    @examples
+    ctrl <- Control()
+    ctrl$ode_tol_rel
+    ctrl <- Control(ode_tol_rel = 1e-6, ode_tol_abs = 1e-6)
     @export
   list:
-    - plant_assimilation_adaptive: bool
-    - plant_assimilation_over_distribution: bool
-    - plant_assimilation_tol: double
-    - plant_assimilation_iterations: size_t
-    - plant_assimilation_rule: size_t
-    - plant_seed_tol: double
-    - plant_seed_iterations: int
-    - cohort_gradient_eps: double
-    - cohort_gradient_direction: int
-    - cohort_gradient_richardson: bool
-    - cohort_gradient_richardson_depth: size_t
-    - environment_light_tol: double
-    - environment_light_nbase: size_t
-    - environment_light_max_depth: size_t
-    - environment_rescale_usually: bool
+    - function_integration_rule: size_t
+    - shading_model: std::string
+    - ppa_layer_optical_depth: double
+    - ppa_layer_smoothing: double
+    - offspring_height_tol: double
+    - node_gradient_eps: double
+    - node_gradient_direction: int
+    - node_gradient_richardson: bool
+    - node_gradient_richardson_depth: size_t
+    - node_density_coordinate: std::string
+    - absorb_epsilon: double
     - ode_step_size_initial: double
     - ode_step_size_min: double
     - ode_step_size_max: double
@@ -151,28 +419,29 @@ Control:
     - ode_tol_abs: double
     - ode_a_y: double
     - ode_a_dydt: double
+    - ode_soil_substep: bool
+    - ode_soil_substep_tol: double
+    - ode_tol_scale_soil: double
+    - ode_soil_uptake_response: bool
+    - fixed_time_step: double
     - schedule_nsteps: size_t
     - schedule_eps: double
     - schedule_verbose: bool
-    - schedule_patch_survival: double
-    - equilibrium_nsteps: size_t
-    - equilibrium_eps: double
-    - equilibrium_large_seed_rain_change: double
-    - equilibrium_verbose: bool
-    - equilibrium_solver_name: "std::string"
-    - equilibrium_extinct_seed_rain: double
-    - equilibrium_nattempts: int
-    - equilibrium_solver_logN: bool
-    - equilibrium_solver_try_keep: bool
+    - gradient_curvature_floor: double
+    - GSS_tol_abs: double
+    - vulnerability_curve_ncontrol: double
+    - ci_abs_tol: double
+    - ci_niter: double
+    - stochastic_death_interval: double
+    - stochastic_patch_area: double
 
 OdeControl:
-  name_cpp: "plant::ode::OdeControl"
+  name_cpp: "odelia::ode::OdeControl"
   roxygen: |
     Control parameters for the ode system
     @title ODE Control parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
-    @export
   list:
     - tol_abs: double
     - tol_rel: double
@@ -230,37 +499,17 @@ QAG:
     last_intervals: {type: "plant::quadrature::intervals_type", access: member, name_cpp: get_last_intervals}
     is_adaptive: {type: bool, access: member}
 
-
-Interpolator:
-  name_cpp: "plant::interpolator::Interpolator"
-  constructor:
-    roxygen: |
-      Spline interpolation
-      @export
-  methods:
-    init:
-      return_type: void
-      args: [x: "const std::vector<double>&", y: "const std::vector<double>&"]
-    eval:
-      return_type: "std::vector<double>"
-      args: [x: "std::vector<double>"]
-      name_cpp: r_eval
-  active:
-    x: {type: "std::vector<double>", access: member, name_cpp: get_x}
-    y: {type: "std::vector<double>", access: member, name_cpp: get_y}
-    xy: {type: SEXP, access: member, name_cpp: r_get_xy}
-    size: {type: size_t, access: member}
-    min: {type: double, access: member}
-    max: {type: double, access: member}
-
 Individual:
   name_cpp: "plant::Individual<T,E>"
   templates:
     parameters: [T,E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
     args: [s: T]
     name_cpp: "plant::make_individual<T,E>"
@@ -271,13 +520,13 @@ Individual:
       @export
   active:
     strategy: {type: "T", access: member, name_cpp: r_get_strategy}
-    internals: {type: "plant::Internals", access: member, name_cpp: "r_internals"}
+    internals: {type: "plant::Internals<double>", access: member, name_cpp: "r_internals"}
     aux_size: {type: size_t, access: member}
     ode_size: {type: size_t, access: member}
     ode_names: {type: "std::vector<std::string>", access: member}
     aux_names: {type: "std::vector<std::string>", access: member}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state", name_cpp_set: "plant::ode::r_set_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
+    ode_state: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_state", name_cpp_set: "odelia::ode::r_set_ode_state"}
+    ode_rates: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_rates"}
     mortality_probability: {type: double, access: member}
     strategy_name: {type: "std::string", access: member}
   methods:
@@ -299,6 +548,9 @@ Individual:
     compute_rates:
       args: [environment: E]
       return_type: void
+    set_initial_states:
+      args: [environment: E]
+      return_type: void
     establishment_probability:
       args: [environment: E]
       return_type: double
@@ -307,38 +559,38 @@ Individual:
       return_type: double
     reset_mortality:
       return_type: void
-    lcp_whole_plant:
+    resource_compensation_point:
       args: []
       return_type: double
-
-IndividualRunner:
-  name_cpp: "plant::tools::IndividualRunner<T,E>"
-  templates:
-    parameters: [T,E]
-    concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
-  constructor:
-    name_cpp: "plant::tools::IndividualRunner<T,E>"
-    args: [plant: "plant::Individual<T,E>", environment: E]
-  active:
-    plant: {access: field, type: "plant::Individual<T,E>"}
+    grow_to_times:
+      args: [environment: E, times: "std::vector<double>"]
+      return_type: "Rcpp::List"
+      access: function
+      name_cpp: "plant::tools::grow_to_times"
+    grow_to_sizes:
+      args: [environment: E, sizes: "std::vector<double>", index: size_t, time_max: double]
+      return_type: "Rcpp::List"
+      access: function
+      name_cpp: "plant::tools::grow_to_sizes"
 
 Internals:
-  name_cpp: "plant::Internals"
+  name_cpp: "plant::Internals<double>"
   constructor:
     args: [s_size: size_t, a_size: size_t]
     roxygen: |
-      Internals class holding vectors of states, thier associated rates and auxiliary (aux) state 
+      Internals class holding vectors of states, thier associated rates and auxiliary (aux) state
       which is calculated from the state through running compute_rates
-      @export
+      @title Extract Internals from plant object
+      @param s_size ???
+      @param a_size ???
   active:
-    state_size: {type: size_t, access: field}
-    aux_size: {type: size_t, access: field}
+    state_size: {type: size_t, access: member}
+    aux_size: {type: size_t, access: member}
+    resource_size: {type: size_t, access: member}
     states: {type: "std::vector<double>", access: field}
     rates: {type: "std::vector<double>", access: field}
     auxs: {type: "std::vector<double>", access: field}
+    consumption_rates: {type: "std::vector<double>", access: field}
   methods:
     state:
       args: [i: int]
@@ -347,6 +599,9 @@ Internals:
       args: [i: int]
       return_type: double
     aux:
+      args: [i: int]
+      return_type: double
+    consumption_rate:
       args: [i: int]
       return_type: double
     set_aux:
@@ -362,59 +617,95 @@ Internals:
       args: [new_size: size_t, new_aux_size: size_t]
       return_type: void
 
-
 Parameters:
   name_cpp: "plant::Parameters<T,E>"
   templates:
     parameters: [T, E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
-  # TODO: This is broken:
-  # roxygen: |
-  #   Strategy parameters that tune various aspects of the biological model.
-  #   @title Strategy parameters
-  #   @param ...,values Values to initialise the struct with (either as
-  #   variadic arguments, or as a list, but not both).
-  #   @export
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   validator:
     name_cpp: validate
   list:
-    - k_I: double
-    - patch_area: double
     - n_patches: size_t
-    - disturbance_mean_interval: double
+    - fitness_weighting: "std::string"
+    - max_patch_lifetime: double
+    - fitness_window_start: double
+    - fitness_window_end: double
+    - fitness_window_weight_x: "std::vector<double>"
+    - fitness_window_weight_y: "std::vector<double>"
     - strategies: "std::vector<T>"
-    - seed_rain: "std::vector<double>"
-    - is_resident: "std::vector<bool>"
-    - control: "plant::Control"
     - strategy_default: "T"
-    - cohort_schedule_max_time: double
-    - cohort_schedule_times_default: "std::vector<double>"
-    - cohort_schedule_times: "std::vector<std::vector<double> >"
-    - cohort_schedule_ode_times: "std::vector<double>"
+    - node_schedule_times_default: "std::vector<double>"
+    - node_schedule_times: "std::vector<std::vector<double> >"
+    - ode_times: "std::vector<double>"
+    - ode_step_sizes: "std::vector<double>"
+    - ode_soil_input_slopes: "std::vector<std::vector<double> >"
+    - ode_soil_substep_ends: "std::vector<std::vector<double> >"
+    - initial_state: "std::vector<double>"
+    - n_initial_cohorts: "std::vector<size_t>"
+    - initial_node_times: "std::vector<double>"
+    - initial_patch_density: "std::vector<double>"
+    - initial_pr_patch_survival: "std::vector<double>"
+    - initial_time: double
+    - initial_established: bool
+    # The trade-off function the strategies were built with (an R closure or
+    # NULL). Opaque to C++; carried so it survives validate() and run().
+    - hyperpar: SEXP
 
-Cohort:
-  name_cpp: "plant::Cohort<T,E>"
+## Node and Species are bound to R so a patch's contents can be read
+## (Patch$species, Species$nodes, Species$new_node), and they are read-only.
+## An object read that way is a copy: a patch returns its species by value, and
+## a species its nodes, so a method that changed one would change the copy and
+## leave the patch as it was. (A runner's $patch is a copy too, so state is set
+## on a Patch built directly.) Put a patch in a state through the Patch itself
+## (introduce_new_node, set_ode_state, an initial state on its Parameters) and
+## read the species from it. The constructors are bound only because RcppR6
+## requires one for every class.
+Node:
+  name_cpp: "plant::Node<T,E>"
   templates:
     parameters: [T,E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
-    name_cpp: "plant::make_cohort<T,E>"
+    name_cpp: "plant::make_node<T,E>"
     args: [strategy: T]
   active:
-    plant: {type: "plant::Individual<T,E>", access: field, readonly: true}
+    individual: {type: "plant::Individual<T,E>", access: field, readonly: true}
     height: {type: double, access: member}
-    log_density: {type: double, access: member, name_cpp: get_log_density}
-    competition_effect: {type: double, access: member}
+    ## The density this node contributes: in height on the height path, in
+    ## birth date on the birth-date one. On the birth-date path the newest node
+    ## and the boundary node include the establishment of the interval still
+    ## open, which their ODE state does not yet. Unlike Species$log_densities
+    ## this is *not* converted, because forming |dh/dtau| needs the
+    ## neighbouring nodes and a Node does not have them.
+    log_density: {type: double, access: member, name_cpp: effective_log_density}
+    ## The node's birth date. For the not-yet-introduced boundary node this is
+    ## the current patch time, refreshed on every environment build.
+    introduction_time: {type: double, access: member, readonly: true}
+    ## |dh/dtau| at birth, i.e. the height growth rate the node was born at.
+    ## Exact and current for the boundary node; frozen at its own birth for an
+    ## introduced one.
+    growth_rate_at_birth: {type: double, access: member, readonly: true}
+    ## Which coordinate this node's density is carried in, with Control's
+    ## "auto" already resolved against the model's own requirement. Read this
+    ## rather than restating which models prefer which coordinate: the density
+    ## rate and the boundary condition both differ between them.
+    density_in_birth_date: {type: bool, access: member, readonly: true}
     fecundity: {type: double, access: member}
     ode_size: {type: size_t, access: member}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state", name_cpp_set: "plant::ode::r_set_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
+    ode_state: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_state"}
+    ode_rates: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_rates"}
     ode_names: {type: "std::vector<std::string>", access: member}
   methods:
     compute_competition:
@@ -424,67 +715,76 @@ Cohort:
       return_type: double
       name_cpp: "r_growth_rate_gradient"
       args: [environment: E]
-    compute_rates:
-      return_type: void
-      args: [environment: E]
-    compute_initial_conditions:
-      return_type: void
-      args: [environment: E]
 
-# For now, also not templated
 Species:
   name_cpp: "plant::Species<T,E>"
   templates:
     parameters: [T,E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
     args: [strategy: T]
   active:
     size: {type: size_t, access: member}
-    seed: {type: "plant::Cohort<T,E>", access: member, name_cpp: r_seed}
+    new_node: {type: "plant::Node<T,E>", access: member, name_cpp: r_new_node}
     height_max: {type: double, access: member, readonly: true}
-    heights: {type: "std::vector<double>", access: member, name_cpp: r_heights, name_cpp_set: r_set_heights}
+    heights: {type: "std::vector<double>", access: member, name_cpp: r_heights}
+    ## Always a density in height, whichever coordinate the solver carried it in.
     log_densities: {type: "std::vector<double>", access: member, name_cpp: r_log_densities}
-    cohorts: {type: "std::vector<plant::Cohort<T,E> >", access: member, name_cpp: r_cohorts}
-    seeds: {type: "std::vector<double>", access: member}
-    competition_effects: {type: "std::vector<double>", access: member, name_cpp: r_competition_effects}
+    ## The quantity actually integrated: the height density on the height path,
+    ## the birth-date density (nu) on the birth-date one.
+    log_densities_state: {type: "std::vector<double>", access: member, name_cpp: r_log_densities_state, readonly: true}
+    # Which nodes carry no density: absorbed into the top layer, or at exactly
+    # zero density. Their individuals are frozen when the top layer is on.
+    retired: {type: "std::vector<bool>", access: member, name_cpp: r_retired, readonly: true}
+    # The absorbing top layer (control$absorb_epsilon): its height, the density
+    # it carries, the fitness weights it carries without and with the birth-rate
+    # scaling, and the seed output each has accrued.
+    top_layer: {type: "Rcpp::List", access: member, name_cpp: r_top_layer, readonly: true}
+    ## |dh/dtau| per node, boundary node last; the conversion between the two.
+    height_jacobian: {type: "std::vector<double>", access: member, readonly: true}
+    node_times: {type: "std::vector<double>", access: member}
+    ## Which coordinate this species' size distribution is carried in: the
+    ## patch's control (not the strategy's -- Patch::add_strategies), with
+    ## "auto" resolved against the model's own requirement. This is the resolved
+    ## value, so it is what a run should be reported against.
+    density_in_birth_date: {type: bool, access: member, readonly: true}
+    patch_densities: {type: "std::vector<double>", access: member, name_cpp: r_patch_densities}
+    pr_patch_survival_at_birth: {type: "std::vector<double>", access: member, name_cpp: r_pr_patch_survival_at_birth}
+    nodes: {type: "std::vector<plant::Node<T,E> >", access: member, name_cpp: r_nodes}
+    net_reproduction_ratio_by_node: {type: "std::vector<double>", access: member}
+    compute_competition_effect_by_nodes: {type: "std::vector<double>", access: member, name_cpp: r_compute_competition_effect_by_nodes}
+    extrinsic_drivers: {type: "plant::ExtrinsicDrivers", access: member, name_cpp: extrinsic_drivers}
     ## ODE interface:
     ode_size: {type: size_t, access: member}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state", name_cpp_set: "plant::ode::r_set_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
+    ode_state: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_state"}
+    ode_rates: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_rates"}
   methods:
-    clear:
-      return_type: void
-    compute_rates:
-      return_type: void
-      args: [environment: E]
     compute_competition:
       return_type: double
       args: [height: double]
-    add_seed:
-      return_type: void
-    cohort_at:
-      return_type: "plant::Cohort<T,E>"
-      args: [index: "plant::util::index"]
-      name_cpp: r_cohort_at
-    competition_effects_error:
-      return_type: "std::vector<double>"
-      args: [scal: double=1]
-      name_cpp: r_competition_effects_error
 
 Patch:
   name_cpp: "plant::Patch<T,E>"
   templates:
     parameters: [T, E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
-    args: [parameters: "plant::Parameters<T,E>"]
+    args:
+      - parameters: "plant::Parameters<T,E>"
+      - environment: "E"
+      - control: "plant::Control"
   active:
     time: {type: double, access: member}
     size: {type: size_t, access: member}
@@ -494,133 +794,234 @@ Patch:
     species: {type: "std::vector<plant::Species<T,E> >", access: member, name_cpp: r_species}
     ## ODE interface:
     ode_size: {type: size_t, access: member}
-    ode_time: {type: double, access: function, name_cpp: "plant::ode::r_ode_time"}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
+    ode_time: {type: double, access: function, name_cpp: "odelia::ode::r_ode_time"}
+    ode_state: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_state"}
+    ode_rates: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_rates"}
+    ode_aux: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_aux"}
+    node_ode_size: {type: size_t, access: member}
+    state: {type: "Rcpp::List", access: member, name_cpp: r_get_state}
+    has_constant_field: {type: bool, access: member, readonly: true}
+    # The soil's substep inputs at the last rate evaluation: each layer's
+    # uptake, then (with Control's ode_soil_uptake_response) each layer's water
+    # and the uptake's slope from layer a in layer b's water at [2 n + a n + b].
+    soil_subsystem_inputs: {type: "std::vector<double>", access: member, name_cpp: r_soil_subsystem_inputs, readonly: true}
+    # Fitness: totals, not per capita
+    net_reproduction_ratios: {type: "std::vector<double>", access: member}
+    offspring_production: {type: "std::vector<double>", access: member}
+    # The per-node errors that drive schedule refinement: the reproduction
+    # integral's, and the combined signal refine_schedule() splits on
+    net_reproduction_ratio_errors: {type: "std::vector<std::vector<double>>", access: member}
+    refinement_error_by_node: {type: "std::vector<std::vector<double>>", access: member}
   methods:
-    compute_competition: {return_type: double, args: [height: double]}
-    add_seed:
-      return_type: void
+    compute_competition_effect_error_by_node_for_species_i:
       args: [species_index: "plant::util::index"]
-      name_cpp: r_add_seed
+      return_type: "std::vector<double>"
+      name_cpp: r_compute_competition_effect_error_by_node_for_species_i
+    # The opt-in domain check the adaptive stepper calls on a completed step
+    # (odelia #55/#56). Exposed so a test can pin the contract directly.
+    ode_state_valid:
+      args: [y: "std::vector<double>"]
+      return_type: bool
+    introduce_new_node:
+      return_type: void
+      args: [species_index: "plant::util::index", time: double]
+      name_cpp: r_introduce_new_node
     compute_environment:
       return_type: void
       name_cpp: r_compute_environment
-    compute_rates:
+    # Use the field the patch makes now as a constant field at every later rate
+    # evaluation, its environment's own state included, as
+    # DeterministicPatchRunner$run_mutant_constant() does.
+    use_current_field:
       return_type: void
-      name_cpp: r_compute_rates
-    # TODO: Not 100% sure this is needed from R:
+      name_cpp: r_use_current_field
+    clear_constant_field:
+      return_type: void
     reset:
       return_type: void
     # Because we now care about time, we need to make sure that the
     # setter function passes time along, so can't be done via the
-    # active binding (unlike Species, Cohort, etc).
+    # active binding (unlike Species, Node, etc).
     set_ode_state:
       return_type: void
       access: function
-      name_cpp: "plant::ode::r_set_ode_state"
-      args: [values: "plant::ode::state_type", time: double]
-    derivs:
-      return_type: "plant::ode::state_type"
+      name_cpp: "odelia::ode::r_set_ode_state"
+      args: [values: "std::vector<double>", time: double]
+    set_ode_aux:
+      return_type: void
       access: function
-      name_cpp: "plant::ode::r_derivs"
-      args: [y: "const plant::ode::state_type&", time: double]
+      name_cpp: "odelia::ode::r_set_ode_aux"
+      args: [values: "std::vector<double>"]
+    derivs:
+      return_type: "std::vector<double>"
+      access: function
+      name_cpp: "odelia::ode::r_derivs"
+      args: [y: "const std::vector<double>&", time: double]
+    set_time:
+      args: [time: double]
+      name_cpp: r_set_time
+      return_type: void
     set_state:
       args: [time: double, state: "const std::vector<double>&", n: "const std::vector<size_t>&", env: "const std::vector<double>&"]
       name_cpp: r_set_state
       return_type: void
+    # Disturbance interface
+    density: {return_type: double, args: [time: double], name_cpp: r_density}
+    pr_survival: {return_type: double, args: [time: double], name_cpp: r_pr_survival}
+    disturbance_mean_interval: {return_type: double, name_cpp: r_disturbance_mean_interval}
+    survival_weighting_cdf: {return_type: double, args: [time: double], name_cpp: r_survival_weighting_cdf}
+    survival_weighting_icdf: {return_type: double, args: [prob: double], name_cpp: r_survival_weighting_icdf}
+    compute_competition: {return_type: double, args: [height: double]}
+    compute_competition_and_slope:
+      return_type: "std::vector<double>"
+      args: [z: double]
+      name_cpp: r_compute_competition_and_slope
 
-SCM:
-  name_cpp: "plant::SCM<T,E>"
+DeterministicPatchRunner:
+  name_cpp: "plant::DeterministicPatchRunner<T,E>"
   templates:
     parameters: [T, E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
-    args: [parameters: "plant::Parameters<T,E>"]
+    args:
+      - parameters: "plant::Parameters<T,E>"
+      - environment: "E"
+      - events: "plant::Events"
+      - control: "plant::Control"
+  # Order mirrors the public API grouping in inst/include/plant/solvers/deterministic_patch_runner.h.
   methods:
+    # Simulation lifecycle
     run:
       return_type: void
-    run_next:
-      return_type: "std::vector<plant::util::index>"
-      name_cpp: r_run_next
+    run_to:
+      args: [time: double]
+      return_type: void
+    run_mutant:
+      args: [p: "plant::Parameters<T,E>"]
+      return_type: void
+    run_mutant_constant:
+      args: [p: "plant::Parameters<T,E>"]
+      return_type: void
+    store_recording:
+      return_type: "Rcpp::List"
+      name_cpp: r_store_recording
+    refine_schedule:
+      return_type: void
     reset:
       return_type: void
-    seed_rain:
-      args: [species_index: "plant::util::index"]
-      return_type: double
-      name_cpp: r_seed_rain
-    seed_rain_cohort:
-      args: [species_index: "plant::util::index"]
-      return_type: "std::vector<double>"
-      name_cpp: r_seed_rain_cohort
-    competition_effect_error:
-      args: [species_index: "plant::util::index"]
-      return_type: "std::vector<double>"
-      name_cpp: r_competition_effect_error
-    set_cohort_schedule_times:
-      args: [times: "std::vector<std::vector<double> >"]
+    # Node schedule
+    set_node_schedule_times:
+      args: [times: "std::vector<std::vector<double>>"]
       return_type: void
-      name_cpp: r_set_cohort_schedule_times
-    # times
-    # set_times
+      name_cpp: r_set_node_schedule_times
   active:
-    complete: {type: bool, access: member}
+    # Lifecycle / state
     time: {type: double, access: member}
-    seed_rains: {type: "std::vector<double>", access: member}
+    # Run / parameters / state access
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
+    # The control the runner was built with, so a copy of the run can be made.
+    control: {type: "plant::Control", access: member, name_cpp: r_control}
     patch:
       type: "plant::Patch<T,E>"
       access: member
       name_cpp: r_patch
-    cohort_schedule:
-      type: "plant::CohortSchedule"
+    history:
+      type: "std::vector<plant::Patch<T,E>>"
       access: member
-      name_cpp: r_cohort_schedule
-      name_cpp_set: r_set_cohort_schedule
+      name_cpp: r_history
+    # The schedule of events
+    schedule:
+      type: "plant::Schedule"
+      access: member
+      name_cpp: r_schedule
+      name_cpp_set: r_set_schedule
+    # The schedule as events; reflects any refinement that has happened.
+    events:
+      type: "plant::Events"
+      access: member
+      name_cpp: r_events
+    # What the events actually did, as against what was asked of them.
+    event_log:
+      type: "plant::EventLog"
+      access: member
+      name_cpp: r_event_log
+    # ODE times: read-only view of the step times the solver actually used.
+    # Pinning integration to fixed times is toggled on the Schedule.
     ode_times:
       type: "std::vector<double>"
       access: member
       name_cpp: r_ode_times
-    state:
-      type: "Rcpp::List"
-      access: function
-      name_cpp: "plant::get_state"
-    use_ode_times:
-      type: bool
+    # The size of the step that reached each of ode_times, NaN first.
+    ode_step_sizes:
+      type: "std::vector<double>"
       access: member
-      name_cpp: r_use_ode_times
-      name_cpp_set: r_set_use_ode_times
-    seed_rain_error:
+      name_cpp: r_ode_step_sizes
+    # The step attempts the solver rejected on the run ode_times describe. A run
+    # not pinned to steps attempted length(ode_times) - 1 + ode_rejections.
+    ode_rejections:
+      type: size_t
+      access: member
+      name_cpp: ode_rejections
+    # Each step's record of substepping the soil: its input slopes and substep
+    # ends.
+    ode_soil_input_slopes:
       type: "std::vector<std::vector<double> >"
       access: member
-      name_cpp: r_seed_rain_error
+      name_cpp: r_ode_soil_input_slopes
+    ode_soil_substep_ends:
+      type: "std::vector<std::vector<double> >"
+      access: member
+      name_cpp: r_ode_soil_substep_ends
+    # Collection toggles (bound directly to the public members)
+    collect: {type: bool, access: field}
+    collect_refinement_errors: {type: bool, access: field}
+    keep_states: {type: bool, access: field}
+    # How many workers rate the patch's cohorts; 1 rates them one after another.
+    threads: {type: int, access: field}
+    cohorts_rated_on_workers: {type: size_t, access: member, name_cpp: r_cohorts_rated_on_workers}
+    # Of the last refine_schedule() call, per species: the nodes it flagged
+    # but could not bisect below, their interval's ends being adjacent doubles.
+    unsplittable_node_times: {type: "std::vector<std::vector<double> >", access: field, readonly: true}
+    # Whether every scheduled entry has been consumed; where run_to() stops
+    # early, this is what says the run is not finished.
+    complete: {type: bool, access: member}
+    # The thinned record (#519): set before the run; read back as a list, one
+    # entry per snapshot, with tidy_snapshots() to flatten it.
+    snapshot_interval: {type: double, access: field}
+    snapshots: {type: "Rcpp::List", access: member, name_cpp: r_snapshots}
 
 StochasticSpecies:
   name_cpp: "plant::StochasticSpecies<T,E>"
   templates:
     parameters: [T,E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
     args: [strategy: "T"]
   active:
     size: {type: size_t, access: member}
-    size_plants: {type: size_t, access: member}
-    seed: {type: "plant::Individual<T,E>", access: member, name_cpp: r_seed}
+    size_individuals: {type: size_t, access: member}
+    new_node: {type: "plant::Individual<T,E>", access: member, name_cpp: r_new_node}
     height_max: {type: double, access: member, readonly: true}
     heights: {type: "std::vector<double>", access: member, name_cpp: r_heights, name_cpp_set: r_set_heights}
-    plants: {type: "std::vector<plant::Individual<T,E> >", access: member, name_cpp: r_plants}
+    individuals: {type: "std::vector<plant::Individual<T,E> >", access: member, name_cpp: r_individuals}
     is_alive: {type: "std::vector<bool>", access: member, name_cpp: r_is_alive}
-    seeds: {type: "std::vector<double>", access: member}
+    net_reproduction_ratio_by_node: {type: "std::vector<double>", access: member}
     ## ODE interface:
     ode_size: {type: size_t, access: member}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state", name_cpp_set: "plant::ode::r_set_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
+    ode_state: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_state", name_cpp_set: "odelia::ode::r_set_ode_state"}
+    ode_rates: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_rates"}
   methods:
     clear:
       return_type: void
@@ -630,12 +1031,12 @@ StochasticSpecies:
     compute_competition:
       return_type: double
       args: [height: double]
-    add_seed:
+    introduce_new_node:
       return_type: void
-    plant_at:
+    individual_at:
       return_type: "plant::Individual<T,E>"
       args: [index: "plant::util::index"]
-      name_cpp: r_plant_at
+      name_cpp: r_individual_at
     deaths:
       return_type: size_t
     establishment_probability:
@@ -647,55 +1048,65 @@ StochasticPatch:
   templates:
     parameters: [T,E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
-    args: [parameters: "plant::Parameters<T,E>"]
+    args:
+      - parameters: "plant::Parameters<T,E>"
+      - environment: "E"
+      - control: "plant::Control"
   active:
     time: {type: double, access: member}
     size: {type: size_t, access: member}
     height_max: {type: double, access: member}
+    get_area: {type: double, access: member}
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
     environment: {type: E, access: member, name_cpp: r_environment}
     species: {type: "std::vector<plant::StochasticSpecies<T,E> >", access: member, name_cpp: r_species}
     ## ODE interface:
     ode_size: {type: size_t, access: member}
-    ode_time: {type: double, access: function, name_cpp: "plant::ode::r_ode_time"}
-    ode_state: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_state"}
-    ode_rates: {type: "plant::ode::state_type", access: function, name_cpp: "plant::ode::r_ode_rates"}
+    ode_time: {type: double, access: function, name_cpp: "odelia::ode::r_ode_time"}
+    ode_state: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_state"}
+    ode_rates: {type: "std::vector<double>", access: function, name_cpp: "odelia::ode::r_ode_rates"}
+    node_ode_size: {type: size_t, access: member}
+    # Structured per-species state (mirrors Patch::state); read by
+    # run(method = "stochastic", record = "steps") each step. See issue #498.
+    state: {type: "Rcpp::List", access: member, name_cpp: r_get_state}
   methods:
     compute_competition: {return_type: double, args: [height: double]}
-    add_seed:
+    introduce_new_node:
       return_type: bool
       args: [species_index: "plant::util::index"]
-      name_cpp: r_add_seed
-    add_seedling:
+      name_cpp: r_introduce_new_node
+    introduce_new_node_and_update:
       return_type: void
       args: [species_index: "plant::util::index"]
-      name_cpp: r_add_seedling
+      name_cpp: r_introduce_new_node_and_update
     compute_environment:
       return_type: void
       name_cpp: r_compute_environment
     compute_rates:
       return_type: void
       name_cpp: r_compute_rates
-    # TODO: Not 100% sure this is needed from R:
     reset:
       return_type: void
     # Because we now care about time, we need to make sure that the
     # setter function passes time along, so can't be done via the
-    # active binding (unlike Species, Cohort, etc).
+    # active binding (unlike Species, Node, etc).
     set_ode_state:
       return_type: void
       access: function
-      name_cpp: "plant::ode::r_set_ode_state"
-      args: [values: "plant::ode::state_type", time: double]
+      name_cpp: "odelia::ode::r_set_ode_state"
+      args: [values: "std::vector<double>", time: double]
     derivs:
-      return_type: "plant::ode::state_type"
+      return_type: "std::vector<double>"
       access: function
-      name_cpp: "plant::ode::r_derivs"
-      args: [y: "const plant::ode::state_type&", time: double]
+      name_cpp: "odelia::ode::r_derivs"
+      args: [y: "const std::vector<double>&", time: double]
     set_state:
       args: [time: double, state: "const std::vector<double>&", n: "const std::vector<size_t>&"]
       name_cpp: r_set_state
@@ -708,11 +1119,17 @@ StochasticPatchRunner:
   templates:
     parameters: [T,E]
     concrete:
-      - ["FF16": "plant::FF16_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["FF16r": "plant::FF16r_Strategy", "FF16_Env": "plant::FF16_Environment"]
-      - ["K93": "plant::K93_Strategy", "K93_Env": "plant::K93_Environment"]
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
   constructor:
-    args: [parameters: "plant::Parameters<T,E>"]
+    args:
+      - parameters: "plant::Parameters<T,E>"
+      - environment: "E"
+      - control: "plant::Control"
   methods:
     run:
       return_type: void
@@ -721,10 +1138,14 @@ StochasticPatchRunner:
       name_cpp: r_run_next
     reset:
       return_type: void
-    set_schedule_times:
+    # Each species' arrivals, drawn from its birth rate and the patch's area.
+    draw_arrivals:
+      return_type: void
+    # Named to mirror DeterministicPatchRunner (set_node_schedule_times); same Schedule concept.
+    set_node_schedule_times:
       args: [times: "std::vector<std::vector<double> >"]
       return_type: void
-      name_cpp: r_set_schedule_times
+      name_cpp: r_set_node_schedule_times
   active:
     complete: {type: bool, access: member}
     time: {type: double, access: member}
@@ -733,37 +1154,105 @@ StochasticPatchRunner:
       type: "plant::StochasticPatch<T,E>"
       access: member
       name_cpp: r_patch
+    # Mirrors DeterministicPatchRunner's `schedule`; both wrap a Schedule.
     schedule:
-      type: "plant::CohortSchedule"
+      type: "plant::Schedule"
       access: member
       name_cpp: r_schedule
       name_cpp_set: r_set_schedule
-    state:
-      type: "Rcpp::List"
-      access: function
-      name_cpp: "plant::get_state"
+    # What the run's scheduled events did, as DeterministicPatchRunner's.
+    event_log:
+      type: "plant::EventLog"
+      access: member
+      name_cpp: r_event_log
 
-Canopy:
-  name_cpp: "plant::Canopy"
+ResourceSpline:
+  name_cpp: "plant::ResourceSpline<double>"
   constructor:
-    args: [k_I: double, control: "plant::Control"]
   methods:
-    canopy_openness:
+    get_value_at_height:
       args: [height: double]
       return_type: double
+    init_interpolators:
+      args: [state: "std::vector<double>"]
+      return_type: void
+      name_cpp: r_init_interpolators
     clear:
       return_type: void
   active:
-    canopy_interpolator: {type: "plant::interpolator::Interpolator", access: field}
+    state: {type: "Rcpp::NumericMatrix", access: member, name_cpp: r_get_state}
 
-FF16_Strategy:
-  name_cpp: "plant::FF16_Strategy"
+Disturbance_Regime:
+  name_cpp: "plant::Disturbance_Regime"
+  constructor:
+    roxygen: |
+      Base class of representing patch disturbance
+      @title Disturbance regime
+      @keywords internal
+  methods:
+    density:
+      args: [time: double]
+      return_type: double
+      name_cpp: r_density
+    pr_survival:
+      args: [time: double]
+      return_type: double
+
+No_Disturbance:
+  name_cpp: "plant::No_Disturbance"
+  constructor:
+    roxygen: |
+      A disturbance-free regime for running individual patches
+      @title No disturbance regime
+      No_Disturbance_Regime control object
+      @keywords internal
+  methods:
+    density:
+      args: [time: double]
+      return_type: double
+      name_cpp: r_density
+    pr_survival:
+      args: [time: double]
+      return_type: double
+
+Weibull_Disturbance_Regime:
+  name_cpp: "plant::Weibull_Disturbance_Regime"
+  constructor:
+    args: [max_patch_lifetime: double]
+    roxygen: |
+      Weibull_Disturbance_Regime control object.
+      @title Weibull disturbance regime
+      The frequency of disturbance in a meta-population of patches follows a Weibull distribution
+      @param max_patch_lifetime Maximum lifetime of a patch, determines length of a simulation
+      @export
+  methods:
+    density:
+      args: [time: double]
+      return_type: double
+      name_cpp: r_density
+    pr_survival:
+      args: [time: double]
+      return_type: double
+    mean_interval:
+      return_type: double
+      name_cpp: r_mean_interval
+    cdf:
+      args: [time: double]
+      return_type: double
+    icdf:
+      args: [prob: double]
+      return_type: double
+
+FF16_Pars:
+  name_cpp: "plant::FF16_Pars<double>"
   roxygen: |
-    Strategy parameters that tune various aspects of the biological model.
-    @title Strategy parameters
+    Biological trait/parameters for the FF16 model. Held as the nested
+    \code{pars} element of an \code{\link{FF16_Model}} (access as
+    \code{s$pars$lma}).
+    @title FF16 model parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
-    @export
+    @keywords internal
   list:
     - lma: double
     - rho: double
@@ -774,10 +1263,12 @@ FF16_Strategy:
     - a_l1: double
     - a_l2: double
     - a_r1: double
+    - a_cr1: double
     - a_b1: double
     - r_s: double
     - r_b: double
     - r_r: double
+    - r_cr: double
     - r_l: double
     - a_y: double
     - a_bio: double
@@ -785,6 +1276,7 @@ FF16_Strategy:
     - k_b: double
     - k_s: double
     - k_r: double
+    - k_cr: double
     - a_p1: double
     - a_p2: double
     - a_f3: double
@@ -795,96 +1287,66 @@ FF16_Strategy:
     - d_I: double
     - a_dG1: double
     - a_dG2: double
-    - control: "plant::Control" 
-    - collect_all_auxillary: bool
+    - k_I: double
+    - recruitment_decay: double
+
+FF16_Model:
+  name_cpp: "plant::FF16_Model<double>"
+  roxygen: |
+    The FF16 model: the rules that map a plant's traits, size and
+    environment to its growth, fecundity and mortality, with the parameters
+    (\code{pars}) and controls they read.
+    @title The FF16 model
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @export
+  list:
+    - pars: "plant::FF16_Pars<double>"
+    - control: "plant::Control"
+    - collect_all_auxiliary: bool
+    - birth_rate_x: std::vector<double>
+    - birth_rate_y: std::vector<double>
+    - is_variable_birth_rate: bool
 
 FF16_Environment:
-  name_cpp: "plant::FF16_Environment"
+  name_cpp: "plant::FF16_Environment<double>"
   constructor:
-    args: [disturbance_mean_interval: double, seed_rain: "std::vector<double>", k_I: double, control: "plant::Control"]
     roxygen: |
-      FF16_Environment object
-      @param disturbance_mean_interval mean disturbance interval in years
-      @param seed_rain vector of seed rains
-      @param k_I light extinction coefficient
-      @param control A Control object
+      Create an FF16_Environment object.
+      @rdname FF16_Environment
       @export
   methods:
-    canopy_openness:
+    get_environment_at_height:
       args: [height: double]
-      return_type: double
-    patch_survival_conditional:
-      args: [time_at_birth: double]
       return_type: double
     clear:
       return_type: void
-    set_seed_rain_index:
-      args: [x: "plant::util::index"]
-      return_type: void
-      name_cpp: r_set_seed_rain_index
     set_fixed_environment:
       args: [value: double, height_max: double]
       return_type: void
+    set_shading_model:
+      args: [model: "std::string", layer_optical_depth: double, layer_smoothing: double]
+      return_type: void
+    compute_rates:
+      args: [resource_depletion: "std::vector<double>"]
+      return_type: void
   active:
-    patch_survival: {type: double, access: member}
-    seed_rain_dt: {type: double, access: member}
-    disturbance_regime: {type: "plant::Disturbance", access: field}
     time: {type: double, access: field}
-    canopy: {type: "plant::Canopy", access: field}
+    ode_size: {type: size_t, access: member}
+    light_availability:
+      type: "plant::ResourceSpline<double>"
+      access: field
 
-
-# The following strategy was built from FF16 on Wed Aug 12 11:12:34 2020
-FF16r_Strategy:
-  name_cpp: "plant::FF16r_Strategy"
+K93_Pars:
+  name_cpp: "plant::K93_Pars"
   roxygen: |
-    Strategy parameters that tune various aspects of the biological model.
-    @title Strategy parameters
+    Biological trait/parameters for the K93 model. Held as the nested
+    \code{pars} element of a \code{\link{K93_Model}} (access as
+    \code{s$pars$b_0}).
+    @title K93 model parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
-    @export
-  list:
-    - lma: double
-    - rho: double
-    - hmat: double
-    - omega: double
-    - eta: double
-    - theta: double
-    - a_l1: double
-    - a_l2: double
-    - a_r1: double
-    - a_b1: double
-    - r_s: double
-    - r_b: double
-    - r_r: double
-    - r_l: double
-    - a_y: double
-    - a_bio: double
-    - k_l: double
-    - k_b: double
-    - k_s: double
-    - k_r: double
-    - a_p1: double
-    - a_p2: double
-    - a_f3: double
-    - a_f1: double
-    - a_f2: double
-    - S_D: double
-    - a_d0: double
-    - d_I: double
-    - a_dG1: double
-    - a_dG2: double
-    - control: "plant::Control" 
-    - collect_all_auxillary: bool
-
-# The following strategy was built from FF16r on Wed Aug 12 15:33:08 2020
-K93_Strategy:
-  name_cpp: "plant::K93_Strategy"
-  roxygen: |
-    Strategy parameters that tune various aspects of the biological model.
-    @title Strategy parameters
-    @param ...,values Values to initialise the struct with (either as
-    variadic arguments, or as a list, but not both).
-    @export
+    @keywords internal
   list:
     - height_0: double
     - b_0: double
@@ -895,41 +1357,409 @@ K93_Strategy:
     - d_0: double
     - d_1: double
     - S_D: double
+    - eta: double
+    - k_I: double
+
+K93_Model:
+  name_cpp: "plant::K93_Model"
+  roxygen: |
+    The K93 model: the rules that map a plant's traits, size and
+    environment to its growth, fecundity and mortality, with the parameters
+    (\code{pars}) and controls they read.
+    @title The K93 model
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @export
+  list:
+    - pars: "plant::K93_Pars"
     - control: "plant::Control"
+    - birth_rate_x: std::vector<double>
+    - birth_rate_y: std::vector<double>
+    - is_variable_birth_rate: bool
 
-
-# The following environment was built from FF16r on Wed Aug 12 15:46:38 2020
 K93_Environment:
   name_cpp: "plant::K93_Environment"
   constructor:
-    args: [disturbance_mean_interval: double, seed_rain: "std::vector<double>", k_I: double, control: "plant::Control"]
     roxygen: |
-      K93_Environment object
-      @param disturbance_mean_interval mean disturbance interval in years
-      @param seed_rain vector of seed rains
-      @param k_I light extinction coefficient
-      @param control A Control object
+      @rdname FF16_Environment
       @export
+
   methods:
-    canopy_openness:
+    get_environment_at_height:
       args: [height: double]
-      return_type: double
-    patch_survival_conditional:
-      args: [time_at_birth: double]
       return_type: double
     clear:
       return_type: void
-    set_seed_rain_index:
-      args: [x: "plant::util::index"]
-      return_type: void
-      name_cpp: r_set_seed_rain_index
     set_fixed_environment:
       args: [value: double, height_max: double]
       return_type: void
   active:
-    patch_survival: {type: double, access: member}
-    seed_rain_dt: {type: double, access: member}
-    disturbance_regime: {type: "plant::Disturbance", access: field}
     time: {type: double, access: field}
-    canopy: {type: "plant::Canopy", access: field}
+    light_availability: {type: "plant::ResourceSpline<double>", access: field}
+    ode_size: {type: size_t, access: member}
 
+ExtrinsicDrivers:
+  name_cpp: "plant::ExtrinsicDrivers"
+  methods:
+    evaluate:
+      return_type: double
+      args: [driver_name: std::string, u: double]
+    evaluate_range:
+      return_type: std::vector<double>
+      args: [ driver_name: std::string, u: std::vector<double>]
+    get_names:
+      return_type: std::vector<std::string>
+    set_constant:
+      return_type: void
+      args: [ driver_name: std::string, k: double]
+    set_variable:
+      return_type: void
+      args: [ driver_name: std::string, x: std::vector<double>, y: std::vector<double> ]
+    set_extrapolate:
+      return_type: void
+      args: [ driver_name: std::string, extrapolate: bool]
+
+TF24_Pars:
+  name_cpp: "plant::TF24_Pars<double>"
+  roxygen: |
+    Biological trait/parameters for the TF24 model. Held as the nested
+    \code{pars} element of a \code{\link{TF24_Model}} (access as
+    \code{s$pars$lma}).
+    @title TF24 model parameters
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @keywords internal
+  list:
+    - lma: double
+    - rho: double
+    - hmat: double
+    - omega: double
+    - eta: double
+    - theta_tip: double
+    - a_l1: double
+    - a_l2: double
+    - a_r1: double
+    - a_cr1: double
+    - a_b1: double
+    - r_s: double
+    - r_b: double
+    - r_r: double
+    - r_cr: double
+    - r_l: double
+    - a_y: double
+    - a_bio: double
+    - k_l: double
+    - k_b: double
+    - k_s: double
+    - k_r: double
+    - k_cr: double
+    - a_f3: double
+    - a_f1: double
+    - a_f2: double
+    - S_D: double
+    - a_d0: double
+    - d_I: double
+    - a_dG1: double
+    - a_dG2: double
+    - a_st1: double
+    - a_st2: double
+    - a_st3: double
+    - storage_relaxation_offset: double
+    - a_pl0: double
+    - a_pl1: double
+    - a_pl2: double
+    - a_pl3: double
+    - a_pl4: double
+    - a_sw: double
+    - k_I: double
+    # ⚠️ The leaf traits carry phylloptim's names (#634). One name per quantity,
+    # spelled the same on both sides of the boundary; see TF24_Pars in
+    # inst/include/plant/models/tf24_pars.h for why, and for which of these
+    # are derived reporting copies rather than inputs.
+    - vcmax_25: double
+    - stem_P50: double
+    - K_s: double
+    - stem_c: double
+    - stem_b: double
+    - psi_crit: double
+    - TF24_beta2: double
+    - TF24_cost_scale: double
+    - TF24_floor_lambda_o: double
+    - jmax_25: double
+    - phi_J: double
+    - curv_fact_elec_trans: double
+    - curv_fact_colim: double
+    - R_d_25: double
+    - root_depth_shape_eta: double
+    - root_c: double
+    # ⚠️ THE ROOT CURVE'S TRAIT, and the only one of these three that reaches the
+    # model. root_b and root_psi_crit are DERIVED from it -- the strategy hands
+    # (root_P50, root_c) to the leaf and the leaf re-derives the rest -- so
+    # setting either of those from R changes nothing. stem_P50 is here for the
+    # stem curve and its pair was the same asymmetry.
+    - root_P50: double
+    - root_b: double
+    - root_psi_crit: double
+    - rooting_depth_max: double
+    - D_c: double
+    - theta_c: double
+    - L_tip: double
+    - recruitment_decay: double
+    - use_energy_balance: double
+    - d: double
+    - alpha_PAR: double
+    - alpha_NIR: double
+    - L_crown: double
+    - g_min: double
+    - use_stem_gravity: double
+
+TF24_Model:
+  name_cpp: "plant::TF24_Model<double>"
+  roxygen: |
+    The TF24 model: the rules that map a plant's traits, size and
+    environment to its growth, fecundity and mortality, with the parameters
+    (\code{pars}) and controls they read.
+    @title The TF24 model
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @export
+  list:
+    - pars: "plant::TF24_Pars<double>"
+    - control: "plant::Control"
+    - collect_all_auxiliary: bool
+    - birth_rate_x: std::vector<double>
+    - birth_rate_y: std::vector<double>
+    - is_variable_birth_rate: bool
+
+TF24_Environment:
+  name_cpp: "plant::TF24_Environment<double>"
+  constructor:
+    roxygen: |
+      @title Create an TF24_Environment object.
+      @description This environment is used for the TF24 model, which includes soil moisture and hydraulic
+      conductivity parameters.
+      @rdname TF24_Environment
+      @export
+  methods:
+    get_environment_at_height:
+      args: [height: double]
+      return_type: double
+    clear:
+      return_type: void
+    set_fixed_environment:
+      args: [value: double, height_max: double]
+      return_type: void
+    # methods for extinsic drivers are defined in the base class `environment.h`, not in the derived environment class    
+    extrinsic_drivers_get_names:
+      args: []
+      return_type: std::vector<std::string>
+    extrinsic_drivers_set_constant:
+      args: [driver_name: std::string, value: double]
+      return_type: void
+    extrinsic_drivers_set_variable:
+      args: [driver_name: std::string, x: std::vector<double>, y: std::vector<double>]
+      return_type: void
+    extrinsic_drivers_evaluate:
+      args: [driver_name: std::string, x: double]
+      return_type: double
+    extrinsic_drivers_evaluate_range:
+      args: [driver_name: std::string, x: std::vector<double>]
+      return_type: std::vector<double>
+    psi_from_soil_moist:
+      args: [theta_: double]
+      return_type: double 
+    soil_moist_from_psi:
+      args: [psi_soil_: double]
+      return_type: double
+    set_soil_number_of_depths:
+      args: [soil_number_of_depths: int]
+      return_type: void
+    # Unequal layers: the WIDTH of each, top down, rather than a count.
+    # `depth` becomes their total. Resets the water state, like the setter above.
+    set_soil_layer_widths:
+      args: [widths: "std::vector<double>"]
+      return_type: void
+    get_soil_layer_widths:
+      args: []
+      return_type: "std::vector<double>"
+    # Cumulative depth to the bottom of each layer.
+    get_soil_depths:
+      args: []
+      return_type: "std::vector<double>"
+    get_soil_mid_depths:
+      args: []
+      return_type: "std::vector<double>"
+    set_soil_parameters:
+      args:
+        - soil_number_of_depths: int
+        - soil_moist_sat_values: SEXP
+        - K_sat_values: SEXP
+        - a_psi_values: SEXP
+        - n_psi_values: SEXP
+      return_type: void
+    get_soil_number_of_depths:
+      args: []
+      return_type: int
+    # What a run reads from the environment, as plain values a saved scenario
+    # keeps, and its inverse; plant's environment_recipe() wraps the pair.
+    recipe:
+      args: []
+      return_type: "Rcpp::List"
+    set_recipe:
+      args: [recipe: "Rcpp::List"]
+      return_type: void
+    # The generic resource-pulse hook, and the name it goes by here: TF24's
+    # resources are its soil layers, so a pulse is a depth of water (m).
+    add_resource_pulse:
+      name_cpp: r_add_resource_pulse
+      args: [layer: "plant::util::index", amount: double]
+      return_type: std::vector<double>
+    add_water_pulse:
+      args: [depth: double]
+      return_type: std::vector<double>
+    set_soil_water_state:
+      args: [state: std::vector<double>]
+      return_type: void
+    get_soil_water_state:
+      args: []
+      return_type: std::vector<double>
+    get_soil_water_state_cumulative_flux:
+      args: []
+      return_type: std::vector<double>  
+    get_SWdown:
+      args: []
+      return_type: double
+    get_atm_vpd:
+      args: []
+      return_type: double
+    get_ca:
+      args: []
+      return_type: double
+    get_leaf_temp:
+      args: []
+      return_type: double
+    get_atm_o2_kpa:
+      args: []
+      return_type: double
+    get_atm_kpa:
+      args: []
+      return_type: double
+    compute_rates:
+      args: [resource_depletion: std::vector<double>]
+      return_type: void
+  active:
+    time: {type: double, access: field}
+    # The rate evaluations at which a plant's leaf gave no uptake slopes, and
+    # the soil's substeps took none from the patch (ode_soil_uptake_response).
+    uptake_response_refusals: {type: size_t, access: field, readonly: true}
+    soil_moist_sat: {type: double, access: field}
+    K_sat: {type: double, access: field}
+    water_mixing_rate: {type: double, access: field}
+    # READ-ONLY: only the geometry setters fill z/z_mid/dz, so a raw setter would
+    # leave the old column in place. Set the geometry instead --
+    # set_soil_number_of_depths() for equal layers spanning a new depth,
+    # set_soil_layer_widths() otherwise.
+    depth: {type: double, access: field, readonly: true}
+    a_psi: {type: double, access: field}
+    n_psi: {type: double, access: field}
+    a_infil: {type: double, access: field}
+    b_infil: {type: double, access: field}
+    f_PAR: {type: double, access: field}
+    ode_size: {type: size_t, access: member}
+    light_availability:
+      type: "plant::ResourceSpline<double>"
+      access: field
+    soil:
+      type: "plant::Internals<double>"
+      access: member
+      name_cpp: "r_internals"
+
+# The following strategy was built from TF24 on Thu Jun 25 06:01:09 2026.
+# TF24f inherits TF24_Model (see inst/include/plant/models/tf24f_model.h)
+# and reuses TF24_Pars, so no separate TF24f_Pars class is generated.
+TF24f_Model:
+  name_cpp: "plant::TF24f_Model<double>"
+  roxygen: |
+    The TF24f model: the rules that map a plant's traits, size and
+    environment to its growth, fecundity and mortality, with the parameters
+    (\code{pars}) and controls they read.
+    @title The TF24f model
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @export
+  list:
+    - pars: "plant::TF24_Pars<double>"
+    - control: "plant::Control"
+    - collect_all_auxiliary: bool
+    - birth_rate_x: std::vector<double>
+    - birth_rate_y: std::vector<double>
+    - is_variable_birth_rate: bool
+    - k_acclim: double
+
+# TF24t inherits TF24_Model (see inst/include/plant/models/tf24t_model.h)
+# and reuses TF24_Pars, so no separate TF24t_Pars class is generated. Its thermal
+# parameters live at the top level, as TF24f's do.
+TF24t_Model:
+  name_cpp: "plant::TF24t_Model<double>"
+  roxygen: |
+    The TF24t model: the rules that map a plant's traits, size and
+    environment to its growth, fecundity and mortality, with the parameters
+    (\code{pars}) and controls they read.
+    @title The TF24t model
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @export
+  list:
+    - pars: "plant::TF24_Pars<double>"
+    - control: "plant::Control"
+    - collect_all_auxiliary: bool
+    - birth_rate_x: std::vector<double>
+    - birth_rate_y: std::vector<double>
+    - is_variable_birth_rate: bool
+    # Leaf thermal traits, copied into the Leaf in prepare_strategy:
+    - topt_offset: double
+    - k_i: double
+    - k_i_Ea: double
+    - k_i_Tiso: double
+    - k_rec: double
+    - k_rec_Ea: double
+    - k_mat: double
+    - k_mat_Ea: double
+    - dTopt_max: double
+    - dTimpair_max: double
+    - K_A: double
+    # Acclimation kinetics, on the leaf temperature:
+    - alpha: double
+    - beta: double
+    - t_accl: double
+    - softplus_s: double
+    # Running mean of the operating-point leaf temperature:
+    - k_mean_leaf_temp: double
+    # Thermal costs:
+    - c_acclim_maint: double
+    - c_repair_maint: double
+    - c_protect_maint: double
+    - c_repair_flux: double
+    - c_build: double
+    - c_accl_induct: double
+    - induct_eps: double
+
+# TF24w inherits TF24_Model (see inst/include/plant/models/tf24w_model.h)
+# and reuses TF24_Pars, so no separate TF24w_Pars class is generated (#681).
+TF24w_Model:
+  name_cpp: "plant::TF24w_Model<double>"
+  roxygen: |
+    The TF24w model: the rules that map a plant's traits, size and
+    environment to its growth, fecundity and mortality, with the parameters
+    (\code{pars}) and controls they read.
+    @title The TF24w model
+    @param ...,values Values to initialise the struct with (either as
+    variadic arguments, or as a list, but not both).
+    @export
+  list:
+    - pars: "plant::TF24_Pars<double>"
+    - control: "plant::Control"
+    - collect_all_auxiliary: bool
+    - birth_rate_x: std::vector<double>
+    - birth_rate_y: std::vector<double>
+    - is_variable_birth_rate: bool

@@ -1,119 +1,57 @@
-# plant: A package for modelling forest trait ecology and evolution
+# plant: size- and trait-structured forest dynamics
 
-[![Build Status](https://travis-ci.org/traitecoevo/plant.png?branch=master)](https://travis-ci.org/traitecoevo/plant)
-[![Build status](https://ci.appveyor.com/api/projects/status/github/traitecoevo/plant?branch=master&svg=true)](https://ci.appveyor.com/project/traitecoevo/plant/branch/master)
-[![Coverage Status](https://coveralls.io/repos/github/traitecoevo/plant/badge.svg?branch=master)](https://coveralls.io/github/traitecoevo/plant?branch=master)
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/traitecoevo/plant/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/traitecoevo/plant/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
 
+plant is for ecologists who want to ask how plant traits shape growth, competition for light and water, and the structure and composition of a stand. It grows plants whose physiology and demography follow from their traits, alone, in patches of competing plants, or across a landscape under a disturbance regime, and it integrates those dynamics up to stand structure and the invasion fitness of new strategies. The core is C++ and is driven from R.
 
-The plant package for R is an extensible framework for modelling size- and trait-structured demography, ecology and evolution in simulated forests. At its core, plant is an individual-based model where plant physiology and demography are mediated by traits. Individual plants from multiple species can be grown in isolation, in patches of competing plants or in metapopulations under a disturbance regime. These dynamics can be integrated into metapopulation-level estimates of invasion fitness and vegetation structure. Accessed from R, the core routines in plant are written in C++. The package provides for alternative physiologies and for capturing trade-offs among parameters. A detailed test suite is provided to ensure correct behaviour of the code.
+plant exists to put the model and methods of [Falster et al. (2011)](https://doi.org/10.1111/j.1365-2745.2010.01735.x) and, above all, [Falster et al. (2017)](https://doi.org/10.1073/pnas.1610206114) into an open-source package. The first showed how four major plant traits set the average height, leaf-area cover, net primary productivity and biomass of a forest; the second showed how trade-offs among several traits, played out through succession after disturbance, let many species coexist. With plant, anyone can explore how such trait-based trade-offs scale, from the dynamics of a leaf to individual plants, stands and landscapes.
+
+## What is new since the 2016 paper
+
+[Falster et al. (2016)](https://doi.org/10.1111/2041-210X.12525) described the FF16 light-competition model and one solver. Since then plant has gained:
+
+- **TF24**, the hydraulic model introduced by [Towers et al. (2024)](https://doi.org/10.1111/pce.15042), in which water as well as light limits growth: leaf gas exchange and plant hydraulics from [phylloptim](https://github.com/traitecoevo/phylloptim), coupled to a layered soil column, beside FF16 and Kohyama's K93;
+- **one verb for running**, `run()`, with `scenario()` and `tidy()`, over an adaptive stepper from [odelia](https://github.com/traitecoevo/odelia);
+- **events**: harvests, rain and resource pulses and climate extremes applied during a run;
+- **invasion fitness** by replaying a recorded resident (`run_mutant()`), schedule refinement, resumed runs and threads;
+- experimental features: TF24's variants (TF24f, TF24t, TF24w), stand gradients, a stochastic runner, landscapes and a continuous patch. The [support tiers](https://github.com/traitecoevo/plant-meta/blob/main/governance/support-tiers.md) say which results the family stands behind.
+
+## Install
+
+```r
+remotes::install_github("traitecoevo/plant@v3.0.0")
+```
+
+This installs the release, with the odelia and phylloptim it pins. Leave out `@v3.0.0` for the development version on `develop`. plant needs R 4.5 or newer and a C++20 compiler (Rtools on Windows).
+
+## Quickstart
+
+```r
+library(plant)
+
+p <- default_parameters("FF16")                      # plant's testing trade-offs
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))  # one species
+res <- run(p, record = "steps")
+res$offspring_production                              # seed output per seed
+out <- tidy(res)                                      # tidy tables of the run
+head(out$species)
+```
+
+## Where to go next
+
+- **[Overstorey](https://traitecoevo.github.io/overstorey/)**, the family's guides and theory: start with its first guide, then the guides on patches, parameters and the TF24 model.
+- **[The reference](https://traitecoevo.github.io/plant/)** for every function, with examples.
+- **[NEWS.md](NEWS.md)** for what changed and how to migrate code.
+- **[agents.md](agents.md)** to change or extend plant, and the family's [contributing guide](https://github.com/traitecoevo/plant-meta/blob/main/CONTRIBUTING.md) to report a bug or ask a question.
+
+plant is one of a family of packages: [odelia](https://github.com/traitecoevo/odelia) steps its equations, [phylloptim](https://github.com/traitecoevo/phylloptim) computes TF24's leaf, [regnans](https://github.com/traitecoevo/regnans) assembles communities by evolution on top of it, and [plantpress](https://github.com/traitecoevo/plantpress) draws and reports stands.
 
 ## Citation
 
-Falster DS, FitzJohn RG, Brännström Å, Dieckmann U, Westoby M (2016) plant: A package for modelling forest trait ecology & evolution. *Methods in Ecology and Evolution* 7: 136-146. doi: [10.1111/2041-210X.12525](http://doi.org/10.1111/2041-210X.12525)
+Falster DS, FitzJohn RG, Brännström Å, Dieckmann U, Westoby M (2016) plant: A package for modelling forest trait ecology & evolution. *Methods in Ecology and Evolution* 7: 136–146. doi: [10.1111/2041-210X.12525](https://doi.org/10.1111/2041-210X.12525)
 
-## Documentation
+To cite the version you used as well, run `citation("plant")`.
 
-An overview of the plant package is given by the above publication. Further background on the default `FF16` growth model is available in Falster *et al* 2011 ([10.1111/j.1365-2745.2010.01735.x](http://doi.org/10.1111/j.1365-2745.2010.01735.x)) and Falster *et al* 2017 ([10.1101/083451](http://doi.org/10.1101/083451)).
-
-`plant` comes with a lot of documentation, available at [https://traitecoevo.github.io/plant/](https://traitecoevo.github.io/plant/). Initial versions for some of the material there was also  included as supplementary material with the publication about plant, which can be accessed [here](http://onlinelibrary.wiley.com/doi/10.1111/2041-210X.12525/abstract#footer-support-info). 
-
-
-## Package structure
-
-Plant is a complex package, using [C++11](https://en.wikipedia.org/wiki/C%2B%2B11) behind the scenes for speed with [R6 classes](https://cran.r-project.org/web/packages/R6/vignettes/Introduction.html) (via the [Rcpp](https://cran.r-project.org/web/packages/Rcpp/index.html) and [RcppR6](https://github.com/richfitz/RcppR6) packages).  In this blog post, Rich FitzJohn and I describe the [key technologies used to build the plant package](https://methodsblog.wordpress.com/2016/02/23/plant/). 
-
-If you are interested in developing plant you should read the [Developer Notes](https://traitecoevo.github.io/plant/articles/developer_notes.html).
-
-## Installation
-
-**Requirements**
-
-- You must be using R 3.3.0 or newer. At this stage the package is not on CRAN. You're options for installing are described below.
-
-
-- Installation requires a C++11 compatible C compiler (OSX >= 10.10/Yosemite satisfies this, as do standard linux Ubuntu 12.04 and 14.04). On Windows machines you will need to install [Rtools](http://cran.r-project.org/bin/windows/Rtools/). When I tried this in [Rstudio](https://www.rstudio.com/), the program [automagically](https://en.oxforddictionaries.com/definition/automagically) sensed the absence of a compiler and asked if I wanted to install Rtools. Click `Yes`!
-
-- The `plant` package can be installed direct from github using the [`remotes`](https://cran.r-project.org/web/packages/remotes/index.html) package. `plant` also requires the packages `loggr` and `RcppR6` packages. Install those with
-
-```r
-install.packages("remotes")
-
-remotes::install_github("smbache/loggr", dependencies=TRUE)
-remotes::install_github("richfitz/RcppR6", dependencies=TRUE)
-```
-
-- `plant` also depends on several packages available from CRAN. You can either install these yourself or let `remotes` handle if following installation **Option 1**. Package management in R can sometimes be messy, if you run into errors please try installing these pacakges one at a time.
-
-```r
-
-install.packages(c("Rcpp", "R6", "crayon", "nleqslv", "BB" ,"BH"))
-``` 
-
-**Option 1, using `remotes::install_github`**
-
-```r
-remotes::install_github("traitecoevo/plant", dependencies=TRUE)
-```
-
-or if you have already installed the `plant` dependencies
-
-```r
-remotes::install_github("traitecoevo/plant")
-```
-
-**Option 2, download and install locally**
-
-If installing locally you will still need to install the `loggr` and `RcppR6` packages. Install using `remotes::install_github` as above or, alternatively, download a zip file from github:
-
-- [RcppR6](https://github.com/richfitz/RcppR6/archive/master.zip)
-- [loggr](https://github.com/smbache/loggr/archive/master.zip) (if needed)
-- [plant](https://github.com/traitecoevo/plant/archive/master.zip). 
-
-Unzip these archives and then for each package run the command
-
-```r
-install.packages("path_to_package", repos = NULL, type="source")
-
-```
-where `path_to_package` is the folder for each package, e.g. `~/Downloads/plant-master`
-
-
-**Option 3, installing different versions** 
-
-To install a specific (older) release, decide for the version number that you want to install in https://github.com/traitecoevo/plant/releases  e.g.
-
-```r
-remotes::install_github("traitecoevo/plant", ref = "v1.0.0", dependencies=TRUE)
-
-```
-
-with `"v1.0.0"` replaced by the appropriate version number. Note, the latest version of `plant` resides on the `develop` branch, which is sporadically relased. `plant` follows [semantic versioning](https://semver.org/) meaning that major version indicate a potential break in backward compatibility.
-
-**Option 4, building from source**
-
-If familiar with [git](https://git-scm.com/) you might find it easiest to build `plant` directly from the source code. This is most useful if developing new models or strategies, or to contribute new features.
-
-First, clone the `plant` repository
-
-```
-git clone https://github.com/traitecoevo/plant
-```
-
-then in the terminal or command line
-
-```
-cd plant
-make
-```
-
-If using Rstudio, you might like to use `devtools`
-```
-devtools::load_all('path/to/plant')
-```
-
-## Usage
-
-Plant has been used in the following publications:
-
-- Falster DS, FitzJohn RG, Brännström Å, Dieckmann U, Westoby M (2016) plant: A package for modelling forest trait ecology & evolution. *Methods in Ecology and Evolution* 7: 136-146. doi: [10.1111/2041-210X.12525](http://doi.org/10.1111/2041-210X.12525)&nbsp; code: [github](https://github.com/traitecoevo/plant_paper)
-- Falster DS, Duursma RA, FitzJohn RG (2016) Trajectories: how functional traits influence plant growth and shade tolerance across the life-cycle. *bioRxiv*: 083451. doi: [10.1101/083451](http://doi.org/10.1101/083451)&nbsp; code: [github](https://github.com/traitecoevo/growth_trajectories)
+Contributions are welcome under the [Contributor License Agreement](CLA.md).

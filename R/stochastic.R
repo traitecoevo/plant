@@ -1,70 +1,57 @@
-## This might yet move into the compiled code if we need it there.
-##
-## Generate a vector of arrival times.
-##
-## This will be slow, but fairly easy to get right.
-##' @importFrom stats rexp
-stochastic_arrival_times <- function(max_time, seed_rain_total, n=NULL) {
-  if (is.null(n)) {
-    n <- max_time * seed_rain_total
-  }
-  ret <- numeric(0)
-  t0 <- 0.0
-  while (t0 < max_time) {
-    t <- t0 + cumsum(rexp(n, seed_rain_total))
-    t0 <- t[[n]]
-    if (t0 > max_time) {
-      t <- t[t <= max_time]
-    }
-    ret <- c(ret, t)
-  }
-  ret
-}
-
-stochastic_schedule <- function(p) {
-  max_time  <- p$cohort_schedule_max_time
-  seed_rain <- p$seed_rain * p$patch_area
-  n_species <- length(seed_rain)
-  sched <- CohortSchedule(n_species)
-  sched$max_time <- max_time
-  for (i in seq_along(seed_rain)) {
-    sched$set_times(stochastic_arrival_times(max_time, seed_rain[[i]]), i)
-  }
-  sched
-}
-
-##' Run a stochastic simulation of a patch, given a Parameters
-##'
-##' This one might need to be made differently so that different
-##' schedules can be added easily.
-##' Not sure if this is how we will generally want to do this.
-##' Consider this function liable to change.
-##'
-##' @title Run a stochastic patch, Collecting Output
-##' @param p A \code{\link{FF16_Parameters}} object
-##' @param random_schedule setting to TRUE causes algorithm to generate
-##' a random schedule based on seed rain and area.
-##' @author Rich FitzJohn
-##' @export
-run_stochastic_collect <- function(p, random_schedule=TRUE) {
-  collect <- function(obj) {
-    obj$state
+## The stochastic runner for p, with each species' arrivals drawn (in C++,
+## from the strategy's birth rate and ctrl$stochastic_patch_area) and `events` (an Events,
+## or NULL) beside them. As in the deterministic solver, an events list naming
+## introductions replaces the drawn arrivals: one arrival per time, and none
+## drawn.
+stochastic_runner <- function(p, env, ctrl, events = NULL) {
+  ## A p saved before the area moved to Control carries patch_area. The C++
+  ## converter ignores it at 1, the deterministic value, but 1 was also the old
+  ## stochastic default: ignored here, such a run would draw a hundred times the
+  ## plants without a word.
+  if ("patch_area" %in% names(p)) {
+    stop("`p$patch_area` is retired. Set a stochastic patch's area with ",
+         "control(stochastic_patch_area = ) (100 m2 by default; 1 repeats ",
+         "the old default), and remove patch_area", call. = FALSE)
   }
   types <- extract_RcppR6_template_types(p, "Parameters")
-  obj <- do.call('StochasticPatchRunner', types)(p)
-  if (random_schedule) {
-    obj$schedule <- stochastic_schedule(p)
+  obj <- do.call('StochasticPatchRunner', types)(p, env, ctrl)
+  given <- !is.null(events) && length(events$time) > 0L
+  if (given && any(events$type == "node_introduction")) {
+    sched <- Schedule(length(p$strategies))
+    sched$max_time <- p$max_patch_lifetime
+    sched$add_events(events)
+    obj$schedule <- sched
+    return(obj)
   }
+  if (given) {
+    sched <- obj$schedule
+    sched$add_events(events)
+    obj$schedule <- sched
+  }
+  obj$draw_arrivals()
+  obj
+}
 
-  res <- list(collect(obj))
-
+## Runs `obj` to the end, keeping the patch at its start and after every step: a
+## list(time, species) where each species is a state matrix carrying an
+## `is_alive` attribute. Read from obj$patch$state (the runner has no `state`
+## accessor of its own; see issue #498).
+collect_stochastic_steps <- function(obj) {
+  res <- list(obj$patch$state)
   while (!obj$complete) {
     obj$run_next()
-    res <- c(res, list(collect(obj)))
+    res <- c(res, list(obj$patch$state))
   }
+  res
+}
 
+## The collected steps as arrays: time, species and env.
+tidy_stochastic_steps <- function(res) {
   time <- sapply(res, "[[", "time")
-  light_env <- lapply(res, "[[", "light_env")
+  ## `env` is what StochasticPatch reports it as, and what a deterministic
+  ## run's tidy() calls it. This read used to ask for "light_env", a name
+  ## nothing produced, so every element came back NULL.
+  env <- lapply(res, "[[", "env")
   species <- lapply(res, "[[", "species")
 
   ## The aperm() here means that dimensions are
@@ -80,14 +67,11 @@ run_stochastic_collect <- function(p, random_schedule=TRUE) {
     aperm(pad_list_to_array(lapply(species, "[[", i)), c(1, 3, 2)))
   attr(species, "is_alive") <- species_is_alive
 
-  patch_density <- obj$patch$environment$disturbance_regime$density(time)
+  # Not sure how this works in a stochastic patch, I wouldn't have thought
+  # meta-populations worked without a continuous gradient to integrate over.
+  # patch_density <- obj$patch$density(time)
 
-  ret <- list(time=time,
-              species=species,
-              light_env=light_env,
-              seed_rain=obj$seed_rains,
-              patch_density=patch_density,
-              p=p)
-
-  ret
+  # offspring_production is not defined for the finite-population model (no
+  # patch-density integral); omitted. patch_density likewise (see note above).
+  list(time = time, species = species, env = env)
 }

@@ -1,5 +1,11 @@
+#include <plant/numerics/fp_contract.h>
 #include <plant/util.h>
+#include <plant/util_post_rcpp.h>
 #include <Rcpp.h>
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
 
 namespace plant {
 namespace util {
@@ -19,14 +25,10 @@ size_t index::check_bounds(size_t size) {
 
 void check_length(size_t received, size_t expected) {
   if (expected != received) {
-    Rcpp::stop("Incorrect length input; expected " +
-               std::to_string(expected) + ", received " +
-               std::to_string(received));
+    stop("Incorrect length input; expected " +
+         std::to_string(expected) + ", received " +
+         std::to_string(received));
   }
-}
-
-bool is_finite(double x) {
-  return R_FINITE(x);
 }
 
 size_t check_bounds_r(size_t idx, size_t size) {
@@ -53,8 +55,47 @@ std::vector<double> seq_len(double from, double to, size_t len) {
   return ret;
 }
 
-void stop(const std::string& msg) {
+std::string format_double(double x) {
+  std::ostringstream out;
+  out << std::setprecision(6) << x;
+  return out.str();
+}
+
+namespace {
+thread_local worker_context* worker = nullptr;
+}
+
+worker_context* current_worker() { return worker; }
+void set_current_worker(worker_context* context) { worker = context; }
+
+[[noreturn]] void stop(const std::string& msg) {
+  if (worker != nullptr) {
+    throw std::runtime_error(msg);
+  }
   Rcpp::stop(msg);
+}
+
+void warning(const std::string& msg) {
+  Rcpp::warning(msg);
+}
+
+
+std::vector<double> bisect_flagged_intervals(const std::vector<double>& times,
+                                             const std::vector<bool>& split,
+                                             std::vector<double>& unsplit) {
+  std::vector<double> ret = times;
+  for (size_t j = 1; j < split.size(); ++j) {
+    if (split[j]) {
+      const double mid = 0.5 * (times[j] + times[j - 1]);
+      if (times[j - 1] < mid && mid < times[j]) {
+        ret.push_back(mid);
+      } else {
+        unsplit.push_back(times[j]);
+      }
+    }
+  }
+  std::sort(ret.begin(), ret.end());
+  return ret;
 }
 
 // The basic idea here is that we consider the three points
@@ -70,7 +111,7 @@ std::vector<double> local_error_integration(const std::vector<double>& x,
   std::vector<double> ret;
   check_length(x.size(), y.size());
 
-  if (x.size() < 3) {
+  if ((x.size() < 3) || (scal == 0)) {
     for (size_t i = 0; i < x.size(); ++i) {
       ret.push_back(NA_REAL);
     }
@@ -139,4 +180,34 @@ std::vector<double> local_error_integration(const std::vector<double>& x,
                                             const std::vector<double>& y,
                                             double scal) {
   return plant::util::local_error_integration(x, y, scal);
+}
+
+// [[Rcpp::export]]
+Rcpp::List bisect_flagged_intervals(const std::vector<double>& times,
+                                    const std::vector<bool>& split) {
+  std::vector<double> unsplit;
+  std::vector<double> ret =
+    plant::util::bisect_flagged_intervals(times, split, unsplit);
+  return Rcpp::List::create(Rcpp::_["times"] = ret,
+                            Rcpp::_["unsplit"] = unsplit);
+}
+
+namespace plant {
+namespace util {
+
+Rcpp::List matrix_to_list(Rcpp::NumericMatrix x) {
+  Rcpp::List ret;
+  const size_t nr = static_cast<size_t>(x.nrow());
+  for (size_t i = 0; i < nr; ++i) {
+    ret.push_back(x(i, Rcpp::_));
+  }
+  return ret;
+}
+
+}
+}
+
+// [[Rcpp::export]]
+Rcpp::List matrix_to_list(Rcpp::NumericMatrix x) {
+  return plant::util::matrix_to_list(x);
 }
