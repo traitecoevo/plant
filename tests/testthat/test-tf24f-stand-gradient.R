@@ -190,11 +190,11 @@ test_that("the gradient holds where the cooling cap sets the dry end", {
   # layer carries and settle on the soft floor under its split of the CO2 path.
   # With that floor 0.01 wide its band was stiff (a rate Jacobian of -730 per
   # year against steps of 0.007 yr) and the gradient diverged: 1.3e16 relative
-  # at five years. At 0.05 every lifetime from one to five holds 2e-6. Thirty
-  # introductions reach the capped end's rows and the floor's band at least as
-  # strongly as the full schedule does.
+  # at five years. At 0.05 every lifetime from one to five holds 2e-6. The full
+  # schedule: on thirty introductions the referee cannot settle every column
+  # (K_s's differences of leaf area agree only to 8e-6, against 5e-6).
   cap_parameters <- function() {
-    p <- thin_node_schedule(tf24f_gradient_parameters(lifetime = 5), 30)
+    p <- tf24f_gradient_parameters(lifetime = 5)
     s <- p$strategies[[1]]
     s$pars$use_energy_balance <- 1
     s$pars$d <- 0.25
