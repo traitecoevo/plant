@@ -32,8 +32,8 @@ accuracy_budget <- 1e-2
 # invader on the resident's schedule, which refinement resolves for the
 # resident alone: these errors fall as the schedule tightens and do not move
 # with the ODE tolerance. K93's is still moving by half a per cent on a
-# schedule ten times finer; TF24's two are invaders whose fitness is a
-# hundred-thousandth of the resident's.
+# schedule ten times finer; TF24's two are invaders that all but fail, with
+# a fitness 1e-5 and 4e-4 of the resident's.
 accuracy_known_misses <- function() {
   c("k93 invasion_fitness b_0 = 0.0649" = 0.05,
     "tf24 invasion_fitness lma = 0.0908" = 0.08,
