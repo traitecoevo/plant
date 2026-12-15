@@ -13,7 +13,7 @@ entry gives the `old -> new` migration; the `plant-update-interface` skill
 (`.claude/skills/plant-update-interface/`) reads this section to migrate
 products using plant.
 
-* **Twenty-six internal names are no longer exported (#PRNUM).** They are classes and helpers a user does not construct, constructors that `base_parameters()` and `Individual()` already cover, and deprecated entry points; each is still reachable as `plant:::name` while code migrates. Migration:
+* **Twenty-six internal names are no longer exported (#953).** They are classes and helpers a user does not construct, constructors that `base_parameters()` and `Individual()` already cover, and deprecated entry points; each is still reachable as `plant:::name` while code migrates. Migration:
   * `FF16_Parameters()`, `K93_Parameters()`, `TF24_Parameters()`, `TF24f_Parameters()`, `TF24t_Parameters()`, `TF24w_Parameters()` -> `base_parameters("FF16")` (and so on), then set fields on the result
   * `TF24f_Individual(s)`, `TF24t_Individual(s)`, `TF24w_Individual(s)` -> `Individual("TF24f", "TF24_Env")(s)` (and so on)
   * `TF24f_expand_state(x)`, `TF24t_expand_state(x)`, `TF24w_expand_state(x)` -> `expand_state(x)`
@@ -28,7 +28,7 @@ products using plant.
   * `registry_values(registry, model)` -> `plant:::registry_values(registry, model)`
   * `Leaf(...)` -> `phylloptim::Leaf(...)`, the same class with the same argument names; plant's own binding clashed with phylloptim's
 
-* **`model_registry()` is `plant_registry()`, so it no longer masks phylloptim's (#PRNUM).** phylloptim exports `model_registry()` for its own registry, and attaching both packages hid one of them. The object and its class (`plant_model_registry`) are unchanged. Migration:
+* **`model_registry()` is `plant_registry()`, so it no longer masks phylloptim's (#953).** phylloptim exports `model_registry()` for its own registry, and attaching both packages hid one of them. The object and its class (`plant_model_registry`) are unchanged. Migration:
   * `plant::model_registry(path)` -> `plant::plant_registry(path)`
 
 * **TF24's results move, and its `scientific_version` goes from 18 to 19.** Four changes were stored up in one batch (#923) and land together: fine roots spread down the profile by default (#924), a looser tolerance on the soil layers by default (#926), odelia's coupling estimate for a substepped soil (#925) and TF24w's bare column while crowns cover the ground (#931), each described below. Each moves output for identical inputs, so TF24f, TF24t and TF24w move with TF24 (to 19.3, 19.6 and 19.2) and every `logpile` cache of the four TF24 models is invalidated. FF16 and K93 are bit-identical. On the default-baseline TF24 stand (5 years) offspring production falls from 2.22e-7 to 2.53e-8, almost all of it from the root profile (the soil's tolerance moves it by 3e-5 of itself), since that stand's rain is constant and it is not TF24w. Migration: rerun TF24-family results before comparing; the entries below say which runs each change moves.
