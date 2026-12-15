@@ -184,8 +184,10 @@ test_that("TF24 differentiates a size-class count by its seed", {
     size_class_counts(node_census(tf24_fitness_stand_run(q, record = FALSE)),
                       breaks)$value[[1]]
   }
+  # Extrapolated over h and 2h: hmat's truncation at a relative step of 1e-5
+  # is 9.7e-5, falling as the step's square (9.7e-7 at 1e-6).
   fd <- vapply(c("lma", "hmat", "vcmax_25"), function(name) {
-    central_difference(p, 1, name, NULL, measure, rel = 1e-5)
+    central_difference(p, 1, name, NULL, measure, rel = 1e-5, richardson = TRUE)
   }, numeric(1))
   expect_lt(max(abs(fd - swept$gradient) / abs(swept$gradient)), 1e-5)
   expect_error(node_census_gradient(solver, traits = "1.lma"),

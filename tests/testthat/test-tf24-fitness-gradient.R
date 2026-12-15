@@ -64,8 +64,13 @@ test_that("TF24's fitness and census gradients are the pinned-step central diffe
   # tolerance: at offspring_height_tol = 1e-8 their columns fail this test,
   # so it also guards that tolerance. a_d0's difference is flat from 1e-3 to
   # 1e-4 and rounds below it, so it takes 1e-4. Every other column is
-  # differenced at 1e-5, where the truncation error on hmat is 6e-5 against
-  # 5e-3 at 1e-4. All are held to 1e-4.
+  # differenced at 1e-5. All are extrapolated over h and 2h, because the
+  # census rows' truncation falls as the step's square and at 1e-5 sits above
+  # the tolerance where this stand is starting to reproduce (it is at
+  # root_depth_shape_eta = 1): hmat 4.3e-4, birth_rate 4.0e-4, stem_P50
+  # 1.3e-4, each a hundredth of that at 1e-6. A smaller step instead would
+  # reach d_I's noise floor, 1.6e-6 at 1e-5 rising to 2.9e-5 at 1e-6. All are
+  # held to 1e-4.
   rounding_floor <- "a_d0"
   measure <- function(q) {
     s <- tf24_fitness_stand_run(q, record = FALSE)
@@ -73,7 +78,8 @@ test_that("TF24's fitness and census gradients are the pinned-step central diffe
   }
   for (name in c(names, "birth_rate")) {
     rel <- if (name %in% rounding_floor) 1e-4 else 1e-5
-    fd <- central_difference(pinned, 1, name, NULL, measure, rel = rel)
+    fd <- central_difference(pinned, 1, name, NULL, measure, rel = rel,
+                             richardson = TRUE)
     for (metric in metrics) {
       got <- g$gradient[metric, paste0("1.", name)]
       if (metric %in% census && name %in% fecundity_only) {

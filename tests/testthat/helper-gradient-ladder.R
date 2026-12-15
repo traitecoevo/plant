@@ -69,6 +69,23 @@ ladder_traits <- function() {
     slow = c(lma = 0.1074, hmat = 11.71, k_I = 0.31, a_l1 = 3.61, a_l2 = 0.401))
 }
 
+# ⚠️ THE LADDER'S ROOT PROFILE IS PINNED, as its light is (ladder_environment),
+# at the root_depth_shape_eta its regimes were designed and its reference was
+# captured at. TF24's default is now 1, which spreads the fine roots down the
+# profile, and at 1 the seasonal regime no longer reaches the collar's dry end
+# (boundary-dry), so neither the reference nor test-gradient-parity.R would
+# exercise the pinned branch. The rows these fixtures referee do not read the
+# profile's shape: it has no gradient column, and it moves only which operating
+# points a regime reaches. Every strategy the ladder builds takes it.
+ladder_root_depth_shape_eta <- 0.2
+
+ladder_pin_root_profile <- function(p) {
+  for (i in seq_along(p$strategies)) {
+    p$strategies[[i]]$pars$root_depth_shape_eta <- ladder_root_depth_shape_eta
+  }
+  p
+}
+
 ladder_parameters <- function(species = "fast", birth_rate = NULL,
                               lifetime = 2, k_I = NULL) {
   traits <- ladder_traits()
@@ -90,7 +107,7 @@ ladder_parameters <- function(species = "fast", birth_rate = NULL,
                         hyperpar = default_hyperpar("TF24"),
                         birth_rate = list(unname(birth_rate[[i]])))
   }
-  p
+  ladder_pin_root_profile(p)
 }
 
 ladder_control <- function(...) {
@@ -606,6 +623,7 @@ ladder_driver_stand <- function(rain, lifetime, k_I = 0.5, amplitude = 0,
   tr <- c(lma = 0.0825, hmat = 5.13, k_I = k_I, a_l1 = 5.44, a_l2 = 0.306)
   p <- add_strategies(p, trait_matrix(unname(tr), names(tr)),
                       hyperpar = default_hyperpar("TF24"), birth_rate = list(1.10))
+  p <- ladder_pin_root_profile(p)
   if (!is.null(introductions)) {
     full <- p$node_schedule_times[[1]]
     p$node_schedule_times <-
@@ -1579,7 +1597,7 @@ ladder_run_difference <- function(traits, name, rel = 1e-5, lifetime = 0.4,
                         hyperpar = default_hyperpar("TF24"),
                         birth_rate = list(birth_rate))
     p$node_schedule_times <- list(times)
-    p
+    ladder_pin_root_profile(p)
   }
   census_at <- function(value) {
     p <- build()

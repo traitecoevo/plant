@@ -85,7 +85,12 @@ thin_node_schedule <- function(p, n) {
 # `metric` NULL, every metric `measure` returns, from the same two runs. The
 # birth rate is the name "birth_rate", the strategy's `birth_rate_y`; a name
 # that is not in `pars` is a field of the strategy itself, as TF24f's k_acclim.
-central_difference <- function(p, species, name, metric, measure, rel = 1e-4) {
+# With `richardson`, the differences at h and 2h are extrapolated to remove the
+# step's square, for a column whose truncation error sits above its tolerance
+# while a smaller step would reach the noise of a solve inside the run. Four
+# runs instead of two.
+central_difference <- function(p, species, name, metric, measure, rel = 1e-4,
+                               richardson = FALSE) {
   field <- if (name == "birth_rate") "birth_rate_y" else name
   in_pars <- name %in% names(p$strategies[[species]]$pars)
   x <- if (in_pars) p$strategies[[species]]$pars[[name]] else
@@ -99,7 +104,8 @@ central_difference <- function(p, species, name, metric, measure, rel = 1e-4) {
     out <- measure(q)
     if (is.null(metric)) out else out[[metric]]
   }
-  (at(x + h) - at(x - h)) / (2 * h)
+  centred <- function(h) (at(x + h) - at(x - h)) / (2 * h)
+  if (richardson) (4 * centred(h) - centred(2 * h)) / 3 else centred(h)
 }
 
 # A run's parameters with the steps it took pinned, so a perturbed run steps
