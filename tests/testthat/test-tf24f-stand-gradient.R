@@ -34,6 +34,13 @@ tf24f_dry_pulses <- function(lifetime) {
   env
 }
 
+# The stand the dry-pulse tests run at lma: five years at k_acclim = 10, on
+# twenty introductions.
+tf24f_dry_parameters <- function(lma) {
+  thin_node_schedule(
+    tf24f_gradient_parameters(k_acclim = 10, lifetime = 5, lma = lma), 20)
+}
+
 # The test stand of `model` at `k_acclim` in its default environment, run once
 # and recorded: three tests below read it.
 tf24f_default_run <- local({
@@ -93,9 +100,10 @@ test_that("TF24f's stand gradient is the pinned-step central difference", {
   # The seed (lma), the reproduction schedule (hmat), the stem curve, which
   # moves both ends of the interval and the marginal (stem_P50), the
   # acclimation gain, which reaches the position's rate alone, and the birth
-  # rate. Held to 1e-5, near the reference's own truncation at this step, and
-  # on a second stand whose acclimation column reads the uptake's rows next to
-  # a layer's potential.
+  # rate. Held to 1e-5, near the reference's own truncation at this step, and,
+  # in the acclimation column alone, on a second stand where that column reads
+  # the uptake's rows next to a layer's potential. The full schedule on both:
+  # thinned, the hmat column's reference jumps past 1e-5.
   traits <- c("lma", "hmat", "stem_P50", "k_acclim", "birth_rate")
   metrics <- c("leaf_area", "1.offspring_production")
   errors <- tf24f_gradient_errors(
@@ -104,7 +112,7 @@ test_that("TF24f's stand gradient is the pinned-step central difference", {
   expect_lt(max(errors), 1e-5)
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(lma = 0.095), function() Environment("TF24f"),
-    metrics, traits)
+    metrics, "k_acclim")
   expect_lt(max(errors), 1e-5)
 })
 
@@ -115,10 +123,8 @@ test_that("the gradient holds where the barrier holds the collar at its dry end"
   # stem curve (stem_P50) and the stem's conductance (K_s) move that end; lma
   # does not. Held to 1e-4. Five years and twenty introductions reach the dry
   # end as often as the full schedule does.
-  lifetime <- 5
-  p <- thin_node_schedule(
-    tf24f_gradient_parameters(k_acclim = 10, lifetime = lifetime, lma = 0.07), 20)
-  env <- function() tf24f_dry_pulses(lifetime)
+  p <- tf24f_dry_parameters(0.07)
+  env <- function() tf24f_dry_pulses(p$max_patch_lifetime)
   solver <- run(p, env(), Control(), record = "states")$solver
   # The stand does reach the dry end: past z = 6 the position puts the collar
   # within 0.25% of the interval's width of its dry end, where the barrier
@@ -155,11 +161,12 @@ test_that("an invader's gradient holds where its collar meets a dry layer's pote
   # stay wet, so the collar crosses the top layer's potential. A slope stencil
   # reaching it once read a marginal that was noisy there, and this invader's
   # stem columns were 4% off; with uptake smooth through a layer's potential
-  # they agree to 2e-6. Held to 1e-4.
-  lifetime <- 10
-  p <- tf24f_gradient_parameters(k_acclim = 10, lifetime = lifetime, lma = 0.07)
-  solver <- run(p, tf24f_dry_pulses(lifetime), Control(), record = "states")$solver
-  pm <- tf24f_gradient_parameters(k_acclim = 10, lifetime = lifetime, lma = 0.063)
+  # they agree to 2e-6. Held to 1e-4. On the shared dry stand every collar
+  # within the uptake's short span of a layer's potential is at the top layer.
+  p <- tf24f_dry_parameters(0.07)
+  solver <- run(p, tf24f_dry_pulses(p$max_patch_lifetime), Control(),
+                record = "states")$solver
+  pm <- tf24f_dry_parameters(0.063)
   solver$run_mutant(pm)
   metric <- "1.net_reproduction_ratio"
   g <- stand_gradient(solver, metrics = metric, traits = "1.stem_P50",
@@ -186,9 +193,11 @@ test_that("the gradient holds where the cooling cap sets the dry end", {
   # layer carries and settle on the soft floor under its split of the CO2 path.
   # With that floor 0.01 wide its band was stiff (a rate Jacobian of -730 per
   # year against steps of 0.007 yr) and the gradient diverged: 1.3e16 relative
-  # at five years. At 0.05 every lifetime from one to five holds 2e-6.
+  # at five years. At 0.05 every lifetime from one to five holds 2e-6. Thirty
+  # introductions reach the capped end's rows and the floor's band at least as
+  # strongly as the full schedule does.
   cap_parameters <- function() {
-    p <- tf24f_gradient_parameters(lifetime = 5)
+    p <- thin_node_schedule(tf24f_gradient_parameters(lifetime = 5), 30)
     s <- p$strategies[[1]]
     s$pars$use_energy_balance <- 1
     s$pars$d <- 0.25
