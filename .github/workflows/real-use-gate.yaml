@@ -6,9 +6,9 @@
 # solver attempts. The budget and what it covers are in plant-meta,
 # governance/accuracy-contract.md and support-tiers.md.
 #
-# It runs each night on the default branch, on demand, and on a pull request
-# that changes the gate or DESCRIPTION, where a bump of odelia or phylloptim
-# arrives. A scheduled run that fails notifies whoever last changed its cron
+# It runs on a night after the default branch has moved, on demand, and on a
+# pull request that changes the gate or DESCRIPTION, where a bump of odelia or
+# phylloptim arrives. A scheduled run that fails notifies whoever last changed its cron
 # line, and nobody else.
 on:
   schedule:
@@ -35,9 +35,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gate:
+  # A night on which the default branch has not moved would measure again the
+  # commit the gate last passed, so the scheduled run asks first.
+  unmeasured:
     runs-on: ubuntu-latest
     if: github.event.pull_request.draft != true
+    permissions:
+      actions: read
+    outputs:
+      commit: ${{ steps.ask.outputs.commit }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          passed=""
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            passed=$(gh run list --repo "$GITHUB_REPOSITORY" \
+              --workflow real-use-gate.yaml --event schedule --status success \
+              --limit 1 --json headSha --jq '.[0].headSha // ""')
+          fi
+          echo "Last passed on a schedule at ${passed:-no commit}; this is $GITHUB_SHA"
+          if [ "$passed" != "$GITHUB_SHA" ]; then
+            echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+  gate:
+    needs: unmeasured
+    runs-on: ubuntu-latest
+    if: needs.unmeasured.outputs.commit != ''
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}

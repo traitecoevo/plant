@@ -6,7 +6,7 @@
 # is held to the budget against the second.
 #
 # OPT-IN. Set PLANT_RUN_ACCURACY=1 (and NOT_CRAN=true) to run it; the real-use
-# gate does so each night (.github/workflows/real-use-gate.yaml). The
+# gate does (.github/workflows/real-use-gate.yaml). The
 # references take minutes, TF24's most of them. It writes one row per output
 # to PLANT_ACCURACY_OUT, by default accuracy-contract.tsv in the session's
 # temporary directory.
