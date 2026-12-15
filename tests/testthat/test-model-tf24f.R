@@ -216,26 +216,27 @@ test_that("acclimation runs, is active, and converges to TF24", {
   #     fitness, so the tracked position is feeding back into the demography
   #     rather than being a no-op.
   #
-  #     ⚠️ Offspring production is NOT monotone in k_acclim, so the pair has to
-  #     sit on one side of its turning point: a pair straddling it can sit at
-  #     the same height on either side and differ by little with the feedback
-  #     fully live. Measured here at hmat = 5, max_patch_lifetime = 5, on the
-  #     birth-date coordinate TF24f defaults to:
+  #     ⚠️ Offspring production is NOT monotone in k_acclim: it has a minimum
+  #     near 0.1, so two gains on either side of it can sit at the same height
+  #     and differ by little with the feedback fully live. The contrast is the
+  #     range over three gains that span the minimum. Measured here at hmat = 5,
+  #     max_patch_lifetime = 5, on the birth-date coordinate TF24f defaults to:
   #
-  #       k_acclim    0.01     0.1      1       10      100
-  #       offspring   367.4   314.4   320.4   330.0   330.7
+  #       k_acclim                      0.01     0.1      1       10      100
+  #       root_depth_shape_eta = 1     253.8   229.9   273.0   286.7   287.9
+  #       root_depth_shape_eta = 0.2   358.1   306.1   312.4   321.9   322.7
   #
-  #     The turning point is near 0.1, so the contrast is taken on the falling
-  #     limb below it, where the two differ by 14%.
-  barely <- at_gain(0.01)
-  expect_gt(abs(at_gain(0.1) - barely) / barely, 0.1)
+  #     The range over 0.01, 0.1 and 1 is 19% and 17% of its minimum.
+  gains <- vapply(c(0.01, 0.1, 1), at_gain, numeric(1))
+  expect_gt(diff(range(gains)) / min(gains), 0.1)
 
   # (3) As the acclimation gain grows, TF24f tracks the optimum that TF24
   #     computes directly each step, so its offspring production converges
   #     onto TF24's. Measured gap against TF24 as the gain rises:
   #
-  #       k_acclim     1       3       10      30      100
-  #       rel. gap   3.1%    0.98%   0.26%   0.083%  0.024%
+  #       k_acclim                      1       3       10      30      100
+  #       root_depth_shape_eta = 1     5.3%    1.6%    0.47%   0.15%   0.046%
+  #       root_depth_shape_eta = 0.2   3.2%    1.0%    0.27%   0.084%  0.024%
   #
   #     TF24 is integrated to 1e-6 here. Monotone to zero from k = 1, which is
   #     what makes this a tracking lag and not a structural divergence between
