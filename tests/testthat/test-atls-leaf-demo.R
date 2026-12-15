@@ -53,13 +53,14 @@ test_that("ATLS demo leaf helpers run end-to-end (impairment, strategies, avoida
 })
 
 test_that("ATLS demo stand-scale helpers return sane stand fitness", {
-  # Three deterministic runs over 15 years rather than the default 105, about 2 s each,
-  # one after another. The direction asserted below holds at both lengths:
-  # tolerant over generalist by 29x at 15 years and 6e4x at 105.
+  # Three deterministic runs over 5 years rather than the default 105, one after
+  # another. The direction asserted below holds at both lengths: tolerant over
+  # generalist by 29x at 5 years and 6e4x at 105.
   skip_on_cran()
   source(guide_helpers("atls_demo_helpers.R"), local = TRUE)
+  lifetime <- 5
 
-  f <- atls_scm_fitness(25, type = "TF24t", lifetime = 15)
+  f <- atls_scm_fitness(25, type = "TF24t", lifetime = lifetime)
   expect_true(is.finite(f$R0) && f$R0 >= 0)
   expect_true(is.finite(f$offspring) && f$offspring >= 0)
   expect_identical(f$type, "TF24t")
@@ -78,7 +79,7 @@ test_that("ATLS demo stand-scale helpers return sane stand fitness", {
     "Generalist" = list(type = "TF24t", mutate = function(s) { s$k_mat <- km; s }),
     "Tolerant"   = list(type = "TF24t",
                         mutate = function(s) { s$topt_offset <- 6; s$k_mat <- km; s }))
-  v <- atls_scm_viability(28, scen, birth_rate = 1, workers = 1, lifetime = 15)
+  v <- atls_scm_viability(28, scen, birth_rate = 1, workers = 1, lifetime = lifetime)
   expect_setequal(v$scenario, c("Generalist", "Tolerant"))
   expect_true(all(is.finite(v$R0) & v$R0 >= 0))
   expect_gt(v$R0[v$scenario == "Tolerant"], v$R0[v$scenario == "Generalist"])

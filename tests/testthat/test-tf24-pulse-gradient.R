@@ -32,11 +32,10 @@ pulse_run <- function(p, depth, record = TRUE) {
 }
 
 test_that("a pulse the layer takes whole is the pinned-step central difference", {
-  # 2 mm into a layer at 0.3: nothing is shed. Against the difference below at
-  # relative steps of 1e-5 and 2e-5, extrapolated to remove the step's square:
-  # lma's column has curvature enough that one step of 1e-5 is off by 1.4e-6
-  # relative.
-  # Measured within 4e-8; held to 1e-6.
+  # 2 mm into a layer at 0.3: nothing is shed. Held to 1e-6, except lma, the
+  # seed's own column, to 1e-5: at root_depth_shape_eta = 0.2 its difference of
+  # mass scatters by 2e-6 at every step from 1e-7 to 1e-5, and 1e-5 is still
+  # sixty times under what a mis-carried pulse map costs the test below.
   depth <- 0.002
   solver <- pulse_run(pulse_stand(), depth)
   expect_true(all(vapply(solver$event_log$applied, function(a) a[[2]], 0) == 0))
@@ -47,11 +46,11 @@ test_that("a pulse the layer takes whole is the pinned-step central difference",
   pinned <- pin_steps(solver)
   census_of <- function(q) stand_census(pulse_run(q, depth, record = FALSE))[metrics]
   for (name in traits) {
-    fd <- (4 * central_difference(pinned, 1, name, NULL, census_of, rel = 1e-5) -
-           central_difference(pinned, 1, name, NULL, census_of, rel = 2e-5)) / 3
+    tolerance <- if (name == "lma") 1e-5 else 1e-6
+    fd <- referee_difference(pinned, 1, name, census_of, tolerance)$value
     for (m in metrics) {
-      expect_lt(abs(g$gradient[m, paste0("1.", name)] - fd[[m]]), 1e-6 * abs(fd[[m]]),
-                label = paste(m, name))
+      expect_lt(abs(g$gradient[m, paste0("1.", name)] - fd[[m]]),
+                tolerance * abs(fd[[m]]), label = paste(m, name))
     }
   }
 })
@@ -71,7 +70,7 @@ test_that("a pulse that fills the layer and sheds the rest is the pinned-step ce
   pinned <- pin_steps(solver)
   census_of <- function(q) stand_census(pulse_run(q, depth, record = FALSE))[metrics]
   for (name in traits) {
-    fd <- central_difference(pinned, 1, name, NULL, census_of, rel = 1e-5)
+    fd <- referee_difference(pinned, 1, name, census_of, tolerance = 1e-6)$value
     for (m in metrics) {
       expect_lt(abs(g$gradient[m, paste0("1.", name)] - fd[[m]]), 1e-6 * abs(fd[[m]]),
                 label = paste(m, name))
@@ -126,8 +125,7 @@ test_that("the forward tangent walks a harvest between introductions", {
 test_that("a column held full above a slower layer is the pinned-step central difference", {
   # K_sat falling with depth holds layers 2 to 5 at saturation, where each takes
   # only what the layer below passes on, through a smooth minimum weighted by
-  # the layer's saturated share. Measured 2e-10 to 4e-8 against the difference
-  # at a relative step of 1e-5; held to 1e-6.
+  # the layer's saturated share. Held to 1e-6.
   p <- testing_parameters("TF24")
   p$max_patch_lifetime <- 0.5
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
@@ -152,7 +150,7 @@ test_that("a column held full above a slower layer is the pinned-step central di
   pinned <- pin_steps(solver)
   census_of <- function(q) stand_census(saturating_run(q, record = FALSE))[metrics]
   for (name in traits) {
-    fd <- central_difference(pinned, 1, name, NULL, census_of, rel = 1e-5)
+    fd <- referee_difference(pinned, 1, name, census_of, tolerance = 1e-6)$value
     for (m in metrics) {
       expect_lt(abs(g$gradient[m, paste0("1.", name)] - fd[[m]]), 1e-6 * abs(fd[[m]]),
                 label = paste(m, name))

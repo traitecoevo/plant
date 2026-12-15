@@ -102,6 +102,85 @@ central_difference <- function(p, species, name, metric, measure, rel = 1e-4) {
   (at(x + h) - at(x - h)) / (2 * h)
 }
 
+# Which of a ladder of differences to take, given `gaps`, the disagreements of
+# adjacent readings, in the order of `steps`, smallest step first. Truncation
+# falls with the step while round-off and the noise of solves inside a run rise
+# as it shrinks, so the two ends fail in opposite directions. The most-agreeing
+# pair brackets where they cross, and its coarser member carries the less noise
+# of the two. `plateau_at` says which end of the range that is, and belongs
+# beside any figure taken from it.
+difference_plateau <- function(gaps, steps) {
+  n <- length(steps)
+  stopifnot(n >= 3L, length(gaps) == n - 1L, !is.unsorted(steps))
+  at <- which.min(gaps)
+  list(index = at + 1L, step = steps[[at + 1L]], spread = gaps[[at]],
+       plateau_at = if (at == 1L) "the small-step end"
+                    else if (at == n - 1L) "the large-step end" else "the middle")
+}
+
+# d(metric)/d(name) for species `species`, refereed: the central difference of
+# `measure` at each relative step in `steps`, as central_difference() takes it,
+# read for each metric where adjacent readings agree. A step chosen by hand goes
+# stale when the stand moves. Truncation grows as the step's square, the forward
+# model has kinks a few parts in 1e6 from a parameter's value that a step can
+# straddle, and solves inside the run put a floor under the difference that
+# rises as 1/h. Each spoils one end of the range, and the plateau between them is
+# the derivative wherever it has moved to.
+#
+# Adjacent readings agree when they differ by less than half of `tolerance`,
+# relative to the larger, so that the referee's own uncertainty takes at most
+# half of the tolerance the gradient is then held to. A metric with no such pair
+# is an error that names the column and lists the readings: a referee that cannot
+# resolve the derivative cannot judge it.
+#
+# Returns `value`, the reading taken for each metric, named as `measure` names
+# them, and for each metric the `step` it was taken at, the `spread` of its pair
+# and `plateau_at`.
+referee_difference <- function(p, species, name, measure, tolerance,
+                               steps = 10^(-7:-4)) {
+  g <- do.call(cbind, lapply(steps, function(r) {
+    central_difference(p, species, name, NULL, measure, rel = r)
+  }))
+  metrics <- rownames(g)
+  if (is.null(metrics)) {
+    rownames(g) <- paste("metric", seq_len(nrow(g)))
+  }
+  for (i in seq_len(nrow(g))) {
+    if (any(!is.finite(g[i, ]))) {
+      stop(sprintf("%d.%s: a difference of %s is not finite; at relative steps %s it reads %s",
+                   species, name, rownames(g)[[i]], paste(format(steps), collapse = ", "),
+                   paste(format(g[i, ], digits = 8), collapse = ", ")),
+           call. = FALSE)
+    }
+  }
+  n <- length(steps)
+  fine <- g[, -n, drop = FALSE]
+  coarse <- g[, -1L, drop = FALSE]
+  gaps <- abs(coarse - fine) / pmax(abs(coarse), abs(fine))
+  # Two zero readings agree only where every step reads zero: elsewhere they are
+  # steps too small to move the metric at all.
+  zero <- coarse == 0 & fine == 0
+  gaps[zero] <- ifelse(rowSums(g != 0) == 0, 0, 1)[row(gaps)[zero]]
+  plateaus <- lapply(seq_len(nrow(g)), function(i) difference_plateau(gaps[i, ], steps))
+  for (i in seq_along(plateaus)) {
+    if (plateaus[[i]]$spread > tolerance / 2) {
+      stop(sprintf(paste("%d.%s: no two adjacent differences of %s agree to",
+                         "%g; at relative steps %s they read %s"),
+                   species, name, rownames(g)[[i]], tolerance / 2,
+                   paste(format(steps), collapse = ", "),
+                   paste(format(g[i, ], digits = 8), collapse = ", ")),
+           call. = FALSE)
+    }
+  }
+  field <- function(f) {
+    stats::setNames(vapply(plateaus, `[[`, plateaus[[1]][[f]], f), metrics)
+  }
+  list(value = stats::setNames(g[cbind(seq_len(nrow(g)), field("index"))],
+                               metrics),
+       step = field("step"), spread = field("spread"),
+       plateau_at = field("plateau_at"))
+}
+
 # A run's parameters with the steps it took pinned, so a perturbed run steps
 # where it stepped: the times and sizes, and the soil's sub-step record, which
 # is empty unless the soil sub-steps. A stand gradient is the derivative of the

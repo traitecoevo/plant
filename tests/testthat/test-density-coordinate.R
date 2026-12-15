@@ -799,13 +799,26 @@ test_that("a dense birth-date stand steps over its dying cohorts", {
 ## half of it. Thirty years, so that output comes from cohorts that grew up
 ## rather than from the first few to reach reproductive size, which is not
 ## smooth in birth date on either rule.
+##
+## Storms of 21 mm on average, about 0.42 m a year, and cohorts 0.37 years
+## apart. With fine roots spread down the profile (root_depth_shape_eta = 1)
+## less of a storm is taken up before it drains, and at 14 mm the stand barely
+## reproduces (1.6 to 2.0). Its offspring production also varies more between
+## cohorts, so at 0.74 years apart the three schedules spread by 11% at 21 mm;
+## the spread falls as the spacing does (1.8% at 0.37, 0.5% at 0.185), which is
+## the schedule's resolution and not the rule. Measured here: 31.4, 30.9 and
+## 30.8, against 99.4, 98.1 and 98.1 at root_depth_shape_eta = 0.2. The 25%
+## spread the birth-date reading gave was measured on the earlier fixture (14
+## mm storms, cohorts 0.74 years apart, eta 0.2) and that rule is gone, so it
+## is not re-measured here; at 0.37 years a cell still spans about seven
+## storms, so where a birth date falls against them still varies cell to cell.
 test_that("offspring production does not depend on where cohorts fall against the rain", {
   lifetime <- 30
   rain <- local({
     set.seed(11)
     n <- rpois(1, 20 * (lifetime + 1))
     data.frame(time = sort(runif(n, 0, lifetime + 1)),
-               amount = rexp(n, 1 / 0.014))
+               amount = rexp(n, 1 / 0.021))
   })
   offspring <- function(times) {
     p <- base_parameters("TF24")
@@ -821,7 +834,7 @@ test_that("offspring production does not depend on where cohorts fall against th
                     ode_step_size_max = 0.05)
     sum(run(scenario(p, env, ctrl, events = ev))$offspring_production)
   }
-  dt <- 0.74
+  dt <- 0.37
   placed <- seq(0, lifetime - dt, by = dt)
   shifted <- c(0, placed[-1] - dt / 2, lifetime - dt / 2)
   r <- c(placed = offspring(placed), shifted = offspring(shifted),

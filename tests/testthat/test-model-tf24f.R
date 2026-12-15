@@ -193,7 +193,7 @@ tf24f_soil <- function(strat, rain, lifetime = 10) {
   env$set_soil_number_of_depths(5)
   env$set_soil_water_state(rep(0.2, 5))
   x <- seq(0, lifetime, length.out = if (rain == "dry pulses") 400 else 100)
-  y <- if (rain == "dry pulses") 0.3 * pmax(sin(2 * pi * x), 0)
+  y <- if (rain == "dry pulses") 0.9 * pmax(sin(2 * pi * x), 0)
        else 0.25 * sin(2 * pi * x) + 1
   env$extrinsic_drivers_set_variable("rainfall", x = x, y = y)
   env
@@ -217,26 +217,27 @@ test_that("acclimation runs, is active, and converges to TF24", {
   #     fitness, so the tracked position is feeding back into the demography
   #     rather than being a no-op.
   #
-  #     ⚠️ Offspring production is NOT monotone in k_acclim, so the pair has to
-  #     sit on one side of its turning point: a pair straddling it can sit at
-  #     the same height on either side and differ by little with the feedback
-  #     fully live. Measured here at hmat = 5, max_patch_lifetime = 5, on the
-  #     birth-date coordinate TF24f defaults to:
+  #     ⚠️ Offspring production is NOT monotone in k_acclim: it has a minimum
+  #     near 0.1, so two gains on either side of it can sit at the same height
+  #     and differ by little with the feedback fully live. The contrast is the
+  #     range over three gains that span the minimum. Measured here at hmat = 5,
+  #     max_patch_lifetime = 5, on the birth-date coordinate TF24f defaults to:
   #
-  #       k_acclim    0.01     0.1      1       10      100
-  #       offspring   367.4   314.4   320.4   330.0   330.7
+  #       k_acclim                      0.01     0.1      1       10      100
+  #       root_depth_shape_eta = 1     253.8   229.9   273.0   286.7   287.9
+  #       root_depth_shape_eta = 0.2   358.1   306.1   312.4   321.9   322.7
   #
-  #     The turning point is near 0.1, so the contrast is taken on the falling
-  #     limb below it, where the two differ by 14%.
-  barely <- at_gain(0.01)
-  expect_gt(abs(at_gain(0.1) - barely) / barely, 0.1)
+  #     The range over 0.01, 0.1 and 1 is 19% and 17% of its minimum.
+  gains <- vapply(c(0.01, 0.1, 1), at_gain, numeric(1))
+  expect_gt(diff(range(gains)) / min(gains), 0.1)
 
   # (3) As the acclimation gain grows, TF24f tracks the optimum that TF24
   #     computes directly each step, so its offspring production converges
   #     onto TF24's. Measured gap against TF24 as the gain rises:
   #
-  #       k_acclim     1       3       10      30      100
-  #       rel. gap   3.1%    0.98%   0.26%   0.083%  0.024%
+  #       k_acclim                      1       3       10      30      100
+  #       root_depth_shape_eta = 1     5.3%    1.6%    0.47%   0.15%   0.046%
+  #       root_depth_shape_eta = 0.2   3.2%    1.0%    0.27%   0.084%  0.024%
   #
   #     TF24 is integrated to 1e-6 here. Monotone to zero from k = 1, which is
   #     what makes this a tracking lag and not a structural divergence between
@@ -255,15 +256,28 @@ test_that("under drought the barrier holds the position, and TF24f follows TF24"
   # Under dry pulses profit still rises at the dry end of the feasible interval
   # for about half of each year, and the interval itself moves by megapascals
   # as the soil dries and rewets. The position is the collar's place between
-  # the ends, so it moves with them. At k_acclim = 30 it climbs to the dry end
+  # the ends, so it moves with them. At k_acclim = 100 it climbs to the dry end
   # within a dry spell and the barrier holds it there, near 10: above 9.21, the
   # logit of 1 - seed_margin, where a newborn with its optimum on that end is
   # seated, so the dynamics reached it; and bounded, where without the barrier
-  # it would run on by about 20 in each dry spell. Measured gap in offspring
-  # production against TF24 at the default tolerance (27.38):
+  # it would run on by about 20 in each dry spell. At k_acclim = 30 and
+  # root_depth_shape_eta = 1 the position peaks at 9.49, barely off where a
+  # newborn is seated, so it no longer shows the climb; at 100 it reaches the
+  # dry end at either eta.
   #
-  #   k_acclim     1      10      30     100
-  #   rel. gap   4.0%    4.9%    1.6%   0.45%
+  # The pulses peak at 0.9 m/yr, about 0.29 m a year, dry for half of each
+  # year. At 0.3 m/yr, with fine roots spread down the profile
+  # (root_depth_shape_eta = 1), the stand barely reproduces (1.03 under TF24
+  # against 26.5 at eta 0.2), and a relative gap on so small a number wanders
+  # with the gain (+29%, -10%, -5% at 1, 10, 30). Measured gap in offspring
+  # production against TF24 at the default tolerance, and the largest
+  # position:
+  #
+  #   k_acclim                        1       10      30      100
+  #   eta = 1 (TF24 104.1)  gap    +2.2%   -4.0%   -1.8%   -0.45%
+  #                         max     9.21    9.21    9.49   10.05
+  #   eta = 0.2 (TF24 65.7) gap    +3.7%   -2.9%   -0.6%   +0.08%
+  #                         max     9.21    9.40   10.00   10.01
   lifetime <- 10
   at_gain <- function(k) {
     run(tf24f_stand("TF24f", lifetime, lma = 0.07, k_acclim = k),
@@ -272,7 +286,7 @@ test_that("under drought the barrier holds the position, and TF24f follows TF24"
   tf24 <- run(tf24f_stand("TF24", lifetime, lma = 0.07),
               tf24f_soil("TF24", "dry pulses"), Control())$offspring_production
   expect_equal(at_gain(1)$offspring_production, tf24, tolerance = 0.08)
-  fast <- at_gain(30)
+  fast <- at_gain(100)
   expect_equal(fast$offspring_production, tf24, tolerance = 0.03)
   # NA pads the nodes not yet born at a step; a NaN is a position that failed.
   position <- tidy(fast)$species$collar_position
@@ -411,7 +425,16 @@ test_that("E conservation", {
   env$extrinsic_drivers_set_variable("rainfall", x = x, y = y)
   ctrl <- Control()
 
-  results <- tidy(run(p1, env = env, control = ctrl, record = "steps"))
+  # The stem side is the stand's transpiration at the end; the root side is the
+  # depletion differenced over the record before it. A census stop puts that
+  # record 1e-3 years before the end, so both are rates at one time. Without
+  # it the record before is the last introduction, a year earlier, and the
+  # closure reads how far the end's rate sits from its year's mean under the
+  # seasonal rain (0.956 at root_depth_shape_eta = 0.2, 0.914 at 1) instead of
+  # conservation. Measured over the short interval: 0.9983 and 0.9987.
+  results <- tidy(run(p1, env = env, control = ctrl,
+                      events = events(census(max_patch_lifetime - 1e-3)),
+                      record = "steps"))
 
   results %>%
     expand_state() %>%
@@ -426,7 +449,7 @@ test_that("E conservation", {
                   (time - dplyr::lag(time))) -> root_side
 
   closure <- (stem_side / root_side$root_side[-1])[length(stem_side)]
-  expect_equal(closure, 1, tolerance = 5e-2)
+  expect_equal(closure, 1, tolerance = 1e-2)
 })
 
 test_that("TF24f AD gradient tracks TF24 (#527)", {

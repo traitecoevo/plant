@@ -257,6 +257,15 @@ resource_pulse <- function(time, resource, amount) {
 ##'   was scored as if it had arrived after. A run's schedule, and its
 ##'   parameters' \code{node_schedule_times}, therefore hold more introductions
 ##'   than were asked for; running them again adds none.
+##'
+##'   On the height coordinate, FF16's and K93's default, a heavy removal is
+##'   resolved less well. FF16's error from the cohort spacing is larger on that
+##'   coordinate than on birth date even without one, and removing most of the
+##'   understorey roughly doubled it. With 99.9\% of stems below 2 m harvested
+##'   at age 22, the default schedule's seed output was 4\% off on the height
+##'   coordinate and 0.4\% off on birth date, against birth date on a schedule
+##'   eight times as fine; tighter ODE tolerances moved neither. For such runs
+##'   set \code{control(node_density_coordinate = "birth_date")}.
 ##' @rdname events
 ##' @export
 harvest <- function(time, fraction, size_min = 0, size_max = Inf,
