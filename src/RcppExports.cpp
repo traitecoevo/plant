@@ -17284,6 +17284,17 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// TF24_Environment__uptake_response_refusals__get
+size_t TF24_Environment__uptake_response_refusals__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_);
+RcppExport SEXP _plant_TF24_Environment__uptake_response_refusals__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::TF24_Environment<double> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(TF24_Environment__uptake_response_refusals__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // TF24_Environment__soil_moist_sat__get
 double TF24_Environment__soil_moist_sat__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_);
 RcppExport SEXP _plant_TF24_Environment__soil_moist_sat__get(SEXP obj_SEXP) {
@@ -20043,6 +20054,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_TF24_Environment__compute_rates", (DL_FUNC) &_plant_TF24_Environment__compute_rates, 2},
     {"_plant_TF24_Environment__time__get", (DL_FUNC) &_plant_TF24_Environment__time__get, 1},
     {"_plant_TF24_Environment__time__set", (DL_FUNC) &_plant_TF24_Environment__time__set, 2},
+    {"_plant_TF24_Environment__uptake_response_refusals__get", (DL_FUNC) &_plant_TF24_Environment__uptake_response_refusals__get, 1},
     {"_plant_TF24_Environment__soil_moist_sat__get", (DL_FUNC) &_plant_TF24_Environment__soil_moist_sat__get, 1},
     {"_plant_TF24_Environment__soil_moist_sat__set", (DL_FUNC) &_plant_TF24_Environment__soil_moist_sat__set, 2},
     {"_plant_TF24_Environment__K_sat__get", (DL_FUNC) &_plant_TF24_Environment__K_sat__get, 1},

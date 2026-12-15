@@ -6169,6 +6169,10 @@ TF24_Environment__time__set <- function(obj_, value) {
     invisible(.Call('_plant_TF24_Environment__time__set', PACKAGE = 'plant', obj_, value))
 }
 
+TF24_Environment__uptake_response_refusals__get <- function(obj_) {
+    .Call('_plant_TF24_Environment__uptake_response_refusals__get', PACKAGE = 'plant', obj_)
+}
+
 TF24_Environment__soil_moist_sat__get <- function(obj_) {
     .Call('_plant_TF24_Environment__soil_moist_sat__get', PACKAGE = 'plant', obj_)
 }

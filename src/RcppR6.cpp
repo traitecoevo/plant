@@ -7064,6 +7064,11 @@ void TF24_Environment__time__set(plant::RcppR6::RcppR6<plant::TF24_Environment<d
 }
 
 // [[Rcpp::export]]
+size_t TF24_Environment__uptake_response_refusals__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_) {
+  return obj_->uptake_response_refusals;
+}
+
+// [[Rcpp::export]]
 double TF24_Environment__soil_moist_sat__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_) {
   return obj_->soil_moist_sat;
 }

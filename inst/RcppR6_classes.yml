@@ -1649,6 +1649,9 @@ TF24_Environment:
       return_type: void
   active:
     time: {type: double, access: field}
+    # The rate evaluations at which a plant's leaf gave no uptake slopes, and
+    # the soil's substeps took none from the patch (ode_soil_uptake_response).
+    uptake_response_refusals: {type: size_t, access: field, readonly: true}
     soil_moist_sat: {type: double, access: field}
     K_sat: {type: double, access: field}
     water_mixing_rate: {type: double, access: field}

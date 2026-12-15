@@ -39,7 +39,10 @@ uptake_slopes_and_difference <- function(patch) {
 }
 
 test_that("the soil's inputs carry the uptake's own slopes in each layer's water", {
-  got <- uptake_slopes_and_difference(uptake_response_stand()$patch)
+  solver <- uptake_response_stand()
+  # No leaf refused its slopes, which would have zeroed the patch's.
+  expect_equal(solver$patch$environment$uptake_response_refusals, 0)
+  got <- uptake_slopes_and_difference(solver$patch)
   n <- got$n
   expect_length(got$inputs, n * (n + 2))
   expect_identical(got$inputs[n + seq_len(n)], got$theta)
@@ -90,4 +93,55 @@ test_that("with the slopes, a stand's substepped soil takes longer steps to the 
   # Within the tolerance's budget, as without them: 6.8e-4 and 2.3e-4 measured.
   expect_lt(abs(fitness(on) / reference - 1), 2e-3)
   expect_lt(abs(fitness(off) / reference - 1), 2e-3)
+})
+
+# A year of seasonal rain, whose knots substep the soil wherever a step spans
+# one, so the slopes are taken whatever ode_soil_substep says.
+seasonal_rain_scenario <- function(...) {
+  p0 <- testing_parameters("TF24")
+  p0$max_patch_lifetime <- 1
+  p <- add_strategies(p0, trait_matrix(c(0.1978791, 0.1), "lma"),
+                      birth_rate = c(1, 1))
+  env <- function() {
+    e <- Environment("TF24")
+    t <- seq(0, 1, length.out = 101)
+    e$extrinsic_drivers_set_variable("rainfall", t,
+                                     0.5 * (1 + 0.9 * sin(2 * pi * t)))
+    e
+  }
+  list(p = p, env = env,
+       ctrl = Control(node_density_coordinate = "birth_date", ...))
+}
+
+test_that("the gradient refuses a run whose soil takes the slopes, run or not", {
+  sc <- seasonal_rain_scenario()
+  # Asked before the run: the recording would run it after the check.
+  fresh <- DeterministicPatchRunner("TF24", "TF24_Env")(sc$p, sc$env(),
+                                                       empty_events(), sc$ctrl)
+  expect_error(census_trait_gradient(fresh, "TF24"),
+               "ode_soil_uptake_response = FALSE")
+  ran <- run(sc$p, sc$env(), sc$ctrl, record = "states")$solver
+  expect_gt(sum(lengths(ran$ode_soil_substep_ends) > 0), 0)
+  expect_error(stand_gradient(ran, hyperpar = NULL),
+               "ode_soil_uptake_response = FALSE")
+})
+
+test_that("a schedule recorded with the slopes one way runs only that way", {
+  off <- seasonal_rain_scenario(ode_soil_uptake_response = FALSE)
+  recorded <- run(off$p, off$env(), off$ctrl)$solver
+  q <- pin_steps(recorded)
+  expect_identical(run(q, off$env(), off$ctrl)$solver$patch$ode_state,
+                   recorded$patch$ode_state)
+  on <- seasonal_rain_scenario()
+  expect_error(run(q, on$env(), on$ctrl), "ode_soil_uptake_response off")
+})
+
+test_that("the slopes are the same on any number of threads", {
+  sc <- seasonal_rain_scenario()
+  one <- run(sc$p, sc$env(), sc$ctrl, threads = 1)$solver
+  two <- run(sc$p, sc$env(), sc$ctrl, threads = 2)$solver
+  expect_gt(sum(lengths(one$ode_soil_substep_ends) > 0), 0)
+  expect_identical(two$ode_times, one$ode_times)
+  expect_identical(two$ode_soil_input_slopes, one$ode_soil_input_slopes)
+  expect_identical(two$patch$ode_state, one$patch$ode_state)
 })
