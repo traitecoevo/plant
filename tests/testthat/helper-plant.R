@@ -145,20 +145,30 @@ referee_difference <- function(p, species, name, measure, tolerance,
   if (is.null(metrics)) {
     rownames(g) <- paste("metric", seq_len(nrow(g)))
   }
+  for (i in seq_len(nrow(g))) {
+    if (any(!is.finite(g[i, ]))) {
+      stop(sprintf("%d.%s: a difference of %s is not finite; at relative steps %s it reads %s",
+                   species, name, rownames(g)[[i]], paste(format(steps), collapse = ", "),
+                   paste(format(g[i, ], digits = 8), collapse = ", ")),
+           call. = FALSE)
+    }
+  }
   n <- length(steps)
   fine <- g[, -n, drop = FALSE]
   coarse <- g[, -1L, drop = FALSE]
   gaps <- abs(coarse - fine) / pmax(abs(coarse), abs(fine))
-  gaps[coarse == 0 & fine == 0] <- 0
+  # Two zero readings agree only where every step reads zero: elsewhere they are
+  # steps too small to move the metric at all.
+  zero <- coarse == 0 & fine == 0
+  gaps[zero] <- ifelse(rowSums(g != 0) == 0, 0, 1)[row(gaps)[zero]]
   plateaus <- lapply(seq_len(nrow(g)), function(i) difference_plateau(gaps[i, ], steps))
-  names(plateaus) <- rownames(g)
-  for (metric in names(plateaus)) {
-    if (plateaus[[metric]]$spread > tolerance / 2) {
+  for (i in seq_along(plateaus)) {
+    if (plateaus[[i]]$spread > tolerance / 2) {
       stop(sprintf(paste("%d.%s: no two adjacent differences of %s agree to",
                          "%g; at relative steps %s they read %s"),
-                   species, name, metric, tolerance / 2,
+                   species, name, rownames(g)[[i]], tolerance / 2,
                    paste(format(steps), collapse = ", "),
-                   paste(format(g[metric, ], digits = 8), collapse = ", ")),
+                   paste(format(g[i, ], digits = 8), collapse = ", ")),
            call. = FALSE)
     }
   }

@@ -60,4 +60,21 @@ test_that("the referee refuses a column no step resolves, naming it", {
   }
   got <- referee_difference(p, 1, "lma", far, tolerance = 1e-4)
   expect_equal(got$value[["mass"]], 1, tolerance = 1e-10)
+  # A metric quantised at 5e-6 of its value: the two small steps do not move
+  # it and read zero, which is not a plateau while the large steps read the
+  # slope.
+  coarse <- function(q) {
+    x <- q$strategies[[1]]$pars$lma
+    c(mass = round(x / (x0 * 5e-6)) * x0 * 5e-6)
+  }
+  got <- referee_difference(p, 1, "lma", coarse, tolerance = 1e-4)
+  expect_equal(got$value[["mass"]], 1, tolerance = 1e-10)
+  expect_identical(got$plateau_at[["mass"]], "the large-step end")
+  # A run that fails at one step is refused, not stepped around.
+  failing <- function(q) {
+    x <- q$strategies[[1]]$pars$lma
+    c(mass = if (abs(x - x0) < x0 * 2e-7) NaN else 2 * x)
+  }
+  expect_error(referee_difference(p, 1, "lma", failing, tolerance = 1e-4),
+               "1.lma: a difference of mass is not finite")
 })
