@@ -33,10 +33,11 @@ pulse_run <- function(p, depth, record = TRUE) {
 
 test_that("a pulse the layer takes whole is the pinned-step central difference", {
   # 2 mm into a layer at 0.3: nothing is shed. Against the difference below at
-  # relative steps of 1e-5 and 2e-5, extrapolated to remove the step's square:
-  # lma's column has curvature enough that one step of 1e-5 is off by 1.4e-6
-  # relative.
-  # Measured within 4e-8; held to 1e-6.
+  # relative steps of 5e-6 and 1e-5, extrapolated to remove the step's square:
+  # at root_depth_shape_eta = 0.2 lma's mass row sits 7.9e-7 off at 1e-5 alone,
+  # and at 1 the run has a kink in lma between 1e-5 and 2e-5 above its value,
+  # so a pair reaching 2e-5 reads 2.9e-6 off. Measured within 1.1e-8 at eta 1
+  # and 2.2e-7 at 0.2; held to 1e-6.
   depth <- 0.002
   solver <- pulse_run(pulse_stand(), depth)
   expect_true(all(vapply(solver$event_log$applied, function(a) a[[2]], 0) == 0))
@@ -47,8 +48,8 @@ test_that("a pulse the layer takes whole is the pinned-step central difference",
   pinned <- pin_steps(solver)
   census_of <- function(q) stand_census(pulse_run(q, depth, record = FALSE))[metrics]
   for (name in traits) {
-    fd <- (4 * central_difference(pinned, 1, name, NULL, census_of, rel = 1e-5) -
-           central_difference(pinned, 1, name, NULL, census_of, rel = 2e-5)) / 3
+    fd <- central_difference(pinned, 1, name, NULL, census_of, rel = 5e-6,
+                             richardson = TRUE)
     for (m in metrics) {
       expect_lt(abs(g$gradient[m, paste0("1.", name)] - fd[[m]]), 1e-6 * abs(fd[[m]]),
                 label = paste(m, name))
