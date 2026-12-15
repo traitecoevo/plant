@@ -31,8 +31,8 @@ function returned before it integrated over birth date.}
 }
 \value{
 a tibble whose columns provide metrics on integrated totals for each variable for each species at each time.
-  `min_height` is the lowest height in the integrated range, and is `NA`
-  when the range holds no individuals (the totals are then zero).
+`min_height` is the lowest height in the integrated range, and is `NA`
+when the range holds no individuals (the totals are then zero).
 }
 \description{
 A run carried in birth date (`control(node_density_coordinate =

@@ -30,7 +30,7 @@ plant is a two-layer package (a templated C++ core under `inst/include/plant/`, 
 |---|---|
 | `scripts/bench_run.R <model> [reps] [lifetime]` | One stand run on the default schedule, FF16 or TF24. A repeat is ten FF16 runs, or one TF24 run. |
 | `scripts/bench_gradient.R <model> [reps] [lifetime]` | The forward run that records the states, and the reverse sweep over every metric and column, FF16 or TF24. |
-| `run_plant_benchmarks()` (exported) | FF16's run and schedule refinement through `bench::mark`. |
+| `plant:::run_plant_benchmarks()` (internal) | FF16's run and schedule refinement through `bench::mark`. |
 
 Each prints one tab-separated line per repeat, so rounds from two builds can be pasted together and summarised in R.
 

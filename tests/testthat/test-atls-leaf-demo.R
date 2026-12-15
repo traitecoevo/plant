@@ -3,7 +3,7 @@
 
 test_that("ATLS demo leaf helpers run end-to-end (impairment, strategies, avoidance)", {
   skip_on_cran()
-  source(guide_helpers("atls_demo_helpers.R"), local = TRUE)
+  source_guide_helpers("atls_demo_helpers.R")
 
   # (1) Impairment is a centred Arrhenius about the isokinetic temperature:
   # k_imp / k_i is one at k_i_Tiso and rises tenfold about every 6 K below it.
@@ -57,7 +57,7 @@ test_that("ATLS demo stand-scale helpers return sane stand fitness", {
   # another. The direction asserted below holds at both lengths: tolerant over
   # generalist by 29x at 5 years and 6e4x at 105.
   skip_on_cran()
-  source(guide_helpers("atls_demo_helpers.R"), local = TRUE)
+  source_guide_helpers("atls_demo_helpers.R")
   lifetime <- 5
 
   f <- atls_scm_fitness(25, type = "TF24t", lifetime = lifetime)

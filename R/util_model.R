@@ -304,8 +304,10 @@ add_mutant <- function(p, traits, hyperpar = param_hyperpar(p),
                  keep_existing = FALSE)
 }
 
-##' The strategy constructors \code{generate_strategy}, \code{add_strategies}
-##' and \code{add_mutant} replace, which are no longer exported.
+##' Old names for \code{\link{generate_strategy}}, \code{\link{add_strategies}}
+##' and \code{\link{add_mutant}}. They are no longer exported, warn that they
+##' are deprecated, and call the new names; code that still uses them can reach
+##' them as \code{plant:::strategy_list()} and so on while it migrates.
 ##' @title Deprecated strategy constructors
 ##' @param x,trait_matrix Use \code{traits}.
 ##' @param parameters Use \code{p}.

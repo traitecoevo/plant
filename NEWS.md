@@ -16,6 +16,7 @@ products using plant.
 * **Twenty-six internal names are no longer exported (#953).** They are classes and helpers a user does not construct, constructors that `base_parameters()` and `Individual()` already cover, and deprecated entry points; each is still reachable as `plant:::name` while code migrates. Migration:
   * `FF16_Parameters()`, `K93_Parameters()`, `TF24_Parameters()`, `TF24f_Parameters()`, `TF24t_Parameters()`, `TF24w_Parameters()` -> `base_parameters("FF16")` (and so on), then set fields on the result
   * `TF24f_Individual(s)`, `TF24t_Individual(s)`, `TF24w_Individual(s)` -> `Individual("TF24f", "TF24_Env")(s)` (and so on)
+  * `TF24f_Individual()`, with no strategy -> `Individual("TF24f", "TF24_Env")(TF24f_Model())` (and so on)
   * `TF24f_expand_state(x)`, `TF24t_expand_state(x)`, `TF24w_expand_state(x)` -> `expand_state(x)`
   * `FF16_Pars()`, `K93_Pars()`, `TF24_Pars()` -> read or set `s$pars` on a strategy from `FF16_Model()` (and so on)
   * `environment_type(model)` (removed from exports) -> no equivalent; `base_parameters(model)` and `Environment(model)` take the model's name
@@ -26,7 +27,18 @@ products using plant.
   * `plant_log_console()` (removed from exports) -> nothing; it had no effect
   * `run_plant_benchmarks()` -> `plant:::run_plant_benchmarks()`
   * `registry_values(registry, model)` -> `plant:::registry_values(registry, model)`
-  * `Leaf(...)` -> `phylloptim::Leaf(...)`, the same class with the same argument names; plant's own binding clashed with phylloptim's
+  * `Leaf(...)` -> `plant:::Leaf(...)`, which keeps every member; plant's binding clashed with phylloptim's
+  * `Leaf(...)` -> `phylloptim::Leaf(...)` only where none of plant's own member names below is used. The two bindings take the same constructor arguments and wrap the same C++ class, but name some members differently:
+    * `leaf$set_leaf_states_rates_from_psi_stem(...)` -> `leaf$set_leaf_states_rates_from_psi_leaf(...)`
+    * `leaf$transpiration_to_psi_stem(...)` -> `leaf$transpiration_to_psi_leaf(...)`
+    * `leaf$find_psi_stem_from_psi_root(...)` -> `leaf$find_psi_leaf_from_psi_root(...)`
+    * `leaf$psi_stem_to_ci(...)` -> `leaf$psi_leaf_to_ci(...)`
+    * `leaf$hydraulic_cost_TF(...)` -> `leaf$hydraulic_cost_TF24(...)`
+    * `leaf$profit_psi_stem_TF(...)` -> `leaf$profit_psi_leaf_TF24(...)`
+    * `leaf$profit_psi_stem_Sperry(...)` -> `leaf$profit_psi_leaf_ProfitMax(...)`
+    * `leaf$lambda_` -> `leaf$CF77_lambda_`
+    * `leaf$psi_stem`, `leaf$opt_ci_`, `leaf$f_r`, `leaf$count` -> no equivalent in phylloptim's binding; keep `plant:::Leaf()`
+    * `leaf$transpiration(psi_stem = )`, `leaf$transpiration_full_integration(psi_stem = )`, `leaf$stom_cond_CO2(psi_stem = )`, `leaf$assim_minus_stom_cond_CO2(psi_stem = )` -> the same methods with `psi_leaf = `; positional calls are unaffected
 
 * **`model_registry()` is `plant_registry()`, so it no longer masks phylloptim's (#953).** phylloptim exports `model_registry()` for its own registry, and attaching both packages hid one of them. The object and its class (`plant_model_registry`) are unchanged. Migration:
   * `plant::model_registry(path)` -> `plant::plant_registry(path)`

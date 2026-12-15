@@ -16,7 +16,7 @@ TF24w_Parameters <- function(...) {
 }
 
 #' @importFrom rlang .data
-#' @rdname expand_state
+#' @noRd
 TF24w_expand_state <- function(results) {
   expand_state_by_allometry(results, TF24w_strategy_expand_allometry)
 }

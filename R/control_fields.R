@@ -1,7 +1,9 @@
 ## What each field of a Control means. The defaults are not written here: they
 ## are read from a live Control(), whose C++ constructor (src/control.cpp) is
-## their only source, so the help page cannot disagree with a run. A field
-## added to the constructor without a row here fails test-control-fields.R.
+## their only source, when roxygen writes the help page. The page is therefore
+## right as of the last `make roxygen`; test-control-fields.R fails when a field
+## has no row here, or when the installed page shows a default other than the
+## constructor's, which is what a page not regenerated after a change looks like.
 control_fields <- function() {
   rows <- list(
     c("function_integration_rule", "points",
@@ -16,8 +18,8 @@ control_fields <- function() {
     c("ppa_layer_smoothing", "fraction of a layer",
       "With \"ppa\" shading, the share of each layer over which light ramps smoothly to the next; towards 0 the profile becomes a hard step the adaptive stepper cannot integrate.",
       "Only with \"ppa\" shading."),
-    c("offspring_height_tol", "m",
-      "Tolerance of the root-finds for a newborn's height and for the light compensation point. Fitness magnifies its error, so it is kept far below what the height itself needs.",
+    c("offspring_height_tol", "m, or canopy openness",
+      "Tolerance of two root-finds: a newborn's height (in m), and the light compensation point (in canopy openness, from 0 to 1). Fitness magnifies the error in the height, so it is kept far below what the height itself needs.",
       "Rarely; loosening it makes fitness differences at small trait steps jump."),
     c("node_gradient_eps", "m",
       "Step of the finite difference of a cohort's growth rate with respect to height, which the height coordinate's density rate needs.",
