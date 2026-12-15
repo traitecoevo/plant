@@ -1232,7 +1232,8 @@ solve_seed_rain_fixed_point <- function(sc, dispersal, settings, birth_rate,
     f <- log(out) - x
     if (!is.null(before)) {
       stop_if_species_not_persisting(birth_rate, exp(f), exp(before$x),
-                                     exp(before$f), tolerance)
+                                     exp(before$f), change < tolerance,
+                                     tolerance)
     }
     step <- f
     if (!is.null(before)) {
@@ -1271,21 +1272,27 @@ stop_seed_rain_unconverged <- function(graph, iterations, change, table) {
       call = NULL, table = table)))
 }
 
-## Stops when a species' seed rain fell by the largest step a fixed point
-## takes (tenfold) and the offspring each seed brings back stayed below 1
-## without changing. Offspring per seed that the rain's falling does not move
-## carry no density dependence, so they are the species' net reproduction at a
-## vanishing rain: below 1, its rain falls tenfold a step for ever, and without
-## this stop the iteration would end reporting an unconverged rain. A ratio
-## that is not a number (no rain, or no output) is not read as one below 1.
+## Stops when the species whose seed rain fell, bringing back fewer than one
+## offspring a seed, are the only ones not settled, and each one's offspring
+## per seed moved by at most `tolerance` per unit fall in log rain. Offspring
+## per seed that the rain's falling does not move carry no density dependence,
+## so they are the species' net reproduction at a vanishing rain: below one,
+## its rain falls for ever, and without this stop the iteration would end
+## reporting an unconverged rain. Requiring every other species to be settled
+## keeps a species shaded by one still far from its fixed point from being
+## read as dying. A ratio that is not a number (no rain, or no output) is not
+## read as one below one.
 stop_if_species_not_persisting <- function(birth_rate, ratio, before_rain,
-                                           before_ratio, tolerance) {
-  fell <- log(before_rain / birth_rate) >= graph_max_log_step * (1 - 1e-9)
-  lost <- which(fell & ratio < 1 & abs(ratio / before_ratio - 1) <= tolerance)
-  if (length(lost) > 0L) {
-    stop("Species ", paste(lost, collapse = ", "), " do not persist in this ",
-         "landscape: at a vanishing seed rain each seed brings back ",
-         paste(format(ratio[lost], digits = 3), collapse = ", "),
+                                           before_ratio, settled, tolerance) {
+  fall <- log(before_rain / birth_rate)
+  lost <- fall > 0 & ratio < 1 &
+    abs(log(ratio / before_ratio)) <= tolerance * fall
+  lost[is.na(lost)] <- FALSE
+  if (any(lost) && all(lost | settled)) {
+    stop("Species ", paste(which(lost), collapse = ", "),
+         if (sum(lost) == 1L) " does" else " do",
+         " not persist in this landscape: at a vanishing seed rain each seed ",
+         "brings back ", paste(format(ratio[lost], digits = 3), collapse = ", "),
          " dispersed seeds, fewer than one", call. = FALSE)
   }
   invisible(NULL)

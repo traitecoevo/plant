@@ -709,9 +709,9 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##' closed most of both gaps at the settings tried. Check a result against
 ##' \code{run(land, as = finite_patches())} before relying on it.
 ##'
-##' A species whose offspring per seed stay below one as its rain falls
-##' tenfold, without changing, does not persist, and the fixed point stops
-##' with an error that says so.
+##' A species whose offspring per seed stay below one and no longer change as
+##' its seed rain falls, while every other species has settled, does not
+##' persist, and the fixed point stops with an error that says so.
 ##'
 ##' @param n_fork_ages The number of fork ages per transition and
 ##'   trajectory. How fast results converge in it depends on the landscape.
@@ -780,8 +780,9 @@ trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
 ##'   difference between each species' dispersed output and its seed rain at
 ##'   the fixed point. A seed rain that does not reach it in 100 iterations is
 ##'   an error, of class \code{plant_seed_rain_unconverged}. A species whose
-##'   offspring per seed stay below one as its rain falls tenfold, without
-##'   changing, does not persist, and is an error that says so.
+##'   offspring per seed stay below one and no longer change as its rain
+##'   falls, while every other species has settled, does not persist, and is
+##'   an error that says so.
 ##' @param time_step With \code{until}: the step, in years, by which the
 ##'   landscape is marched forward in calendar time.
 ##' @param start_dates With \code{until}, under drivers of growth that

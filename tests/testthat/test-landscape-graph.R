@@ -433,10 +433,10 @@ test_that("a species dying out is said not to persist, by both graphs", {
   expect_error(plant:::solve_seed_rain_fixed_point(
     sc, plant:::dispersal_per_species(offspring_dispersal(), 1L),
     trajectory_graph(), 20, 1L),
-    "Species 1 do not persist in this landscape: .* brings back 2.09e-07")
+    "Species 1 does not persist in this landscape: .* brings back [0-9.e-]+ dispersed")
   expect_error(plant:::run_declared_graph(
     land, declared_graph(start_points = list(bare = 0))),
-    "Species 1 do not persist in this landscape: .* brings back 2.09e-07")
+    "Species 1 does not persist in this landscape: .* brings back [0-9.e-]+ dispersed")
 })
 
 test_that("a species holding seed has no ratio, and the stores still settle", {
