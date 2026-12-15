@@ -128,16 +128,15 @@ public:
   // birth_rate_y) as birth_rate_interpolation says when it varies, its first
   // value when it does not. Every model's prepare_strategy() calls this.
   void set_birth_rate_driver() {
+    const bool linear = birth_rate_interpolation == "linear";
+    if (!linear && birth_rate_interpolation != "monotone") {
+      util::stop("birth_rate_interpolation must be \"monotone\" or "
+                 "\"linear\", not \"" + birth_rate_interpolation + "\"");
+    }
     if (is_variable_birth_rate) {
-      odelia::drivers::Slopes slopes = odelia::drivers::Slopes::monotone;
-      if (birth_rate_interpolation == "linear") {
-        slopes = odelia::drivers::Slopes::linear;
-      } else if (birth_rate_interpolation != "monotone") {
-        util::stop("birth_rate_interpolation must be \"monotone\" or "
-                   "\"linear\", not \"" + birth_rate_interpolation + "\"");
-      }
       extrinsic_drivers.set_variable("birth_rate", birth_rate_x, birth_rate_y,
-                                     slopes);
+                                     linear ? odelia::drivers::Slopes::linear
+                                            : odelia::drivers::Slopes::monotone);
     } else {
       extrinsic_drivers.set_constant("birth_rate", birth_rate_y[0]);
     }

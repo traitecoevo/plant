@@ -34,19 +34,26 @@ inline birth_rate_curve_type linear_curve(const std::vector<double>& x,
 }
 
 // The curve up to `end`: its points before `end`, and a point at `end`.
-inline birth_rate_curve_type curve_up_to(const birth_rate_curve_type& c,
-                                         double end) {
-  const std::vector<double> x = c.get_x(), y = c.get_y();
-  std::vector<double> kx, ky;
-  for (size_t k = 0; k < x.size(); ++k) {
-    if (x[k] < end) {
-      kx.push_back(x[k]);
-      ky.push_back(y[k]);
+// Appends to (x, y) the knots of `c` before `end`, and `c` at `end`: as few
+// as one point, which only a longer curve can hold.
+inline void append_up_to(const birth_rate_curve_type& c, double end,
+                         std::vector<double>& x, std::vector<double>& y) {
+  const std::vector<double> cx = c.get_x(), cy = c.get_y();
+  for (size_t k = 0; k < cx.size(); ++k) {
+    if (cx[k] < end) {
+      x.push_back(cx[k]);
+      y.push_back(cy[k]);
     }
   }
-  kx.push_back(end);
-  ky.push_back(c.evaluate(end));
-  return linear_curve(kx, ky);
+  x.push_back(end);
+  y.push_back(c.evaluate(end));
+}
+
+inline birth_rate_curve_type curve_up_to(const birth_rate_curve_type& c,
+                                         double end) {
+  std::vector<double> x, y;
+  append_up_to(c, end, x, y);
+  return linear_curve(x, y);
 }
 
 // The share of a store that `dt` years leave, seed in it lasting `lifetime`
@@ -667,13 +674,15 @@ private:
       util::stop("A trajectory's span, max_patch_lifetime, must exceed the "
                  "release period");
     }
+    if (release > 0 && !(period > edge / 2)) {
+      util::stop("A release period must exceed half the ramp width, " +
+                 util::to_string(edge / 2) + " years, so that its ramp "
+                 "begins after the trajectory does");
+    }
     const double top = birth_rate + release / period;
     std::vector<double> x, y;
     if (history) {
-      const birth_rate_curve_type before_t0 =
-        landscape_patch_runner::curve_up_to(*history, t0 - edge);
-      x = before_t0.get_x();
-      y = before_t0.get_y();
+      landscape_patch_runner::append_up_to(*history, t0 - edge, x, y);
     }
     x.push_back(t0);
     y.push_back(top);

@@ -1,5 +1,6 @@
 ## Post-process RcppR6's generated converters so that a Control or Parameters
-## object saved before a field was added still loads, with that field at its
+## object, or a strategy missing a field listed in `strategy_fields` below,
+## saved before that field was added still loads, with the field at its
 ## default. Run by `make RcppR6` after RcppR6::RcppR6(); safe to run twice.
 ##
 ## RcppR6 converts a list class by default-constructing the C++ object and then
@@ -7,8 +8,8 @@
 ## "Index out of bounds". New fields are opt-in and inert at their default, so
 ## an object that predates one means the default; reading it as such keeps old
 ## saved objects loadable (#661 review). Limited to the two classes saved and
-## reloaded in practice, so a hand-built list of any other class still fails
-## loudly on a missing field.
+## reloaded in practice, and to the strategy fields named, so a hand-built list
+## still fails loudly on any other missing field.
 
 path <- "inst/include/plant/RcppR6_post.hpp"
 lines <- readLines(path)

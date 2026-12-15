@@ -715,3 +715,41 @@ test_that("a store a reset keeps reappears at the next release; a lost one does 
   expect_identical(next_release("lose")[["release"]],
                    next_release(NULL)[["release"]])
 })
+
+test_that("a patch's strategy reads the runner's birth-rate curve as straight lines", {
+  ## The release ramps down over ramp_width. A monotone cubic through the same
+  ## knots is flat at both ends of the ramp and departs from the line between
+  ## them, so reading inside the ramp tells the two apart.
+  for (model in c("FF16", "TF24")) {
+    lpr <- plant:::landscape_patch_runner(
+      scenario(landscape_parameters(30, model = model)))
+    plant:::patch_start(lpr, 0, plant:::start_point(0, store = 0, release = 5),
+                        draw = FALSE)
+    s <- lpr$cpp$patch$parameters$strategies[[1]]
+    expect_identical(s$birth_rate_interpolation, "linear")
+    x <- s$birth_rate_x
+    y <- s$birth_rate_y
+    u <- c(x[[2]] + (x[[3]] - x[[2]]) * c(0.25, 0.5, 0.75), 5, 29.9)
+    read <- lpr$cpp$patch$species[[1]]$extrinsic_drivers$evaluate_range(
+      "birth_rate", u)
+    expect_equal(read, approx(x, y, u)$y, tolerance = 1e-12)
+  }
+})
+
+test_that("a trajectory resumes from a state within a ramp's width of its start", {
+  ## The resumed curve takes what came before t0 - ramp_width: here nothing but
+  ## the history's value there, one point.
+  p <- landscape_parameters(30)
+  for (dt in c(5e-7, 1e-6)) {
+    kept <- plant:::landscape_patch_runner(scenario(p), keep_states = TRUE,
+                                           stops = dt)
+    plant:::patch_start(kept, 0, draw = FALSE)
+    plant:::patch_advance(kept, kept$cpp$entries[[3]])
+    census <- plant:::patch_census(kept)
+    start <- plant:::patch_start_point(kept, harvest(fraction = 0.5), "keep",
+                                       step = which(census$time == dt)[[1]])
+    child <- plant:::landscape_patch_runner(scenario(p))
+    expect_no_error(plant:::patch_start(child, start$time, start, draw = FALSE))
+    expect_no_error(plant:::patch_advance(child, child$cpp$entries[[2]]))
+  }
+})
