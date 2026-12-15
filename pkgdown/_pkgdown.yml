@@ -99,7 +99,7 @@ reference:
 - title: Model registry
   desc: The equations and parameters as data, which documents render from.
   contents:
-  - model_registry
+  - plant_registry
   - registry_equation
   - model_size
 

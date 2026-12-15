@@ -4,13 +4,13 @@
 \alias{registry_equation}
 \title{One equation's LaTeX, from the model registry}
 \usage{
-registry_equation(id, registry = model_registry())
+registry_equation(id, registry = plant_registry())
 }
 \arguments{
 \item{id}{The equation's id, or a link (\code{"phylloptim:carbon"}) to an
 equation in a linked package's registry, whose LaTeX is returned.}
 
-\item{registry}{A registry from \code{\link{model_registry}}.}
+\item{registry}{A registry from \code{\link{plant_registry}}.}
 }
 \value{
 The LaTeX, a single string without surrounding \code{$$}.

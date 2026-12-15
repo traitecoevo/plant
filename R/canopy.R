@@ -73,7 +73,7 @@ model_function <- function(strategy, suffix) {
 ##' @param x A model name (\code{"FF16"}, \code{"TF24f"}, ...), a
 ##'   \code{Parameters} object, a \code{plant_run}, or a tidied deterministic
 ##'   run, which carries its parameters as \code{$p}.
-##' @param registry A registry from \code{\link{model_registry}}.
+##' @param registry A registry from \code{\link{plant_registry}}.
 ##' @return A list of \code{model}, \code{size} and \code{size_units} (the
 ##'   state named \code{height}), and \code{competitive_size} and
 ##'   \code{competitive_size_units}. A model that extends another inherits its
@@ -83,7 +83,7 @@ model_function <- function(strategy, suffix) {
 ##' @examples
 ##' model_size("K93")$size
 ##' model_size(base_parameters("FF16"))$size_units
-model_size <- function(x, registry = model_registry()) {
+model_size <- function(x, registry = plant_registry()) {
   if (inherits(x, "plant_run")) {
     x <- x$scenario$p
   } else if (is.list(x) && !inherits(x, "Parameters") && !is.null(x$p)) {

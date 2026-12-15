@@ -663,13 +663,13 @@ frozen_TF24_hyperpar <- function(lma_0=0.1978791,
 ##'   exact double from \code{TF24_Model()$pars} or \code{Control()}),
 ##'   \code{description}, \code{symbol} (LaTeX, in \code{$}) and \code{unit}
 ##'   (Unicode, \code{"–"} for a dimensionless one), from the model's entries
-##'   in the \code{\link{model_registry}} and those of the models it extends.
+##'   in the \code{\link{plant_registry}} and those of the models it extends.
 ##'   These are \code{NA} where the registry holds no entry: the
 ##'   \code{control} rows, a trait the trade-off reads that is not a field of
 ##'   the model (FF16's \code{narea}), and a linked leaf parameter when
 ##'   phylloptim is not installed.
 ##' @seealso \code{\link{default_parameters}}, \code{\link{generate_strategy}},
-##'   \code{\link{trait_matrix}}, \code{\link{model_registry}}
+##'   \code{\link{trait_matrix}}, \code{\link{plant_registry}}
 ##' @examples
 ##' tab <- parameter_table("TF24")
 ##' table(tab$group)
@@ -756,7 +756,7 @@ parameter_table <- function(x, hyperpar = NULL) {
 parameter_docs <- function(model) {
   ## The version check matters to a document rendering linked equations, not
   ## to a table of meanings and units.
-  reg <- withCallingHandlers(model_registry(), warning = function(w) {
+  reg <- withCallingHandlers(plant_registry(), warning = function(w) {
     if (startsWith(conditionMessage(w), "Model registry: links resolve")) {
       invokeRestart("muffleWarning")
     }

@@ -4,10 +4,10 @@
 \alias{registry_values}
 \title{Parameter values, from the live model}
 \usage{
-registry_values(registry = model_registry(), model = "FF16")
+registry_values(registry = plant_registry(), model = "FF16")
 }
 \arguments{
-\item{registry}{A registry from \code{\link{model_registry}}.}
+\item{registry}{A registry from \code{\link{plant_registry}}.}
 
 \item{model}{The model whose defaults to read, e.g. \code{"FF16"}.}
 }

@@ -41,10 +41,10 @@
 ##'   (the parsed YAML) and \code{path}.
 ##' @export
 ##' @examples
-##' reg <- model_registry()
+##' reg <- plant_registry()
 ##' reg$sections
 ##' registry_equation("density_pde_height", reg)
-model_registry <- function(path = system.file("model-registry.yml",
+plant_registry <- function(path = system.file("model-registry.yml",
                                               package = "plant")) {
   raw <- registry_read(path)
   resolved <- registry_resolve_links(raw)
@@ -90,10 +90,10 @@ print.plant_model_registry <- function(x, ...) {
 ##'
 ##' @param id The equation's id, or a link (\code{"phylloptim:carbon"}) to an
 ##'   equation in a linked package's registry, whose LaTeX is returned.
-##' @param registry A registry from \code{\link{model_registry}}.
+##' @param registry A registry from \code{\link{plant_registry}}.
 ##' @return The LaTeX, a single string without surrounding \code{$$}.
 ##' @export
-registry_equation <- function(id, registry = model_registry()) {
+registry_equation <- function(id, registry = plant_registry()) {
   link <- registry_parse_link(id)
   if (!is.null(link)) {
     if (!link[["package"]] %in% registry$linked$package) {
@@ -131,11 +131,11 @@ registry_equation <- function(id, registry = model_registry()) {
 ##' parameters, those held on the environment, and any not held as a single
 ##' number, are \code{NA}.
 ##'
-##' @param registry A registry from \code{\link{model_registry}}.
+##' @param registry A registry from \code{\link{plant_registry}}.
 ##' @param model The model whose defaults to read, e.g. \code{"FF16"}.
 ##' @return \code{registry$parameters} with a \code{value} column.
 ##' @keywords internal
-registry_values <- function(registry = model_registry(), model = "FF16") {
+registry_values <- function(registry = plant_registry(), model = "FF16") {
   pars <- registry$parameters
   p <- base_parameters(model)
   s <- get(paste0(model, "_Model"), mode = "function")()
