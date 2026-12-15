@@ -299,12 +299,12 @@ hazard_gated <- function(hazard, column, threshold, side = c("below", "above"),
     }
     max <- hazard$rate
   }
-  open <- function(x) if (side == "below") x < threshold else x >= threshold
+  is_open <- function(x) if (side == "below") x < threshold else x >= threshold
   out <- hazard_state(function(s) {
-    hazard_rate(hazard, s) * open(s[[column]])
+    hazard_rate(hazard, s) * is_open(s[[column]])
   }, max)
   out$gate <- list(hazard = hazard, column = column, threshold = threshold,
-                   open = open)
+                   open = is_open)
   out
 }
 
@@ -376,8 +376,9 @@ gauss_age_hazard <- function(hazard, lo, hi, clock) {
          0.478628670499366, 0.236926885056189)
   half <- (hi - lo) / 2
   ages <- outer((lo + hi) / 2, rep(1, 5L)) + outer(half, x)
-  rates <- check_rates(age_hazard_rate(hazard, as.vector(ages), clock(as.vector(ages))),
-                       length(ages), "hazard_age()'s function")
+  rates <- check_rates(
+    age_hazard_rate(hazard, as.vector(ages), clock(as.vector(ages))),
+    length(ages), "hazard_age()'s function")
   half * as.vector(matrix(rates, length(lo), 5L) %*% w)
 }
 

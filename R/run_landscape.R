@@ -181,14 +181,11 @@ check_layout <- function(layout) {
   invisible(TRUE)
 }
 
-## The numbers of species the patches hold, each once.
-species_counts <- function(patches) {
-  unique(vapply(patches, function(sc) length(sc$p$strategies), integer(1)))
-}
-
 ## Offspring dispersal whose per-species values match the patches' species.
 check_offspring_dispersal <- function(dispersal, patches) {
-  n <- species_counts(patches)
+  ## The numbers of species the patches hold, each once.
+  n <- unique(vapply(patches, function(sc) length(sc$p$strategies),
+                     integer(1)))
   lengths <- vapply(dispersal[dispersal_per_species_fields], length, integer(1))
   if (any(lengths > 1L) && length(n) > 1L) {
     stop("offspring_dispersal() gives values per species, and the patches ",

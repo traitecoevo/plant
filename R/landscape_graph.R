@@ -83,19 +83,20 @@ run_trajectory_graph <- function(x, settings, until = NULL, from = NULL,
   dispersal <- x[["dispersal"]]
   prescribed <- prescribed_birth_rate(sc$p)
   if (!is_closed_seed_rain(dispersal)) {
-    solve <- function(structure, starts) {
+    solve_graph <- function(structure, starts) {
       graph_solve(sc, dispersal, settings, prescribed, structure, threads,
                   starts, record)
     }
-    g <- iterate_stores_to_fixed_point(solve, solve(NULL, NULL), settings$tolerance)
+    g <- iterate_stores_to_fixed_point(solve_graph, solve_graph(NULL, NULL),
+                                       settings$tolerance)
     fixed_point <- list(
-      table = seed_rain_fixed_point_rows(1L, prescribed, g, rep(NA_real_,
-                                                                length(prescribed))),
+      table = seed_rain_fixed_point_rows(
+        1L, prescribed, g, rep(NA_real_, length(prescribed))),
       converged = NA, arrivals = "prescribed")
     cost <- g$counts
   } else {
-    fp <- solve_seed_rain_fixed_point(sc, dispersal, settings, prescribed, threads,
-                                      record)
+    fp <- solve_seed_rain_fixed_point(sc, dispersal, settings, prescribed,
+                                      threads, record)
     g <- fp$graph
     fixed_point <- list(table = fp$table, converged = fp$converged,
                         arrivals = "closed")
@@ -489,14 +490,17 @@ graph_build <- function(start_runners, finish, root, transitions, settings,
       d <- merge_descriptor(child, start, merge)
       real <- which(vapply(nodes, function(nd) nd$on, integer(1)) ==
                       seq_along(nodes))
-      at_start <- merge_distance(
-        do.call(rbind, lapply(nodes[real], `[[`, "descriptor")), d, merge)
+      ## How far it lies from each start point that has a trajectory.
+      at_start <- graph_distances(
+        do.call(rbind, lapply(nodes[real], `[[`, "descriptor")), d,
+        merge$scale, merge$release_floor)
       best <- list(on = real[[which.min(at_start)]], row = 1L,
                    distance = min(at_start))
       if (all(start$release == 0) &&
           !(kept && identical(o$store, "release")) &&
           !is.null(points)) {
-        along <- merge_distance(points$values, d, merge)
+        along <- graph_distances(points$values, d, merge$scale,
+                                 merge$release_floor)
         if (min(along) < best$distance) {
           b <- which.min(along)
           best <- list(on = points$on[[b]], row = points$row[[b]],
@@ -769,8 +773,7 @@ graph_starts <- function(nodes) {
 ## recorded entry, its cumulative hazard `H` (exact for a hazard in age, by
 ## the trapezium on the entries for a hazard on the state), survival `S`, and
 ## `pi`, the probability of leaving by each transition in each interval
-## between entries: the drop in survival over the interval, split by each
-## transition's share of the cumulative hazard over it.
+## between entries.
 trajectory_hazards <- function(census, transitions) {
   a <- census$age
   n <- length(a)
@@ -783,13 +786,21 @@ trajectory_hazards <- function(census, transitions) {
     h[, k] <- hazard_rate(hazard, census, names[[k]])
     H[, k] <- cumulative_hazard_at_ages(hazard, census, h[, k])
   }
+  leaving <- survival_and_leaving(H)
+  dimnames(leaving$pi) <- list(NULL, names)
+  list(age = a, h = h, H = H, S = leaving$S, pi = leaving$pi)
+}
+
+## Survival along a trajectory, `S`, and `pi`, the probability of leaving it
+## by each transition in each interval, from the cumulative hazards `H` (a
+## row per age, a column per transition): the drop in survival over the
+## interval, split by each transition's share of the cumulative hazard over
+## it.
+survival_and_leaving <- function(H) {
   S <- exp(-rowSums(H))
-  dH <- matrix(diff(H), n - 1L, K)
+  dH <- matrix(diff(H), nrow(H) - 1L, ncol(H))
   total <- rowSums(dH)
-  share <- dH / ifelse(total > 0, total, 1)
-  pi <- -diff(S) * share
-  dimnames(pi) <- list(NULL, names)
-  list(age = a, h = h, H = H, S = S, pi = pi)
+  list(S = S, pi = -diff(S) * dH / ifelse(total > 0, total, 1))
 }
 
 ## An ungated hazard's cumulative hazard, given its rate `h` at the census
@@ -913,12 +924,6 @@ merge_descriptor <- function(lpr, start, merge) {
   c(row[merge$columns], start$release)
 }
 
-## How far start points lie apart: the largest gap between each row of
-## descriptors `a` and the descriptor `b`, as graph_distances() measures it.
-merge_distance <- function(a, b, merge) {
-  graph_distances(a, b, merge$scale, merge$release_floor)
-}
-
 ## The stationary inflows: J = t(P) J, scaled so that the shares of patches
 ## on the trajectories, J * mass, sum to one.
 graph_inflows <- function(P, mass) {
@@ -996,9 +1001,11 @@ graph_store_inflow <- function(g, columns) {
       flux * sum(v * columns$decay[[from]])
   }
   J <- ifelse(g$J > 0, g$J, 1)
-  carried <- zero_negative_rounding_error(solve(diag(n) - carry[[1L]] / J, inflow[[1L]] / J))
+  carried <- zero_negative_rounding_error(
+    solve(diag(n) - carry[[1L]] / J, inflow[[1L]] / J))
   list(carried = carried,
-       released = zero_negative_rounding_error((inflow[[2L]] + carry[[2L]] %*% carried) / J))
+       released = zero_negative_rounding_error(
+         (inflow[[2L]] + carry[[2L]] %*% carried) / J))
 }
 
 ## Where the patches an arrow carries leave their trajectory, as weights on
@@ -1034,11 +1041,12 @@ seed_brought_into_start_points <- function(g) {
 
 ## The part of `brought`, the seed brought into each start point per patch
 ## entering it (a row per start point, a column per species), that arrives:
-## a release arrives evenly over the release period (share_of_release_arrived()), and
-## only into the patches still on the start point's trajectory, so it is
-## weighted by survival as the graph weights what a trajectory gains, over
-## the recorded entries and the release's end, where the cumulative hazard
-## is read between the entries either side.
+## a release arrives evenly over the release period, as the patch runner
+## delivers it to within its ramp's width, and only into the patches still
+## on the start point's trajectory, so it is weighted by survival as the
+## graph weights what a trajectory gains, over the recorded entries and the
+## release's end, where the cumulative hazard is read between the entries
+## either side.
 seed_brought_that_arrives <- function(g, brought) {
   for (j in which(rowSums(brought) > 0)) {
     hz <- g$nodes[[j]]$hazards
@@ -1046,7 +1054,7 @@ seed_brought_that_arrives <- function(g, brought) {
     brought[j, ] <- brought[j, ] * vapply(g$release_period, function(period) {
       age <- sort(unique(c(hz$age, period)))
       S <- exp(-stats::approx(hz$age, H, age)$y)
-      survival_weighted_gain(S, cbind(share_of_release_arrived(age, 0, period)))
+      survival_weighted_gain(S, cbind(pmin(age, period) / period))
     }, numeric(1))
   }
   brought
@@ -1074,21 +1082,19 @@ stores_implied_by_inflow <- function(g) {
        brought = brought)
 }
 
-## Start points' stores, releases and seed brought in (`s`) as the parts the
-## stores settle on: the store, and the store's part of the release, the
-## release less the seed brought in.
-graph_store_parts <- function(s) {
-  list(store = s$store, stored = s$release - s$brought)
-}
-
 ## How far the start points' stores and releases lie from what their inflow
 ## brings, each relative to itself, down to a millionth of its species'
 ## largest. A release is measured by its store's part, on the stores' scale,
 ## and by the seed brought in, on its own, so that a store's release small
 ## beside the seed brought in with it settles to the tolerance too.
 store_relative_gap <- function(used, rule) {
-  a <- c(graph_store_parts(used), list(brought = used$brought))
-  b <- c(graph_store_parts(rule), list(brought = rule$brought))
+  ## The parts the stores settle on: the store, the store's part of the
+  ## release (the release less the seed brought in) and the seed brought in.
+  parts <- function(s) {
+    list(store = s$store, stored = s$release - s$brought, brought = s$brought)
+  }
+  a <- parts(used)
+  b <- parts(rule)
   relative <- function(what, scale) {
     largest <- apply(do.call(pmax, c(a[scale], b[scale])), 2L, max)
     floor <- matrix(1e-6 * largest, nrow(a$store), length(largest),
@@ -1105,7 +1111,8 @@ store_relative_gap <- function(used, rule) {
 ## release set from what its inflow brought, until they agree to `tolerance`.
 ## A start point's release feeds the stores leaving its trajectory, so the
 ## stores are settled by plain iteration of that rule.
-iterate_stores_to_fixed_point <- function(solve, g, tolerance, max_iterations = 30L) {
+iterate_stores_to_fixed_point <- function(solve_graph, g, tolerance,
+                                          max_iterations = 30L) {
   used <- list()
   for (it in seq_len(max_iterations)) {
     if (!(g$store_change >= tolerance)) {
@@ -1113,7 +1120,7 @@ iterate_stores_to_fixed_point <- function(solve, g, tolerance, max_iterations = 
     }
     used <- utils::tail(c(used, list(g$structure$starts)), 4L)
     counts <- g$counts
-    g <- solve(g$structure, g$store_rule)
+    g <- solve_graph(g$structure, g$store_rule)
     g$counts <- g$counts + counts
   }
   if (g$store_change >= tolerance) {
@@ -1158,9 +1165,11 @@ stop_stores_unsettled <- function(g, used, runs) {
 ## built.
 graph_net_reproduction_ratios <- function(g) {
   starts <- graph_starts(g$nodes)
-  arriving <- g$birth_rate + colSums(g$J * seed_brought_that_arrives(g, starts$brought))
+  arrived <- seed_brought_that_arrives(g, starts$brought)
+  arriving <- g$birth_rate + colSums(g$J * arrived)
   plain <- vapply(seq_along(arriving), function(i) {
-    net_reproduction_ratio_from_arrivals(g$offspring_production[[i]], NULL, arriving[[i]])
+    net_reproduction_ratio_from_arrivals(g$offspring_production[[i]], NULL,
+                                         arriving[[i]])
   }, numeric(1))
   ifelse(g$dispersed_share < 1, NA_real_, plain)
 }
@@ -1171,8 +1180,9 @@ graph_net_reproduction_ratios <- function(g) {
 ## landscape's dispersed output equals it. Steps are taken in log seed rain,
 ## by the secant through the last two solves where that is a sound step, and
 ## otherwise by plain iteration (the rain set to the output).
-solve_seed_rain_fixed_point <- function(sc, dispersal, settings, birth_rate, threads,
-                                        record = character(0), max_iterations = 30L) {
+solve_seed_rain_fixed_point <- function(sc, dispersal, settings, birth_rate,
+                                        threads, record = character(0),
+                                        max_iterations = 30L) {
   tolerance <- settings$tolerance
   rows <- list()
   structure <- NULL
@@ -1299,7 +1309,8 @@ new_trajectory_graph <- function(landscape, settings, g, fixed_point, cost,
     landscape = landscape, settings = settings, start_points = start_points,
     trajectories = trajectories, transitions = transitions, P = g$P,
     offspring_production = g$offspring_production,
-    net_reproduction_ratios = graph_net_reproduction_ratios(g), birth_rate = g$birth_rate,
+    net_reproduction_ratios = graph_net_reproduction_ratios(g),
+    birth_rate = g$birth_rate,
     fixed_point = fixed_point,
     max_patch_lifetime_share = sum(transitions$flux[end]) / sum(g$J),
     forced_merge_share = sum(transitions$flux[forced]) / sum(g$J),

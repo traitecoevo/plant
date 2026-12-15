@@ -56,7 +56,7 @@ test_that("a gate's crossing is placed between entries, not at them", {
   d <- data.frame(age = 0:6, x = 0:6)
   gated <- transition("fork", hazard_gated(1, "x", 2.3),
                               to = "A")
-  expect_equal(plant:::gate_crossing_ages(gated, d), 2.3)
+  expect_equal(plant:::gate_crossings(d, list(gated))$age, 2.3)
   at <- sort(c(d$age, 2.3))
   H <- plant:::transition_cumulative_hazard(gated, d, at)
   expect_equal(H[length(H)], 2.3, tolerance = 1e-12)

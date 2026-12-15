@@ -105,7 +105,8 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
 ## leaving, crossings and the solve's quantities, the outputs, and each
 ## output's derivative in each crossing's age and in each species' survival-
 ## weighted seed produced.
-declared_graph_outputs_and_tangents <- function(res, transitions, classify = NULL) {
+declared_graph_outputs_and_tangents <- function(res, transitions,
+                                                classify = NULL) {
   points <- names(res$census)
   n <- length(points)
   end <- stats::setNames(res$transitions$to[res$transitions$transition ==
@@ -119,7 +120,7 @@ declared_graph_outputs_and_tangents <- function(res, transitions, classify = NUL
     lv <- declared_trajectory_hazards(d, on, name = i)
     offspring <- grep("^offspring_[0-9]+$", names(d), value = TRUE)
     list(d = d, on = on, lv = lv, offspring = offspring,
-         entry = match(d$age, lv$age), crossings = gate_crossing_table(d, on),
+         entry = match(d$age, lv$age), crossings = gate_crossings(d, on),
          labels = if (!is.null(classify)) state_class_labels(classify, d))
   })
   P <- res$P[points, points, drop = FALSE]
@@ -167,8 +168,7 @@ declared_graph_outputs_and_tangents <- function(res, transitions, classify = NUL
       dP[i, end[[i]]] <- dP[i, end[[i]]] + tg$dS[[length(tg$dS)]]
       a <- t$lv$age
       S <- t$lv$S
-      dtrap <- diff(tg$da) * (utils::head(S, -1L) + utils::tail(S, -1L)) / 2 +
-        diff(a) * (utils::head(tg$dS, -1L) + utils::tail(tg$dS, -1L)) / 2
+      dtrap <- diff(tg$da) * midpoints(S) + diff(a) * midpoints(tg$dS)
       dmass <- stats::setNames(numeric(n), points)
       dmass[[i]] <- sum(dtrap)
       dA <- t(dP)
@@ -202,38 +202,6 @@ declared_graph_outputs_and_tangents <- function(res, transitions, classify = NUL
   list(points = points, tr = tr, J = J, W = W, value = value, crossings = dF)
 }
 
-## The crossings of every gate along trajectory census `d`: the age, the gated
-## column, the entry m before it and the fraction u of the way to m + 1, and
-## the column's slope there. A fork's two branches share their crossings.
-gate_crossing_table <- function(d, on) {
-  out <- NULL
-  for (tr in on) {
-    gate <- tr$hazard$gate
-    if (is.null(gate)) next
-    x <- d[[gate$column]]
-    a <- d$age
-    open <- gate$open(x)
-    m <- which(utils::head(open, -1L) != utils::tail(open, -1L))
-    if (length(m) == 0L) next
-    u <- (gate$threshold - x[m]) / (x[m + 1L] - x[m])
-    out <- rbind(out, data.frame(
-      age = a[m] + u * (a[m + 1L] - a[m]), column = gate$column, m = m, u = u,
-      slope = (x[m + 1L] - x[m]) / (a[m + 1L] - a[m]),
-      stringsAsFactors = FALSE))
-  }
-  if (is.null(out)) out else unique(out)
-}
-
-## A hazard in age's rate at age `a`, on the stationary solve's clock (held
-## at 0).
-age_hazard_rate_at_age <- function(hazard, a) {
-  switch(hazard$kind,
-    constant = hazard$rate,
-    weibull = weibull_at(hazard, "rate", a),
-    age = age_hazard_rate(hazard, a, 0),
-    stop("Not a hazard in age", call. = FALSE))
-}
-
 ## The tangent of one trajectory's survival and leaving when its grid age p,
 ## a crossing, moves by one year with everything else held: each gated
 ## hazard's integral gains its base rate at the crossing where the interval
@@ -243,12 +211,15 @@ gate_crossing_tangent <- function(lv, on, d, p) {
   a <- lv$age
   nq <- length(a)
   dH <- matrix(0, nq, length(on))
-  mid <- (utils::head(a, -1L) + utils::tail(a, -1L)) / 2
+  mid <- midpoints(a)
+  ## The crossing as a census row on the stationary solve's clock (held at
+  ## 0), where a hazard in age's rate is read.
+  crossing <- data.frame(age = a[[p]], time = 0)
   for (k in seq_along(on)) {
     hz <- on[[k]]$hazard
     gate <- hz$gate
     if (!is.null(gate)) {
-      h <- age_hazard_rate_at_age(gate$hazard, a[[p]])
+      h <- hazard_rate(gate$hazard, crossing, on[[k]]$name)
       open <- gate$open(stats::approx(d$age, d[[gate$column]], mid)$y)
       dH[p, k] <- h * open[[p - 1L]]
       if (p < nq) dH[(p + 1L):nq, k] <- h * (open[[p - 1L]] - open[[p]])
@@ -257,7 +228,7 @@ gate_crossing_tangent <- function(lv, on, d, p) {
       j <- findInterval(a[[p]], d$age)
       dH[p, k] <- (Hs[[j + 1L]] - Hs[[j]]) / (d$age[[j + 1L]] - d$age[[j]])
     } else {
-      dH[p, k] <- age_hazard_rate_at_age(hz, a[[p]])
+      dH[p, k] <- hazard_rate(hz, crossing, on[[k]]$name)
     }
   }
   S <- lv$S
@@ -355,8 +326,8 @@ store_adjoint_onto_offspring <- function(full, on, dispersed, lifetime) {
 ## The trait gradient of sum(seed * census state columns) along the trajectory
 ## of patch runner `lpr`, for each seed (rows at `times`), by one reverse sweep
 ## of the trajectory as its patch runner replays it.
-declared_graph_census_sweep <- function(lpr, seeds, times, traits = NULL, hyperpar,
-                                        expected = NULL) {
+declared_graph_census_sweep <- function(lpr, seeds, times, traits = NULL,
+                                        hyperpar, expected = NULL) {
   runner <- lpr$cpp$replay(1L, max(times))
   b <- census_backend(runner)
   model <- extract_RcppR6_template_types(runner, "DeterministicPatchRunner")[[1L]]
