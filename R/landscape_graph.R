@@ -800,7 +800,7 @@ survival_and_leaving <- function(H) {
   S <- exp(-rowSums(H))
   dH <- matrix(diff(H), nrow(H) - 1L, ncol(H))
   total <- rowSums(dH)
-  list(S = S, pi = -diff(S) * dH / ifelse(total > 0, total, 1))
+  list(S = S, pi = -diff(S) * (dH / ifelse(total > 0, total, 1)))
 }
 
 ## An ungated hazard's cumulative hazard, given its rate `h` at the census
