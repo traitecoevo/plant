@@ -25,7 +25,9 @@ returns to its own.}
 \item{tolerance}{Under a closed seed rain, the largest relative
 difference between each species' dispersed output and its seed rain at
 the fixed point. A seed rain that does not reach it in 100 iterations is
-an error, of class \code{plant_seed_rain_unconverged}.}
+an error, of class \code{plant_seed_rain_unconverged}. A species whose
+offspring per seed stay below one as its rain falls tenfold, without
+changing, does not persist, and is an error that says so.}
 
 \item{time_step}{With \code{until}: the step, in years, by which the
 landscape is marched forward in calendar time.}

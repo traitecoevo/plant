@@ -696,10 +696,29 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##' the probability of reaching it from bare ground along the arrows that
 ##' made it.
 ##'
+##' The graph is experimental, and it is not held to the mean over finite
+##' patches. In one measured case, FF16 under a stand-replacing hazard and a
+##' partial disturbance that removes the stems below 2 m, the leaf area agreed
+##' with 400 finite patches to within their sampling error, but offspring
+##' production fell further below theirs as the settings tightened (8\% low
+##' at the defaults, 32\% low at \code{n_fork_ages = 32},
+##' \code{merge_tolerance = 0.02}, \code{prune = 1e-4}), and the mean
+##' \code{height_max} was about 4\% low at every setting. FF16 declares census
+##' metrics, so \code{merge_on = NULL} leaves height out and stands of
+##' different heights merge; naming \code{height_max} in \code{merge_on}
+##' closed most of both gaps at the settings tried. Check a result against
+##' \code{run(land, as = finite_patches())} before relying on it.
+##'
+##' A species whose offspring per seed stay below one as its rain falls
+##' tenfold, without changing, does not persist, and the fixed point stops
+##' with an error that says so.
+##'
 ##' @param n_fork_ages The number of fork ages per transition and
-##'   trajectory. A disturbance that does nothing, beside a constant
-##'   stand-replacing hazard, is reproduced to about 1\% at 16 and to about
-##'   14\% at 4: the error falls about threefold per doubling.
+##'   trajectory. How fast results converge in it depends on the landscape.
+##'   A disturbance that does nothing, beside a constant stand-replacing
+##'   hazard, was reproduced to about 1\% at 16 and about 14\% at 4 in one
+##'   case; in another, with patches lasting at most 50 years, offspring
+##'   production was 52\%, 14\%, 0.6\% and 4.6\% out at 4, 16, 64 and 256.
 ##' @param merge_on Census columns start points are compared on, or NULL.
 ##' @param merge_tolerance The largest distance at which a start point joins
 ##'   an existing trajectory.
@@ -760,7 +779,9 @@ trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
 ##' @param tolerance Under a closed seed rain, the largest relative
 ##'   difference between each species' dispersed output and its seed rain at
 ##'   the fixed point. A seed rain that does not reach it in 100 iterations is
-##'   an error, of class \code{plant_seed_rain_unconverged}.
+##'   an error, of class \code{plant_seed_rain_unconverged}. A species whose
+##'   offspring per seed stay below one as its rain falls tenfold, without
+##'   changing, does not persist, and is an error that says so.
 ##' @param time_step With \code{until}: the step, in years, by which the
 ##'   landscape is marched forward in calendar time.
 ##' @param start_dates With \code{until}, under drivers of growth that
