@@ -441,6 +441,22 @@ test_that("a removal is scored where it falls, not over the intervals beside it"
                    q$node_schedule_times)
 })
 
+test_that("a removal is scored where it falls on the height coordinate too", {
+  ## The same harvest in a closed stand. Without the introductions around it the
+  ## height coordinate scored the resident at 4.5 times the birth-date answer.
+  ## What is left is the height coordinate's own resolution error, which the
+  ## harvest roughly doubles: about 4% here on the default schedule, where
+  ## birth date is within 0.5% of a schedule eight times as fine.
+  p <- testing_parameters("FF16")
+  p$fitness_weighting <- "none"
+  p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
+  cut <- function(coordinate) {
+    run(p, events = events(harvest(time = 22, fraction = 0.999, size_max = 2)),
+        control = Control(node_density_coordinate = coordinate))$offspring_production
+  }
+  expect_lt(abs(cut("height") / cut("birth_date") - 1), 0.1)
+})
+
 test_that("removing an entire cohort is refused rather than silently infinite", {
   ## A fraction of 1 is the stochastic solver's (test-stochastic-patch-runner.R).
   ## The deterministic one refuses it when its runner is built, not partway
