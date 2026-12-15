@@ -103,8 +103,8 @@ test_that("TF24f's stand gradient is the pinned-step central difference", {
   # acclimation gain, which reaches the position's rate alone, and the birth
   # rate. Held to 1e-5, and, in the acclimation column alone, on a second
   # stand where that column reads the uptake's rows next to a layer's
-  # potential. The full schedule on both: thinned, the hmat column's reference
-  # jumps past 1e-5.
+  # potential. The first stand keeps its full schedule: thinned, its hmat
+  # column's reference jumps past 1e-5.
   traits <- c("lma", "hmat", "stem_P50", "k_acclim", "birth_rate")
   metrics <- c("leaf_area", "1.offspring_production")
   errors <- tf24f_gradient_errors(
@@ -162,8 +162,7 @@ test_that("an invader's gradient holds where its collar meets a dry layer's pote
   # stay wet, so the collar crosses the top layer's potential. A slope stencil
   # reaching it once read a marginal that was noisy there, and this invader's
   # stem columns were 4% off; with uptake smooth through a layer's potential
-  # they agree to 2e-6. Held to 1e-4. On the shared dry stand every collar
-  # within the uptake's short span of a layer's potential is at the top layer.
+  # they agree to 2e-6. Held to 1e-4.
   p <- tf24f_dry_parameters(0.07)
   solver <- run(p, tf24f_dry_pulses(p$max_patch_lifetime), Control(),
                 record = "states")$solver

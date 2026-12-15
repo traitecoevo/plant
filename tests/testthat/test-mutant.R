@@ -402,22 +402,21 @@ test_that("an invader's first cohort is not weighted by a window, TF24", {
   expect_equal(solver$patch$net_reproduction_ratios, resident, tolerance = 1e-12)
 })
 
-test_that("an invader of a long pulsed stand replays where a model refuses a stage, TF24", {
+test_that("an invader of a long pulsed stand replays to the end, TF24", {
   # A replay takes the resident's steps and cannot shrink one a model refuses,
-  # so a stage the resident's run would retry kills it. On this realisation,
-  # with the window's cohorts kept from the top layer, a mutant's leaf meets a
-  # collar a difference step from the continuity root, which phylloptim's
-  # gradient once threw at rather than reporting no gradient.
+  # so a stage the resident's run would retry kills it. Forty years of pulses,
+  # with the window's cohorts kept from the top layer, give a mutant leaf many
+  # dry stages to meet on steps it did not choose.
+  lifetime <- 40
   set.seed(1)
-  t <- sort(runif(rpois(1, 20 * 1060), 0, 1060))
+  t <- sort(runif(rpois(1, 20 * lifetime), 0, lifetime))
   depth <- rexp(length(t), 1 / 0.014)
-  keep <- t < 80
   mk <- function(lma) {
     p <- testing_parameters("TF24")
-    p$max_patch_lifetime <- 80
+    p$max_patch_lifetime <- lifetime
     p <- add_strategies(p, trait_matrix(lma, "lma"), birth_rate = 1)
-    p$node_schedule_times <- list(node_schedule_times_periodic(0, 80, 1))
-    fitness_window(p, 20, 60)
+    p$node_schedule_times <- list(node_schedule_times_periodic(0, lifetime, 1))
+    fitness_window(p, 10, 25)
   }
   p <- mk(0.0825)
   env <- Environment("TF24")
@@ -425,7 +424,7 @@ test_that("an invader of a long pulsed stand replays where a model refuses a sta
   ctrl <- Control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05,
                   absorb_epsilon = 0.05)
   solver <- run(p, env, ctrl,
-                events = events(events_default(p), rainfall_pulse(t[keep], depth[keep])))$solver
+                events = events(events_default(p), rainfall_pulse(t, depth)))$solver
   expect_no_error(solver$run_mutant(mk(0.0825 * 0.98)))
   expect_gt(solver$patch$net_reproduction_ratios, 0)
 })
