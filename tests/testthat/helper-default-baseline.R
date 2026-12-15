@@ -2,8 +2,8 @@
 ## test-default-baseline.R and scripts/capture-default-baseline.R. The runs go
 ## through run() (#428), so the capture needs a build that has it. All six
 ## cases were last captured at TF24's scientific version 19, in the batch NEWS
-## lists; that moved only the TF24 case (offspring production by -89%, all of
-## it the root profile, root_depth_shape_eta 0.2 -> 1).
+## lists; that moved only the TF24 case (offspring production by -89%, almost
+## all of it the root profile, root_depth_shape_eta 0.2 -> 1).
 default_baseline_cases <- function() {
   outputs <- function(solver) {
     list(ode_state = solver$patch$ode_state,
