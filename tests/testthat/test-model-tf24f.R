@@ -410,7 +410,16 @@ test_that("E conservation", {
   env$extrinsic_drivers_set_variable("rainfall", x = x, y = y)
   ctrl <- Control()
 
-  results <- tidy(run(p1, env = env, control = ctrl, record = "steps"))
+  # The stem side is the stand's transpiration at the end; the root side is the
+  # depletion differenced over the record before it. A census stop puts that
+  # record 1e-3 years before the end, so both are rates at one time. Without
+  # it the record before is the last introduction, a year earlier, and the
+  # closure reads how far the end's rate sits from its year's mean under the
+  # seasonal rain (0.956 at root_depth_shape_eta = 0.2, 0.914 at 1) instead of
+  # conservation. Measured over the short interval: 0.9983 and 0.9987.
+  results <- tidy(run(p1, env = env, control = ctrl,
+                      events = events(census(max_patch_lifetime - 1e-3)),
+                      record = "steps"))
 
   results %>%
     expand_state() %>%
@@ -425,7 +434,7 @@ test_that("E conservation", {
                   (time - dplyr::lag(time))) -> root_side
 
   closure <- (stem_side / root_side$root_side[-1])[length(stem_side)]
-  expect_equal(closure, 1, tolerance = 5e-2)
+  expect_equal(closure, 1, tolerance = 1e-2)
 })
 
 test_that("TF24f AD gradient tracks TF24 (#527)", {
