@@ -6,6 +6,8 @@
 
 plant is for ecologists who want to ask how plant traits shape growth, competition for light and water, and the structure and composition of a stand. It grows plants whose physiology and demography follow from their traits, alone, in patches of competing plants, or across a landscape under a disturbance regime, and it integrates those dynamics up to stand structure and the invasion fitness of new strategies. The core is C++ and is driven from R.
 
+plant exists to put the model and methods of [Falster et al. (2011)](https://doi.org/10.1111/j.1365-2745.2010.01735.x) and, above all, [Falster et al. (2017)](https://doi.org/10.1073/pnas.1610206114) into an open-source package. The first showed how four major plant traits set the average height, leaf-area cover, net primary productivity and biomass of a forest; the second showed how trade-offs among several traits, played out through succession after disturbance, let many species coexist. With plant, anyone can explore how such trait-based trade-offs scale, from the dynamics of a leaf to individual plants, stands and landscapes.
+
 ## What is new since the 2016 paper
 
 [Falster et al. (2016)](https://doi.org/10.1111/2041-210X.12525) described the FF16 light-competition model and one solver. Since then plant has gained:
