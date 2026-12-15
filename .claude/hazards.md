@@ -78,7 +78,7 @@ A layer takes of its supply from above `supply - w (supply - smooth_min(supply, 
 - **The weight is bounded above saturation** (by `inflow_refusal_bound`), and exactly 1 at it. Unbounded, an explicit stage far above saturation weighs the refusal by `theta^16`, each later stage grows by that power, and a TF24w column under rain pulses and fast mixing overflowed to NaN, which phylloptim's `set_physiology` refuses with an error the stepper cannot reject (hazard 3).
 - **The weight's exponent (`inflow_refusal_exponent`, 16) trades a column's fidelity against a perched layer's stiffness.** A flatter weight refuses water a layer has room for; a steeper one stiffens a layer held full above a slower one, about `b (supply - out) / (theta_sat dz)`, beside the soil's own `K'(theta_sat) / dz`. Measured at a smooth-minimum sharpness of 4, on the default TF24 stand (5 years, rain 1 m/yr) and on a column whose K_sat falls to 0.5 m/yr at the base (10 years):
 
-  | exponent | default stand: offspring vs free drainage | runoff | perched column, steps under `Control()` | under `control_tf24()` | perched offspring |
+  | exponent | default stand: offspring vs free drainage | runoff | perched column, steps under `Control(ode_tol_scale_soil = 1)` | under `control_tf24()` | perched offspring |
   |---|---|---|---|---|---|
   | 8 (`b_infil`, the surface curve) | -3.1% | +27% | 6409 | 619 | 0.2694 |
   | 16 | -0.05% | +1.5% | 12812 | 688 | 0.2756 |
