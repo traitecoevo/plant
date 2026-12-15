@@ -8,9 +8,9 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <odelia/drivers.hpp>
 #include <odelia/ode_interface.hpp>
 #include <plant/gradients/census.h>
-#include <plant/numerics/linear_curve.h>
 #include <plant/solvers/deterministic_patch_runner.h>
 #include <plant/solvers/events.h>
 
@@ -20,6 +20,34 @@ template <typename T> class RcppR6;
 }
 
 namespace landscape_patch_runner {
+
+// A species' birth rate over calendar time: a piecewise-linear driver, read
+// constant beyond its ends. The runner hands the same curve to the strategy, so
+// the model's inflow and the seed the runner counts as arrived are one reading.
+typedef odelia::drivers::Function birth_rate_curve_type;
+
+inline birth_rate_curve_type linear_curve(const std::vector<double>& x,
+                                          const std::vector<double>& y) {
+  birth_rate_curve_type c(x, y, odelia::drivers::Slopes::linear);
+  c.set_extrapolate(true);
+  return c;
+}
+
+// The curve up to `end`: its points before `end`, and a point at `end`.
+inline birth_rate_curve_type curve_up_to(const birth_rate_curve_type& c,
+                                         double end) {
+  const std::vector<double> x = c.get_x(), y = c.get_y();
+  std::vector<double> kx, ky;
+  for (size_t k = 0; k < x.size(); ++k) {
+    if (x[k] < end) {
+      kx.push_back(x[k]);
+      ky.push_back(y[k]);
+    }
+  }
+  kx.push_back(end);
+  ky.push_back(c.evaluate(end));
+  return linear_curve(kx, ky);
+}
 
 // The share of a store that `dt` years leave, seed in it lasting `lifetime`
 // years on average.
@@ -58,7 +86,7 @@ struct trajectory_recipe {
   std::vector<double> release;
   std::vector<double> birth_rate;
   // Per species, the birth rate the state's cohorts were born under.
-  std::vector<util::linear_curve> history;
+  std::vector<birth_rate_curve_type> history;
   std::vector<double> draws;
   std::vector<double> stops;
   std::string transition;
@@ -93,6 +121,8 @@ public:
   typedef typename runner_type::patch_type           patch_type;
   typedef E                                          environment_type;
   typedef landscape_patch_runner::fork_state         fork_state;
+  typedef landscape_patch_runner::birth_rate_curve_type
+                                                     birth_rate_curve_type;
   typedef landscape_patch_runner::trajectory_recipe  trajectory_recipe;
 
   // The scenario every trajectory runs (its parameters, with the schedule in
@@ -490,7 +520,7 @@ private:
     }
     r.stops = stops;
     const double horizon = r.t0 + max_age;
-    std::vector<util::linear_curve> made;
+    std::vector<birth_rate_curve_type> made;
     parameters_type p = trajectory_parameters(r, horizon, made);
     runner_.emplace(p, environment,
                     trajectory_events(r.t0, horizon, r.outcome), control);
@@ -533,7 +563,7 @@ private:
   // (the stops, its drawn times and the birth-rate curve's steps), and each
   // species' birth-rate curve. The curves are written to `made`.
   parameters_type trajectory_parameters(const trajectory_recipe& r, double horizon,
-                                        std::vector<util::linear_curve>& made) const {
+                                        std::vector<birth_rate_curve_type>& made) const {
     const size_t n = n_species();
     made.clear();
     std::vector<double> must;
@@ -627,56 +657,54 @@ private:
   // A trapezium over birth dates then integrates the curve exactly, and the
   // seed released is the store, to rounding. The knots after t0 that need an
   // introduction are written to `knots`.
-  util::linear_curve birth_rate_curve(double t0, double horizon, double birth_rate,
-                             double release, double period,
-                             const util::linear_curve* history,
-                             std::vector<double>& knots) const {
+  birth_rate_curve_type birth_rate_curve(double t0, double horizon,
+                                         double birth_rate, double release,
+                                         double period,
+                                         const birth_rate_curve_type* history,
+                                         std::vector<double>& knots) const {
     const double edge = ramp_width;
     if (horizon <= t0 + period + edge) {
       util::stop("A trajectory's span, max_patch_lifetime, must exceed the "
                  "release period");
     }
     const double top = birth_rate + release / period;
-    util::linear_curve c;
+    std::vector<double> x, y;
     if (history) {
-      for (size_t k = 0; k < history->x.size(); ++k) {
-        if (history->x[k] < t0 - edge) {
-          c.x.push_back(history->x[k]);
-          c.y.push_back(history->y[k]);
-        }
-      }
-      c.x.push_back(t0 - edge);
-      c.y.push_back(history->value(t0 - edge));
+      const birth_rate_curve_type before_t0 =
+        landscape_patch_runner::curve_up_to(*history, t0 - edge);
+      x = before_t0.get_x();
+      y = before_t0.get_y();
     }
-    c.x.push_back(t0);
-    c.y.push_back(top);
+    x.push_back(t0);
+    y.push_back(top);
     if (release > 0) {
       const auto [before, after] = ramp_ends(t0, period);
-      c.x.push_back(before);
-      c.y.push_back(top);
-      c.x.push_back(after);
-      c.y.push_back(birth_rate);
+      x.push_back(before);
+      y.push_back(top);
+      x.push_back(after);
+      y.push_back(birth_rate);
       knots.push_back(before);
       knots.push_back(after);
     }
-    c.x.push_back(horizon);
-    c.y.push_back(birth_rate);
-    return c;
+    x.push_back(horizon);
+    y.push_back(birth_rate);
+    return landscape_patch_runner::linear_curve(x, y);
   }
 
   // A strategy given a birth-rate curve: one number where the curve is flat,
-  // else the curve, which the model reads through a monotone spline that
-  // passes through every knot.
-  static void with_birth_rate(T& strategy, const util::linear_curve& c) {
-    const bool flat = std::all_of(c.y.begin(), c.y.end(),
-                                  [&](double y) { return y == c.y[0]; });
+  // else the curve, which the model reads as the same straight lines.
+  static void with_birth_rate(T& strategy, const birth_rate_curve_type& c) {
+    const std::vector<double> y = c.get_y();
+    const bool flat = std::all_of(y.begin(), y.end(),
+                                  [&](double v) { return v == y[0]; });
     if (flat) {
-      strategy.birth_rate_y = {c.y[0]};
+      strategy.birth_rate_y = {y[0]};
       strategy.is_variable_birth_rate = false;
     } else {
-      strategy.birth_rate_x = c.x;
-      strategy.birth_rate_y = c.y;
+      strategy.birth_rate_x = c.get_x();
+      strategy.birth_rate_y = y;
       strategy.is_variable_birth_rate = true;
+      strategy.birth_rate_interpolation = "linear";
     }
   }
 
@@ -713,7 +741,7 @@ private:
   // A trajectory's residents run again from recipe `r` to `end`, keeping the
   // field they make.
   runner_type run_again(const trajectory_recipe& r, double end) const {
-    std::vector<util::linear_curve> made;
+    std::vector<birth_rate_curve_type> made;
     parameters_type p = trajectory_parameters(r, r.t0 + max_age, made);
     p.max_patch_lifetime = end;
     for (std::vector<double>& times : p.node_schedule_times) {
@@ -776,10 +804,10 @@ private:
 
   // Per species, the birth rate the current trajectory's cohorts were born
   // under up to `time`, as a curve.
-  std::vector<util::linear_curve> birth_rate_history(double time) const {
-    std::vector<util::linear_curve> ret;
+  std::vector<birth_rate_curve_type> birth_rate_history(double time) const {
+    std::vector<birth_rate_curve_type> ret;
     for (size_t i = 0; i < n_species(); ++i) {
-      ret.push_back(curves[i].up_to(time));
+      ret.push_back(landscape_patch_runner::curve_up_to(curves[i], time));
     }
     return ret;
   }
@@ -869,7 +897,7 @@ private:
   std::vector<trajectory_recipe> past;
   double t0_ = 0.0;
   double horizon_ = 0.0;
-  std::vector<util::linear_curve> curves;
+  std::vector<birth_rate_curve_type> curves;
   std::vector<double> entries_;
   std::vector<double> decisions_;
   std::vector<double> offspring0;

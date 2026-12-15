@@ -58,3 +58,28 @@ test_that("Can set birth rate splines correctly", {
   expect_equal(s2$extrinsic_drivers$evaluate_range("birth_rate", k), c(2, 2, 2))
   expect_equal(s2$extrinsic_drivers$get_names(), c("birth_rate"))
 })
+
+test_that("a varying birth rate is read as straight lines when asked", {
+  p <- add_strategies(testing_parameters("FF16"), trait_matrix(0.0825, "lma"),
+                      birth_rate = list(list(x = c(0, 1, 3), y = c(1, 3, 2))))
+  s <- p$strategies[[1]]
+  expect_identical(s$birth_rate_interpolation, "monotone")
+  s$birth_rate_interpolation <- "linear"
+  sp <- Species("FF16", "FF16_Env")(s)
+  ## Halfway along each span, the mean of its two ends.
+  expect_identical(sp$extrinsic_drivers$evaluate_range("birth_rate",
+                                                       c(0.5, 2)),
+                   c(2, 2.5))
+  s$birth_rate_interpolation <- "cubic"
+  expect_error(Species("FF16", "FF16_Env")(s), "\"monotone\" or \"linear\"")
+})
+
+test_that("a strategy saved before birth_rate_interpolation reads as monotone", {
+  p <- testing_parameters("FF16")
+  p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+  saved <- unclass(p)
+  saved$strategies[[1]] <- unclass(saved$strategies[[1]])
+  saved$strategies[[1]]$birth_rate_interpolation <- NULL
+  back <- Parameters("FF16", "FF16_Env")(saved)
+  expect_identical(back$strategies[[1]]$birth_rate_interpolation, "monotone")
+})

@@ -113,6 +113,10 @@ public:
   std::vector<double> birth_rate_y = {1.0};
   // whether the spline for each species should be constant fn or not (extrapolation on/off)
   bool is_variable_birth_rate = false;
+  // How a varying birth rate is read between its points: "monotone", a
+  // monotone cubic, or "linear", straight lines, for a curve that is itself
+  // piecewise linear and whose points the run stops at.
+  std::string birth_rate_interpolation = "monotone";
 
   // The birth rate at `t`, as the patch reads it for the inflow condition and
   // the offspring integral. A model that offers the birth rate as a gradient
@@ -120,13 +124,20 @@ public:
   double birth_rate_at(double t) const {
     return extrinsic_drivers.evaluate("birth_rate", t);
   }
-  // Seats the birth rate as the "birth_rate" driver: a monotone spline through
-  // (birth_rate_x, birth_rate_y) when it varies, its first value when it does
-  // not. Every model's prepare_strategy() calls this.
+  // Seats the birth rate as the "birth_rate" driver: through (birth_rate_x,
+  // birth_rate_y) as birth_rate_interpolation says when it varies, its first
+  // value when it does not. Every model's prepare_strategy() calls this.
   void set_birth_rate_driver() {
     if (is_variable_birth_rate) {
+      odelia::drivers::Slopes slopes = odelia::drivers::Slopes::monotone;
+      if (birth_rate_interpolation == "linear") {
+        slopes = odelia::drivers::Slopes::linear;
+      } else if (birth_rate_interpolation != "monotone") {
+        util::stop("birth_rate_interpolation must be \"monotone\" or "
+                   "\"linear\", not \"" + birth_rate_interpolation + "\"");
+      }
       extrinsic_drivers.set_variable("birth_rate", birth_rate_x, birth_rate_y,
-                                     odelia::drivers::Slopes::monotone);
+                                     slopes);
     } else {
       extrinsic_drivers.set_constant("birth_rate", birth_rate_y[0]);
     }

@@ -780,7 +780,8 @@ offspring_shares <- function(flows, area) {
 ## strategy's control is replaced by its patch's when the patch is built.
 species_of <- function(p) {
   not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
-                       "collect_all_auxiliary", "control")
+                       "birth_rate_interpolation", "collect_all_auxiliary",
+                       "control")
   lapply(p$strategies, function(s) {
     list(class(s), unclass(s)[setdiff(names(s), not_the_species)])
   })
