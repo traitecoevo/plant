@@ -19,7 +19,7 @@ rate_code_clamps <- function(root = system.file("include", "plant",
   files <- sort(list.files(file.path(root, c("models", "community")),
                            pattern = "\\.h$", full.names = TRUE))
   found <- lapply(files, function(path) {
-    code <- clamp_code_lines(readLines(path, warn = FALSE))
+    code <- clamp_code_lines(readLines(path, warn = FALSE, encoding = "UTF-8"))
     hit <- which(is_clamp_call(code))
     file <- paste(basename(dirname(path)), basename(path), sep = "/")
     data.frame(file = rep(file, length(hit)), line = hit, code = code[hit])

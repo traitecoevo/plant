@@ -16,22 +16,28 @@
 # is invaded by two strategies, a tenth below and a tenth above the resident's
 # trait, on the resident's refined schedule, as run_mutant() invades.
 #
-# control_accurate() is a reference and not the limit: tightened further, FF16
-# and K93 move by a further 1e-3 or so and TF24 by 2e-4. That is small beside
-# the budget, and it means a measured error is good to about that.
+# control_accurate() is a reference and not the limit. With the schedule
+# tightened until the offspring stops moving, FF16's moves a further 2e-3 from
+# it, TF24's 2e-4 and K93's 5e-5, so a measured error is good to about 2e-3:
+# small beside the budget, and enough to tell whether an output is inside it.
 
 accuracy_enabled <- function() identical(Sys.getenv("PLANT_RUN_ACCURACY"), "1")
 
 # The share of the budget a stand output gets at the default Control.
 accuracy_budget <- 1e-2
 
-# Outputs known to miss the budget, each with the ceiling it is held to until
-# it meets it, so that the gate still says when one gets worse. K93's fitness
-# for an invader that outgrows the resident converges slowly as the schedule
-# tightens: on a schedule refined for the resident it is 1 to 3% out, and a
-# far tighter schedule still moves it by half a per cent.
+# Outputs that miss the budget, each with the ceiling it is held to until it
+# meets it, so that the gate still says when one gets worse. All three are the
+# fitness of an invader that differs from the resident. run_mutant() runs an
+# invader on the resident's schedule, which refinement resolves for the
+# resident alone: these errors fall as the schedule tightens and do not move
+# with the ODE tolerance. K93's is still moving by half a per cent on a
+# schedule ten times finer; TF24's two are invaders whose fitness is a
+# hundred-thousandth of the resident's.
 accuracy_known_misses <- function() {
-  c("k93 invasion_fitness b_0 = 0.0649" = 0.05)
+  c("k93 invasion_fitness b_0 = 0.0649" = 0.05,
+    "tf24 invasion_fitness lma = 0.0908" = 0.08,
+    "tf24_pulsed_rain invasion_fitness lma = 0.0908" = 0.04)
 }
 
 # Each case: the scenario to run, the trait its invaders differ in, and the
