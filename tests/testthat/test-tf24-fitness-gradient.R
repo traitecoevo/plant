@@ -60,9 +60,7 @@ test_that("TF24's fitness and census gradients are the pinned-step central diffe
   expect_gt(kinds[["interior"]], 0)
 
   pinned <- pin_steps(solver)
-  # lma and omega set the seed height, a root a difference reads at the root
-  # tolerance: at offspring_height_tol = 1e-8 their columns fail this test,
-  # so it also guards that tolerance. Held to 1e-4.
+  # Held to 1e-4.
   measure <- function(q) {
     s <- tf24_fitness_stand_run(q, record = FALSE)
     c(stand_fitness(s), stand_census(s))[metrics]
