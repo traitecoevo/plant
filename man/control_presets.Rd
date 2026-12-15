@@ -32,8 +32,8 @@ tolerances, the soil's included, for high-accuracy runs at the cost of
 speed. \code{control_tf24()}
 sets TF24's step control: the relative and absolute tolerances at
 \code{tol}, the soil substepped, and the soil layers' tolerance at 10 times
-that. Against \code{Control()} on a TF24 stand under daily rain it takes
-about 60\% of the steps, at about a third of the error.
+that. Against \code{Control(ode_tol_scale_soil = 1)} on a TF24 stand under
+daily rain it takes about 60\% of the steps, at about a third of the error.
 }
 \details{
 \code{ode_tol_scale_soil} multiplies the tolerance on TF24's soil layers in

@@ -33,6 +33,9 @@ arm <- args[1]; name <- args[2]; years <- as.numeric(args[3]); out <- args[4]
 threads <- if (length(args) >= 5L) as.integer(args[5]) else 1L
 a <- arms[[arm]]
 if (is.null(a)) stop("Unknown arm ", arm, "; one of ", paste(names(arms), collapse = ", "))
+## An arm that leaves the soil's scale alone was measured at 1, plant's default
+## until TF24 v19 made it 3.
+if (is.null(a$ctrl$ode_tol_scale_soil)) a$ctrl$ode_tol_scale_soil <- 1
 
 lib_var <- paste0("TF24_LIB_", gsub(".", "", a$odelia, fixed = TRUE))
 lib <- Sys.getenv(lib_var)
