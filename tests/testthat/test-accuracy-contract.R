@@ -1,45 +1,50 @@
 # The family's accuracy contract (plant-meta, governance/accuracy-contract.md)
-# holds a stand's offspring production and its invaders' fitness to about 1% of
-# their converged values, for every supported model at the default Control
-# with the node schedule refined. This file measures that: each case is run at
-# the default Control and at control_accurate(), both refined, and the first
-# is held to the budget against the second.
+# holds a stand's offspring production to about 1% of its converged value, for
+# every supported model at the default Control with the node schedule refined.
+# Invasion fitness, which changes steeply with the trait, is held in the terms
+# an analysis uses it in: each invader's log fitness within 0.01, or an error
+# worth less than 0.5% of the trait; and the selection gradient at the
+# resident within 1%. This file measures all three: each case is run at the
+# default Control and at control_accurate(), both refined, and the first is
+# held to the contract against the second.
 #
 # OPT-IN. Set PLANT_RUN_ACCURACY=1 (and NOT_CRAN=true) to run it; the real-use
-# gate does (.github/workflows/real-use-gate.yaml). The
-# references take minutes, TF24's most of them. It writes one row per output
-# to PLANT_ACCURACY_OUT, by default accuracy-contract.tsv in the session's
+# gate does (.github/workflows/real-use-gate.yaml). The references take
+# minutes, TF24's most of them. It writes one row per measure to
+# PLANT_ACCURACY_OUT, by default accuracy-contract.tsv in the session's
 # temporary directory.
 #
 # The cases are the supported models (support-tiers.md) and, because event
 # actions are supported, a harvest and a stand watered by pulses alone. Each
-# is invaded by two strategies, a tenth below and a tenth above the resident's
-# trait, on the resident's refined schedule, as run_mutant() invades.
+# is invaded by strategies up to a tenth either side of the resident's trait,
+# on the resident's refined schedule, as run_mutant() invades.
 #
-# control_accurate() is a reference and not the limit. With the schedule
-# tightened until the offspring stops moving, FF16's moves a further 2e-3 from
-# it, TF24's 2e-4 and K93's 5e-5, so a measured error is good to about 2e-3:
-# small beside the budget, and enough to tell whether an output is inside it.
+# control_accurate() is a reference and not the limit. Against a run with the
+# ODE at 1e-8 and the schedule at 3e-4, it is within 1e-3 on every measure but
+# one: TF24's selection gradient, where it is itself 1.2% out, so the 4.1% this
+# file reads there is 5.4% against the finer run.
 
 accuracy_enabled <- function() identical(Sys.getenv("PLANT_RUN_ACCURACY"), "1")
 
-# The share of the budget a stand output gets at the default Control.
+# The contract's figures: a stand output's relative error; an invader's error
+# in log fitness, or the share of the trait that error is worth; and the
+# selection gradient's relative error.
 accuracy_budget <- 1e-2
+accuracy_trait_budget <- 5e-3
 
-# Outputs that miss the budget, each with the ceiling it is held to until it
-# meets it, so that the gate still says when one gets worse. Each ceiling
-# sits a little above the miss it records, which is the same on Linux and
-# macOS to three figures. All three are the
-# fitness of an invader that differs from the resident. run_mutant() runs an
-# invader on the resident's schedule, which refinement resolves for the
-# resident alone: these errors fall as the schedule tightens and do not move
-# with the ODE tolerance. K93's is still moving by half a per cent on a
-# schedule ten times finer; TF24's two are invaders that all but fail, with
-# a fitness 1e-5 and 4e-4 of the resident's.
+# The invaders, as offsets from the resident's trait. The two at one per cent
+# give the selection gradient at the resident, and the spread gives the slope
+# an invader's error is divided by.
+accuracy_invader_offsets <- c(-0.10, -0.05, -0.02, -0.01, 0, 0.01, 0.02, 0.05,
+                              0.10)
+
+# Measures known to miss the contract, each with the ceiling it is held to
+# until it meets it, so that the gate still says when one gets worse. TF24's
+# selection gradient is about 5% out at the default Control: each invader's fitness
+# is within the contract, but the errors of the two either side of the
+# resident differ by more than the gradient allows.
 accuracy_known_misses <- function() {
-  c("k93 invasion_fitness b_0 = 0.0649" = 0.03,
-    "tf24 invasion_fitness lma = 0.0908" = 0.05,
-    "tf24_pulsed_rain invasion_fitness lma = 0.0908" = 0.025)
+  c("tf24 selection_gradient" = 0.05)
 }
 
 # Each case: the scenario to run, the trait its invaders differ in, and the
@@ -88,34 +93,59 @@ accuracy_cases <- function() {
 }
 
 # What a case produces under one Control, with its schedule refined: the
-# resident's offspring production, then each invader's fitness, named by its
-# trait value.
+# resident's offspring production, and the fitness of each invader in
+# accuracy_invader_offsets.
 accuracy_outputs <- function(case, control) {
   sc <- case$scenario()
   sc$control <- control
   res <- run(sc, refine_schedule = TRUE)
-  invaders <- case$resident * c(0.9, 1.1)
+  invaders <- case$resident * (1 + accuracy_invader_offsets)
   mutants <- add_mutant(res$scenario$p, trait_matrix(invaders, case$trait),
                         hyperpar = case$hyperpar,
                         birth_rate = rep(1, length(invaders)))
-  fitness <- run_mutant(res, mutants)$net_reproduction_ratios
-  stats::setNames(
-    c(res$offspring_production[[1]], fitness),
-    c("offspring_production",
-      sprintf("invasion_fitness %s = %s", case$trait, signif(invaders, 3))))
+  list(offspring_production = res$offspring_production[[1]],
+       fitness = run_mutant(res, mutants)$net_reproduction_ratios)
 }
 
-# One row per output of every case: its value at the default Control, at the
-# reference, and the first's relative error against the second.
+# The contract's measures for one case, one row each: the offspring's relative
+# error; the selection gradient's, from the invaders at one per cent either
+# side; and for each invader its error in log fitness and the share of the
+# trait that error is worth, which is the error divided by the reference's
+# slope of log fitness in the log trait there. `met` applies the contract.
+accuracy_measures <- function(name, default, reference) {
+  u <- log1p(accuracy_invader_offsets)
+  log_default <- log(default$fitness)
+  log_reference <- log(reference$fitness)
+  slope <- stats::splinefun(u, log_reference, method = "fmm")(u, deriv = 1)
+  log_error <- log_default - log_reference
+  trait_share <- abs(log_error) / abs(slope)
+  at <- match(c(-0.01, 0.01), accuracy_invader_offsets)
+  gradient <- function(l) (l[at[2]] - l[at[1]]) / (u[at[2]] - u[at[1]])
+  invader <- sprintf("invader %+g%%", 100 * accuracy_invader_offsets)
+  data.frame(
+    case = name,
+    measure = c("offspring_production", "selection_gradient", invader),
+    error = c(default$offspring_production / reference$offspring_production - 1,
+              gradient(log_default) / gradient(log_reference) - 1,
+              log_error),
+    trait_share = c(NA, NA, trait_share),
+    met = c(abs(default$offspring_production /
+                  reference$offspring_production - 1) <= accuracy_budget,
+            abs(gradient(log_default) / gradient(log_reference) - 1) <=
+              accuracy_budget,
+            abs(log_error) <= accuracy_budget |
+              trait_share <= accuracy_trait_budget),
+    row.names = NULL)
+}
+
+# Every case's measures, its cases run in parallel where the platform forks.
 accuracy_table <- function(cases = accuracy_cases()) {
   one <- function(name) {
     started <- proc.time()[["elapsed"]]
-    default <- accuracy_outputs(cases[[name]], Control())
-    reference <- accuracy_outputs(cases[[name]], control_accurate())
-    data.frame(case = name, output = names(default), default = default,
-               reference = reference, error = default / reference - 1,
-               seconds = round(proc.time()[["elapsed"]] - started),
-               row.names = NULL)
+    out <- accuracy_measures(name, accuracy_outputs(cases[[name]], Control()),
+                             accuracy_outputs(cases[[name]], control_accurate()))
+    out$seconds <- round(proc.time()[["elapsed"]] - started)
+    out
   }
   n <- plant_test_cores(length(cases))
   rows <- if (.Platform$OS.type == "unix" && n > 1L) {
@@ -133,34 +163,43 @@ accuracy_table <- function(cases = accuracy_cases()) {
   do.call(rbind, rows)
 }
 
-test_that("supported models meet the accuracy budget at the default Control", {
+test_that("supported models meet the accuracy contract at the default Control", {
   skip_if_not(accuracy_enabled(), paste("the accuracy measurement is opt-in:",
                                          "set PLANT_RUN_ACCURACY=1"))
   skip_on_cran()
 
   res <- accuracy_table()
-  key <- paste(res$case, res$output)
+  key <- paste(res$case, res$measure)
   misses <- accuracy_known_misses()
   expect_true(all(names(misses) %in% key))
-  res$held_to <- ifelse(key %in% names(misses), misses[key], accuracy_budget)
+  missed <- key %in% names(misses)
+  res$held_to <- ifelse(missed, misses[key], NA)
 
   out <- Sys.getenv("PLANT_ACCURACY_OUT",
                     unset = file.path(tempdir(), "accuracy-contract.tsv"))
   utils::write.table(res, out, sep = "\t", quote = FALSE, row.names = FALSE)
-  shown <- res
+  shown <- res[c("case", "measure", "error", "trait_share", "met")]
   shown$error <- sprintf("%+.2e", res$error)
-  message(paste(utils::capture.output(print(shown, row.names = FALSE,
-                                            digits = 8)), collapse = "\n"))
+  shown$trait_share <- ifelse(is.na(res$trait_share), "",
+                              sprintf("%.1e", res$trait_share))
+  shown$met <- ifelse(missed, sprintf("held to %g", res$held_to), res$met)
+  message(paste(utils::capture.output(print(shown, row.names = FALSE)),
+                collapse = "\n"))
   message("accuracy against the contract: written to ", out)
 
-  for (i in seq_len(nrow(res))) {
-    expect_lte(abs(res$error[[i]]), res$held_to[[i]],
-               label = sprintf("%s: relative error %.2e, which", key[[i]],
-                               res$error[[i]]))
+  for (i in which(!missed)) {
+    expect_true(isTRUE(res$met[[i]]), label = sprintf(
+      "%s: error %.2e%s, within the contract", key[[i]], res$error[[i]],
+      if (is.na(res$trait_share[[i]])) "" else
+        sprintf(", worth %.1e of the trait", res$trait_share[[i]])))
   }
-  # A known miss that now meets the budget is no longer one.
-  met <- key %in% names(misses) & abs(res$error) <= accuracy_budget / 2
-  expect_false(any(met), label = paste(
-    "a known miss well inside the budget, so remove it from",
-    "accuracy_known_misses():", paste(key[met], collapse = ", ")))
+  for (i in which(missed)) {
+    expect_lte(abs(res$error[[i]]), res$held_to[[i]],
+               label = sprintf("%s, a known miss: error %.2e, which",
+                               key[[i]], res$error[[i]]))
+  }
+  # A known miss that now meets the contract is no longer one.
+  expect_false(any(missed & res$met), label = paste(
+    "a known miss that meets the contract, so remove it from",
+    "accuracy_known_misses():", paste(key[missed & res$met], collapse = ", ")))
 })
