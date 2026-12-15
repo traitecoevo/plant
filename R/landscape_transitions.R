@@ -707,7 +707,9 @@ finite_patches <- function(census_interval = 0.5, window = NULL,
 ##' @param max_depth The most transitions from bare ground a new start point
 ##'   may lie.
 ##' @param tolerance The largest relative difference between each species'
-##'   dispersed output and its seed rain at the fixed point.
+##'   dispersed output and its seed rain at the fixed point. A seed rain that
+##'   does not reach it in 30 iterations is an error, of class
+##'   \code{plant_seed_rain_unconverged}.
 ##' @return Settings for \code{run(land, as = )}, of class
 ##'   \code{plant_graph_settings}.
 ##' @export
@@ -755,7 +757,8 @@ trajectory_graph <- function(n_fork_ages = 16, merge_on = NULL,
 ##'   returns to its own.
 ##' @param tolerance Under a closed seed rain, the largest relative
 ##'   difference between each species' dispersed output and its seed rain at
-##'   the fixed point.
+##'   the fixed point. A seed rain that does not reach it in 100 iterations is
+##'   an error, of class \code{plant_seed_rain_unconverged}.
 ##' @param time_step With \code{until}: the step, in years, by which the
 ##'   landscape is marched forward in calendar time.
 ##' @param start_dates With \code{until}, under drivers of growth that

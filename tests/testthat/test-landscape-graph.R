@@ -398,6 +398,25 @@ test_that("stores that do not settle are an error that keeps the last run", {
   expect_gte(err$graph$store_change, settings$tolerance)
 })
 
+test_that("a seed rain that does not converge is an error, for both graphs", {
+  ## One iteration cannot reach the fixed point from a birth rate of 20, so
+  ## each graph stops with its iterates rather than return a result at them.
+  closed <- offspring_dispersal()
+  err <- tryCatch(plant:::solve_seed_rain_fixed_point(
+    disturbed_scenario(coordinate = "birth_date"), closed, trajectory_graph(),
+    20, 1L, max_iterations = 1L),
+    plant_seed_rain_unconverged = function(e) e)
+  expect_s3_class(err, "plant_seed_rain_unconverged")
+  expect_match(conditionMessage(err), "graph's seed rain did not converge in 1")
+  expect_equal(nrow(err$table), 1L)
+  declared <- landscape(landscape_scenario(
+    landscape_parameters(10), stand_replacing(0.2, to = "bare")),
+    dispersal = closed)
+  expect_error(plant:::run_declared_graph(
+    declared, declared_graph(start_points = list(bare = 0)),
+    max_iterations = 1L), class = "plant_seed_rain_unconverged")
+})
+
 test_that("a species holding seed has no ratio, and the stores still settle", {
   p <- landscape_parameters(20)
   sc <- scenario(p, events = events(stand_replacing(0.1)),

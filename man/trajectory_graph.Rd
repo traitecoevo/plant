@@ -30,7 +30,9 @@ an existing trajectory.}
 may lie.}
 
 \item{tolerance}{The largest relative difference between each species'
-dispersed output and its seed rain at the fixed point.}
+dispersed output and its seed rain at the fixed point. A seed rain that
+does not reach it in 30 iterations is an error, of class
+\code{plant_seed_rain_unconverged}.}
 }
 \value{
 Settings for \code{run(land, as = )}, of class
