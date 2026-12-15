@@ -4,16 +4,18 @@ Where plant's baselines live, what may re-bless them, how a build is validated, 
 
 ## Baselines
 
-Each of these is compared bit for bit or at a stated tolerance by a test. None moves without a deliberate re-bless, in its own commit, with the before-and-after in the PR and, where the science changed, a `scientific_version` bump (agents.md §7).
+Each of these is compared bit for bit or at a stated tolerance by a test. None moves without a deliberate re-bless, in its own commit, with the before-and-after in the PR and, where the science changed, a `scientific_version` bump (agents.md §7). The tolerances follow the family's [accuracy contract](https://github.com/traitecoevo/plant-meta/blob/main/governance/accuracy-contract.md): a regression snapshot of anything a stand run produced is held to 1e-4 on every platform, and a test that has to be re-blessed is loosened to the contract in the same PR.
 
 | Baseline | What it pins | Read by | Re-blessed by |
 |---|---|---|---|
-| `tests/testthat/test_data/default_baseline.rds` | six runs that use no opt-in feature (FF16, K93, FF16 with a harvest, an invasion, a resume, TF24), last re-captured at TF24's scientific version 19 (the #923 batch, listed in NEWS; almost all of the movement is fine roots spread down the profile, `root_depth_shape_eta` 0.2 -> 1), which moved only the TF24 case; compared only on macOS arm64, where it was recorded | `test-default-baseline.R`, through `default_baseline_cases()` in `helper-default-baseline.R` | `Rscript scripts/capture-default-baseline.R` against an installed build that has `run()` (the helper runs through it) |
+| `tests/testthat/test_data/default_baseline.tsv` | the offspring, net reproduction ratios, tallest cohort and competition at the ground of six runs that use no opt-in feature (FF16, K93, FF16 with a harvest, an invasion, a resume, TF24), held to a relative 1e-4 on every platform | `test-default-baseline.R`, through `default_baseline_cases()` in `helper-default-baseline.R` | `Rscript scripts/capture-default-baseline.R` against an installed build, only when a value moves by more than the tolerance |
 | `tests/testthat/reference/reference-gradient.tsv`, `reference-kinds.tsv` | the differenced reference the analytic leaf rows are refereed against, every step's reading, and which operating-point kinds each regime reached | `test-gradient-ladder-whole-run-difference.R` | `scripts/capture-reference-gradient.R`; read its header first, because the differenced implementation it used is gone |
 | `tests/testthat/FF16_reference/` | FF16 against Daniel's original R implementation of the growth model | `test-model-ff16-reference-comparison.R` | not re-blessed: it is an independent implementation |
 | `tests/testthat/_snaps/model-version.md` | each model's default `pars`, `control` and top-level science fields, against its `scientific_version` | `test-model-version.R` | `testthat::snapshot_accept("model-version")`, with the version bump |
 
 Two of these skip on CRAN (the default baseline, and the drift guard, which is a snapshot), so a run with `NOT_CRAN` unset has no live gate on a version bump: check they ran before believing one.
+
+The default baseline is a tolerance, so it does not show that a change moved no number. For that claim, run `Rscript scripts/capture-default-baseline.R --states <out.rds>` against a build of the base and a build of the head on one machine, and compare the two files with `identical()`: they hold each case's final ODE state and steps as well. CI keeps the values each platform produced as the `default-baseline` artifact of every R-CMD-check run.
 
 ## Validating a build
 

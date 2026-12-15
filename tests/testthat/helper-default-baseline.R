@@ -1,15 +1,24 @@
 ## Runs that use none of the opt-in features, and what each reports. Shared by
-## test-default-baseline.R and scripts/capture-default-baseline.R. The runs go
-## through run() (#428), so the capture needs a build that has it. All six
-## cases were last captured at TF24's scientific version 19, in the batch NEWS
-## lists; that moved only the TF24 case (offspring production by -89%, almost
-## all of it the root profile, root_depth_shape_eta 0.2 -> 1).
-default_baseline_cases <- function() {
+## test-default-baseline.R and scripts/capture-default-baseline.R.
+##
+## What is held is what a stand run produces: its offspring, its net
+## reproduction ratios, its tallest cohort and its competition at the ground
+## (the leaf area index, for FF16 and TF24). With `states`, each case also
+## carries the final ODE state and the steps taken, which two builds on one
+## machine share bit for bit when nothing has moved, and which the recorded
+## baseline does not hold: a step lands elsewhere on another platform.
+default_baseline_cases <- function(states = FALSE) {
   outputs <- function(solver) {
-    list(ode_state = solver$patch$ode_state,
-         ode_times = solver$ode_times,
-         net_reproduction_ratios = solver$patch$net_reproduction_ratios,
-         offspring_production = solver$patch$offspring_production)
+    patch <- solver$patch
+    out <- list(offspring_production = patch$offspring_production,
+                net_reproduction_ratios = patch$net_reproduction_ratios,
+                height_max = patch$height_max,
+                competition_at_ground = patch$compute_competition(0))
+    if (states) {
+      out$ode_state <- patch$ode_state
+      out$ode_times <- solver$ode_times
+    }
+    out
   }
   ff16 <- function(lifetime) {
     p <- testing_parameters("FF16")
@@ -53,14 +62,40 @@ default_baseline_cases <- function() {
   p2$node_schedule_times <- list(tt[tt > state$time])
   out$ff16_resumed <- outputs(run(p2)$solver)
 
-  ## A short TF24 stand under constant rain, on the birth-date coordinate.
+  ## A TF24 stand under constant rain, run until it reproduces.
   p <- testing_parameters("TF24")
-  p$max_patch_lifetime <- 5
+  p$max_patch_lifetime <- 20
   p <- add_strategies(p, trait_matrix(0.0825, "lma"), hyperpar = default_hyperpar("TF24"),
                       birth_rate = 1)
   env <- Environment("TF24")
   env$extrinsic_drivers_set_constant("rainfall", 1)
-  out$tf24 <- outputs(run(p, env, Control(node_density_coordinate = "birth_date",
-                                          ode_step_size_max = 0.05))$solver)
+  out$tf24 <- outputs(run(p, env)$solver)
   out
+}
+
+## The cases as one table, a row per number: the form the baseline is recorded
+## and compared in.
+default_baseline_table <- function(cases) {
+  rows <- lapply(names(cases), function(case) {
+    do.call(rbind, lapply(names(cases[[case]]), function(output) {
+      value <- cases[[case]][[output]]
+      data.frame(case = case, output = output, index = seq_along(value),
+                 value = value)
+    }))
+  })
+  do.call(rbind, rows)
+}
+
+read_default_baseline <- function(path) {
+  utils::read.delim(path, comment.char = "#", stringsAsFactors = FALSE)
+}
+
+## Every digit of each value, under a comment line saying where it was captured.
+write_default_baseline <- function(table, path) {
+  table$value <- format(table$value, digits = 17, trim = TRUE)
+  writeLines(sprintf("# captured on %s, %s, plant %s", R.version$platform,
+                     R.version$version.string,
+                     utils::packageVersion("plant")), path)
+  suppressWarnings(utils::write.table(table, path, sep = "\t", quote = FALSE,
+                                      row.names = FALSE, append = TRUE))
 }
