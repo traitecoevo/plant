@@ -107,7 +107,7 @@ different heights merge; naming \code{height_max} in \code{merge_on}
 closed most of both gaps at the settings tried. Check a result against
 \code{run(land, as = finite_patches())} before relying on it.
 
-A species whose offspring per seed stay below one as its rain falls
-tenfold, without changing, does not persist, and the fixed point stops
-with an error that says so.
+A species whose offspring per seed stay below one and no longer change as
+its seed rain falls, while every other species has settled, does not
+persist, and the fixed point stops with an error that says so.
 }

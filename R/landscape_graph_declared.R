@@ -58,8 +58,8 @@ run_declared_graph <- function(x, settings, threads = 1L,
     birth_rate <- prescribed_birth_rate(sc$p)
     table <- NULL
     settled <- function(out, birth_rate) {
-      all(ifelse(out == 0 & birth_rate == 0, TRUE,
-                 abs(out - birth_rate) <= settings$tolerance * pmax(out, birth_rate)))
+      ifelse(out == 0 & birth_rate == 0, TRUE,
+             abs(out - birth_rate) <= settings$tolerance * pmax(out, birth_rate))
     }
     converged <- FALSE
     before <- NULL
@@ -67,13 +67,14 @@ run_declared_graph <- function(x, settings, threads = 1L,
       g <- solve_at(birth_rate)
       out <- g$dispersed_output
       table <- rbind(table, c(iteration = it, birth_rate = birth_rate, output = out))
-      if (settled(out, birth_rate)) {
+      if (all(settled(out, birth_rate))) {
         converged <- TRUE
         break
       }
       if (!is.null(before)) {
         stop_if_species_not_persisting(birth_rate, out / birth_rate,
                                        before$rain, before$ratio,
+                                       settled(out, birth_rate),
                                        settings$tolerance)
       }
       before <- list(rain = birth_rate, ratio = out / birth_rate)
