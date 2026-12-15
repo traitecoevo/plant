@@ -18,7 +18,7 @@ interval_census_times <- function(interval, until) {
 
 ## `until` as finite patches take it: one time on the census grid, ahead of
 ## where the landscape stands.
-check_finite_until <- function(until, interval, from_time) {
+check_finite_patches_until <- function(until, interval, from_time) {
   if (!is.numeric(until) || length(until) != 1L || !is.finite(until)) {
     stop("`until` is one time", call. = FALSE)
   }
@@ -39,8 +39,8 @@ check_finite_until <- function(until, interval, from_time) {
 ## Whether a landscape is one that finite patches can run, and if not, why not,
 ## by name. Patches that pass offspring to each other during the run (a closed
 ## seed rain) are not built.
-check_independent <- function(x, from, refine_schedule, record) {
-  if (closed_arrivals(x[["dispersal"]])) {
+check_finite_patches_landscape <- function(x, from, refine_schedule, record) {
+  if (is_closed_seed_rain(x[["dispersal"]])) {
     stop("Finite patches are independent: each takes a prescribed seed rain ",
          "and passes no offspring to the others. Give ",
          "offspring_dispersal(arrivals = \"prescribed\"); patches that pass ",
@@ -52,12 +52,6 @@ check_independent <- function(x, from, refine_schedule, record) {
          "independently, and a flow that passes something during the run is ",
          "refused", call. = FALSE)
   }
-  check_finite_run(from, refine_schedule, record)
-  invisible(TRUE)
-}
-
-## What finite patches refuse whether or not their patches interact.
-check_finite_run <- function(from, refine_schedule, record) {
   refuse <- function(...) stop(..., call. = FALSE)
   if (!is.null(from)) {
     refuse("Finite patches start on bare ground at time 0; continue a run ",
@@ -82,10 +76,18 @@ run_finite_patches <- function(x, settings, until, record, threads) {
   started <- proc.time()[["elapsed"]]
   setup <- finite_patch_runners(x, settings, until, record, threads)
   for (lpr in setup$patch_runners) {
-    patch_start(lpr, 0)
+    start_trajectory(lpr, 0)
   }
-  advance_finite_patches(x, settings, finite_state(setup, record, started), 0,
-                         setup$until)
+  ## The run's state once its patches have started: each patch's census row
+  ## at the start, and no seed yet.
+  state <- list(
+    patch_runners = setup$patch_runners, record = record,
+    census = lapply(setup$patch_runners, function(lpr) {
+      list(first_census_row(patch_census(lpr)))
+    }),
+    offspring = lapply(setup$patch_runners, function(lpr) list()),
+    elapsed = proc.time()[["elapsed"]] - started)
+  advance_finite_patches(x, settings, state, 0, setup$until)
 }
 
 ## The patches of a finite-patches run, not yet started, each on a patch runner
@@ -98,7 +100,7 @@ finite_patch_runners <- function(x, settings, until, record, threads) {
   if (is.null(until)) {
     until <- interval * max(1, round(lifetimes[[1L]] / interval))
   }
-  until <- check_finite_until(until, interval, 0)
+  until <- check_finite_patches_until(until, interval, 0)
   patch_runners <- lapply(names(x$patches), function(patch) {
     lpr <- tryCatch(
       landscape_patch_runner(
@@ -110,27 +112,6 @@ finite_patch_runners <- function(x, settings, until, record, threads) {
   })
   names(patch_runners) <- names(x$patches)
   list(patch_runners = patch_runners, until = until)
-}
-
-## A finite-patches run's state once its patches have started: each patch's
-## census row at the start, and no seed yet.
-finite_state <- function(setup, record, started) {
-  list(patch_runners = setup$patch_runners, record = record,
-       census = lapply(setup$patch_runners, function(lpr) {
-         list(first_census_row(patch_census(lpr)))
-       }),
-       offspring = lapply(setup$patch_runners, function(lpr) list()),
-       elapsed = proc.time()[["elapsed"]] - started)
-}
-
-## The census times after `from` up to `until`, with every runner each patch
-## starts from here on set to stop at the census times its span reaches.
-finite_census_times <- function(patch_runners, interval, from, until) {
-  for (lpr in patch_runners) {
-    lpr$cpp$stops <- interval_census_times(interval, until + lpr$max_age)
-  }
-  times <- interval_census_times(interval, until)
-  times[times > from]
 }
 
 ## Continue a finite-patches run to a later census time.
@@ -150,7 +131,7 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
          "again, with as = finite_patches() for a run to continue",
          call. = FALSE)
   }
-  if (!all(vapply(state$patch_runners, patch_runner_alive, logical(1)))) {
+  if (!all(vapply(state$patch_runners, is_patch_runner_alive, logical(1)))) {
     stop("This result's runners are gone (a result read back with readRDS() ",
          "keeps its tables, not its runners): run the landscape again",
          call. = FALSE)
@@ -165,7 +146,7 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
   if (is.null(until)) {
     stop("A landscape's run is continued to a time: give `until`", call. = FALSE)
   }
-  until <- check_finite_until(until, x$settings$census_interval, x$time)
+  until <- check_finite_patches_until(until, x$settings$census_interval, x$time)
   advance_finite_patches(x$landscape, x$settings, state, x$time, until)
 }
 
@@ -175,7 +156,13 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
 advance_finite_patches <- function(land, settings, state, from, until) {
   started <- proc.time()[["elapsed"]]
   interval <- settings$census_interval
-  times <- finite_census_times(state$patch_runners, interval, from, until)
+  ## Every runner a patch starts from here on stops at the census times its
+  ## span reaches.
+  for (lpr in state$patch_runners) {
+    lpr$cpp$stops <- interval_census_times(interval, until + lpr$max_age)
+  }
+  times <- interval_census_times(interval, until)
+  times <- times[times > from]
   before <- lapply(state$patch_runners, patch_seed_account)
   for (t in times) {
     for (patch in names(state$patch_runners)) {
@@ -185,7 +172,11 @@ advance_finite_patches <- function(land, settings, state, from, until) {
       })
       k <- length(state$census[[patch]]) + 1L
       state$census[[patch]][[k]] <- if (identical(settings$census, "entries")) {
-        census_rows(out$census)
+        ## Every row the advance recorded, as a matrix that binds with the
+        ## rows first_census_row() gives.
+        rows <- as.matrix(out$census[setdiff(names(out$census), "trajectory")])
+        rownames(rows) <- NULL
+        rows
       } else {
         first_census_row(out$census, t)
       }
@@ -210,14 +201,6 @@ first_census_row <- function(census, time = NULL) {
   unlist(census[i, , drop = FALSE])
 }
 
-## Every census row an advance recorded, as a matrix that binds with the rows
-## first_census_row() gives.
-census_rows <- function(census) {
-  m <- as.matrix(census[, setdiff(names(census), "trajectory"), drop = FALSE])
-  rownames(m) <- NULL
-  m
-}
-
 ## A patch's seed over each interval, as a data frame with one row per
 ## interval and species: the rows `advance_finite_patches()` keeps are the
 ## interval's end, then per species the seed arriving and produced (rates)
@@ -237,7 +220,7 @@ offspring_rows <- function(rows, patch, n) {
 ## The result of a finite-patches run.
 new_finite_patches_run <- function(land, settings, state, until) {
   patch_runners <- state$patch_runners
-  share <- landscape_shares(land)
+  share <- patch_area_shares(land)
   patches <- lapply(patch_runners, patch_runner_plant_run, state$record)
   offspring <- do.call(rbind, lapply(names(patch_runners), function(patch) {
     offspring_rows(state$offspring[[patch]], patch,
@@ -246,7 +229,8 @@ new_finite_patches_run <- function(land, settings, state, until) {
   rownames(offspring) <- NULL
   state$landscape_birth_rate <- offspring$birth_rate
   n_species <- max(vapply(patch_runners, `[[`, integer(1), "n_species"))
-  scores <- window_scores(offspring, settings, until, share, land, n_species)
+  scores <- finite_patches_window_scores(offspring, settings, until, share,
+                                         land, n_species)
   transitions <- do.call(rbind, lapply(names(patch_runners), function(patch) {
     log <- patch_transitions(patch_runners[[patch]])
     cbind(data.frame(patch = rep(patch, nrow(log)), stringsAsFactors = FALSE),
@@ -281,7 +265,7 @@ new_finite_patches_run <- function(land, settings, state, until) {
 }
 
 ## Each patch's share of the landscape's area, named by patch.
-landscape_shares <- function(land) {
+patch_area_shares <- function(land) {
   area <- landscape_area(land$patches, land$area)
   area / sum(area)
 }
@@ -293,7 +277,7 @@ is_finite_patches_run <- function(res) {
 
 ## The window the landscape's values are averaged over: as given, or the
 ## second half of the run, in either case on the census grid.
-finite_window <- function(settings, until) {
+finite_patches_window <- function(settings, until) {
   window <- settings$window %||% c(until / 2, until)
   interval <- settings$census_interval
   c(interval * ceiling(window[[1L]] / interval - 1e-9),
@@ -301,10 +285,12 @@ finite_window <- function(settings, until) {
 }
 
 ## The landscape's values over the run's window, from a seed table.
-window_scores <- function(offspring, settings, until, share, land, n_species) {
-  window <- finite_window(settings, until)
+finite_patches_window_scores <- function(offspring, settings, until, share,
+                                         land, n_species) {
+  window <- finite_patches_window(settings, until)
   in_window <- offspring$time > window[[1L]] & offspring$time <= window[[2L]]
-  finite_scores(offspring[in_window, , drop = FALSE], share, land, n_species)
+  finite_patches_scores(offspring[in_window, , drop = FALSE], share, land,
+                        n_species)
 }
 
 ## The landscape's values over the window, from the seed each patch received
@@ -318,7 +304,7 @@ window_scores <- function(offspring, settings, until, share, land, n_species) {
 ## shares. A species that holds seed in the patch (dispersing less than all
 ## of it) has no ratio, NA: with a store the ratio is the eigenvalue over the
 ## arrivals that produced the seed, which is not built.
-finite_scores <- function(offspring, share, land, n_species) {
+finite_patches_scores <- function(offspring, share, land, n_species) {
   none <- list(offspring_production = NULL, net_reproduction_ratios = NULL,
                birth_rate = NULL)
   if (nrow(offspring) == 0L) {
@@ -345,7 +331,8 @@ finite_scores <- function(offspring, share, land, n_species) {
     } else if (all(is.finite(ratio))) {
       dominant_eigenvalue(lands %*% diag(ratio, length(patches)))
     } else {
-      arrival_ratio(lands %*% diag(produced, length(patches)), NULL, arriving)
+      net_reproduction_ratio_from_arrivals(
+        lands %*% diag(produced, length(patches)), NULL, arriving)
     }
     c(offspring_production = sum(share * produced),
       net_reproduction_ratios = nrr,
@@ -392,7 +379,7 @@ census_wide <- function(census) {
 ## The tables of a finite-patches run.
 tidy_finite_patches <- function(x) {
   land <- x$landscape
-  share <- landscape_shares(land)
+  share <- patch_area_shares(land)
   layout <- land[["layout"]]
   where <- if (is.null(layout)) NULL else
     lapply(names(share), function(p) which(layout == p, arr.ind = TRUE)[1L, ])
@@ -437,7 +424,7 @@ print_finite_patches <- function(x) {
               length(x$patches), if (is.null(x$mutants)) "" else ", invaded",
               x$time, nrow(log), reached))
   if (!is.null(x$offspring_production)) {
-    window <- finite_window(x$settings, x$time)
+    window <- finite_patches_window(x$settings, x$time)
     cat(sprintf(paste0("  over t in (%g, %g]: offspring_production %s; ",
                        "birth_rate %s; "),
                 window[[1L]], window[[2L]],
@@ -469,7 +456,7 @@ run_mutant_finite <- function(resident, p, constant) {
            "recorded; `constant` has no meaning for them")
   }
   patch_runners <- state$patch_runners
-  if (!all(vapply(patch_runners, patch_runner_alive, logical(1)))) {
+  if (!all(vapply(patch_runners, is_patch_runner_alive, logical(1)))) {
     refuse("This result's runners are gone (a result read back with ",
            "readRDS() keeps its tables, not its runners): run the landscape ",
            "again")
@@ -511,8 +498,8 @@ run_mutant_finite <- function(resident, p, constant) {
     offspring_rows(invaded[[patch]]$rows, patch, m)
   }))
   rownames(offspring) <- NULL
-  scores <- window_scores(offspring, resident$settings, until,
-                          landscape_shares(land), land, m)
+  scores <- finite_patches_window_scores(offspring, resident$settings, until,
+                                         patch_area_shares(land), land, m)
   out <- resident
   out$patches <- lapply(invaded, `[[`, "run")
   out$offspring_production <- scores$offspring_production

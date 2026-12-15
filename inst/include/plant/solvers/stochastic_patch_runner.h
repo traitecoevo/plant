@@ -128,8 +128,11 @@ StochasticPatchRunner<T, E>::StochasticPatchRunner(parameters_type p,
                util::to_string(max_death_checks) + " death checks");
   }
   solver.set_collect(false);
-  // Its patch declares no tolerance scales, so the solver never reads them.
-  if (c.ode_tol_scale_soil != 1.0) {
+  // Its patch declares no tolerance scales, so the soil is held to the same
+  // tolerance as every other state. That is a scale of one, and the default
+  // is no request, so only another scale is ignored.
+  if (c.ode_tol_scale_soil != 1.0 &&
+      c.ode_tol_scale_soil != Control().ode_tol_scale_soil) {
     util::warning("The stochastic runner ignores ode_tol_scale_soil");
   }
 }

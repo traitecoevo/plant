@@ -16,7 +16,7 @@
 ## hold no trait, and is run backwards here. A hazard on the state other than a
 ## gate is held as recorded: its derivative through the census is not taken, and
 ## the gradient refuses one whose rate moves with the census
-## (declared_check_state_hazards()).
+## (check_declared_graph_state_hazards()).
 
 ##' How a landscape's outputs change with species' traits
 ##'
@@ -73,10 +73,10 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
   by_default <- missing(hyperpar)
   sc <- res$landscape$patches[[1L]]
   transitions <- scenario_transitions(sc)
-  declared_check_state_hazards(transitions, res$census)
+  check_declared_graph_state_hazards(transitions, res$census)
   dispersal <- dispersal_per_species(res$landscape[["dispersal"]],
                                      length(sc$p$strategies))
-  g <- declared_held(res, transitions, classify)
+  g <- declared_graph_outputs_and_tangents(res, transitions, classify)
   fulls <- lapply(res$census, function(d) {
     lpr <- attr(d, "patch_runner")
     if (is.null(lpr)) {
@@ -85,15 +85,15 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
     }
     patch_census(lpr)
   })
-  seeds <- declared_seeds(g, fulls, dispersal)
+  seeds <- declared_graph_adjoint_seeds(g, fulls, dispersal)
   sweeps <- lapply(names(res$census), function(i) {
     s <- seeds[[i]]
     lpr <- attr(res$census[[i]], "patch_runner")
     expected <- fulls[[i]][s$rows, colnames(s$seeds[[1L]]), drop = FALSE]
-    if (by_default) declared_census_sweep(lpr, s$seeds, s$times, traits,
-                                          expected = expected)
-    else declared_census_sweep(lpr, s$seeds, s$times, traits, hyperpar,
-                               expected)
+    if (by_default) declared_graph_census_sweep(lpr, s$seeds, s$times, traits,
+                                                expected = expected)
+    else declared_graph_census_sweep(lpr, s$seeds, s$times, traits, hyperpar,
+                                     expected)
   })
   gradient <- Reduce(`+`, lapply(sweeps, `[[`, "gradient"))
   rownames(gradient) <- names(g$value)
@@ -105,7 +105,8 @@ landscape_gradient <- function(res, traits = NULL, classify = NULL, hyperpar) {
 ## leaving, crossings and the solve's quantities, the outputs, and each
 ## output's derivative in each crossing's age and in each species' survival-
 ## weighted seed produced.
-declared_held <- function(res, transitions, classify = NULL) {
+declared_graph_outputs_and_tangents <- function(res, transitions,
+                                                classify = NULL) {
   points <- names(res$census)
   n <- length(points)
   end <- stats::setNames(res$transitions$to[res$transitions$transition ==
@@ -116,11 +117,11 @@ declared_held <- function(res, transitions, classify = NULL) {
     d <- res$census[[i]]
     d$time <- 0
     on <- transitions_from(transitions, i)
-    lv <- declared_leaving(d, on, name = i)
+    lv <- declared_trajectory_hazards(d, on, name = i)
     offspring <- grep("^offspring_[0-9]+$", names(d), value = TRUE)
     list(d = d, on = on, lv = lv, offspring = offspring,
-         entry = match(d$age, lv$age), crossings = declared_crossings(d, on),
-         labels = if (!is.null(classify)) class_labels(classify, d))
+         entry = match(d$age, lv$age), crossings = gate_crossings(d, on),
+         labels = if (!is.null(classify)) state_class_labels(classify, d))
   })
   P <- res$P[points, points, drop = FALSE]
   mass <- vapply(tr, function(t) {
@@ -128,7 +129,7 @@ declared_held <- function(res, transitions, classify = NULL) {
   }, numeric(1))
   J <- stats::setNames(graph_inflows(P, mass), points)
   W <- t(vapply(tr, function(t) {
-    survival_weighted(t$lv$S[t$entry], as.matrix(t$d[t$offspring]))
+    survival_weighted_gain(t$lv$S[t$entry], as.matrix(t$d[t$offspring]))
   }, numeric(length(tr[[1L]]$offspring))))
   W <- matrix(W, n, length(tr[[1L]]$offspring))
   outputs <- function(J, mass, W, trap) {
@@ -159,7 +160,7 @@ declared_held <- function(res, transitions, classify = NULL) {
     if (is.null(cr) || nrow(cr) == 0L) next
     for (k in seq_len(nrow(cr))) {
       p <- match(cr$age[[k]], t$lv$age)
-      tg <- declared_crossing_tangent(t$lv, t$on, t$d, p)
+      tg <- gate_crossing_tangent(t$lv, t$on, t$d, p)
       dP <- matrix(0, n, n, dimnames = list(points, points))
       for (kk in seq_along(t$on)) {
         dP[i, t$on[[kk]]$to] <- dP[i, t$on[[kk]]$to] + sum(tg$dpi[, kk])
@@ -167,15 +168,14 @@ declared_held <- function(res, transitions, classify = NULL) {
       dP[i, end[[i]]] <- dP[i, end[[i]]] + tg$dS[[length(tg$dS)]]
       a <- t$lv$age
       S <- t$lv$S
-      dtrap <- diff(tg$da) * (utils::head(S, -1L) + utils::tail(S, -1L)) / 2 +
-        diff(a) * (utils::head(tg$dS, -1L) + utils::tail(tg$dS, -1L)) / 2
+      dtrap <- diff(tg$da) * midpoints(S) + diff(a) * midpoints(tg$dS)
       dmass <- stats::setNames(numeric(n), points)
       dmass[[i]] <- sum(dtrap)
       dA <- t(dP)
       dA[n, ] <- dmass
       dJ <- stats::setNames(-as.numeric(solve(A, dA %*% J)), points)
       dW <- matrix(0, n, ncol(W))
-      dW[match(i, points), ] <- survival_weighted(
+      dW[match(i, points), ] <- survival_weighted_gain(
         tg$dS[t$entry], as.matrix(t$d[t$offspring]))
       ## The tangent of outputs() is linear, so it is outputs() of the
       ## tangents with the base's products differentiated term by term.
@@ -202,53 +202,24 @@ declared_held <- function(res, transitions, classify = NULL) {
   list(points = points, tr = tr, J = J, W = W, value = value, crossings = dF)
 }
 
-## The crossings of every gate along trajectory census `d`: the age, the gated
-## column, the entry m before it and the fraction u of the way to m + 1, and
-## the column's slope there. A fork's two branches share their crossings.
-declared_crossings <- function(d, on) {
-  out <- NULL
-  for (tr in on) {
-    gate <- tr$hazard$gate
-    if (is.null(gate)) next
-    x <- d[[gate$column]]
-    a <- d$age
-    open <- gate$open(x)
-    m <- which(utils::head(open, -1L) != utils::tail(open, -1L))
-    if (length(m) == 0L) next
-    u <- (gate$threshold - x[m]) / (x[m + 1L] - x[m])
-    out <- rbind(out, data.frame(
-      age = a[m] + u * (a[m + 1L] - a[m]), column = gate$column, m = m, u = u,
-      slope = (x[m + 1L] - x[m]) / (a[m + 1L] - a[m]),
-      stringsAsFactors = FALSE))
-  }
-  if (is.null(out)) out else unique(out)
-}
-
-## A hazard in age's rate at age `a`, on the stationary solve's clock (held
-## at 0).
-declared_base_rate <- function(hazard, a) {
-  switch(hazard$kind,
-    constant = hazard$rate,
-    weibull = weibull_at(hazard, "rate", a),
-    age = age_rate(hazard, a, 0),
-    stop("Not a hazard in age", call. = FALSE))
-}
-
 ## The tangent of one trajectory's survival and leaving when its grid age p,
 ## a crossing, moves by one year with everything else held: each gated
 ## hazard's integral gains its base rate at the crossing where the interval
 ## before it is open and loses it where the interval after is; an ungated
 ## hazard's cumulative moves only at the crossing itself.
-declared_crossing_tangent <- function(lv, on, d, p) {
+gate_crossing_tangent <- function(lv, on, d, p) {
   a <- lv$age
   nq <- length(a)
   dH <- matrix(0, nq, length(on))
-  mid <- (utils::head(a, -1L) + utils::tail(a, -1L)) / 2
+  mid <- midpoints(a)
+  ## The crossing as a census row on the stationary solve's clock (held at
+  ## 0), where a hazard in age's rate is read.
+  crossing <- data.frame(age = a[[p]], time = 0)
   for (k in seq_along(on)) {
     hz <- on[[k]]$hazard
     gate <- hz$gate
     if (!is.null(gate)) {
-      h <- declared_base_rate(gate$hazard, a[[p]])
+      h <- hazard_rate(gate$hazard, crossing, on[[k]]$name)
       open <- gate$open(stats::approx(d$age, d[[gate$column]], mid)$y)
       dH[p, k] <- h * open[[p - 1L]]
       if (p < nq) dH[(p + 1L):nq, k] <- h * (open[[p - 1L]] - open[[p]])
@@ -257,7 +228,7 @@ declared_crossing_tangent <- function(lv, on, d, p) {
       j <- findInterval(a[[p]], d$age)
       dH[p, k] <- (Hs[[j + 1L]] - Hs[[j]]) / (d$age[[j + 1L]] - d$age[[j]])
     } else {
-      dH[p, k] <- declared_base_rate(hz, a[[p]])
+      dH[p, k] <- hazard_rate(hz, crossing, on[[k]]$name)
     }
   }
   S <- lv$S
@@ -278,7 +249,7 @@ declared_crossing_tangent <- function(lv, on, d, p) {
 ## per trajectory, the patch runner rows it reads (its census rows and, for a
 ## gate on a store, every row before), and per output a matrix of those rows by
 ## the census's state columns.
-declared_seeds <- function(g, fulls, dispersal) {
+declared_graph_adjoint_seeds <- function(g, fulls, dispersal) {
   outs <- names(g$value)
   lapply(stats::setNames(g$points, g$points), function(i) {
     t <- g$tr[[i]]
@@ -314,8 +285,8 @@ declared_seeds <- function(g, fulls, dispersal) {
           on[rr] <- lam
           col <- paste0("offspring_", s)
           out[[f]][, col] <- out[[f]][, col] +
-            declared_store_seed(full, on, dispersal$dispersed[[s]],
-                                dispersal$store_lifetime[[s]])
+            store_adjoint_onto_offspring(full, on, dispersal$dispersed[[s]],
+                                         dispersal$store_lifetime[[s]])
         } else {
           if (!(c0$column %in% columns)) {
             stop("A gate on \"", c0$column, "\", which the sweep does not ",
@@ -337,7 +308,7 @@ declared_seeds <- function(g, fulls, dispersal) {
 ## seed produced at those rows: the store's recurrence store_r = store_{r-1}
 ## e^{-k} + (1 - dispersed) (c_r - c_{r-1}) (1 - e^{-k}) / k, k = (t_r -
 ## t_{r-1}) / lifetime, run backwards (LandscapePatchRunner's store_after()).
-declared_store_seed <- function(full, on, dispersed, lifetime) {
+store_adjoint_onto_offspring <- function(full, on, dispersed, lifetime) {
   n <- nrow(full)
   out <- numeric(n)
   lam <- 0
@@ -355,8 +326,8 @@ declared_store_seed <- function(full, on, dispersed, lifetime) {
 ## The trait gradient of sum(seed * census state columns) along the trajectory
 ## of patch runner `lpr`, for each seed (rows at `times`), by one reverse sweep
 ## of the trajectory as its patch runner replays it.
-declared_census_sweep <- function(lpr, seeds, times, traits = NULL, hyperpar,
-                                  expected = NULL) {
+declared_graph_census_sweep <- function(lpr, seeds, times, traits = NULL,
+                                        hyperpar, expected = NULL) {
   runner <- lpr$cpp$replay(1L, max(times))
   b <- census_backend(runner)
   model <- extract_RcppR6_template_types(runner, "DeterministicPatchRunner")[[1L]]
@@ -396,7 +367,7 @@ declared_census_sweep <- function(lpr, seeds, times, traits = NULL, hyperpar,
 ## indicator, such as an arrival that happens only where a species is absent.
 ## One whose rate moves when every numeric column of the census moves by a
 ## part in a million is refused.
-declared_check_state_hazards <- function(transitions, census) {
+check_declared_graph_state_hazards <- function(transitions, census) {
   for (tr in transitions) {
     hz <- tr$hazard
     if (!identical(hz$kind, "state") || !is.null(hz$gate)) next

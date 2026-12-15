@@ -55,7 +55,7 @@ store_balance <- function(res, dispersed) {
       released = tr$start$release, carried = tr$start$store)
   }, numeric(6 + length(names)))
   seed <- vapply(transitions, function(t) {
-    plant:::outcome_offspring(t$outcome, 1L, t$name)
+    plant:::check_outcome_offspring(t$outcome, 1L, t$name)
   }, numeric(1))
   flux <- res$transitions$flux
   out <- colSums(res$start_points$inflow * t(parts))
@@ -389,9 +389,9 @@ test_that("stores that do not settle are an error that keeps the last run", {
   solve <- function(structure, starts) {
     plant:::graph_solve(sc, dispersal, settings, 20, structure, 1L, starts)
   }
-  err <- tryCatch(plant:::graph_settle(solve, solve(NULL, NULL),
-                                       settings$tolerance,
-                                       max_iterations = 2L),
+  err <- tryCatch(plant:::iterate_stores_to_fixed_point(solve, solve(NULL, NULL),
+                                                        settings$tolerance,
+                                                        max_iterations = 2L),
                   plant_graph_unsettled = function(e) e)
   expect_s3_class(err, "plant_graph_unsettled")
   expect_match(conditionMessage(err), "did not settle in 2 runs")
@@ -715,7 +715,7 @@ test_that("a store's release small beside the seed brought in with it settles", 
                brought = matrix(2))
   used <- list(store = matrix(1e-6), release = matrix(2 + 1e-6),
                brought = matrix(2))
-  expect_equal(graph_store_change(used, rule), 0.5)
+  expect_equal(store_relative_gap(used, rule), 0.5)
 
   ## An arrival that occurs whether or not the seeder stands releases its
   ## store and brings seed in at once. The seeder keeps a ten-thousandth of

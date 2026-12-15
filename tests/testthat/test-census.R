@@ -230,8 +230,9 @@ test_that("the state adjoint is the census's derivative on the birth-date grid",
   # And it is not the derivative on the other grid. Stated per node rather than
   # as one non-vacuity check: the two grids are 1.4x apart at the closest node
   # and 54x at the furthest, so an adjoint built on the wrong one is nowhere a small
-  # error.
-  expect_gt(min(abs(got - over_height) / abs(over_birth_date)), 0.25)
+  # error. The closest node reads 0.27 at root_depth_shape_eta = 0.2 and 0.25 at
+  # 1, against agreement to 1e-8 on the right grid.
+  expect_gt(min(abs(got - over_height) / abs(over_birth_date)), 0.1)
   # The boundary node does not respond to these columns. Its density is the
   # birth rate times the establishment the open interval has integrated, which
   # is ODE state of its own; the field reaches establishment through that

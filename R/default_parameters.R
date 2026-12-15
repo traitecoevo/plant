@@ -145,13 +145,14 @@ is_identity_hyperpar <- function(f) {
   is.function(f) && isTRUE(attr(f, "identity", exact = TRUE))
 }
 
-## Top-level numeric scalar fields of a strategy beyond the six every model
-## carries (`pars`, `control`, the birth-rate trio and `collect_all_auxiliary`):
+## Top-level numeric scalar fields of a strategy beyond the seven every model
+## carries (`pars`, `control`, the birth-rate fields and `collect_all_auxiliary`):
 ## TF24t's thermal parameters and TF24f's acclimation gain. These are the
 ## fields a trait matrix can reach besides `pars` (see generate_strategy()).
 strategy_field_names <- function(strategy) {
   infrastructure <- c("pars", "control", "collect_all_auxiliary",
-                      "birth_rate_x", "birth_rate_y", "is_variable_birth_rate")
+                      "birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                      "birth_rate_interpolation")
   nms <- setdiff(names(strategy), infrastructure)
   nms[vapply(nms, function(n) {
     v <- strategy[[n]]

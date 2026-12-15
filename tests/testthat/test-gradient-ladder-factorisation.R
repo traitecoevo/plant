@@ -354,7 +354,6 @@ test_that("the leaf's supplied rows are refereed against its own algebra", {
       if (name %in% ladder_zero_at_an_interior_optimum()) next
       expect_equal(prepared[[key]], 0,
                    label = paste("the prepared-strategy difference reaches", key))
-      coarse <- sum(ladder_rate_difference_rebuilt(patch, index, name, 1e-5) * adjoint)
       fine <- sum(ladder_rate_difference_rebuilt(patch, index, name, 1e-6) * adjoint)
       got <- sweep_row[[key]]
       scale <- max(abs(got), abs(fine))

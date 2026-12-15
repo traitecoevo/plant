@@ -211,3 +211,27 @@ test_that("A TF24 patch follows a time-varying SWdown", {
   expect_lt(h_step[[n]], h_hi[[n]])
   expect_gt(h_step[[n]], h_lo[[n]])
 })
+
+## Every copy of an environment reads one set of drivers, so a run recording
+## its steps holds a century of daily series once rather than once a step
+## (#928). Setting a driver replaces that set rather than writing through it,
+## so a copy taken before the set keeps the drivers it was taken with.
+test_that("an environment copied before its drivers are set keeps its own", {
+  env <- Environment("TF24")
+  env$extrinsic_drivers_set_variable("rainfall", c(0, 1, 2, 3), c(1, 2, 3, 4))
+  env$extrinsic_drivers_set_constant("atm_vpd", 1.2)
+  p <- add_strategies(testing_parameters("TF24"), trait_matrix(0.07, "lma"))
+  patch <- Patch("TF24", "TF24_Env")(p, env, control())
+
+  env$extrinsic_drivers_set_variable("rainfall", c(0, 1, 2, 3), c(5, 6, 7, 8))
+  env$extrinsic_drivers_set_constant("atm_vpd", 3.4)
+  env$extrinsic_drivers_set_constant("set_after_copy", 2)
+
+  held <- patch$environment
+  expect_equal(held$extrinsic_drivers_evaluate("rainfall", 1.5), 2.5)
+  expect_equal(held$extrinsic_drivers_evaluate("atm_vpd", 1.5), 1.2)
+  expect_equal(env$extrinsic_drivers_evaluate("rainfall", 1.5), 6.5)
+  expect_equal(env$extrinsic_drivers_evaluate("atm_vpd", 1.5), 3.4)
+  expect_setequal(setdiff(env$extrinsic_drivers_get_names(),
+                          held$extrinsic_drivers_get_names()), "set_after_copy")
+})

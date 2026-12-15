@@ -214,10 +214,10 @@ test_that("a kind of arrival is left out of the ratio only where no seed comes",
   ## first receiving nothing over the window: seed comes into it, so its
   ## ratio per seed, and the landscape's, is missing.
   lands <- matrix(0.5, 2, 2)
-  expect_identical(arrival_ratio(lands %*% diag(c(0, 4)), NULL, c(0, 1)),
+  expect_identical(net_reproduction_ratio_from_arrivals(lands %*% diag(c(0, 4)), NULL, c(0, 1)),
                    NA_real_)
   ## A kind by which nothing arrived and into which no seed comes is left out.
-  expect_equal(arrival_ratio(matrix(0, 1, 2), matrix(c(0, 3), 1, 2), c(0, 2)),
+  expect_equal(net_reproduction_ratio_from_arrivals(matrix(0, 1, 2), matrix(c(0, 3), 1, 2), c(0, 2)),
                1.5)
 })
 

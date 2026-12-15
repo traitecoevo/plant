@@ -197,7 +197,7 @@ test_that("a state exported after a large seed release resumes", {
   direct <- DeterministicPatchRunner("FF16", "FF16_Env")(
     q, Environment("FF16"), state$events, Control())
   expect_error(direct$run_to(5), "non-finite densities")
-  direct$check_initial_state <- !initial_state_exported(q)
+  direct$check_initial_state <- !is_exported_initial_state(q)
   direct$run_to(5)
   expect_identical(direct$time, resumed$time)
 

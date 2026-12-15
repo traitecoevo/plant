@@ -1394,6 +1394,7 @@ FF16_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
 
 FF16_Environment:
   name_cpp: "plant::FF16_Environment<double>"
@@ -1463,6 +1464,7 @@ K93_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
 
 K93_Environment:
   name_cpp: "plant::K93_Environment"
@@ -1617,6 +1619,7 @@ TF24_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
 
 TF24_Environment:
   name_cpp: "plant::TF24_Environment<double>"
@@ -1778,6 +1781,7 @@ TF24f_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
     - k_acclim: double
 
 # TF24t inherits TF24_Model (see inst/include/plant/models/tf24t_model.h)
@@ -1800,6 +1804,7 @@ TF24t_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
     # Leaf thermal traits, copied into the Leaf in prepare_strategy:
     - topt_offset: double
     - k_i: double
@@ -1847,3 +1852,4 @@ TF24w_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string

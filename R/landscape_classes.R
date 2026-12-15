@@ -45,7 +45,7 @@
 landscape_class_shares <- function(res, classify, window = NULL,
                                    by_time = FALSE) {
   if (is_finite_patches_run(res)) {
-    return(finite_class_shares(res, classify, window, by_time))
+    return(finite_patches_class_shares(res, classify, window, by_time))
   }
   if (inherits(res, "plant_declared_march")) {
     if (!is.null(window)) {
@@ -59,9 +59,9 @@ landscape_class_shares <- function(res, classify, window = NULL,
       stop("A declared graph is stationary: landscape_class_shares() takes no ",
            "`window` or `by_time` for it", call. = FALSE)
     }
-    return(declared_class_shares(res, classify))
+    return(declared_graph_class_shares(res, classify))
   }
-  check_class_result(res, "landscape_class_shares", window, by_time)
+  check_trajectory_graph_result(res, "landscape_class_shares", window, by_time)
   iv <- graph_intervals(res, classify)
   shares <- tapply(iv$mass, iv$class, sum)
   data.frame(class = names(shares), share = as.numeric(shares),
@@ -99,9 +99,9 @@ landscape_class_shares <- function(res, classify, window = NULL,
 ##' @export
 landscape_class_residence_times <- function(res, classify, window = NULL) {
   if (is_finite_patches_run(res)) {
-    return(finite_class_residence_times(res, classify, window))
+    return(finite_patches_class_residence_times(res, classify, window))
   }
-  check_class_result(res, "landscape_class_residence_times", window)
+  check_trajectory_graph_result(res, "landscape_class_residence_times", window)
   iv <- graph_intervals(res, classify)
   spells <- split(iv, list(iv$start_point, iv$spell), drop = TRUE)
   out <- do.call(rbind, lapply(spells, function(s) {
@@ -164,10 +164,10 @@ landscape_class_residence_times <- function(res, classify, window = NULL) {
 ##' @export
 landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
   if (is_finite_patches_run(res)) {
-    return(finite_class_chain(res, classify, check_count(stages, "stages"),
-                              window))
+    return(finite_patches_class_chain(res, classify,
+                                      check_count(stages, "stages"), window))
   }
-  check_class_result(res, "landscape_class_chain", window)
+  check_trajectory_graph_result(res, "landscape_class_chain", window)
   stages <- check_count(stages, "stages")
   iv <- graph_intervals(res, classify, stages)
   iv$label <- if (stages == 1L) iv$class else paste0(iv$class, ":", iv$stage)
@@ -222,14 +222,16 @@ landscape_class_chain <- function(res, classify, stages = 1, window = NULL) {
                  drop = FALSE]
   flows <- stats::aggregate(flux ~ from + to + kind, data = flows, FUN = sum)
   flows$rate <- flows$flux / mass[flows$from]
-  classes <- label_order(names(mass), iv)
-  new_class_chain(flows, classes, stages)
+  ## The classes in the order first met along the root trajectory and the
+  ## start points after it, then by stage.
+  classes <- names(mass)[order(match(names(mass), unique(iv$label)))]
+  new_landscape_class_chain(flows, classes, stages)
 }
 
 ## The chain from its rates by kind (`from`, `to`, `kind`, `rate`, over the
 ## labels of `classes`, in their order): the generator, its stationary
 ## distribution, and the rates as tidy() gives them.
-new_class_chain <- function(flows, classes, stages) {
+new_landscape_class_chain <- function(flows, classes, stages) {
   Q <- matrix(0, length(classes), length(classes),
               dimnames = list(from = classes, to = classes))
   for (r in seq_len(nrow(flows))) {
@@ -283,15 +285,9 @@ markov_stationary <- function(Q) {
   as.numeric(solve(A, c(rep(0, n - 1L), 1)))
 }
 
-## Labels ordered by class as first met along the root trajectory and the
-## start points after it, then by stage.
-label_order <- function(labels, iv) {
-  first <- unique(iv$label)
-  labels[order(match(labels, first))]
-}
-
 ## A graph's result, read with no setting that only finite patches take.
-check_class_result <- function(res, what, window = NULL, by_time = FALSE) {
+check_trajectory_graph_result <- function(res, what, window = NULL,
+                                          by_time = FALSE) {
   if (!inherits(res, "plant_trajectory_graph")) {
     stop(what, "() takes the result of run() on a landscape solved by ",
          "trajectory_graph()",
@@ -309,7 +305,7 @@ check_class_result <- function(res, what, window = NULL, by_time = FALSE) {
 }
 
 ## One class label per census row, or a refusal saying what was wrong.
-class_labels <- function(classify, census) {
+state_class_labels <- function(classify, census) {
   if (!is.function(classify)) {
     stop("`classify` is a function from rows of the patch census to one ",
          "class label per row", call. = FALSE)
@@ -327,9 +323,9 @@ class_labels <- function(classify, census) {
 
 ## The window a finite-patches run's classes are read over: as given, or the
 ## one the run averages its values over.
-class_window <- function(res, window) {
+state_class_window <- function(res, window) {
   if (is.null(window)) {
-    return(finite_window(res$settings, res$time))
+    return(finite_patches_window(res$settings, res$time))
   }
   if (!is_window(window)) {
     stop("`window` is two times, the start and end of the stretch read, or ",
@@ -345,12 +341,12 @@ class_window <- function(res, window) {
 ## A finite-patches run's census rows as the paths its patches took, each row
 ## classified: `patch`, `time`, `class`, `end` (the patch's next row, or the
 ## row's own time for its last), `area` (the patch's share of the landscape),
-## `trajectory` and `run` (of one class along one trajectory), both counted
-## over the whole table, and `last_run`, whether that run was still going when
-## the run ended.
-finite_class_rows <- function(res, classify) {
+## `trajectory` and `spell` (a run of one class along one trajectory), both
+## counted over the whole table, and `last_spell`, whether that spell was
+## still going when the run ended.
+finite_patches_class_rows <- function(res, classify) {
   wide <- census_wide(res$history$census)
-  labels <- class_labels(classify, wide)
+  labels <- state_class_labels(classify, wide)
   n <- nrow(wide)
   same_patch <- c(FALSE, wide$patch[-1L] == wide$patch[-n])
   ahead <- c(same_patch[-1L], FALSE)
@@ -360,37 +356,37 @@ finite_class_rows <- function(res, classify) {
   ## its trajectory only where its age grows by the time between two rows.
   continues <- same_patch &
     abs(c(0, diff(wide$age)) - c(0, diff(wide$time))) <= patch_time_tolerance
-  run <- run_ids(labels, !continues)
+  spell <- spell_ids(labels, !continues)
   data.frame(patch = wide$patch, time = wide$time, class = labels, end = end,
-             area = unname(landscape_shares(res$landscape)[wide$patch]),
-             trajectory = cumsum(!continues), run = run,
-             last_run = run %in% run[!ahead], stringsAsFactors = FALSE)
+             area = unname(patch_area_shares(res$landscape)[wide$patch]),
+             trajectory = cumsum(!continues), spell = spell,
+             last_spell = spell %in% spell[!ahead], stringsAsFactors = FALSE)
 }
 
 ## The time each row's class holds inside the window.
-held_in <- function(rows, window) {
+time_held_in_window <- function(rows, window) {
   pmax(0, pmin(rows$end, window[[2L]]) - pmax(rows$time, window[[1L]]))
 }
 
-## The runs of finite_class_rows(): `patch`, `class`, `trajectory`, `start`,
-## `end`, `duration` (its rows' times summed), `area`, and `complete`, whether
-## a later row of its patch ended it.
-finite_runs <- function(rows) {
-  first <- !duplicated(rows$run)
-  last <- !duplicated(rows$run, fromLast = TRUE)
-  duration <- tapply(rows$end - rows$time, rows$run, sum)
+## The spells of finite_patches_class_rows(): `patch`, `class`, `trajectory`,
+## `start`, `end`, `duration` (its rows' times summed), `area`, and
+## `complete`, whether a later row of its patch ended it.
+finite_patches_class_spells <- function(rows) {
+  first <- !duplicated(rows$spell)
+  last <- !duplicated(rows$spell, fromLast = TRUE)
+  duration <- tapply(rows$end - rows$time, rows$spell, sum)
   data.frame(patch = rows$patch[first], class = rows$class[first],
              trajectory = rows$trajectory[first], start = rows$time[first],
              end = rows$end[last],
-             duration = as.numeric(duration[as.character(rows$run[first])]),
-             area = rows$area[first], complete = !rows$last_run[first],
+             duration = as.numeric(duration[as.character(rows$spell[first])]),
+             area = rows$area[first], complete = !rows$last_spell[first],
              stringsAsFactors = FALSE)
 }
 
-finite_class_shares <- function(res, classify, window, by_time) {
-  rows <- finite_class_rows(res, classify)
-  window <- class_window(res, window)
-  held <- rows$area * held_in(rows, window)
+finite_patches_class_shares <- function(res, classify, window, by_time) {
+  rows <- finite_patches_class_rows(res, classify)
+  window <- state_class_window(res, window)
+  held <- rows$area * time_held_in_window(rows, window)
   if (!isTRUE(by_time)) {
     shares <- tapply(held, rows$class, sum)
     shares <- shares[shares > 0]
@@ -402,8 +398,8 @@ finite_class_shares <- function(res, classify, window, by_time) {
   ends <- ends[ends > window[[1L]] & ends <= window[[2L]]]
   classes <- sort(unique(rows$class[held > 0]))
   out <- lapply(ends, function(t) {
-    held <- rows$area *
-      held_in(rows, c(max(t - res$settings$census_interval, window[[1L]]), t))
+    start <- max(t - res$settings$census_interval, window[[1L]])
+    held <- rows$area * time_held_in_window(rows, c(start, t))
     shares <- vapply(classes, function(cl) sum(held[rows$class == cl]),
                      numeric(1))
     data.frame(time = rep(t, length(classes)), class = classes,
@@ -416,69 +412,72 @@ finite_class_shares <- function(res, classify, window, by_time) {
   out
 }
 
-finite_class_residence_times <- function(res, classify, window) {
-  window <- class_window(res, window)
-  runs <- finite_runs(finite_class_rows(res, classify))
-  runs <- runs[runs$complete & runs$duration > 0 &
-                 runs$start >= window[[1L]] & runs$end <= window[[2L]], ,
-               drop = FALSE]
-  runs$weight <- runs$area / (window[[2L]] - window[[1L]])
-  out <- if (nrow(runs) > 0L) {
-    stats::aggregate(weight ~ class + duration, data = runs, FUN = sum)
+finite_patches_class_residence_times <- function(res, classify, window) {
+  window <- state_class_window(res, window)
+  spells <- finite_patches_class_spells(
+    finite_patches_class_rows(res, classify))
+  spells <- spells[spells$complete & spells$duration > 0 &
+                     spells$start >= window[[1L]] &
+                     spells$end <= window[[2L]], , drop = FALSE]
+  spells$weight <- spells$area / (window[[2L]] - window[[1L]])
+  out <- if (nrow(spells) > 0L) {
+    stats::aggregate(weight ~ class + duration, data = spells, FUN = sum)
   } else {
-    runs[c("class", "duration", "weight")]
+    spells[c("class", "duration", "weight")]
   }
   out <- out[order(out$class, out$duration), , drop = FALSE]
   rownames(out) <- NULL
   out
 }
 
-## A move is from one run that holds for some time to the next such run of
-## its patch, at that run's start: development along one trajectory, else a
-## transition.
-finite_class_chain <- function(res, classify, stages, window) {
-  rows <- finite_class_rows(res, classify)
-  window <- class_window(res, window)
-  held <- rows$area * held_in(rows, window)
+## A move is from one spell that holds for some time to the next such spell
+## of its patch, at that spell's start: development along one trajectory,
+## else a transition.
+finite_patches_class_chain <- function(res, classify, stages, window) {
+  rows <- finite_patches_class_rows(res, classify)
+  window <- state_class_window(res, window)
+  held <- rows$area * time_held_in_window(rows, window)
   if (stages > 1L) {
-    since <- rows$time - rows$time[match(rows$run, rows$run)]
+    since <- rows$time - rows$time[match(rows$spell, rows$spell)]
     rows$class <- paste0(rows$class, ":",
-                         class_stages(rows$class, since, held, stages))
-    rows$run <- run_ids(rows$class, c(TRUE, diff(rows$run) != 0))
+                         state_class_stages(rows$class, since, held, stages))
+    rows$spell <- spell_ids(rows$class, c(TRUE, diff(rows$spell) != 0))
   }
   mass <- tapply(held, rows$class, sum)
   mass <- mass[mass > 0]
-  runs <- finite_runs(rows)
-  runs <- runs[runs$duration > 0, , drop = FALSE]
-  a <- seq_len(max(0L, nrow(runs) - 1L))
+  spells <- finite_patches_class_spells(rows)
+  spells <- spells[spells$duration > 0, , drop = FALSE]
+  a <- seq_len(max(0L, nrow(spells) - 1L))
   b <- a + 1L
-  moved <- runs$patch[a] == runs$patch[b] & runs$class[a] != runs$class[b] &
-    runs$start[b] > window[[1L]] & runs$start[b] <= window[[2L]] &
-    runs$class[a] %in% names(mass) & runs$class[b] %in% names(mass)
-  moves <- data.frame(from = runs$class[a], to = runs$class[b],
-                      kind = ifelse(runs$trajectory[a] == runs$trajectory[b],
-                                    "development", "transition"),
-                      flux = runs$area[b], stringsAsFactors = FALSE)[moved, ]
+  moved <- spells$patch[a] == spells$patch[b] &
+    spells$class[a] != spells$class[b] &
+    spells$start[b] > window[[1L]] & spells$start[b] <= window[[2L]] &
+    spells$class[a] %in% names(mass) & spells$class[b] %in% names(mass)
+  same_trajectory <- spells$trajectory[a] == spells$trajectory[b]
+  moves <- data.frame(from = spells$class[a], to = spells$class[b],
+                      kind = ifelse(same_trajectory, "development",
+                                    "transition"),
+                      flux = spells$area[b], stringsAsFactors = FALSE)[moved, ]
   flows <- if (nrow(moves) > 0L) {
     stats::aggregate(flux ~ from + to + kind, data = moves, FUN = sum)
   } else {
     moves
   }
   flows$rate <- as.numeric(flows$flux / mass[flows$from])
-  new_class_chain(flows, unique(rows$class[rows$class %in% names(mass)]),
-                  stages)
+  new_landscape_class_chain(
+    flows, unique(rows$class[rows$class %in% names(mass)]), stages)
 }
 
 ## Runs of equal labels, numbered from 1; `new` starts one regardless.
-run_ids <- function(labels, new = FALSE) {
+spell_ids <- function(labels, new = FALSE) {
   n <- length(labels)
   cumsum(new | c(TRUE, labels[-1L] != labels[-n]))
 }
 
 ## Each row's stage within its class: the class's rows ordered by `since`, the
-## time since its run began, cut where their weights split the class into
+## time since its spell began, cut where their weights split the class into
 ## `stages` equal parts.
-class_stages <- function(class, since, weight, stages) {
+state_class_stages <- function(class, since, weight, stages) {
   stage <- rep(1L, length(class))
   if (stages == 1L) {
     return(stage)
@@ -512,7 +511,7 @@ graph_intervals <- function(res, classify, stages = 1L) {
     census$time <- NA_real_
     cbind(start_point = i, census)
   }))
-  labels <- class_labels(classify, wide)
+  labels <- state_class_labels(classify, wide)
   iv <- do.call(rbind, lapply(seq_along(res$trajectories), function(i) {
     hz <- res$trajectories[[i]]$hazards
     a <- hz$age
@@ -524,7 +523,7 @@ graph_intervals <- function(res, classify, stages = 1L) {
     cls <- labels[wide$start_point == i]
     J <- res$start_points$inflow[[i]]
     m <- seq_len(n - 1L)
-    spell <- run_ids(cls[m])
+    spell <- spell_ids(cls[m])
     began <- a[m][match(spell, spell)]
     data.frame(start_point = i, interval = m, age_lo = a[m], age_hi = a[m + 1L],
                S_lo = S[m], S_hi = S[m + 1L], inflow = J,
@@ -532,6 +531,6 @@ graph_intervals <- function(res, classify, stages = 1L) {
                spell = spell, spell_age = a[m] - began,
                stringsAsFactors = FALSE)
   }))
-  iv$stage <- class_stages(iv$class, iv$spell_age, iv$mass, stages)
+  iv$stage <- state_class_stages(iv$class, iv$spell_age, iv$mass, stages)
   iv
 }

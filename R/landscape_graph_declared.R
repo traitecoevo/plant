@@ -29,17 +29,18 @@ run_declared_graph <- function(x, settings, threads = 1L) {
   n_species <- length(sc$p$strategies)
   dispersal <- dispersal_per_species(x[["dispersal"]], n_species)
   transitions <- scenario_transitions(sc)
-  releases <- check_declared(transitions, settings$start_points, n_species,
-                             settings$end)
+  check_declared_graph(transitions, settings$start_points, n_species,
+                       settings$end)
+  releases <- lapply(settings$start_points, as.numeric)
   run_count <- 0L
   solve_at <- function(birth_rate) {
-    census <- lapply(releases, declared_trajectory, sc = sc,
+    census <- lapply(releases, run_declared_trajectory, sc = sc,
                      dispersal = dispersal, birth_rate = birth_rate, threads = threads)
     run_count <<- run_count + length(census)
-    g <- declared_solve(census, transitions, settings$end)
+    g <- declared_graph_solve(census, transitions, settings$end)
     offspring <- species_column("offspring", seq_len(n_species))
     produced <- t(vapply(names(census), function(i) {
-      survival_weighted(g$survival[[i]], as.matrix(census[[i]][offspring]))
+      survival_weighted_gain(g$survival[[i]], as.matrix(census[[i]][offspring]))
     }, numeric(n_species)))
     g$produced <- matrix(produced, length(census), n_species)
     g$offspring_production <- as.numeric(g$J %*% g$produced)
@@ -48,7 +49,7 @@ run_declared_graph <- function(x, settings, threads = 1L) {
     g$census <- census
     g
   }
-  if (closed_arrivals(dispersal)) {
+  if (is_closed_seed_rain(dispersal)) {
     ## The dispersed seed rain at its fixed point, by iteration on its log,
     ## each step at most tenfold; the declared releases do not move. A
     ## species that disperses nothing, or has died out, has a rain of 0.
@@ -76,7 +77,7 @@ run_declared_graph <- function(x, settings, threads = 1L) {
     g <- solve_at(prescribed_birth_rate(sc$p))
     g$fixed_point <- list(table = NULL, converged = NA)
   }
-  g$released <- declared_released(g, transitions, n_species)
+  g$released <- mean_release_into_start_points(g, transitions, n_species)
   g$landscape <- x
   g$settings <- settings
   g$cost <- list(elapsed = proc.time()[["elapsed"]] - started,
@@ -84,9 +85,11 @@ run_declared_graph <- function(x, settings, threads = 1L) {
   new_declared_graph(g, releases)
 }
 
-## The declared start points' releases, after checking that every transition
-## leads to one of them, from those it names, and that `end` names only them.
-check_declared <- function(transitions, start_points, n_species, end = NULL) {
+## Whether a declared graph hangs together: every transition leads to a
+## declared start point, from those it names; `end` names only them; and
+## each start point gives a release per species.
+check_declared_graph <- function(transitions, start_points, n_species,
+                                 end = NULL) {
   points <- names(start_points)
   unknown <- setdiff(c(names(end), end), points)
   if (length(unknown) > 0L) {
@@ -131,13 +134,13 @@ check_declared <- function(transitions, start_points, n_species, end = NULL) {
          lengths(start_points)[bad][[1L]], " release(s), and the patch holds ",
          n_species, " species", call. = FALSE)
   }
-  lapply(start_points, as.numeric)
+  invisible(TRUE)
 }
 
 ## One trajectory from bare ground releasing `release`, run to its end under
 ## seed rain `rain`: its census at the entries of its schedule.
-declared_trajectory <- function(release, sc, dispersal, birth_rate, threads = 1L,
-                                start = 0) {
+run_declared_trajectory <- function(release, sc, dispersal, birth_rate,
+                                    threads = 1L, start = 0) {
   n <- length(release)
   lpr <- landscape_patch_runner(sc, dispersal, name = "declared graph",
                                 threads = threads)
@@ -147,8 +150,8 @@ declared_trajectory <- function(release, sc, dispersal, birth_rate, threads = 1L
     lpr$cpp$stops <- sort(unique(c(lpr$cpp$stops,
                                    lpr$cpp$release_ramp_ends(start))))
   }
-  patches_start(list(lpr), list(start_point(start, store = rep(0, n),
-                                            release = release)), birth_rate)
+  bare_ground <- start_point(start, store = rep(0, n), release = release)
+  start_trajectories(list(lpr), list(bare_ground), birth_rate)
   patches_advance(list(lpr), lpr$cpp$horizon)
   census <- patch_census(lpr)
   census <- census[!(census$time %in% lpr$cpp$stops), , drop = FALSE]
@@ -183,7 +186,7 @@ declared_trajectory <- function(release, sc, dispersal, birth_rate, threads = 1L
 ##'   interval of the grid); and \code{arrows}, one row per start point and
 ##'   transition.
 ##' @noRd
-declared_solve <- function(census, transitions, end = NULL) {
+declared_graph_solve <- function(census, transitions, end = NULL) {
   points <- names(census)
   n <- length(points)
   to_end <- stats::setNames(points, points)
@@ -196,7 +199,7 @@ declared_solve <- function(census, transitions, end = NULL) {
   for (i in points) {
     d <- census[[i]]
     on <- transitions_from(transitions, i)
-    lv <- declared_leaving(d, on, name = i)
+    lv <- declared_trajectory_hazards(d, on, name = i)
     a <- lv$age
     S <- lv$S
     pi <- lv$pi
@@ -241,7 +244,7 @@ declared_solve <- function(census, transitions, end = NULL) {
 ##'   (with \code{age}), the same for every start date; or a list of
 ##'   \code{start_dates} and \code{runs}, one census per start date, between
 ##'   which a cohort's census is interpolated at fixed age.
-##' @param transitions,end As \code{declared_solve()}.
+##' @param transitions,end As \code{declared_graph_solve()}.
 ##' @param time_step The step, in years.
 ##' @param until The calendar time to march to, a whole number of steps from
 ##'   \code{t0}.
@@ -292,7 +295,7 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
   ## the step its first band lands in, `s`, and per band (a stretch of age
   ## that falls within one step) the probability of leaving by each arrow,
   ## the survival at the band's start, and what it produces.
-  cohort <- function(i, tau) {
+  patch_cohort <- function(i, tau) {
     s <- ceiling((tau - t0) / dt - 1e-9)
     A <- horizon[[i]]
     edges <- t0 + (s + seq(0, ceiling((A - (t0 + s * dt - tau)) / dt))) *
@@ -300,8 +303,9 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
     edges <- c(edges[edges < A], A)
     K <- length(edges) - 1L
     d <- census_at(census[[i]], tau, stepped)
-    lv <- declared_leaving(d, on[[i]], extra = edges,
-                           clock = function(a) pmax(tau + a, t0), name = i)
+    lv <- declared_trajectory_hazards(d, on[[i]], extra = edges,
+                                      clock = function(a) pmax(tau + a, t0),
+                                      name = i)
     band <- findInterval(utils::head(lv$age, -1L), edges[seq_len(K)])
     leave <- matrix(0, K + 1L, length(on[[i]]) + 1L)
     if (length(on[[i]]) > 0L) {
@@ -326,10 +330,10 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
   table_for <- function(i, tau) {
     if (stepped || any(timed[vapply(transitions, function(tr) {
       is.null(tr$from) || i %in% tr$from }, logical(1))])) {
-      return(cohort(i, tau))
+      return(patch_cohort(i, tau))
     }
     key <- paste(i, format(((tau - t0) / dt) %% 1, digits = 15))
-    if (is.null(memo[[key]])) memo[[key]] <- cohort(i, tau)
+    if (is.null(memo[[key]])) memo[[key]] <- patch_cohort(i, tau)
     out <- memo[[key]]
     out$s <- ceiling((tau - t0) / dt - 1e-9)
     out$tau <- tau
@@ -427,7 +431,8 @@ declared_march_solve <- function(census, transitions, end = NULL, time_step,
     tables <- lapply(stats::setNames(points, points), table_for, tau = tau)
     L0 <- t(vapply(points, function(i) to_points(i, tables[[i]]$leave)[1L, ],
                    numeric(n)))
-    b <- stats::setNames(drop_rounding(solve(diag(n) - t(L0), E[m, ])), points)
+    b <- zero_negative_rounding_error(solve(diag(n) - t(L0), E[m, ]))
+    b <- stats::setNames(b, points)
     for (i in points) {
       ## Its own first band arrives in step m and is already in `b`.
       push(i, tables[[i]], b[[i]], m + 1L)
@@ -458,15 +463,16 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   sc <- x$patches[[1L]]
   n_species <- length(sc$p$strategies)
   dispersal <- dispersal_per_species(x[["dispersal"]], n_species)
-  if (closed_arrivals(dispersal)) {
+  if (is_closed_seed_rain(dispersal)) {
     stop("A declared graph is marched under a prescribed seed rain: give ",
          "offspring_dispersal(arrivals = \"prescribed\"). Under a closed rain ",
          "the rain is a driver the march itself makes, which is not built",
          call. = FALSE)
   }
   transitions <- scenario_transitions(sc)
-  releases <- check_declared(transitions, settings$start_points, n_species,
-                             settings$end)
+  check_declared_graph(transitions, settings$start_points, n_species,
+                       settings$end)
+  releases <- lapply(settings$start_points, as.numeric)
   birth_rate <- prescribed_birth_rate(sc$p)
   recipe <- environment_recipe(sc$env)
   varying <- any(vapply(recipe$drivers[series_drivers(recipe)], function(d) {
@@ -475,20 +481,20 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
   stepped <- varying || !is.null(settings$start_dates)
   runs <- 0L
   if (!stepped) {
-    census <- lapply(releases, declared_trajectory, sc = sc,
+    census <- lapply(releases, run_declared_trajectory, sc = sc,
                      dispersal = dispersal, birth_rate = birth_rate, threads = threads)
     runs <- length(census)
   } else {
-    dates <- declared_start_dates(settings, until, sc)
+    dates <- declared_march_start_dates(settings, until, sc)
     ## The patch runner runs from time zero on, so every run is made on a
     ## calendar moved on by `shift`, with the drivers' series moved with it.
     shift <- max(0, -min(dates))
-    moved <- declared_shifted(sc, shift, min(dates), max(dates) +
+    moved <- scenario_with_drivers_shifted(sc, shift, min(dates), max(dates) +
                                 sc$p$max_patch_lifetime + settings$time_step)
     census <- lapply(releases, function(release) {
       list(start_dates = dates, runs = lapply(dates, function(tau) {
-        d <- declared_trajectory(release, moved, dispersal, birth_rate, threads,
-                                 start = tau + shift)
+        d <- run_declared_trajectory(release, moved, dispersal, birth_rate,
+                                     threads, start = tau + shift)
         d$time <- d$time - shift
         d
       }))
@@ -514,7 +520,7 @@ run_declared_march <- function(x, settings, until, threads = 1L) {
 ## The dates at which a stepped march runs each trajectory: as given, or
 ## evenly spaced, so that every start date the march needs, from a
 ## trajectory's length before time 0 to `until`, lies between two of them.
-declared_start_dates <- function(settings, until, sc) {
+declared_march_start_dates <- function(settings, until, sc) {
   dates <- settings$start_dates
   lifetime <- sc$p$max_patch_lifetime
   first <- -lifetime - settings$time_step
@@ -533,7 +539,7 @@ declared_start_dates <- function(settings, until, sc) {
 ## checking that each series covers the calendar times a march reads, from
 ## `first` to `last`, and holds one value up to time 0, the conditions of the
 ## landscape the march starts from.
-declared_shifted <- function(sc, shift, first, last) {
+scenario_with_drivers_shifted <- function(sc, shift, first, last) {
   recipe <- environment_recipe(sc$env)
   for (name in series_drivers(recipe)) {
     d <- recipe$drivers[[name]]
@@ -568,7 +574,7 @@ declared_march_class_shares <- function(res, classify) {
     for (co in res$survival[[i]]) {
       if (length(co$alive) == 0L || co$b == 0) next
       d <- census_at(res$census[[i]], co$tau, stepped)
-      if (is.null(labels) || stepped) labels <- class_labels(classify, d)
+      if (is.null(labels) || stepped) labels <- state_class_labels(classify, d)
       k <- seq_along(co$alive) - 1L
       step <- co$s + k
       keep <- step >= 0L & step < length(res$time)
@@ -631,12 +637,11 @@ transitions_from <- function(transitions, i) {
 ## solve that a march through time repeats for every start date. The
 ## trajectory is solved on its recorded entries, its gates' crossings and any
 ## `extra` ages (a march's step ends), so that no interval holds a crossing.
-## Within an interval the drop in survival is split between transitions by
-## their shares of the cumulative hazard. `clock` gives the calendar time at
+## `clock` gives the calendar time at
 ## each age, which hazards that read time are evaluated at; NULL holds it at
 ## 0, the conditions of the stationary landscape.
-declared_leaving <- function(d, on, extra = numeric(0), clock = NULL,
-                             name = "") {
+declared_trajectory_hazards <- function(d, on, extra = numeric(0), clock = NULL,
+                                        name = "") {
   if (nrow(d) < 2L) {
     stop("Trajectory \"", name, "\" has ", nrow(d), " recorded entry; it ",
          "needs two or more", call. = FALSE)
@@ -645,42 +650,49 @@ declared_leaving <- function(d, on, extra = numeric(0), clock = NULL,
     clock <- function(a) rep(0, length(a))
   }
   d$time <- clock(d$age)
-  a <- sort(unique(c(d$age, unlist(lapply(on, gate_crossings, census = d)),
+  a <- sort(unique(c(d$age, gate_crossings(d, on)$age,
                      extra[extra > 0 & extra <= d$age[[nrow(d)]]])))
-  H <- matrix(vapply(on, declared_cumulative, numeric(length(a)),
+  H <- matrix(vapply(on, transition_cumulative_hazard, numeric(length(a)),
                      census = d, at = a, clock = clock), length(a), length(on))
-  S <- exp(-rowSums(H))
-  dH <- matrix(diff(H), length(a) - 1L, length(on))
-  total <- rowSums(dH)
-  pi <- -diff(S) * dH / ifelse(total > 0, total, 1)
-  colnames(pi) <- vapply(on, `[[`, character(1), "name")
-  list(age = a, H = H, S = S, pi = pi, census = d)
+  leaving <- survival_and_leaving(H)
+  colnames(leaving$pi) <- vapply(on, `[[`, character(1), "name")
+  list(age = a, H = H, S = leaving$S, pi = leaving$pi, census = d)
 }
 
-## The ages along trajectory `census` at which transition `tr`'s gate opens
-## or closes: where its column crosses the threshold between two entries,
-## by linear interpolation. None for a transition without a gate.
-gate_crossings <- function(tr, census) {
-  gate <- tr$hazard$gate
-  if (is.null(gate)) {
-    return(numeric(0))
+## The crossings of every gate along trajectory census `d`, where a gated
+## column crosses its threshold between two entries, placed by linear
+## interpolation: the age, the gated column, the entry m before it and the
+## fraction u of the way to m + 1, and the column's slope there. A fork's two
+## branches share their crossings. NULL where no gate is crossed.
+gate_crossings <- function(d, on) {
+  out <- NULL
+  for (tr in on) {
+    gate <- tr$hazard$gate
+    if (is.null(gate)) next
+    x <- d[[gate$column]]
+    if (is.null(x)) {
+      stop("Transition \"", tr$name, "\" is gated on \"", gate$column,
+           "\", which the census does not have", call. = FALSE)
+    }
+    a <- d$age
+    open <- gate$open(x)
+    m <- which(utils::head(open, -1L) != utils::tail(open, -1L))
+    if (length(m) == 0L) next
+    u <- (gate$threshold - x[m]) / (x[m + 1L] - x[m])
+    out <- rbind(out, data.frame(
+      age = a[m] + u * (a[m + 1L] - a[m]), column = gate$column, m = m, u = u,
+      slope = (x[m + 1L] - x[m]) / (a[m + 1L] - a[m]),
+      stringsAsFactors = FALSE))
   }
-  x <- census[[gate$column]]
-  if (is.null(x)) {
-    stop("Transition \"", tr$name, "\" is gated on \"", gate$column,
-         "\", which the census does not have", call. = FALSE)
-  }
-  a <- census$age
-  open <- gate$open(x)
-  m <- which(utils::head(open, -1L) != utils::tail(open, -1L))
-  a[m] + (gate$threshold - x[m]) / (x[m + 1L] - x[m]) * (a[m + 1L] - a[m])
+  if (is.null(out)) out else unique(out)
 }
 
 ## A transition's cumulative hazard along trajectory `census`, at ages `at`
 ## (its entries and any crossings): exact for a hazard in age, gated or not,
 ## and for any other hazard on the state by the trapezium over the entries,
 ## interpolated linearly between them.
-declared_cumulative <- function(tr, census, at = census$age, clock = NULL) {
+transition_cumulative_hazard <- function(tr, census, at = census$age,
+                                         clock = NULL) {
   hazard <- tr$hazard
   gate <- hazard$gate
   ## A timed hazard in age is integrated with the calendar time `clock`
@@ -696,7 +708,7 @@ declared_cumulative <- function(tr, census, at = census$age, clock = NULL) {
     }
     h <- if (hazard$kind %in% c("constant", "weibull", "age")) NULL else
       hazard_rate(hazard, census, tr$name)
-    return(cumulative_by_kind(hazard, census, h, at))
+    return(cumulative_hazard_at_ages(hazard, census, h, at))
   }
   base <- function(lo, hi) {
     if (!(hi > lo)) 0 else if (identical(gate$hazard$kind, "age"))
@@ -705,8 +717,7 @@ declared_cumulative <- function(tr, census, at = census$age, clock = NULL) {
   }
   ## With every crossing among `at`, the gate is either open or shut over
   ## each interval of `at`, as it is at the interval's midpoint.
-  x <- stats::approx(census$age, census[[gate$column]],
-                     (utils::head(at, -1L) + utils::tail(at, -1L)) / 2)$y
+  x <- stats::approx(census$age, census[[gate$column]], midpoints(at))$y
   open <- gate$open(x)
   pieces <- if (isTRUE(gate$hazard$timed)) {
     timed(gate$hazard, utils::head(at, -1L), utils::tail(at, -1L)) * open
@@ -722,7 +733,7 @@ declared_cumulative <- function(tr, census, at = census$age, clock = NULL) {
 ## resets entering it: a released store (the trajectory's store at the
 ## middle of each interval of its grid) and the seed a reset brings in. NA
 ## where a species has no store column, or where nothing enters.
-declared_released <- function(g, transitions, n_species) {
+mean_release_into_start_points <- function(g, transitions, n_species) {
   points <- names(g$census)
   arrived <- matrix(0, length(points), n_species,
                     dimnames = list(points, NULL))
@@ -734,13 +745,13 @@ declared_released <- function(g, transitions, n_species) {
     if (!all(stores %in% names(d))) return(arrived * NA)
     a <- g$grid[[i]]
     mid <- vapply(stores, function(s) {
-      stats::approx(d$age, d[[s]], (utils::head(a, -1L) + utils::tail(a, -1L)) / 2)$y
+      stats::approx(d$age, d[[s]], midpoints(a))$y
     }, numeric(length(a) - 1L))
     mid <- matrix(mid, length(a) - 1L, n_species)
     pi <- g$leaving[[i]]
     for (name in colnames(pi)) {
       tr <- by_name[[name]]
-      brought <- outcome_offspring(tr$outcome, n_species, name)
+      brought <- check_outcome_offspring(tr$outcome, n_species, name)
       held <- if (identical(tr$store, "release")) colSums(pi[, name] * mid)
               else 0
       arrived[tr$to, ] <- arrived[tr$to, ] +
@@ -784,11 +795,11 @@ new_declared_graph <- function(g, releases) {
 ## trajectory's grid takes the class of the recorded entry it starts after,
 ## and holds J_i times the trapezium of survival over it, so the classes'
 ## shares sum to the graph's.
-declared_class_shares <- function(res, classify) {
+declared_graph_class_shares <- function(res, classify) {
   rows <- do.call(rbind, lapply(names(res$census), function(i) {
     d <- res$census[[i]]
     a <- res$grid[[i]]
-    labels <- class_labels(classify, d)
+    labels <- state_class_labels(classify, d)
     entry <- findInterval(utils::head(a, -1L), d$age)
     data.frame(class = labels[entry],
                mass = res$start_points$inflow[res$start_points$start_point == i] *

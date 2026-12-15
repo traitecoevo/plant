@@ -1,5 +1,6 @@
 ## Post-process RcppR6's generated converters so that a Control or Parameters
-## object saved before a field was added still loads, with that field at its
+## object, or a strategy missing a field listed in `strategy_fields` below,
+## saved before that field was added still loads, with the field at its
 ## default. Run by `make RcppR6` after RcppR6::RcppR6(); safe to run twice.
 ##
 ## RcppR6 converts a list class by default-constructing the C++ object and then
@@ -7,8 +8,8 @@
 ## "Index out of bounds". New fields are opt-in and inert at their default, so
 ## an object that predates one means the default; reading it as such keeps old
 ## saved objects loadable (#661 review). Limited to the two classes saved and
-## reloaded in practice, so a hand-built list of any other class still fails
-## loudly on a missing field.
+## reloaded in practice, and to the strategy fields named, so a hand-built list
+## still fails loudly on any other missing field.
 
 path <- "inst/include/plant/RcppR6_post.hpp"
 lines <- readLines(path)
@@ -30,6 +31,21 @@ for (s in starts) {
     }
     i <- i + 1L
   }
+}
+## Fields added to every model's strategy after strategies were first saved
+## inside a Parameters: missing, each is its default, in whichever converter it
+## appears. Named one by one, so a strategy list missing any other field still
+## fails loudly.
+strategy_fields <- "birth_rate_interpolation"
+for (f in strategy_fields) {
+  if (!any(grepl(sprintf("ret.%s = Rcpp::as<", f), lines, fixed = TRUE))) {
+    stop("no converter assigns ", f, " in ", path)
+  }
+  hit <- grep(sprintf("^(\\s*)ret\\.%s = Rcpp::as<.*>\\(xl\\[\"%s\"\\]\\);$", f, f),
+              lines)
+  lines[hit] <- sub(field, "\\1if (xl.containsElementNamed(\"\\3\")) \\2",
+                    lines[hit])
+  n <- n + length(hit)
 }
 ## A Control saved before node_density_coordinate replaced the boolean
 ## node_density_in_birth_date (#516) carries the boolean. Tolerating the missing

@@ -150,7 +150,7 @@ public:
   // to (root_P50, root_c) and vulnerability_curve_ncontrol from 100 to 400; and
   // the half of v9 that took the light field's and the census's trapezium widths
   // from the coordinate the density is carried in.
-  static constexpr int scientific_version = 18;
+  static constexpr int scientific_version = 19;
 
   // calculate the amount of water transpired relativised by leaf area index.
 
@@ -1069,6 +1069,7 @@ public:
     this->birth_rate_x = src.birth_rate_x;
     this->birth_rate_y = src.birth_rate_y;
     this->is_variable_birth_rate = src.is_variable_birth_rate;
+    this->birth_rate_interpolation = src.birth_rate_interpolation;
     this->collect_all_auxiliary = src.collect_all_auxiliary;
     this->size_0 = src.size_0;
     this->control = src.control;

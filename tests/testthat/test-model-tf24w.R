@@ -8,7 +8,7 @@
 tf24w_stand <- function(type, mixing = 0, years = 6, birth_rate = 5,
                         rainfall_pulses = TRUE, absorb = 0, seed = 1,
                         schedule = seq(0, years - 1, by = 1), lma = 0.0825,
-                        a_pl0 = 0, root_depth_shape_eta = NULL) {
+                        a_pl0 = 0, root_depth_shape_eta = NULL, tol = NULL) {
   p <- testing_parameters(type)
   p$fitness_weighting <- "none"
   p$max_patch_lifetime <- years
@@ -31,6 +31,10 @@ tf24w_stand <- function(type, mixing = 0, years = 6, birth_rate = 5,
   }
   ctrl <- control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05,
                   absorb_epsilon = absorb)
+  if (!is.null(tol)) {
+    ctrl$ode_tol_rel <- tol
+    ctrl$ode_tol_abs <- tol
+  }
   run(p, env, ctrl, events = ev, until = 0)$solver
 }
 
@@ -172,8 +176,15 @@ tf24w_storage <- function(solver, dz = 0.3) {
 test_that("the water budget closes over births, growth, death and pulses", {
   # Storage change equals infiltration (pulses included) minus drainage minus
   # uptake, all area-weighted over the columns: the land-transfer terms are what
-  # make this hold while shares move.
-  solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20)
+  # make this hold while shares move. Storage is each column's share times its
+  # content, and the shares are read from the cohorts' states rather than
+  # integrated, so it is not a sum the integrator keeps exactly: the budget
+  # closes to the ODE tolerance. At a tolerance of 1e-8 it closes to 2.5e-7 of
+  # the infiltration (5.5e-6 at the default). This stand's cover reaches 1.2,
+  # with fine roots spread down the profile (root_depth_shape_eta = 1); at 0.2
+  # it stayed near 0.02, its shares hardly moved, and the default sufficed.
+  solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20,
+                        tol = 1e-8)
   # Every column starts at the environment's content. solver$patch$environment is
   # a copy, so the fluxes are read from a fresh handle after the run.
   start <- sum(solver$patch$environment$get_soil_water_state() * 0.3)
@@ -189,10 +200,11 @@ test_that("the water budget closes over births, growth, death and pulses", {
 
 test_that("the water budget closes with flexible allometry on", {
   # A crown is the carried leaf area, which moves with the leaf departure as
-  # well as the height, so its relative growth rate has a term for each. The
-  # stand stays sparse (cover under 1), where the budget closes to 1e-6 at the
-  # default tolerances; above cover 1 it closes only to the ODE tolerance.
-  solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20, a_pl0 = 1)
+  # well as the height, so its relative growth rate has a term for each. At the
+  # same tolerance as above the budget closes to 2.1e-8 (4.8e-6 at the
+  # default, the stand's cover reaching 1.2).
+  solver <- tf24w_stand("TF24w", mixing = 1, years = 12, birth_rate = 20, a_pl0 = 1,
+                        tol = 1e-8)
   start <- sum(solver$patch$environment$get_soil_water_state() * 0.3)
   solver$run()
   expect_lt(min(tf24w_columns(solver)$departure), -0.01)

@@ -59,7 +59,7 @@ test_that("Defaults", {
     phi_J = 0.3 / 0.85,
     curv_fact_elec_trans = 0.7,
     curv_fact_colim = 0.99,
-    root_depth_shape_eta = 0.2,
+    root_depth_shape_eta = 1,
     # (root_P50, root_c) is the pair the model carries; root_b and root_psi_crit
     # are derived from it here the way TF24_Pars derives them, rather than pinned
     # as literals. phylloptim takes the same pair and derives both itself, so a
@@ -86,7 +86,8 @@ test_that("Defaults", {
 
   # Top-level strategy fields: the pars sub-object plus infrastructure.
   expected_top <- c("pars", "control", "collect_all_auxiliary",
-                    "birth_rate_x", "birth_rate_y", "is_variable_birth_rate")
+                    "birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                    "birth_rate_interpolation")
 
   s <- TF24_Model()
   expect_inherits(s, "TF24_Model")
@@ -277,7 +278,7 @@ test_that("offspring arrival", {
                        hyperpar = default_hyperpar("TF24"), birth_rate = list(20))
 
   out <- run(p1, env, ctrl)
-  expect_equal(out$offspring_production, 9.36439013, tolerance = 2e-2)
+  expect_equal(out$offspring_production, 10.95408575, tolerance = 2e-2)
 
   # two species: the second strategy has a moderately higher lma (0.10 vs
   # 0.0825), so it grows more slowly and is more heavily shaded. We pin the
@@ -291,7 +292,7 @@ test_that("offspring arrival", {
                        hyperpar = default_hyperpar("TF24"), birth_rate = list(20, 20))
 
   out <- run(p2, env, ctrl)
-  expect_equal(out$offspring_production[[1]], 5.78963174, tolerance = 2e-2)
+  expect_equal(out$offspring_production[[1]], 8.50315940, tolerance = 2e-2)
   expect_lt(out$offspring_production[[2]], 0.5)
 
   # Same two species, integrated in birth date (#590). They coexist at
@@ -338,9 +339,13 @@ test_that("offspring arrival", {
   # TF24 v18 re-pinned these four, 2.9 to 4.3% lower (9.72 -> 9.36 for one
   # species): almost all of it the stem's gravitational head, now on by
   # default, with the batch's other changes a few parts in ten thousand.
+  #
+  # TF24 v19 re-pinned all four at root_depth_shape_eta = 1, which spreads the
+  # fine roots down the profile: 9.36 -> 10.95 and 5.79 -> 8.50 on the height
+  # coordinate, 147.12 -> 147.43 and 22.82 -> 20.07 on birth date.
   out_bd <- run(p2, env, Control(node_density_coordinate = "birth_date"))
-  expect_equal(out_bd$offspring_production[[1]], 147.12010881, tolerance = 2e-2)
-  expect_equal(out_bd$offspring_production[[2]], 22.81743453, tolerance = 2e-2)
+  expect_equal(out_bd$offspring_production[[1]], 147.42966587, tolerance = 2e-2)
+  expect_equal(out_bd$offspring_production[[2]], 20.07486623, tolerance = 2e-2)
 })
 
 test_that("the height-linear parameters reproduce the pre-path-integral results", {
@@ -363,7 +368,9 @@ test_that("the height-linear parameters reproduce the pre-path-integral results"
   # build with SWdown set back to 1800 / (0.5 * 4.57), which is the statement
   # this test exists to make, measured once rather than carried. Re-pinned again
   # at TF24 v18, where the stem's gravitational head, on by default and not part
-  # of the path integral, applies to both models alike.
+  # of the path integral, applies to both models alike. Re-pinned again at TF24
+  # v19, for root_depth_shape_eta = 1 (18.82 -> 16.89, 12.11 -> 11.88, 180.20 ->
+  # 149.88, 36.30 -> 25.05), which the path integral does not touch either.
   linear <- function(p) {
     # Every strategy, not just the first: resetting only strategies[[1]] leaves
     # the second species on the path integral and silently compares two
@@ -394,17 +401,17 @@ test_that("the height-linear parameters reproduce the pre-path-integral results"
   p1 <- add_strategies(p0, trait_matrix(c(0.0825, 5), c("lma", "hmat")),
                        hyperpar = default_hyperpar("TF24"), birth_rate = list(20))
   out <- run(linear(p1), env, ctrl)
-  expect_equal(out$offspring_production, 18.82179040, tolerance = 2e-2)
+  expect_equal(out$offspring_production, 16.88627713, tolerance = 2e-2)
 
   p2 <- add_strategies(p0, trait_matrix(c(0.0825, 0.10, 5, 5), c("lma", "hmat")),
                        hyperpar = default_hyperpar("TF24"), birth_rate = list(20, 20))
   out2 <- run(linear(p2), env, ctrl)
-  expect_equal(out2$offspring_production[[1]], 12.11000956, tolerance = 2e-2)
+  expect_equal(out2$offspring_production[[1]], 11.88496040, tolerance = 2e-2)
   expect_lt(out2$offspring_production[[2]], 0.5)
 
   out_bd <- run(linear(p2), env, Control(node_density_coordinate = "birth_date"))
-  expect_equal(out_bd$offspring_production[[1]], 180.20046226, tolerance = 2e-2)
-  expect_equal(out_bd$offspring_production[[2]], 36.29552387, tolerance = 2e-2)
+  expect_equal(out_bd$offspring_production[[1]], 149.87815455, tolerance = 2e-2)
+  expect_equal(out_bd$offspring_production[[2]], 25.05035858, tolerance = 2e-2)
 })
 
 # Water mass-balance: transpiration integrated up the stem side of every

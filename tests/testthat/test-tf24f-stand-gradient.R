@@ -34,6 +34,13 @@ tf24f_dry_pulses <- function(lifetime) {
   env
 }
 
+# The stand the dry-pulse tests run at lma: five years at k_acclim = 10, on
+# twenty introductions.
+tf24f_dry_parameters <- function(lma) {
+  thin_node_schedule(
+    tf24f_gradient_parameters(k_acclim = 10, lifetime = 5, lma = lma), 20)
+}
+
 # The test stand of `model` at `k_acclim` in its default environment, run once
 # and recorded: three tests below read it.
 tf24f_default_run <- local({
@@ -49,10 +56,11 @@ tf24f_default_run <- local({
   }
 })
 
-# The gradient of `metrics` and its central difference over runs pinned to the
-# recorded steps, as relative errors: one row per metric, one column per trait.
-# `solver` is the recorded run of p in env(), or NULL to run it here.
-tf24f_gradient_errors <- function(p, env, metrics, traits, rel = 1e-5,
+# The gradient of `metrics` and its refereed difference over runs pinned to the
+# recorded steps (referee_difference() at `tolerance`), as relative errors: one
+# row per metric, one column per trait. `solver` is the recorded run of p in
+# env(), or NULL to run it here.
+tf24f_gradient_errors <- function(p, env, metrics, traits, tolerance,
                                   solver = NULL) {
   ctrl <- Control()
   if (is.null(solver)) {
@@ -68,7 +76,7 @@ tf24f_gradient_errors <- function(p, env, metrics, traits, rel = 1e-5,
   }
   expect_equal(metrics_of(pinned), g$value[metrics], tolerance = 1e-12)
   vapply(traits, function(name) {
-    fd <- central_difference(pinned, 1, name, NULL, metrics_of, rel = rel)
+    fd <- referee_difference(pinned, 1, name, metrics_of, tolerance)$value
     abs(g$gradient[metrics, paste0("1.", name)] - fd) / abs(fd)
   }, numeric(length(metrics)))
 }
@@ -93,18 +101,19 @@ test_that("TF24f's stand gradient is the pinned-step central difference", {
   # The seed (lma), the reproduction schedule (hmat), the stem curve, which
   # moves both ends of the interval and the marginal (stem_P50), the
   # acclimation gain, which reaches the position's rate alone, and the birth
-  # rate. Held to 1e-5, near the reference's own truncation at this step, and
-  # on a second stand whose acclimation column reads the uptake's rows next to
-  # a layer's potential.
+  # rate. Held to 1e-5, and, in the acclimation column alone, on a second
+  # stand where that column reads the uptake's rows next to a layer's
+  # potential. The first stand keeps its full schedule: thinned, its hmat
+  # column's reference jumps past 1e-5.
   traits <- c("lma", "hmat", "stem_P50", "k_acclim", "birth_rate")
   metrics <- c("leaf_area", "1.offspring_production")
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(), function() Environment("TF24f"),
-    metrics, traits, solver = tf24f_default_run())
+    metrics, traits, tolerance = 1e-5, solver = tf24f_default_run())
   expect_lt(max(errors), 1e-5)
   errors <- tf24f_gradient_errors(
     tf24f_gradient_parameters(lma = 0.095), function() Environment("TF24f"),
-    metrics, traits)
+    metrics, "k_acclim", tolerance = 1e-5)
   expect_lt(max(errors), 1e-5)
 })
 
@@ -115,10 +124,8 @@ test_that("the gradient holds where the barrier holds the collar at its dry end"
   # stem curve (stem_P50) and the stem's conductance (K_s) move that end; lma
   # does not. Held to 1e-4. Five years and twenty introductions reach the dry
   # end as often as the full schedule does.
-  lifetime <- 5
-  p <- thin_node_schedule(
-    tf24f_gradient_parameters(k_acclim = 10, lifetime = lifetime, lma = 0.07), 20)
-  env <- function() tf24f_dry_pulses(lifetime)
+  p <- tf24f_dry_parameters(0.07)
+  env <- function() tf24f_dry_pulses(p$max_patch_lifetime)
   solver <- run(p, env(), Control(), record = "states")$solver
   # The stand does reach the dry end: past z = 6 the position puts the collar
   # within 0.25% of the interval's width of its dry end, where the barrier
@@ -131,7 +138,7 @@ test_that("the gradient holds where the barrier holds the collar at its dry end"
   expect_gt(mean(z > 6), 0.1)
   errors <- tf24f_gradient_errors(
     p, env, "1.offspring_production", c("lma", "stem_P50", "K_s", "k_acclim"),
-    solver = solver)
+    tolerance = 1e-4, solver = solver)
   expect_lt(max(errors), 1e-4)
 
   # A newborn is seated at its optimum's place in the interval, held to
@@ -156,25 +163,22 @@ test_that("an invader's gradient holds where its collar meets a dry layer's pote
   # reaching it once read a marginal that was noisy there, and this invader's
   # stem columns were 4% off; with uptake smooth through a layer's potential
   # they agree to 2e-6. Held to 1e-4.
-  lifetime <- 10
-  p <- tf24f_gradient_parameters(k_acclim = 10, lifetime = lifetime, lma = 0.07)
-  solver <- run(p, tf24f_dry_pulses(lifetime), Control(), record = "states")$solver
-  pm <- tf24f_gradient_parameters(k_acclim = 10, lifetime = lifetime, lma = 0.063)
+  p <- tf24f_dry_parameters(0.07)
+  solver <- run(p, tf24f_dry_pulses(p$max_patch_lifetime), Control(),
+                record = "states")$solver
+  pm <- tf24f_dry_parameters(0.063)
   solver$run_mutant(pm)
   metric <- "1.net_reproduction_ratio"
   g <- stand_gradient(solver, metrics = metric, traits = "1.stem_P50",
                       hyperpar = NULL)
   expect_false(any(stand_gradient_refused(g)))
-  x <- pm$strategies[[1]]$pars$stem_P50
-  h <- 1e-5 * x
-  at <- function(v) {
-    q <- pm
-    q$strategies[[1]]$pars$stem_P50 <- v
+  ratio_of <- function(q) {
     solver$run_mutant(q)
-    stand_fitness(solver)[[metric]]
+    stand_fitness(solver)[metric]
   }
-  fd <- (at(x + h) - at(x - h)) / (2 * h)
-  expect_lt(abs(g$gradient[metric, "1.stem_P50"] - fd), 1e-4 * abs(fd))
+  fd <- referee_difference(pm, 1, "stem_P50", ratio_of, tolerance = 1e-4)$value
+  expect_lt(abs(g$gradient[metric, "1.stem_P50"] - fd[[metric]]),
+            1e-4 * abs(fd[[metric]]))
 })
 
 test_that("the gradient holds where the cooling cap sets the dry end", {
@@ -186,7 +190,9 @@ test_that("the gradient holds where the cooling cap sets the dry end", {
   # layer carries and settle on the soft floor under its split of the CO2 path.
   # With that floor 0.01 wide its band was stiff (a rate Jacobian of -730 per
   # year against steps of 0.007 yr) and the gradient diverged: 1.3e16 relative
-  # at five years. At 0.05 every lifetime from one to five holds 2e-6.
+  # at five years. At 0.05 every lifetime from one to five holds 2e-6. The full
+  # schedule: on thirty introductions the referee cannot settle every column
+  # (K_s's differences of leaf area agree only to 8e-6, against 5e-6).
   cap_parameters <- function() {
     p <- tf24f_gradient_parameters(lifetime = 5)
     s <- p$strategies[[1]]
@@ -220,7 +226,8 @@ test_that("the gradient holds where the cooling cap sets the dry end", {
 
   errors <- tf24f_gradient_errors(cap_parameters(), cap_env,
                                   c("leaf_area", "1.offspring_production"),
-                                  c("lma", "stem_P50", "K_s", "birth_rate"))
+                                  c("lma", "stem_P50", "K_s", "birth_rate"),
+                                  tolerance = 1e-5)
   expect_lt(max(errors), 1e-5)
 })
 

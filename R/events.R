@@ -89,15 +89,15 @@ events <- function(...) {
                           recursive = FALSE))
   if (length(transitions) > 0L) {
     check_transitions(transitions)
-    ev <- events_rows(parts[!given])
+    ev <- sorted_events_from_parts(parts[!given])
     attr(ev, "transitions") <- unname(transitions)
     return(ev)
   }
-  events_rows(parts)
+  sorted_events_from_parts(parts)
 }
 
 ## The schedule's rows of an events list, as events() builds it.
-events_rows <- function(parts) {
+sorted_events_from_parts <- function(parts) {
   if (length(parts) == 0L) {
     return(empty_events())
   }
@@ -257,6 +257,15 @@ resource_pulse <- function(time, resource, amount) {
 ##'   was scored as if it had arrived after. A run's schedule, and its
 ##'   parameters' \code{node_schedule_times}, therefore hold more introductions
 ##'   than were asked for; running them again adds none.
+##'
+##'   On the height coordinate, FF16's and K93's default, a heavy removal is
+##'   resolved less well. FF16's error from the cohort spacing is larger on that
+##'   coordinate than on birth date even without one, and removing most of the
+##'   understorey roughly doubled it. With 99.9\% of stems below 2 m harvested
+##'   at age 22, the default schedule's seed output was 4\% off on the height
+##'   coordinate and 0.4\% off on birth date, against birth date on a schedule
+##'   eight times as fine; tighter ODE tolerances moved neither. For such runs
+##'   set \code{control(node_density_coordinate = "birth_date")}.
 ##' @rdname events
 ##' @export
 harvest <- function(time, fraction, size_min = 0, size_max = Inf,
@@ -270,10 +279,11 @@ harvest <- function(time, fraction, size_min = 0, size_max = Inf,
         fraction < 0 || fraction > 1) {
       stop("A harvest's `fraction` is one share, between 0 and 1", call. = FALSE)
     }
-    return(event_outcome("harvest", target = scope_of(species),
-                         target_index = if (is.null(species)) 1L else species,
-                         params = list(fraction = fraction, size_min = size_min,
-                                       size_max = size_max)))
+    return(new_event_outcome(
+      "harvest", target = scope_of(species),
+      target_index = if (is.null(species)) 1L else species,
+      params = list(fraction = fraction, size_min = size_min,
+                    size_max = size_max)))
   }
   event_rows("harvest", time = time, target = scope_of(species),
              target_index = if (is.null(species)) 1L else species,

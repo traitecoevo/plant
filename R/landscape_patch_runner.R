@@ -41,13 +41,14 @@ patch_ramp_width <- 1e-6
 ##'   as introductions of every species.
 ##' @param name The patch's name, for messages.
 ##' @param keep_states Whether the state at every census row is kept, so that a
-##'   start point can be made from any of them (\code{patch_start_point(step =
-##'   )}).
+##'   start point can be made from any of them
+##'   (\code{start_point_after_transition(step = )}).
 ##' @param keep_steps Whether each runner keeps a copy of its patch at every
 ##'   step, for a result's recorded steps (\code{record = "steps"}).
 ##' @param threads The threads that rate one patch's cohorts.
 ##' @return A patch, not yet started: an environment of class
-##'   \code{plant_landscape_patch_runner}. Start it with \code{patch_start()}.
+##'   \code{plant_landscape_patch_runner}. Start it with
+##'   \code{start_trajectory()}.
 ##' @noRd
 landscape_patch_runner <- function(scenario,
                                    dispersal = offspring_dispersal(
@@ -86,7 +87,7 @@ landscape_patch_runner <- function(scenario,
   check_transitions(transitions)
   n <- length(p$strategies)
   for (tr in transitions) {
-    outcome_offspring(tr$outcome, n, tr$name)
+    check_outcome_offspring(tr$outcome, n, tr$name)
   }
 
   lpr <- new.env(parent = emptyenv())
@@ -110,7 +111,9 @@ landscape_patch_runner <- function(scenario,
   lpr$cpp$threads <- check_threads(threads)
   lpr$started <- FALSE
   lpr$trajectory <- 0L
-  lpr$log <- empty_transition_log()
+  lpr$log <- data.frame(time = numeric(0), age = numeric(0),
+                        transition = character(0), outcome = character(0),
+                        trajectory = integer(0), stringsAsFactors = FALSE)
   class(lpr) <- "plant_landscape_patch_runner"
   lpr
 }
@@ -120,8 +123,8 @@ landscape_patch_runner <- function(scenario,
 ##' @param lpr A patch, from \code{landscape_patch_runner()}.
 ##' @param t0 The calendar time the trajectory starts at.
 ##' @param start Where it starts, from \code{start_point()} or
-##'   \code{patch_start_point()}; \code{NULL} is bare ground with an empty
-##'   store.
+##'   \code{start_point_after_transition()}; \code{NULL} is bare ground with an
+##'   empty store.
 ##' @param birth_rate The dispersed seed rain over the stretch, per species
 ##'   (offspring arriving per unit area per year). \code{NULL} keeps the rain
 ##'   the patch has, or for a patch not yet started the prescribed birth
@@ -131,8 +134,9 @@ landscape_patch_runner <- function(scenario,
 ##'   runs one.
 ##' @return The patch, invisibly, standing at \code{t0} with one census row.
 ##' @noRd
-patch_start <- function(lpr, t0, start = NULL, birth_rate = NULL, draw = TRUE) {
-  r <- patch_recipe(lpr, t0, start, birth_rate, draw)
+start_trajectory <- function(lpr, t0, start = NULL, birth_rate = NULL,
+                             draw = TRUE) {
+  r <- trajectory_start_arguments(lpr, t0, start, birth_rate, draw)
   ## The trajectory the patch was on, if any, ends here, and its seed joins
   ## the patch's account.
   if (is.null(r$start$from)) {
@@ -141,16 +145,16 @@ patch_start <- function(lpr, t0, start = NULL, birth_rate = NULL, draw = TRUE) {
     lpr$cpp$start_from(r$start$from$cpp, r$start$from$row, r$outcome,
                        r$store, r$release, r$birth_rate, r$draws$time, r$made_by)
   }
-  patch_seated(lpr, r)
+  mark_trajectory_started(lpr, r)
 }
 
 ## Trajectories started on the patches `lprs`, all of one model, the j-th from
-## starts[[j]] at its time, as patch_start() starts one without draws. Every
-## start point is read before any trajectory begins, so one may be a state
-## that another of the patches leaves.
-patches_start <- function(lprs, starts, birth_rate) {
+## starts[[j]] at its time, as start_trajectory() starts one without draws.
+## Every start point is read before any trajectory begins, so one may be a
+## state that another of the patches leaves.
+start_trajectories <- function(lprs, starts, birth_rate) {
   r <- Map(function(lpr, start) {
-    patch_recipe(lpr, start$time, start, birth_rate, FALSE)
+    trajectory_start_arguments(lpr, start$time, start, birth_rate, FALSE)
   }, lprs, starts)
   take <- function(what) lapply(r, `[[`, what)
   from <- lapply(r, function(x) x$start$from)
@@ -162,15 +166,15 @@ patches_start <- function(lprs, starts, birth_rate) {
     lapply(r, function(x) x$draws$time),
     vapply(r, `[[`, character(1), "made_by"),
     vapply(starts, `[[`, numeric(1), "time"))
-  Map(patch_seated, lprs, r)
+  Map(mark_trajectory_started, lprs, r)
   invisible(lprs)
 }
 
-## What patch_start() starts a trajectory from, checked: the start point, its
-## store and release, the seed rain, the draws, the outcome at its first
+## What start_trajectory() starts a trajectory from, checked: the start point,
+## its store and release, the seed rain, the draws, the outcome at its first
 ## instant and the transition that made it.
-patch_recipe <- function(lpr, t0, start, birth_rate, draw) {
-  check_patch(lpr)
+trajectory_start_arguments <- function(lpr, t0, start, birth_rate, draw) {
+  check_patch_runner(lpr)
   if (!is.numeric(t0) || length(t0) != 1L || !is.finite(t0)) {
     stop("Patch \"", lpr$name, "\": `t0` is one calendar time", call. = FALSE)
   }
@@ -189,12 +193,12 @@ patch_recipe <- function(lpr, t0, start, birth_rate, draw) {
        draws = if (draw) draw_transitions(lpr$transitions, t0, t0 + lpr$max_age)
                else empty_draws(),
        outcome = if (is.null(start$from)) empty_events() else
-         events(outcome_events(start$outcome, t0)),
+         events(outcome_as_event_rows(start$outcome, t0)),
        made_by = if (is.na(start$transition)) "" else start$transition)
 }
 
 ## The patch, its trajectory begun from recipe `r`.
-patch_seated <- function(lpr, r) {
+mark_trajectory_started <- function(lpr, r) {
   lpr$started <- TRUE
   lpr$trajectory <- lpr$trajectory + 1L
   lpr$start <- r$start
@@ -231,7 +235,7 @@ patches_advance <- function(lprs, to) {
 ##'   \code{patch_transitions()}.
 ##' @noRd
 patch_advance <- function(lpr, to, every_entry = TRUE) {
-  check_started(lpr)
+  check_patch_runner_started(lpr)
   if (!is.numeric(to) || length(to) != 1L || !is.finite(to)) {
     stop("Patch \"", lpr$name, "\": `to` is one calendar time", call. = FALSE)
   }
@@ -325,9 +329,9 @@ start_point <- function(time, from = NULL, outcome = NULL, store, release,
 ##'   than where the patch stands.
 ##' @param transition The transition's name.
 ##' @noRd
-patch_start_point <- function(lpr, outcome, store, step = NULL,
-                              transition = NA_character_) {
-  check_started(lpr)
+start_point_after_transition <- function(lpr, outcome, store, step = NULL,
+                                         transition = NA_character_) {
+  check_patch_runner_started(lpr)
   if (is.null(step)) {
     step <- lpr$cpp$rows
   } else {
@@ -342,11 +346,11 @@ patch_start_point <- function(lpr, outcome, store, step = NULL,
   }
   row <- lpr$cpp$row(step)
   time <- row[["time"]]
-  held <- row[store_columns(lpr)]
+  held <- row[species_column("store", seq_len(lpr$n_species))]
   names(held) <- NULL
   split <- store_split(held, store)
   if (identical(outcome$type, "reset")) {
-    brought <- outcome_offspring(outcome, lpr$n_species, transition)
+    brought <- check_outcome_offspring(outcome, lpr$n_species, transition)
     return(start_point(time, store = split$carried,
                        release = split$released + brought,
                        transition = transition, brought = brought))
@@ -376,7 +380,7 @@ patch_start_point <- function(lpr, outcome, store, step = NULL,
 ##' outcome from its second row on.
 ##' @noRd
 patch_census <- function(lpr) {
-  check_started(lpr)
+  check_patch_runner_started(lpr)
   as.data.frame(lpr$cpp$census)
 }
 
@@ -388,7 +392,7 @@ patch_census <- function(lpr) {
 ##' included.
 ##' @noRd
 patch_transitions <- function(lpr) {
-  check_patch(lpr)
+  check_patch_runner(lpr)
   lpr$log
 }
 
@@ -401,7 +405,7 @@ patch_transitions <- function(lpr) {
 ##' per unit area; a solver differences the first two over an interval.
 ##' @noRd
 patch_seed_account <- function(lpr) {
-  check_started(lpr)
+  check_patch_runner_started(lpr)
   lpr$cpp$seed_account
 }
 
@@ -413,8 +417,10 @@ due_transition <- function(lpr, e) {
   due <- lpr$draws[lpr$draws$time == e, , drop = FALSE]
   for (j in seq_len(nrow(due))) {
     tr <- lpr$transitions[[due$transition[[j]]]]
-    row <- patch_census_row(lpr)
-    if (draws_occur(due[j, , drop = FALSE], tr, row)) {
+    ## The census row the patch stands at, as a one-row data frame, which is
+    ## what a state hazard reads.
+    row <- as.data.frame(t(lpr$cpp$row(lpr$cpp$rows)))
+    if (is_draw_accepted(due[j, , drop = FALSE], tr, row)) {
       return(due$transition[[j]])
     }
   }
@@ -424,7 +430,7 @@ due_transition <- function(lpr, e) {
 ## Whether draws of one transition occur, given the census rows where the patch
 ## reached them, row for row: an age draw always; a state hazard's proposal
 ## where its uniform draw falls below h(state) / max.
-draws_occur <- function(draws, transition, census) {
+is_draw_accepted <- function(draws, transition, census) {
   if (!inherits(transition$hazard, "plant_hazard_state")) {
     return(rep(TRUE, nrow(draws)))
   }
@@ -437,18 +443,12 @@ draws_occur <- function(draws, transition, census) {
 ## makes, under the same seed rain.
 end_trajectory <- function(lpr, name, outcome, store) {
   time <- lpr$cpp$time
-  start <- patch_start_point(lpr, outcome, store, transition = name)
+  start <- start_point_after_transition(lpr, outcome, store, transition = name)
   lpr$log <- rbind(lpr$log, data.frame(
     time = time, age = time - lpr$cpp$t0, transition = name,
     outcome = outcome$type, trajectory = lpr$trajectory + 1L,
     stringsAsFactors = FALSE))
-  patch_start(lpr, time, start, birth_rate = lpr$birth_rate)
-}
-
-empty_transition_log <- function() {
-  data.frame(time = numeric(0), age = numeric(0), transition = character(0),
-             outcome = character(0), trajectory = integer(0),
-             stringsAsFactors = FALSE)
+  start_trajectory(lpr, time, start, birth_rate = lpr$birth_rate)
 }
 
 ## The dispersed seed rain a trajectory is started with, per species.
@@ -458,7 +458,7 @@ patch_birth_rate <- function(lpr, birth_rate) {
     if (lpr$started) {
       return(lpr$birth_rate)
     }
-    if (closed_arrivals(lpr$dispersal)) {
+    if (is_closed_seed_rain(lpr$dispersal)) {
       stop("Patch \"", lpr$name, "\": with a closed seed rain its seed rain ",
            "is the landscape's, so give `birth_rate`", call. = FALSE)
     }
@@ -473,10 +473,6 @@ patch_birth_rate <- function(lpr, birth_rate) {
 }
 
 ## ---- the census ----------------------------------------------------------------
-
-store_columns <- function(lpr) {
-  species_column("store", seq_len(lpr$n_species))
-}
 
 ## The census column of a per-species metric for species `i`.
 species_column <- function(metric, i) {
@@ -508,12 +504,6 @@ census_long <- function(census, name, key) {
   out
 }
 
-## The census row the patch stands at, as a one-row data frame, which is what
-## a state hazard reads.
-patch_census_row <- function(lpr) {
-  as.data.frame(t(lpr$cpp$row(lpr$cpp$rows)))
-}
-
 ## Each species' seed rain as `p` prescribes it, its birth rate.
 prescribed_birth_rate <- function(p) {
   vapply(p$strategies, function(s) s$birth_rate_y[[1L]], numeric(1))
@@ -521,23 +511,23 @@ prescribed_birth_rate <- function(p) {
 
 ## Whether a patch's patch runner is still there: a result read back with
 ## readRDS() keeps its tables, not its patch_runners.
-patch_runner_alive <- function(lpr) {
+is_patch_runner_alive <- function(lpr) {
   tryCatch({
     lpr$cpp$time
     TRUE
   }, error = function(e) FALSE)
 }
 
-check_patch <- function(lpr) {
+check_patch_runner <- function(lpr) {
   if (!inherits(lpr, "plant_landscape_patch_runner")) {
     stop("This is not a patch from landscape_patch_runner()", call. = FALSE)
   }
 }
 
-check_started <- function(lpr) {
-  check_patch(lpr)
+check_patch_runner_started <- function(lpr) {
+  check_patch_runner(lpr)
   if (!lpr$started) {
-    stop("Patch \"", lpr$name, "\" has not started: patch_start() first",
+    stop("Patch \"", lpr$name, "\" has not started: start_trajectory() first",
          call. = FALSE)
   }
 }
@@ -563,7 +553,7 @@ store_split <- function(store, how) {
 ## any other outcome. This is the one check of an outcome's `offspring`, which
 ## only a reset carries, one amount per species; landscape_patch_runner() runs
 ## it on every transition before a patch starts.
-outcome_offspring <- function(outcome, n, transition) {
+check_outcome_offspring <- function(outcome, n, transition) {
   brought <- outcome$offspring
   if (is.null(brought)) {
     return(rep(0, n))
@@ -581,14 +571,6 @@ outcome_offspring <- function(outcome, n, transition) {
   brought
 }
 
-## The share of a release over `period` from `t0` that has arrived by time `t`:
-## a release arrives evenly over its period, as the patch runner delivers it to
-## within its ramp's width, and only while the trajectory it was released into
-## runs, so `t` is at most that trajectory's end.
-release_arrived <- function(t, t0, period) {
-  pmin(pmax(t - t0, 0), period) / period
-}
-
 ## The net reproduction ratio with seed held in the patch: the dominant
 ## eigenvalue of the next-generation matrix over the ways a seed arrives. Its
 ## columns are the kinds of arrival, the seed that arrived by each being
@@ -599,7 +581,8 @@ release_arrived <- function(t, t0, period) {
 ## adds only a zero eigenvalue. A kind by which nothing arrived and into
 ## which seed comes has no ratio per seed, nor has the landscape: NA, as it
 ## is with no kind left.
-arrival_ratio <- function(dispersed_rows, release_rows, arrived) {
+net_reproduction_ratio_from_arrivals <- function(dispersed_rows, release_rows,
+                                                 arrived) {
   K <- rbind(dispersed_rows, release_rows)
   some <- arrived > 0 | rowSums(K != 0 | is.na(K)) > 0
   if (!all(arrived[some] > 0)) {

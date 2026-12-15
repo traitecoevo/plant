@@ -18,8 +18,8 @@ test_that("Defaults", {
     # Only a step across a knot of the rain substeps the soil.
     ode_soil_substep = FALSE,
     ode_soil_substep_tol = 1e-9,
-    # A scale of one leaves the soil's tolerance as it was.
-    ode_tol_scale_soil = 1,
+    # The soil's tolerance is three times the other states'.
+    ode_tol_scale_soil = 3,
     fixed_time_step = 0.0,
 
     function_integration_rule = 21, # size_t so not int
