@@ -175,9 +175,14 @@ jobs:
       # key, PRs' own included, which they would otherwise keep restoring.
       # No eviction by use: the post step also runs on a cancelled job, and
       # would save only the objects compiled before the cancel.
-      # The action keeps its cache in .ccache inside the checkout, which
-      # .Rbuildignore must list: otherwise R CMD build packs the whole cache
-      # into the tarball and the check unpacks it again.
+      # The action keeps its cache in .ccache inside the checkout unless
+      # CCACHE_DIR names another place. R CMD build copies the whole checkout
+      # before it applies .Rbuildignore, and with the cache inside it packed
+      # the cache into the tarball for the check to unpack again.
+      - name: Keep the compiler cache outside the checkout
+        shell: bash
+        run: echo "CCACHE_DIR=${{ runner.temp }}/ccache" >> "$GITHUB_ENV"
+
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: ${{ matrix.config.os }}-r-${{ matrix.config.r }}-v3
@@ -188,10 +193,10 @@ jobs:
       # the compiler and flags its R was built with. R_MAKEVARS_USER is read on
       # every platform, unlike ~/.R/Makevars.
       #
-      # -g0, placed after R's own -g, drops debug information, which does not
-      # change the generated code. It takes about a quarter off the compile and
-      # shrinks the objects; with debug information the cache sat at more than
-      # twice max-size on Linux and macOS.
+      # -g0, placed after the -g that R uses on Linux and macOS, drops debug
+      # information, which does not change the generated code. It takes about
+      # a quarter off the compile there and shrinks the objects, which held the
+      # cache well above max-size. Windows' R compiles without -g already.
       - name: Compile through ccache
         shell: bash
         run: |
