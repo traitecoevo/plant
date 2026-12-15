@@ -19,10 +19,10 @@ plant is for ecologists who want to ask how plant traits shape growth, competiti
 ## Install
 
 ```r
-remotes::install_github("traitecoevo/plant")
+remotes::install_github("traitecoevo/plant@v3.0.0")
 ```
 
-plant needs R 4.5 or newer and a C++20 compiler (Rtools on Windows).
+This installs the release, with the odelia and phylloptim it pins. Leave out `@v3.0.0` for the development version on `develop`. plant needs R 4.5 or newer and a C++20 compiler (Rtools on Windows).
 
 ## Quickstart
 
@@ -49,5 +49,7 @@ plant is one of a family of packages: [odelia](https://github.com/traitecoevo/od
 ## Citation
 
 Falster DS, FitzJohn RG, Brännström Å, Dieckmann U, Westoby M (2016) plant: A package for modelling forest trait ecology & evolution. *Methods in Ecology and Evolution* 7: 136–146. doi: [10.1111/2041-210X.12525](https://doi.org/10.1111/2041-210X.12525)
+
+To cite the version you used as well, run `citation("plant")`.
 
 Contributions are welcome under the [Contributor License Agreement](CLA.md).

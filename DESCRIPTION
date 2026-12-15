@@ -1,6 +1,6 @@
 Package: plant
 Title: A Package for Modelling Forest Trait Ecology and Evolution
-Version: 2.0.0.9002
+Version: 3.0.0
 Authors@R: c(
     person("Daniel", "Falster", , "daniel.falster@unsw.edu.au", c("aut", "cre"), 
             comment = c(ORCID = "0000-0002-9814-092X")),
@@ -19,7 +19,7 @@ Depends:
     R (>= 4.5.0)
 Encoding: UTF-8
 License: AGPL (>= 3)
-LinkingTo: Rcpp, BH, RcppParallel, odelia (== 0.12.10), phylloptim (== 0.42.4)
+LinkingTo: Rcpp, BH, RcppParallel, odelia (== 0.13.0), phylloptim (== 0.42.4)
 Imports:
     Rcpp,
     R6,
@@ -31,7 +31,7 @@ Imports:
     tidyselect (>= 1.2.0),
     tidyr,
     purrr,
-    odelia (>= 0.12.10),
+    odelia (>= 0.13.0),
     RcppParallel (>= 6.1.0),
     yaml
 Suggests:
@@ -48,8 +48,8 @@ Suggests:
     bench
 Remotes:
     richfitz/RcppR6,
-    traitecoevo/odelia@v0.12.10,
-    traitecoevo/phylloptim@2a1b7e95
+    traitecoevo/odelia@v0.13.0,
+    traitecoevo/phylloptim@v0.42.4
 URL: https://traitecoevo.github.io/plant/, https://github.com/traitecoevo/plant
 BugReports: https://github.com/traitecoevo/plant/issues
 Config/roxygen2/version: 8.0.0
