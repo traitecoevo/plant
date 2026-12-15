@@ -360,7 +360,7 @@ set_initial_state <- function(p, state) {
 ## is an R attribute rather than a field of Parameters because it changes no
 ## number a run computes, and a field would enter what identifies a run. Lost
 ## wherever Parameters are rebuilt, which errs towards the check.
-initial_state_exported <- function(p) {
+is_exported_initial_state <- function(p) {
   isTRUE(attr(p, "exported_initial_state"))
 }
 

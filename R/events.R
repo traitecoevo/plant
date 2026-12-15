@@ -89,15 +89,15 @@ events <- function(...) {
                           recursive = FALSE))
   if (length(transitions) > 0L) {
     check_transitions(transitions)
-    ev <- events_rows(parts[!given])
+    ev <- sorted_events_from_parts(parts[!given])
     attr(ev, "transitions") <- unname(transitions)
     return(ev)
   }
-  events_rows(parts)
+  sorted_events_from_parts(parts)
 }
 
 ## The schedule's rows of an events list, as events() builds it.
-events_rows <- function(parts) {
+sorted_events_from_parts <- function(parts) {
   if (length(parts) == 0L) {
     return(empty_events())
   }
@@ -279,7 +279,7 @@ harvest <- function(time, fraction, size_min = 0, size_max = Inf,
         fraction < 0 || fraction > 1) {
       stop("A harvest's `fraction` is one share, between 0 and 1", call. = FALSE)
     }
-    return(event_outcome("harvest", target = scope_of(species),
+    return(new_event_outcome("harvest", target = scope_of(species),
                          target_index = if (is.null(species)) 1L else species,
                          params = list(fraction = fraction, size_min = size_min,
                                        size_max = size_max)))

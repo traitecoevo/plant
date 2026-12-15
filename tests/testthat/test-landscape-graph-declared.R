@@ -21,7 +21,7 @@ test_that("a two-class Markov chain is a graph of constant trajectories", {
   r2 <- 0.05
   tr <- list(transition("A to B", r1, to = "B", from = "A"),
              transition("B to A", r2, to = "A", from = "B"))
-  g <- plant:::declared_solve(list(A = constant_trajectory(),
+  g <- plant:::declared_graph_solve(list(A = constant_trajectory(),
                                    B = constant_trajectory()), tr)
   expect_equal(g$share[["A"]], r2 / (r1 + r2), tolerance = 1e-5)
   expect_equal(sum(g$share), 1, tolerance = 1e-12)
@@ -41,7 +41,7 @@ test_that("Levins' metapopulation is a graph whose hazard reads the landscape", 
                                   from = "occupied"),
                transition("colonisation", c * p, to = "occupied",
                                   from = "empty"))
-    g <- plant:::declared_solve(list(empty = constant_trajectory(),
+    g <- plant:::declared_graph_solve(list(empty = constant_trajectory(),
                                      occupied = constant_trajectory()), tr)
     p <- g$share[["occupied"]]
   }
@@ -56,17 +56,17 @@ test_that("a gate's crossing is placed between entries, not at them", {
   d <- data.frame(age = 0:6, x = 0:6)
   gated <- transition("fork", hazard_gated(1, "x", 2.3),
                               to = "A")
-  expect_equal(plant:::gate_crossings(gated, d), 2.3)
+  expect_equal(plant:::gate_crossing_ages(gated, d), 2.3)
   at <- sort(c(d$age, 2.3))
-  H <- plant:::declared_cumulative(gated, d, at)
+  H <- plant:::transition_cumulative_hazard(gated, d, at)
   expect_equal(H[length(H)], 2.3, tolerance = 1e-12)
   plain <- transition("fork", hazard_state(
     function(s) 1 * (s$x < 2.3), 1), to = "A")
-  expect_equal(plant:::declared_cumulative(plain, d)[nrow(d)], 2.5)
+  expect_equal(plant:::transition_cumulative_hazard(plain, d)[nrow(d)], 2.5)
   ## The two branches of a fork divide the event's hazard between them.
   above <- transition("on", hazard_gated(1, "x", 2.3, "above"),
                               to = "B")
-  expect_equal(H + plant:::declared_cumulative(above, d, at), at,
+  expect_equal(H + plant:::transition_cumulative_hazard(above, d, at), at,
                tolerance = 1e-12)
 })
 
@@ -81,7 +81,7 @@ test_that("a fork's probability is exact wherever the entries fall", {
                        to = "B"))
   for (ages in list(0:20, c(0, 20))) {
     d <- data.frame(age = ages, x = ages)
-    g <- plant:::declared_solve(list(A = d, B = d), fork)
+    g <- plant:::declared_graph_solve(list(A = d, B = d), fork)
     early <- g$arrows$from == "A" & g$arrows$transition == "early"
     expect_equal(g$arrows$probability[early], 1 - exp(-2.3), tolerance = 1e-12)
     expect_equal(sum(g$P["A", ]), 1, tolerance = 1e-12)
@@ -96,9 +96,9 @@ test_that("the seed a released store brings is its mean where patches leave", {
   d <- data.frame(age = seq(0, 300, by = 0.01))
   d$store_1 <- d$age
   disturbance <- transition("disturbance", r, to = "A")
-  g <- plant:::declared_solve(list(A = d), list(disturbance))
+  g <- plant:::declared_graph_solve(list(A = d), list(disturbance))
   g$census <- list(A = d)
-  released <- plant:::declared_released(g, list(disturbance), 1L)
+  released <- plant:::mean_release_into_start_points(g, list(disturbance), 1L)
   expect_equal(released[["A", 1]], 1 / r, tolerance = 1e-6)
 })
 
@@ -261,7 +261,7 @@ test_that("a march from the stationary landscape stays there", {
   expect_equal(rowSums(m$share), rep(1, 31), tolerance = 1e-12)
   ## The share is a snapshot, which differs from the stationary solve's mean
   ## over a trajectory by the midpoint rule on the march's step.
-  st <- plant:::declared_solve(census, markov(0.2))
+  st <- plant:::declared_graph_solve(census, markov(0.2))
   expect_equal(m$share[[31, "A"]], st$share[["A"]], tolerance = 2e-3)
 })
 
@@ -331,7 +331,7 @@ test_that("hazards in calendar time are drawn from a trajectory's start", {
   ## lambda = 0.1 + 0.01 t from t0 = 10: H(a) = (0.1 + 0.1) a + 0.005 a^2.
   h <- hazard_age(function(age, time) 0.1 + 0.01 * time)
   e <- 0.7
-  a <- plant:::hazard_inverse(h, e, 100, t0 = 10)
+  a <- plant:::age_at_cumulative_hazard(h, e, 100, t0 = 10)
   expect_equal(a, (-0.2 + sqrt(0.04 + 4 * 0.005 * e)) / (2 * 0.005),
                tolerance = 1e-8)
   expect_equal(plant:::hazard_rate(h, data.frame(age = 2, time = 12)), 0.22)
@@ -429,18 +429,18 @@ test_that("a march shifts the drivers' series with its calendar", {
   y <- ifelse(x <= 0, 1, 1 - 0.4 * pmin(x / 100, 1))
   env <- TF24_Environment()
   env$extrinsic_drivers_set_variable("rainfall", x, y)
-  shifted <- plant:::declared_shifted(list(env = env), 50, -100, 250)
+  shifted <- plant:::scenario_with_drivers_shifted(list(env = env), 50, -100, 250)
   expect_equal(shifted$env$drivers$rainfall$x, x + 50)
   expect_equal(shifted$env$drivers$rainfall$y, y)
-  expect_error(plant:::declared_shifted(list(env = env), 50, -500, 250),
+  expect_error(plant:::scenario_with_drivers_shifted(list(env = env), 50, -500, 250),
                "is given from -400 to 300")
-  expect_error(plant:::declared_shifted(list(env = env), 50, -100, 350),
+  expect_error(plant:::scenario_with_drivers_shifted(list(env = env), 50, -100, 350),
                "is given from -400 to 300")
   env$extrinsic_drivers_set_variable("rainfall", x, ifelse(x < 0, 0.9, y))
-  expect_error(plant:::declared_shifted(list(env = env), 50, -100, 250),
+  expect_error(plant:::scenario_with_drivers_shifted(list(env = env), 50, -100, 250),
                "one value up to time 0")
   env$extrinsic_drivers_set_variable("rainfall", x[-2], y[-2])
-  expect_error(plant:::declared_shifted(list(env = env), 50, -100, 250),
+  expect_error(plant:::scenario_with_drivers_shifted(list(env = env), 50, -100, 250),
                "with a point at 0")
 })
 

@@ -114,9 +114,9 @@ patch_reset <- function(offspring = NULL) {
 
 ## An event constructor's outcome: what the constructor would schedule, given
 ## without its time. Applied by putting the event at the instant the
-## transition occurs (outcome_events()). `params` are the constructor's
+## transition occurs (outcome_as_event_rows()). `params` are the constructor's
 ## arguments, by name, in the order its action reads them.
-event_outcome <- function(type, target, target_index, params) {
+new_event_outcome <- function(type, target, target_index, params) {
   for (name in names(params)) {
     value <- params[[name]]
     if (!is.numeric(value) || length(value) != 1L || is.na(value)) {
@@ -134,7 +134,7 @@ event_outcome <- function(type, target, target_index, params) {
 
 ## The event an outcome schedules, at `time`. A reset schedules none: it is a
 ## new runner.
-outcome_events <- function(outcome, time) {
+outcome_as_event_rows <- function(outcome, time) {
   if (identical(outcome$type, "reset")) {
     return(NULL)
   }
@@ -235,7 +235,7 @@ is_timed_hazard <- function(hazard) {
 
 ## A hazard in age's rate at ages `age`, at calendar times `time` where it
 ## reads them.
-age_rate <- function(hazard, age, time) {
+age_hazard_rate <- function(hazard, age, time) {
   if (isTRUE(hazard$timed)) hazard$f(age, time) else hazard$f(age)
 }
 
@@ -326,7 +326,7 @@ hazard_rate <- function(hazard, census, name = "a transition") {
   rates <- switch(hazard$kind,
     constant = rep(hazard$rate, n),
     weibull = weibull_at(hazard, "rate", census$age),
-    age = check_rates(age_rate(hazard, census$age, census$time), n,
+    age = check_rates(age_hazard_rate(hazard, census$age, census$time), n,
                       paste0("Transition \"", name, "\"'s hazard")),
     state = check_rates(hazard$f(census), n,
                         paste0("Transition \"", name, "\"'s hazard")))
@@ -357,7 +357,7 @@ hazard_cumulative <- function(hazard, age, t0 = 0) {
 ## A hazard_age() rate integrated from age `lo` to age `hi`, along a
 ## trajectory that began at calendar time `t0`.
 integrate_age_hazard <- function(hazard, lo, hi, t0 = 0) {
-  stats::integrate(function(x) check_rates(age_rate(hazard, x, t0 + x),
+  stats::integrate(function(x) check_rates(age_hazard_rate(hazard, x, t0 + x),
                                            length(x),
                                            "hazard_age()'s function"),
                    lo, hi, rel.tol = 1e-10, subdivisions = 1000L)$value
@@ -376,7 +376,7 @@ gauss_age_hazard <- function(hazard, lo, hi, clock) {
          0.478628670499366, 0.236926885056189)
   half <- (hi - lo) / 2
   ages <- outer((lo + hi) / 2, rep(1, 5L)) + outer(half, x)
-  rates <- check_rates(age_rate(hazard, as.vector(ages), clock(as.vector(ages))),
+  rates <- check_rates(age_hazard_rate(hazard, as.vector(ages), clock(as.vector(ages))),
                        length(ages), "hazard_age()'s function")
   half * as.vector(matrix(rates, length(lo), 5L) %*% w)
 }
@@ -384,7 +384,7 @@ gauss_age_hazard <- function(hazard, lo, hi, clock) {
 ## The age at which an age hazard's cumulative hazard reaches `e`, or Inf
 ## where it does not by `horizon`, for a trajectory that began at calendar
 ## time `t0`.
-hazard_inverse <- function(hazard, e, horizon, t0 = 0) {
+age_at_cumulative_hazard <- function(hazard, e, horizon, t0 = 0) {
   if (identical(hazard$kind, "constant")) {
     a <- if (hazard$rate > 0) e / hazard$rate else Inf
   } else if (identical(hazard$kind, "weibull")) {
@@ -419,7 +419,7 @@ draw_transitions <- function(transitions, t0, horizon) {
     tr <- transitions[[k]]
     h <- tr$hazard
     if (inherits(h, "plant_hazard_age")) {
-      a <- hazard_inverse(h, stats::rexp(1), horizon - t0, t0)
+      a <- age_at_cumulative_hazard(h, stats::rexp(1), horizon - t0, t0)
       times <- if (is.finite(a)) t0 + a else numeric(0)
       u <- rep(NA_real_, length(times))
       kind <- rep("age", length(times))
@@ -574,7 +574,7 @@ offspring_dispersal <- function(dispersed = 1, store_lifetime = Inf,
 
 ## Whether a landscape's dispersal closes its seed rain: the rain is its own
 ## dispersed output, with none from outside.
-closed_arrivals <- function(dispersal) {
+is_closed_seed_rain <- function(dispersal) {
   identical(dispersal$arrivals, "closed")
 }
 

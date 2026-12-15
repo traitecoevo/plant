@@ -597,7 +597,7 @@ run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
   ## dispersal is run patch by patch, below, each patch at its birth rate.
   ## Settings given for either solver select that solver.
   modelled <- graph || inherits(as, "plant_landscape_solver") ||
-    !is.null(x[["dispersal"]]) || length(landscape_transitions(x)) > 0L
+    !is.null(x[["dispersal"]]) || length(landscape_transition_names(x)) > 0L
   if (modelled) {
     x <- patch_age_as_transition(x)
     ## No offspring come from outside the landscape unless that is asked for,
@@ -612,7 +612,7 @@ run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
   }
   if (modelled) {
     check_landscape_model(x, method)
-    check_independent(x, from, refine_schedule, record)
+    check_finite_patches_landscape(x, from, refine_schedule, record)
     return(run_finite_patches(x, solver, until, record, threads))
   }
   if (!is.null(until) || !is.null(from)) {
@@ -654,7 +654,7 @@ run.plant_landscape <- function(x, ..., as = "patches", until = NULL,
 }
 
 ## The names of the transitions any patch of a landscape has.
-landscape_transitions <- function(x) {
+landscape_transition_names <- function(x) {
   if (!is.list(x$patches)) {
     return(character(0))
   }
@@ -784,7 +784,7 @@ offspring_shares <- function(flows, area) {
 ## patches whose strategies differ only in those hold the same species: a
 ## birth rate is how much seed arrives, not what grows from it, and a
 ## strategy's control is replaced by its patch's when the patch is built.
-species_of <- function(p) {
+species_identity <- function(p) {
   not_the_species <- c("birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
                        "birth_rate_interpolation", "collect_all_auxiliary",
                        "control")
@@ -800,7 +800,7 @@ species_of <- function(p) {
 same_species_scored_alike <- function(results) {
   scored <- lapply(results, function(r) {
     p <- r$mutants %||% r$scenario$p
-    list(species_of(p),
+    list(species_identity(p),
          p$fitness_weighting, p$fitness_window_start, p$fitness_window_end,
          p$fitness_window_weight_x, p$fitness_window_weight_y)
   })

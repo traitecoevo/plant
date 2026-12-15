@@ -361,7 +361,7 @@ run.plant_scenario <- function(x, ..., until = NULL, from = NULL,
   solver$collect <- "steps" %in% record
   solver$keep_states <- "states" %in% record
   solver$threads <- threads
-  exported <- initial_state_exported(x$p) ||
+  exported <- is_exported_initial_state(x$p) ||
     isTRUE(attr(x, "exported_initial_state"))
   solver$check_initial_state <- !exported
   if (refine_schedule) {
