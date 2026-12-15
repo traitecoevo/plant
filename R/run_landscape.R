@@ -474,15 +474,21 @@ resource_arriving <- function(scenario, arrivals) {
 ##'   no offspring flow out of it loses all its seed, and \code{landscape}
 ##'   warns of one.
 ##'
-##'   They do not pass seed between patches during a run, whether the
-##'   landscape is run patch by patch, each whole, or as finite patches. Each
-##'   patch's residents arrive at the birth rates its own \code{Parameters}
-##'   give, a prescribed rain, and
-##'   finding the birth rates that the residents' own seed would supply is
-##'   left to whatever calls \code{run}. A share is of a patch's whole seed
-##'   output, so between patches of unequal area the seed arriving per unit
-##'   area of \code{to} is the share, times the seed produced per unit area of
-##'   \code{from}, times the area of \code{from} over the area of \code{to}.
+##'   They pass no seed between patches during a run. A landscape run patch by
+##'   patch, each whole, and one run as finite patches, which take only a
+##'   prescribed rain (\code{offspring_dispersal(arrivals = "prescribed")}),
+##'   both give each patch's residents the birth rates of its own
+##'   \code{Parameters} as their seed rain. The seed a patch produces
+##'   therefore arrives nowhere during the run, and the flows are read only
+##'   when the run is scored. Finding the birth rates that the residents' own
+##'   seed would supply is left to whatever calls \code{run}. The trajectory
+##'   graph refuses offspring flows, because it spreads seed evenly over the
+##'   landscape or holds it in the patch (\code{\link{offspring_dispersal}}).
+##'
+##'   A share is of a patch's whole seed output, so between patches of
+##'   unequal area the seed arriving per unit area of \code{to} is the share,
+##'   times the seed produced per unit area of \code{from}, times the area of
+##'   \code{from} over the area of \code{to}.
 ##'
 ##' @rdname landscape
 ##' @export

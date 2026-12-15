@@ -71,6 +71,28 @@ test_that("uncoupled finite patches give a landscape run with its history", {
   expect_gte(res$cost$elapsed, 0)
 })
 
+test_that("a finite patch with no transitions produces the seed a plain run does", {
+  ## A patch that is never disturbed runs one trajectory over its lifetime, so
+  ## the seed it produces is the plain run's offspring production, counted by
+  ## SCM rather than by the patch runner's seed account.
+  lifetime <- 30
+  sc <- scenario(landscape_parameters(lifetime))
+  ref <- run(sc)$offspring_production
+  expect_gt(ref, 100)
+  land <- landscape(sc, dispersal = prescribed_arrivals())
+  seed <- function(census_interval) {
+    res <- run(land, as = finite_patches(census_interval = census_interval),
+               until = lifetime)
+    expect_identical(nrow(res$history$transitions), 0L)
+    sum(res$history$offspring$produced) * census_interval
+  }
+  ## One interval the patch's lifetime long adds no introduction.
+  expect_equal(seed(lifetime), ref, tolerance = 1e-12)
+  ## Shorter intervals add their census times to the schedule, which moves
+  ## the seed produced by 2e-5 at yearly intervals.
+  expect_equal(seed(1), ref, tolerance = 5e-5)
+})
+
 test_that("tidy() of finite patches gives its tables", {
   set.seed(910)
   cells <- matrix(c("a", "b", "c", "d"), 2, 2)
