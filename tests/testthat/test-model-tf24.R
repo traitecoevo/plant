@@ -59,7 +59,7 @@ test_that("Defaults", {
     phi_J = 0.3 / 0.85,
     curv_fact_elec_trans = 0.7,
     curv_fact_colim = 0.99,
-    root_depth_shape_eta = 0.2,
+    root_depth_shape_eta = 1,
     # (root_P50, root_c) is the pair the model carries; root_b and root_psi_crit
     # are derived from it here the way TF24_Pars derives them, rather than pinned
     # as literals. phylloptim takes the same pair and derives both itself, so a
