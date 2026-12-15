@@ -422,6 +422,7 @@ Control:
     - ode_soil_substep: bool
     - ode_soil_substep_tol: double
     - ode_tol_scale_soil: double
+    - ode_soil_uptake_response: bool
     - fixed_time_step: double
     - schedule_nsteps: size_t
     - schedule_eps: double
@@ -800,6 +801,10 @@ Patch:
     node_ode_size: {type: size_t, access: member}
     state: {type: "Rcpp::List", access: member, name_cpp: r_get_state}
     has_constant_field: {type: bool, access: member, readonly: true}
+    # The soil's substep inputs at the last rate evaluation: each layer's
+    # uptake, then (with Control's ode_soil_uptake_response) each layer's water
+    # and the uptake's slope from layer a in layer b's water at [2 n + a n + b].
+    soil_subsystem_inputs: {type: "std::vector<double>", access: member, name_cpp: r_soil_subsystem_inputs, readonly: true}
     # Fitness: totals, not per capita
     net_reproduction_ratios: {type: "std::vector<double>", access: member}
     offspring_production: {type: "std::vector<double>", access: member}

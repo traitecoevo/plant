@@ -407,6 +407,31 @@ public:
         }
       }
     }
+    // A step whose soil substeps took the uptake's slopes in soil water
+    // (Control::ode_soil_uptake_response) integrated them as values, and they
+    // move with every trait: the sweep and the tangent hold them, so their
+    // gradient is of another run, 1 to 4% off a pinned-step difference of this
+    // one on the ladder's seasonal stand, with a sign flipped on some rows.
+    if constexpr (requires(const T& s, const decltype(patch)& p) {
+                    { s.measures_uptake_response() } -> std::convertible_to<bool>;
+                    p.subsystem();
+                  }) {
+      bool measured = false;
+      for (size_t i = 0; i < patch.size(); ++i) {
+        measured = measured ||
+          patch.at_species(i).strategy_ptr()->measures_uptake_response();
+      }
+      const size_t layers = patch.subsystem().size;
+      for (const auto& step : solver.steps_taken()) {
+        if (measured && step.subsystem &&
+            step.subsystem->input_slope.size() > layers) {
+          util::stop(std::string(entry) + ": the run's soil substeps took the "
+                     "uptake's slopes in soil water, which the gradient holds "
+                     "fixed although they move with every trait. Re-run with "
+                     "control$ode_soil_uptake_response = FALSE.");
+        }
+      }
+    }
   }
 
   // d(census)/d(ODE state) and d(census)/d(trait) at the current time, one row

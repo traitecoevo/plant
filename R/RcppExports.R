@@ -2753,6 +2753,10 @@ Patch___FF16__FF16_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___FF16__FF16_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
 }
 
+Patch___FF16__FF16_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___FF16__FF16_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
+}
+
 Patch___FF16__FF16_Env__net_reproduction_ratios__get <- function(obj_) {
     .Call('_plant_Patch___FF16__FF16_Env__net_reproduction_ratios__get', PACKAGE = 'plant', obj_)
 }
@@ -2903,6 +2907,10 @@ Patch___TF24__TF24_Env__state__get <- function(obj_) {
 
 Patch___TF24__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
+}
+
+Patch___TF24__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
 }
 
 Patch___TF24__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
@@ -3057,6 +3065,10 @@ Patch___TF24f__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24f__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
 }
 
+Patch___TF24f__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24f__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
+}
+
 Patch___TF24f__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
     .Call('_plant_Patch___TF24f__TF24_Env__net_reproduction_ratios__get', PACKAGE = 'plant', obj_)
 }
@@ -3207,6 +3219,10 @@ Patch___TF24t__TF24_Env__state__get <- function(obj_) {
 
 Patch___TF24t__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24t__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
+}
+
+Patch___TF24t__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24t__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
 }
 
 Patch___TF24t__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
@@ -3361,6 +3377,10 @@ Patch___TF24w__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24w__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
 }
 
+Patch___TF24w__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24w__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
+}
+
 Patch___TF24w__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
     .Call('_plant_Patch___TF24w__TF24_Env__net_reproduction_ratios__get', PACKAGE = 'plant', obj_)
 }
@@ -3511,6 +3531,10 @@ Patch___K93__K93_Env__state__get <- function(obj_) {
 
 Patch___K93__K93_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___K93__K93_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
+}
+
+Patch___K93__K93_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___K93__K93_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
 }
 
 Patch___K93__K93_Env__net_reproduction_ratios__get <- function(obj_) {

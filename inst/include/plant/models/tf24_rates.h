@@ -17,6 +17,12 @@ namespace plant {
 // differently, and the adaptive ODE amplifies that (offspring_production
 // shifts ~0.2%).
 
+// A water flux in mol H2O s^-1 as a volume in m^3 yr^-1.
+template <typename V>
+V water_volume_per_year(const V& flux) {
+  return flux*60*60*12*365/1000*kg_per_mol_h2o;
+}
+
 // one-shot update of the model's ODE variables
 // i.e. setting rates of ode vars from the state and updating aux vars
 template <typename S>
@@ -69,7 +75,13 @@ void TF24_Model<S>::compute_rates(const TF24_Environment<S>& environment,  Inter
 
     // evapotranspiration, per plant (mol H2O s^-1 layer^-1)
     // consumption rate, per plant (m^3 yr^-1 layer^-1)
-    vars.set_consumption_rate(i, evapotranspiration_dt(area_leaf_, i)*60*60*12*365/1000*kg_per_mol_h2o);
+    vars.set_consumption_rate(i, water_volume_per_year<S>(evapotranspiration_dt(area_leaf_, i)));
+  }
+  // The same per plant and year, for each layer's potential (MPa^-1).
+  vars.consumption_response.resize(leaf_uptake_response_.size());
+  for (size_t k = 0; k < leaf_uptake_response_.size(); ++k) {
+    vars.consumption_response[k] = water_volume_per_year<double>(
+      leaf_uptake_response_[k] * odelia::util::to_passive(area_leaf_));
   }
 
   // A storage pool buffers demography against short-term productivity swings:

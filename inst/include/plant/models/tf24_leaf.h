@@ -288,6 +288,68 @@ void TF24_Model<S>::record_leaf_outputs(const S& PPFD_int,
   }
 }
 
+// One forward pass of the leaf's derivative surface per eight layers, a lane for
+// each layer's potential. The leaf is at double whatever this strategy's scalar,
+// so the slopes are the same numbers in a run and in a replay of it.
+template <typename S>
+void TF24_Model<S>::measure_uptake_response() {
+  using phylloptim::Leaf;
+  constexpr std::size_t lanes = 8;
+  using T = odelia::ode::tangent_lanes<lanes>;
+  constexpr auto curve = Leaf::CostCurve::TF24_floor;
+  const phylloptim::SupplyInputs<double> seated = leaf.held_supply();
+  const std::size_t n = seated.psi_soil.size();
+  leaf_uptake_response_.assign(n * n,
+                               std::numeric_limits<double>::quiet_NaN());
+  try {
+    const double curvature =
+        leaf.operating_point_kind() == Leaf::OperatingPointKind::Interior
+            ? leaf.template profit_curvature_at_collar<curve>()
+            : std::numeric_limits<double>::quiet_NaN();
+    const phylloptim::leaf_pars<double> values = leaf.passive_pars();
+    phylloptim::leaf_pars<T> in;
+    for (std::size_t i = 0; i < in.size(); ++i) {
+      in[i] = T(values[i]);
+    }
+    std::vector<T> psi(n), r_R_H_min(n), r_R_V_sum(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      r_R_H_min[i] = T(seated.r_R_H_min[i]);
+      r_R_V_sum[i] = T(seated.r_R_V_sum[i]);
+    }
+    for (std::size_t first = 0; first < n; first += lanes) {
+      const std::size_t end = first + lanes;
+      for (std::size_t i = 0; i < n; ++i) {
+        psi[i] = T(seated.psi_soil[i]);
+        if (i >= first && i < end) {
+          odelia::ode::set_direction(psi[i], i - first, 1.0);
+        }
+      }
+      const phylloptim::SupplyInputs<T> supply{psi, r_R_H_min, r_R_V_sum,
+                                               in[phylloptim::par_root_P50],
+                                               in[phylloptim::par_root_c]};
+      const Leaf::SupplyDraw<T> draw =
+          leaf.template supply_draw_at<T>(T(leaf.opt_root_psi_), supply);
+      Leaf::HeldCoords<T> held;
+      const T collar = leaf.template operating_collar<curve, T>(
+          draw, in, curvature, &held, curvature_floor());
+      const Leaf::BilledOutputs<T> got =
+          leaf.template billed_outputs_at<curve, T>(collar, draw, in, &held);
+      util::check_length(got.uptake.size(), n);
+      for (std::size_t a = 0; a < n; ++a) {
+        for (std::size_t b = first; b < end && b < n; ++b) {
+          leaf_uptake_response_[a * n + b] =
+              odelia::ode::derivative_along(got.uptake[a], b - first);
+        }
+      }
+    }
+  } catch (const std::runtime_error&) {
+    // The leaf refused a derivative at this point; the slopes stay NaN, which
+    // Patch reads as none and counts.
+    leaf_uptake_response_.assign(n * n,
+                                 std::numeric_limits<double>::quiet_NaN());
+  }
+}
+
 // Out of line and cold, so the message is built only when it is thrown and
 // does not bloat the rate path it guards.
 [[noreturn, gnu::cold, gnu::noinline]] inline void
@@ -460,6 +522,8 @@ S TF24_Model<S>::solve_leaf_over_crown(
     double PPFD_above, double NIR_per_PPFD_int) {
   const int soil_number_of_depths_ = environment.get_soil_number_of_depths();
   S PPFD_int_used = 0.0;
+  const bool measuring_response =
+    environment.takes_uptake_response && measures_uptake_response();
   // Optimise the leaf at a given intercepted PPFD: rebuilds physiology and
   // solves the root-collar water potential, leaving the leaf.* outputs
   // (profit_, transpiration_, soil_consumption_, opt_psi_leaf_, ...) set. Only
@@ -485,7 +549,13 @@ S TF24_Model<S>::solve_leaf_over_crown(
                 to_passive(leaf_specific_conductance_max));
     }
     solve_leaf();
+    if (measuring_response) {
+      measure_uptake_response();
+    }
   };
+  if (!measuring_response) {
+    leaf_uptake_response_.clear();
+  }
 
   // Convert canopy openness (0-1) into the intercepted PPFD per unit leaf area:
   // PPFD_above times openness times the extinction coefficient pars.k_I.
@@ -523,6 +593,7 @@ S TF24_Model<S>::solve_leaf_over_crown(
         root_psi_y(nn), gco2_y(nn), assim_y(nn), tleaf_y(nn);
       std::vector<std::vector<double>> soil_y(
         soil_number_of_depths_, std::vector<double>(nn));
+      std::vector<std::vector<double>> response_y;
       for (size_t i = 0; i < nn; ++i) {
         const S qi = canopy_shape.q_from_height(nodes[i], height);
         optimise_at(PPFD_int_at(environment.get_environment_at_height(nodes[i])));
@@ -541,6 +612,11 @@ S TF24_Model<S>::solve_leaf_over_crown(
         for (int a = 0; a < soil_number_of_depths_; ++a) {
           soil_y[a][i] = leaf.soil_consumption_[a] * qi;
         }
+        response_y.resize(leaf_uptake_response_.size(),
+                          std::vector<double>(nn));
+        for (size_t k = 0; k < leaf_uptake_response_.size(); ++k) {
+          response_y[k][i] = leaf_uptake_response_[k] * qi;
+        }
       }
       // Integrate each leaf output to its leaf-area-weighted crown mean (q
       // integrates to one over the crown). soil_consumption_ feeds the patch
@@ -558,6 +634,10 @@ S TF24_Model<S>::solve_leaf_over_crown(
       for (int a = 0; a < soil_number_of_depths_; ++a) {
         leaf.soil_consumption_[a] =
           function_integrator.integrate_vector(soil_y[a], 0.0, height);
+      }
+      for (size_t k = 0; k < response_y.size(); ++k) {
+        leaf_uptake_response_[k] =
+          function_integrator.integrate_vector(response_y[k], 0.0, height);
       }
     } else {
       util::stop(gradient_refusal());
