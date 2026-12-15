@@ -12,7 +12,7 @@ plant exists to put the model and methods of [Falster et al. (2011)](https://doi
 
 [Falster et al. (2016)](https://doi.org/10.1111/2041-210X.12525) described the FF16 light-competition model and one solver. Since then plant has gained:
 
-- **TF24**, a model in which water as well as light limits growth: leaf gas exchange and plant hydraulics from [phylloptim](https://github.com/traitecoevo/phylloptim), coupled to a layered soil column, beside FF16 and Kohyama's K93;
+- **TF24**, the hydraulic model introduced by [Towers et al. (2024)](https://doi.org/10.1111/pce.15042), in which water as well as light limits growth: leaf gas exchange and plant hydraulics from [phylloptim](https://github.com/traitecoevo/phylloptim), coupled to a layered soil column, beside FF16 and Kohyama's K93;
 - **one verb for running**, `run()`, with `scenario()` and `tidy()`, over an adaptive stepper from [odelia](https://github.com/traitecoevo/odelia);
 - **events**: harvests, rain and resource pulses and climate extremes applied during a run;
 - **invasion fitness** by replaying a recorded resident (`run_mutant()`), schedule refinement, resumed runs and threads;
