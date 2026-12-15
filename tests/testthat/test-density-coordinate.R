@@ -807,7 +807,11 @@ test_that("a dense birth-date stand steps over its dying cohorts", {
 ## cohorts, so at 0.74 years apart the three schedules spread by 11% at 21 mm;
 ## the spread falls as the spacing does (1.8% at 0.37, 0.5% at 0.185), which is
 ## the schedule's resolution and not the rule. Measured here: 31.4, 30.9 and
-## 30.8, against 99.4, 98.1 and 98.1 at root_depth_shape_eta = 0.2.
+## 30.8, against 99.4, 98.1 and 98.1 at root_depth_shape_eta = 0.2. The 25%
+## spread the birth-date reading gave was measured on the earlier fixture (14
+## mm storms, cohorts 0.74 years apart, eta 0.2) and that rule is gone, so it
+## is not re-measured here; at 0.37 years a cell still spans about seven
+## storms, so where a birth date falls against them still varies cell to cell.
 test_that("offspring production does not depend on where cohorts fall against the rain", {
   lifetime <- 30
   rain <- local({

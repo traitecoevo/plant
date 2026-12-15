@@ -259,7 +259,10 @@ test_that("under drought the barrier holds the position, and TF24f follows TF24"
   # within a dry spell and the barrier holds it there, near 10: above 9.21, the
   # logit of 1 - seed_margin, where a newborn with its optimum on that end is
   # seated, so the dynamics reached it; and bounded, where without the barrier
-  # it would run on by about 20 in each dry spell.
+  # it would run on by about 20 in each dry spell. At k_acclim = 30 and
+  # root_depth_shape_eta = 1 the position peaks at 9.49, barely off where a
+  # newborn is seated, so it no longer shows the climb; at 100 it reaches the
+  # dry end at either eta.
   #
   # The pulses peak at 0.9 m/yr, about 0.29 m a year, dry for half of each
   # year. At 0.3 m/yr, with fine roots spread down the profile

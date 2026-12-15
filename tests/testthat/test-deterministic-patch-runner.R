@@ -313,11 +313,13 @@ test_that("A run's steps answer to the soil's tolerance scale, and at one to not
   base <- run_with()
   same_run(run_with(ode_tol_scale_soil = 1), base)
 
-  ## The soil binds steps, so tightening it shortens them. Tightened, not
-  ## loosened: the error is an RMS over every state, so once the soil stops
-  ## binding, the other states decide and the count wanders. Measured on this
-  ## stand, steps at scales 0.01, 0.1, 1, 10, 100: 138 120 113 111 111 at
-  ## root_depth_shape_eta = 0.2, and 137 118 113 110 113 at 1.
+  ## The scale reaches each step's decision: tightened tenfold, the soil's
+  ## share of the error decides more steps and they shorten. That the soil
+  ## binds at the default is not asserted. The error is an RMS over every
+  ## state, so loosening the soil hands the step to the other states, and the
+  ## count then wanders: steps at scales 0.01, 0.1, 1, 10, 100 are 138 120 113
+  ## 111 111 at root_depth_shape_eta = 0.2, and 137 118 113 110 113 at 1, a
+  ## tenfold loosening saving two or three steps and a hundredfold none at 1.
   soil <- run_with(ode_tol_scale_soil = 0.1)
   expect_gt(length(soil$ode_times), length(base$ode_times))
 
