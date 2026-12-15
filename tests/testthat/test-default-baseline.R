@@ -21,10 +21,12 @@ test_that("default runs reproduce the recorded baseline", {
   key <- c("case", "output", "index")
   expect_identical(current[key], baseline[key])
   ## Each number against its own, not pooled over the table. A recorded zero
-  ## has no relative difference and is held exactly.
-  difference <- ifelse(baseline$value == 0, abs(current$value),
+  ## has no relative difference, so only a zero matches it; a value that is not
+  ## a number matches nothing.
+  difference <- ifelse(baseline$value == 0,
+                       ifelse(current$value == 0, 0, Inf),
                        abs(current$value / baseline$value - 1))
-  moved <- which(!(difference <= 1e-4))
+  moved <- which(is.na(difference) | difference > 1e-4)
   expect_identical(
     length(moved), 0L,
     info = paste(sprintf("%s %s[%d]: %.10g, recorded %.10g (%.1e apart)",

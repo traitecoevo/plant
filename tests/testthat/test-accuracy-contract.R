@@ -27,7 +27,9 @@ accuracy_enabled <- function() identical(Sys.getenv("PLANT_RUN_ACCURACY"), "1")
 accuracy_budget <- 1e-2
 
 # Outputs that miss the budget, each with the ceiling it is held to until it
-# meets it, so that the gate still says when one gets worse. All three are the
+# meets it, so that the gate still says when one gets worse. Each ceiling
+# sits a little above the miss it records, which is the same on Linux and
+# macOS to three figures. All three are the
 # fitness of an invader that differs from the resident. run_mutant() runs an
 # invader on the resident's schedule, which refinement resolves for the
 # resident alone: these errors fall as the schedule tightens and do not move
@@ -35,9 +37,9 @@ accuracy_budget <- 1e-2
 # schedule ten times finer; TF24's two are invaders that all but fail, with
 # a fitness 1e-5 and 4e-4 of the resident's.
 accuracy_known_misses <- function() {
-  c("k93 invasion_fitness b_0 = 0.0649" = 0.05,
-    "tf24 invasion_fitness lma = 0.0908" = 0.08,
-    "tf24_pulsed_rain invasion_fitness lma = 0.0908" = 0.04)
+  c("k93 invasion_fitness b_0 = 0.0649" = 0.03,
+    "tf24 invasion_fitness lma = 0.0908" = 0.05,
+    "tf24_pulsed_rain invasion_fitness lma = 0.0908" = 0.025)
 }
 
 # Each case: the scenario to run, the trait its invaders differ in, and the

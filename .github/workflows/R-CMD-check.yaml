@@ -30,9 +30,9 @@ concurrency:
 jobs:
   # Chooses the platforms. A push to develop/master or a manual run checks all
   # four: Linux on x86-64 and on arm64, Windows and macOS. Linux on arm64 is
-  # the one platform whose compiler (GCC) fuses a multiply and an add unless
-  # told not to, which plant/numerics/fp_contract.h does; macOS covers arm64
-  # under clang. A PR checks Linux, and adds Windows when it touches compiled code,
+  # where GCC fuses a multiply and an add unless told not to, as clang does on
+  # macOS; plant/numerics/fp_contract.h tells both, and each needs its own
+  # platform to show it took. A PR checks Linux, and adds Windows when it touches compiled code,
   # DESCRIPTION or CI: Windows is where plant is most platform-fragile, because
   # src/Makevars.win must link odelia.dll at build time (mingw ld forbids
   # undefined symbols in a DLL, traitecoevo/odelia#29), and a dependency bump

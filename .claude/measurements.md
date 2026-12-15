@@ -15,7 +15,7 @@ Each of these is compared bit for bit or at a stated tolerance by a test. None m
 
 Two of these skip on CRAN (the default baseline, and the drift guard, which is a snapshot), so a run with `NOT_CRAN` unset has no live gate on a version bump: check they ran before believing one.
 
-The default baseline is a tolerance, so it does not show that a change moved no number. For that claim, run `Rscript scripts/capture-default-baseline.R --states <out.rds>` against a build of the base and a build of the head on one machine, and compare the two files with `identical()`: they hold each case's final ODE state and steps as well. CI keeps the values each platform produced as the `default-baseline` artifact of every R-CMD-check run.
+The default baseline is a tolerance, so it does not show that a change moved no number. For that claim, run `Rscript scripts/capture-default-baseline.R --states <out.rds>` against a build of the base and a build of the head on one machine, and compare the two files with `identical()`: they hold each case's final ODE state and steps as well. CI keeps the values each platform produced as an artifact of every R-CMD-check run, `default-baseline-<os>`.
 
 ## Validating a build
 

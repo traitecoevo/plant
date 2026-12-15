@@ -29,18 +29,28 @@ rate_code_clamps <- function(root = system.file("include", "plant",
 
 ## Lines of C++ without their comments and string literals, single-spaced, so a
 ## call is matched as code and an entry survives a change of indentation.
+## Strings and both kinds of comment are found in one pass, whichever opens
+## first, so a marker inside another is not read as one. A block comment keeps
+## its line breaks, so the line numbers stay the file's.
 clamp_code_lines <- function(lines) {
-  code <- gsub("\"([^\"\\\\]|\\\\.)*\"", "\"\"", lines)
-  code <- sub("//.*$", "", code)
+  text <- paste(lines, collapse = "\n")
+  token <- "\"(?:[^\"\\\\\n]|\\\\.)*\"|//[^\n]*|(?s:/\\*.*?\\*/)"
+  found <- gregexpr(token, text, perl = TRUE)
+  regmatches(text, found) <- lapply(regmatches(text, found), function(tokens) {
+    ifelse(startsWith(tokens, "\""), "\"\"", gsub("[^\n]", "", tokens))
+  })
+  code <- strsplit(paste0(text, "\n"), "\n", fixed = TRUE)[[1]]
   gsub("\\s+", " ", trimws(code))
 }
 
-## A call of min, max, clamp or abs, with or without std:: or an f prefix. A
-## member (x.max(), limits::max()) and a longer name (smooth_min, height_max)
-## are other things.
+## A call of min, max, clamp, abs or fdim, with an f prefix or not, in any
+## namespace: std::max, util::clamp and a bare max after a using-declaration
+## alike. A member (x.max(), p->max(), numeric_limits<double>::max()) and a
+## longer name (smooth_min, height_max) are other things.
 is_clamp_call <- function(code) {
-  grepl(paste0("(?<![\\w.>:])(?:std::)?(?:f?min|f?max|clamp|f?abs)",
-               "\\s*(?:<[^<>()]*>)?\\s*\\("), code, perl = TRUE)
+  grepl(paste0("(?<![\\w.])(?<!->)(?<!>::)(?:\\w+::)*",
+               "(?:f?min|f?max|clamp|f?abs|fdim)",
+               "\\s*(?:<[\\w:<>,\\s*]*>)?\\s*\\("), code, perl = TRUE)
 }
 
 read_clamp_allow_list <- function() {
@@ -49,19 +59,29 @@ read_clamp_allow_list <- function() {
 }
 
 test_that("the scan finds a clamp and leaves what only looks like one", {
-  sample <- c("  const S t = max(theta, S(0.0));",
-              "x = std::min(a, b); // capped",
-              "y = std::max<size_t>(1, n);",
-              "z = fabs(v) + std::clamp(w, 0.0, 1.0);",
-              "const double top = spline.max();",
-              "h = std::numeric_limits<double>::min();",
-              "r = smooth_min(a, b) + height_max(c);",
-              "// the max(a, b) of a comment",
-              "util::stop(\"max(a, b) in a message\");",
-              "using std::max;")
+  sample <- c(
+    "  const S t = max(theta, S(0.0));",
+    "x = std::min(a, b); // capped",
+    "y = std::max<size_t>(1, n);",
+    "n = std::max<std::vector<double>::size_type>(1, m);",
+    "z = fabs(v) + std::clamp(w, 0.0, 1.0);",
+    "time += util::clamp(dt, lo, hi);",
+    "q = ::std::max(a, b) + odelia::util::max(c, d);",
+    "if (a>max(b, c)) d = std::fdim(a, b);",
+    "const double top = spline.max();",
+    "const double low = spline->min();",
+    "h = std::numeric_limits<double>::min();",
+    "r = smooth_min(a, b) + height_max(c);",
+    "// the max(a, b) of a comment",
+    "/* the max(a, b) of a block comment,",
+    "   which runs on to min(c, d) */ double e = 0.0;",
+    "util::stop(\"max(a, b) in a message\");",
+    "// a comment that opens /* nothing",
+    "using std::max; // and so hides nothing below",
+    "d = std::max(a, b); /* seen */")
   expect_identical(is_clamp_call(clamp_code_lines(sample)),
-                   c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE,
-                     FALSE, FALSE))
+                   rep(c(TRUE, FALSE, TRUE), c(8, 10, 1)))
+  expect_length(clamp_code_lines(sample), length(sample))
 })
 
 test_that("every clamp in rate code is on the allow-list, with its reason", {

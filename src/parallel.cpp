@@ -1,3 +1,4 @@
+#include <plant/numerics/fp_contract.h>
 #include <plant/parallel.h>
 #include <atomic>
 #include <cfenv>

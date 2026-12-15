@@ -21,9 +21,12 @@
 // inlined, wherever the target has a fused multiply-add: every aarch64 build,
 // and x86-64 built with -mfma or -march=native. It announces such a target by
 // defining __FP_FAST_FMA, and there its optimize pragma sets the contraction
-// of every function defined below this line, and of whatever they inline. An
-// x86-64 build for the generic target (CRAN, the CI runners) has no such
-// instruction, defines nothing, and is compiled exactly as it was.
+// of every function defined below this line, and of whatever they inline. A
+// function defined above it keeps the default where it is compiled out of
+// line, and will not inline one defined below, which is the second reason
+// this header comes first. An x86-64 build for the generic target (CRAN, the
+// CI runners) has no such instruction, defines nothing, and is compiled
+// exactly as it was.
 //
 // test-fp-contract.R asks a compiled a * b + c for the answer that tells the
 // two apart, on every platform the tests run on.

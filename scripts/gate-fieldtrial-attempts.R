@@ -10,8 +10,9 @@
 ## rejected, and each costs a step's rate evaluations, so attempts and not
 ## accepted steps are what a run cost (see ?run).
 ##
-## scripts/gate-fieldtrial-attempts.tsv records each set's attempts and the
-## fieldtrial commit they were counted at. A set fails when it does not
+## scripts/gate-fieldtrial-attempts.tsv records each set's attempts, as
+## counted on the gate's own runner (Linux on x86-64), and the fieldtrial
+## commit they were counted at. A set fails when it does not
 ## finish, or when it attempts more than `headroom` above its record: where a
 ## step lands differs between platforms, so the count does by a few per cent,
 ## and a change worth knowing about moves it by more. To move a record, change
@@ -37,8 +38,14 @@ message("plant from ", find.package("plant"), ", fieldtrial from ",
 
 record_file <- "scripts/gate-fieldtrial-attempts.tsv"
 recorded_at <- sub("^# fieldtrial ", "", readLines(record_file, n = 1))
+## An installed fieldtrial does not say which commit it was built from, so the
+## workflow says, in FIELDTRIAL_REF. Run by hand without it, nothing checks
+## that the sets are the ones the records were counted on.
 installed_at <- Sys.getenv("FIELDTRIAL_REF")
-if (nzchar(installed_at) && !identical(installed_at, recorded_at)) {
+if (!nzchar(installed_at)) {
+  message("FIELDTRIAL_REF is not set: the records were counted at fieldtrial ",
+          recorded_at, ", and the installed one is not checked against it.")
+} else if (!identical(installed_at, recorded_at)) {
   stop("The records in ", record_file, " were counted at fieldtrial ",
        recorded_at, ", and FIELDTRIAL_REF is ", installed_at,
        ". Count them again at the new commit, in the same change.")
