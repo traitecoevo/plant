@@ -175,21 +175,31 @@ jobs:
       # key, PRs' own included, which they would otherwise keep restoring.
       # No eviction by use: the post step also runs on a cancelled job, and
       # would save only the objects compiled before the cancel.
+      # The action keeps its cache in .ccache inside the checkout, which
+      # .Rbuildignore must list: otherwise R CMD build packs the whole cache
+      # into the tarball and the check unpacks it again.
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: ${{ matrix.config.os }}-r-${{ matrix.config.r }}-v2
+          key: ${{ matrix.config.os }}-r-${{ matrix.config.r }}-v3
           max-size: 500M
           save: ${{ github.event_name == 'push' }}
 
       # Wrap R's own compilers rather than naming any, so each platform keeps
       # the compiler and flags its R was built with. R_MAKEVARS_USER is read on
       # every platform, unlike ~/.R/Makevars.
+      #
+      # -g0, placed after R's own -g, drops debug information, which does not
+      # change the generated code. It takes about a quarter off the compile and
+      # shrinks the objects; with debug information the cache sat at more than
+      # twice max-size on Linux and macOS.
       - name: Compile through ccache
         shell: bash
         run: |
           makevars="$RUNNER_TEMP/Makevars"
           for v in CC CXX CXX17 CXX20; do
             echo "$v = ccache $(R CMD config $v)" >> "$makevars"
+            flags=$([ $v = CC ] && echo CFLAGS || echo ${v}FLAGS)
+            echo "$flags = $(R CMD config $flags) -g0" >> "$makevars"
           done
           cat "$makevars"
           echo "R_MAKEVARS_USER=$makevars" >> "$GITHUB_ENV"
