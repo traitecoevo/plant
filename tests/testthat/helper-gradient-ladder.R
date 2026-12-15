@@ -110,8 +110,14 @@ ladder_parameters <- function(species = "fast", birth_rate = NULL,
   ladder_pin_root_profile(p)
 }
 
+# The soil's tolerance scale is pinned for the same reason: the reference's
+# step grid was captured at one, and TF24's default of three moves every step.
+ladder_tol_scale_soil <- 1
+
 ladder_control <- function(...) {
-  Control(node_density_coordinate = "birth_date", ...)
+  do.call(Control, modifyList(list(node_density_coordinate = "birth_date",
+                                   ode_tol_scale_soil = ladder_tol_scale_soil),
+                              list(...)))
 }
 
 # The patch fixtures, whose state is written rather than reached.
@@ -629,8 +635,7 @@ ladder_driver_stand <- function(rain, lifetime, k_I = 0.5, amplitude = 0,
     p$node_schedule_times <-
       list(full[round(seq(1, length(full), length.out = introductions))])
   }
-  ctrl <- Control()
-  ctrl$node_density_coordinate <- "birth_date"
+  ctrl <- ladder_control()
   solver <- DeterministicPatchRunner("TF24", "TF24_Env")(p, ladder_environment(rain, amplitude, lifetime),
                                  empty_events(), ctrl)
   # The tallies accumulate, so a stand starts its own count rather than the
