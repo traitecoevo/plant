@@ -221,15 +221,16 @@ jobs:
       # the slow files in DESCRIPTION's Config/testthat/start-first. It keeps
       # each model's own file and the patch runner's, because those carry the
       # tests that have differed or failed on Windows before: the extreme
-      # drought run and tolerances set by Windows' error. A push or a manual
-      # run checks every file.
+      # drought run and tolerances set by Windows' error. It keeps the events
+      # file too, whose saturation checks rest on how a pulse rounds at a
+      # layer's capacity. A push or a manual run checks every file.
       - name: Leave some slow tests to the push run
         if: runner.os == 'Windows' && github.event_name == 'pull_request'
         shell: Rscript {0}
         run: |
           slow <- read.dcf("DESCRIPTION", "Config/testthat/start-first")[1, 1]
           slow <- trimws(strsplit(slow, ",")[[1]])
-          keep <- utils::glob2rx(c("model-*", "deterministic-patch-runner"))
+          keep <- utils::glob2rx(c("model-*", "deterministic-patch-runner", "events"))
           slow <- slow[!Reduce(`|`, lapply(keep, grepl, x = slow))]
           cat("Leaving out:", slow, "\n")
           cat(sprintf("PLANT_TEST_EXCLUDE=%s\n", paste(utils::glob2rx(slow), collapse = "|")),

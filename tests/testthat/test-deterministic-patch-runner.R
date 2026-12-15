@@ -352,7 +352,9 @@ test_that("TF24 takes a daily rain record without being stopped at its knots", {
   p0 <- testing_parameters("TF24")
   p0$max_patch_lifetime <- 2
   p0$fitness_weighting <- "none"
-  p <- add_strategies(p0, trait_matrix(0.1978791, "lma"))
+  ## The knots are the rain's, not the stand's, so a stand of ten cohorts
+  ## draws on the soil enough to show them.
+  p <- thin_node_schedule(add_strategies(p0, trait_matrix(0.1978791, "lma")), 10)
   set.seed(4)
   days <- seq(0, 2 * 365 + 5)
   rain <- ifelse(runif(length(days)) < 0.15, rgamma(length(days), 0.8, 0.2), 0)
