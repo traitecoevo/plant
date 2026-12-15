@@ -18,7 +18,6 @@
 ^.Rhistory$
 ^.RStudio$
 ^.*.tmp$
-^NEWS.md
 ^plant.Rcheck$
 ^check$
 ^inst/RcppR6_classes\.yml$

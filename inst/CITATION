@@ -1,7 +1,6 @@
-citHeader("To cite plant in publications use:")
-
-citEntry(, 
-  entry        = "Article",
+bibentry(
+  bibtype      = "Article",
+  header       = "To cite plant in publications use:",
   author       = "Daniel S Falster and Richard G. FitzJohn and Ake Brannstrom and Ulf Dieckmann and Mark Westoby",
   title        = "plant: A package for modelling forest trait ecology and evolution",
   journal      = "Methods in Ecology and Evolution",
@@ -14,8 +13,8 @@ citEntry(,
   textVersion  = "Falster DS, FitzJohn RG, Brannstrom A, Dieckmann U, Westoby M (2016) plant: A package for modelling forest trait ecology & evolution. Methods in Ecology and Evolution 7: 136-146. doi: 10.1111/2041-210X.12525"
 )
 
-citEntry(
-  entry        = "Manual",
+bibentry(
+  bibtype      = "Manual",
   author       = "Daniel S Falster and Richard G FitzJohn and Andrew O'Reilly-Nugent and Isaac Towers",
   title        = "plant: A package for modelling forest trait ecology and evolution",
   year         = "2026",

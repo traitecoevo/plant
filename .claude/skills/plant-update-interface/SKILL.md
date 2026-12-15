@@ -54,7 +54,7 @@ Resolve plant's NEWS in this order; stop at the first that works:
 Read every version block newer than the plant the product last worked against
 (the "plant (development version)" block when there is one, and each release
 since; for a product written against 2.0.0 that is everything from 3.0.0 up) —
-at minimum each block's "Breaking changes" subsection, plus "New features" (a product may want to adopt
+at minimum each block's "Breaking changes" subsection, plus "Added" (a product may want to adopt
 one, e.g. `export_patch_state()` or `control$shading_model`).
 
 ## Step 2 — determine the product's baseline
