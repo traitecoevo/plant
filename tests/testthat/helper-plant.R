@@ -313,3 +313,16 @@ plant_test_cores <- function(jobs) {
 guide_helpers <- function(name) {
   system.file("guide-helpers", name, package = "plant", mustWork = TRUE)
 }
+
+# Sources a guide's helper file as a guide does, with only plant's exports in
+# reach, and copies its definitions into `envir`. Sourcing it inside the
+# namespace instead would let a helper call an unexported function and pass
+# here while the guide fails.
+source_guide_helpers <- function(name, envir = parent.frame()) {
+  guide <- new.env(parent = globalenv())
+  sys.source(guide_helpers(name), envir = guide)
+  for (n in ls(guide, all.names = TRUE)) {
+    assign(n, get(n, envir = guide), envir = envir)
+  }
+  invisible(envir)
+}

@@ -16,7 +16,7 @@
 ## A Leaf with TF24's defaults, as TF24_Model::prepare_strategy builds it.
 atls_make_leaf <- function() {
   s <- TF24_Model(); p <- s$pars; ctrl <- Control()
-  Leaf(vcmax_25 = p$vcmax_25, jmax_25 = p$jmax_25, stem_c = p$stem_c,
+  plant:::Leaf(vcmax_25 = p$vcmax_25, jmax_25 = p$jmax_25, stem_c = p$stem_c,
        stem_P50 = p$stem_P50, root_c = p$root_c, root_P50 = p$root_P50,
        TF24_beta2 = p$TF24_beta2, phi_J = p$phi_J,
        curv_fact_elec_trans = p$curv_fact_elec_trans,

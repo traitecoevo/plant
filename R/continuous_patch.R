@@ -362,6 +362,16 @@ convergence_statistic <- function(statistics, environment_entries) {
 ##'   check.
 ##' @return Lifetime offspring per seed, one per row of \code{traits}.
 ##' @seealso \code{\link{run_until_converged}}
+##' @examples
+##' # A resident run towards its fixed point, introduced four times a year
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$fitness_weighting <- "none"
+##' p$max_patch_lifetime <- 201
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' p$node_schedule_times <- list(node_schedule_times_periodic(0, 201, 0.25))
+##' ctrl <- control(node_density_coordinate = "birth_date", absorb_epsilon = 0.02)
+##' res <- run(p, control = ctrl, until = 200)
+##' fixed_point_fitness(res, p, trait_matrix(c(0.07, 0.1), "lma"))
 ##' @export
 fixed_point_fitness <- function(x, p, traits, hyperpar = param_hyperpar(p),
                                 lifetime = 3000, survival_tol = 1e-8,

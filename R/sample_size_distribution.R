@@ -37,7 +37,6 @@
 #'   `mortality`, `fecundity`, ...).
 #' @export
 #' @examples
-#' \dontrun{
 #' p <- default_parameters("FF16", quiet = TRUE)
 #' p$max_patch_lifetime <- 50
 #' p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
@@ -45,7 +44,7 @@
 #'                     record = "steps"))
 #' set.seed(1)
 #' trees <- sample_size_distribution(results, area = 400, times = c(10, 20, 50))
-#' }
+#' head(trees)
 sample_size_distribution <- function(results, area, times = NULL) {
   sp <- results$species
   if (!"log_density_state" %in% names(sp)) {

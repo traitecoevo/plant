@@ -4,14 +4,14 @@
 \alias{model_size}
 \title{What a model's size variable is}
 \usage{
-model_size(x, registry = model_registry())
+model_size(x, registry = plant_registry())
 }
 \arguments{
 \item{x}{A model name (\code{"FF16"}, \code{"TF24f"}, ...), a
 \code{Parameters} object, a \code{plant_run}, or a tidied deterministic
 run, which carries its parameters as \code{$p}.}
 
-\item{registry}{A registry from \code{\link{model_registry}}.}
+\item{registry}{A registry from \code{\link{plant_registry}}.}
 }
 \value{
 A list of \code{model}, \code{size} and \code{size_units} (the

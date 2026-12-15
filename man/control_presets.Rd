@@ -51,3 +51,9 @@ Two fields are read by the stochastic solver alone:
 and \code{stochastic_death_interval}, the years between death draws
 (default 0.01). \code{\link{run}} describes both.
 }
+\examples{
+ctrl <- control(ode_tol_rel = 1e-6, schedule_eps = 1e-3)
+ctrl$ode_tol_rel
+control_accurate()$schedule_eps
+control_tf24()$ode_soil_substep
+}

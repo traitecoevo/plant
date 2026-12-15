@@ -31,3 +31,10 @@ so it stays between the values at neighbouring nodes. Density can fall several
 hundredfold between neighbouring nodes near the seedling end, and a natural
 spline through its logarithm then overshoots by orders of magnitude.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+sp <- tidy(run(p, record = "steps"))$species
+head(interpolate_to_heights(sp, c(1, 2, 5)))
+}

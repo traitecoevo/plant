@@ -39,9 +39,7 @@ reference:
   - parameter_table
   - Control
   - control
-  - Disturbance_Regime
   - Weibull_Disturbance_Regime
-  - No_Disturbance
   - node_schedule_times_default
   - node_schedule_times_periodic
   - model_version
@@ -54,7 +52,7 @@ reference:
   - lattice_flows
   - run_mutant
   - tidy.plant_run
-  - environment_type
+  - Environment
   - run_until_converged
   - events
   - rainfall_pulse
@@ -86,7 +84,6 @@ reference:
   - optimise_individual_rate_at_size_by_trait
   - resource_compensation_point
   - canopy_profile
-  - Leaf
 
 - title: Outputs
   contents:
@@ -103,9 +100,8 @@ reference:
 - title: Model registry
   desc: The equations and parameters as data, which documents render from.
   contents:
-  - model_registry
+  - plant_registry
   - registry_equation
-  - registry_values
   - model_size
 
 - title: FF16 model
@@ -124,9 +120,6 @@ reference:
 - title: Internals
   desc: Classes and helpers exposed for testing and diagnosis.
   contents:
-  - Schedule
   - OdeControl
   - QK
   - Internals
-  - run_plant_benchmarks
-  - plant_log_console

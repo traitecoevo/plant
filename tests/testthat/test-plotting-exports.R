@@ -76,7 +76,7 @@ test_that("model_size() says what each model's size state measures", {
   base$models$K93$size_units <- NULL
   f <- withr::local_tempfile(fileext = ".yml")
   yaml::write_yaml(base, f)
-  expect_error(suppressWarnings(model_registry(f)),
+  expect_error(suppressWarnings(plant_registry(f)),
                "model 'K93' extends none but lacks size_units")
 })
 

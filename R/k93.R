@@ -10,7 +10,6 @@ K93_Individual <- function(s=K93_Model()) {
   Individual("K93", "K93_Env")(s)
 }
 
-##' @export
 ##' @rdname FF16_Parameters
 K93_Parameters <- function() {
   Parameters("K93","K93_Env")()

@@ -50,7 +50,6 @@ The run must carry density in birth date,
 [set.seed()] to make a sample reproducible.
 }
 \examples{
-\dontrun{
 p <- default_parameters("FF16", quiet = TRUE)
 p$max_patch_lifetime <- 50
 p <- add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 20)
@@ -58,5 +57,5 @@ results <- tidy(run(p, control = control(node_density_coordinate = "birth_date")
                     record = "steps"))
 set.seed(1)
 trees <- sample_size_distribution(results, area = 400, times = c(10, 20, 50))
-}
+head(trees)
 }

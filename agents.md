@@ -387,7 +387,7 @@ The shipped models:
 
 ### The model registry — the equations as data
 
-[inst/model-registry.yml](inst/model-registry.yml) records the equations of the size-structured layer plant's models share and (as each model's entries are added) of each model, the parameters those equations read, and the C++ symbol that evaluates or holds each. Documents render their equations from it (`model_registry()`, `registry_equation()`, `registry_values()`), so a page's LaTeX is the registry's. Its header is the schema; it follows phylloptim's registry (traitecoevo/phylloptim#168). The rules:
+[inst/model-registry.yml](inst/model-registry.yml) records the equations of the size-structured layer plant's models share and (as each model's entries are added) of each model, the parameters those equations read, and the C++ symbol that evaluates or holds each. Documents render their equations from it (`plant_registry()`, `registry_equation()`, `registry_values()`), so a page's LaTeX is the registry's. Its header is the schema; it follows phylloptim's registry (traitecoevo/phylloptim#168). The rules:
 
 - **A change to a model's equations, parameters or defaults updates the registry in the same PR.** Nothing checks the LaTeX against the code, so re-read the entry whenever its function changes.
 - **It is a record, not a check.** No replicas or probes of the equations. `test-registry.R` checks only that named symbols exist on their class, that every `reads` resolves, and that every bound field is accounted for.

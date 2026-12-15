@@ -30,6 +30,11 @@
 ##'   used if omitted.
 ##' @return A \code{Control} object.
 ##' @rdname control_presets
+##' @examples
+##' ctrl <- control(ode_tol_rel = 1e-6, schedule_eps = 1e-3)
+##' ctrl$ode_tol_rel
+##' control_accurate()$schedule_eps
+##' control_tf24()$ode_soil_substep
 ##' @export
 control <- function(...) Control(...)
 
@@ -67,6 +72,12 @@ control_tf24 <- function(tol = 1e-5, base = Control()) {
 ##' @param type Any model name as a string, e.g.: \code{"FF16"}.
 ##' @param env The environment type's name; by default the model's own.
 ##' @return A \code{Parameters} object.
+##' @examples
+##' p <- base_parameters("FF16")
+##' p$max_patch_lifetime
+##' # With no trade-offs attached, a trait is written straight to `pars`
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' p$strategies[[1]]$pars$lma
 ##' @export
 base_parameters <- function(type = NA, env = environment_type(type)) {
   Parameters(type, env)()
@@ -113,6 +124,13 @@ base_parameters <- function(type = NA, env = environment_type(type)) {
 ##' resuming it with the layer on needs that many zeros inserted after each
 ##' species' nodes.
 ##' @seealso \code{\link{set_initial_state}}, \code{\link{run}}
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 20
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' res <- run(p, until = 10)
+##' state <- export_patch_state(res)
+##' state$time
 ##' @export
 export_patch_state <- function(x, step = NULL) {
   x <- as_solver(x)

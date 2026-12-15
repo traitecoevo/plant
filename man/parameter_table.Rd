@@ -22,7 +22,7 @@ A tibble with one row per parameter: \code{name}, \code{group},
   exact double from \code{TF24_Model()$pars} or \code{Control()}),
   \code{description}, \code{symbol} (LaTeX, in \code{$}) and \code{unit}
   (Unicode, \code{"–"} for a dimensionless one), from the model's entries
-  in the \code{\link{model_registry}} and those of the models it extends.
+  in the \code{\link{plant_registry}} and those of the models it extends.
   These are \code{NA} where the registry holds no entry: the
   \code{control} rows, a trait the trade-off reads that is not a field of
   the model (FF16's \code{narea}), and a linked leaf parameter when
@@ -61,5 +61,5 @@ tab[tab$group == "derived", "name"]
 }
 \seealso{
 \code{\link{default_parameters}}, \code{\link{generate_strategy}},
-  \code{\link{trait_matrix}}, \code{\link{model_registry}}
+  \code{\link{trait_matrix}}, \code{\link{plant_registry}}
 }

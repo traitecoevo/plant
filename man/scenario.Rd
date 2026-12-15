@@ -36,6 +36,15 @@ afresh from that recipe. So a scenario, and a result carrying one, survives
 \code{env} after the scenario was made does not reach it.
 \code{Environment(sc$env)} builds the environment a scenario describes.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+sc <- scenario(p, control = control_accurate(),
+               events = events(harvest(10, fraction = 0.5)))
+res <- run(sc)
+res$offspring_production
+}
 \seealso{
 \code{\link{run}}
 }
