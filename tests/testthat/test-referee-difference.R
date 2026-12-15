@@ -36,6 +36,10 @@ test_that("the referee reads each metric where adjacent differences agree", {
   # Each metric reads where its own pair agrees, and the pair's spread is
   # within half the tolerance.
   expect_true(all(got$spread < 0.5e-4))
+  # A measure that names nothing gets its readings back unnamed, in its order.
+  unnamed <- referee_difference(p, 1, "lma", function(q) unname(measure(q)),
+                                tolerance = 1e-4)
+  expect_identical(unnamed$value, unname(got$value))
 })
 
 test_that("the referee refuses a column no step resolves, naming it", {

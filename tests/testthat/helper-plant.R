@@ -133,13 +133,18 @@ difference_plateau <- function(gaps, steps) {
 # is an error that names the column and lists the readings: a referee that cannot
 # resolve the derivative cannot judge it.
 #
-# Returns `value`, the reading taken for each metric, and for each metric the
-# `step` it was taken at, the `spread` of its pair and `plateau_at`.
+# Returns `value`, the reading taken for each metric, named as `measure` names
+# them, and for each metric the `step` it was taken at, the `spread` of its pair
+# and `plateau_at`.
 referee_difference <- function(p, species, name, measure, tolerance,
                                steps = 10^(-7:-4)) {
   g <- do.call(cbind, lapply(steps, function(r) {
     central_difference(p, species, name, NULL, measure, rel = r)
   }))
+  metrics <- rownames(g)
+  if (is.null(metrics)) {
+    rownames(g) <- paste("metric", seq_len(nrow(g)))
+  }
   n <- length(steps)
   fine <- g[, -n, drop = FALSE]
   coarse <- g[, -1L, drop = FALSE]
@@ -157,8 +162,11 @@ referee_difference <- function(p, species, name, measure, tolerance,
            call. = FALSE)
     }
   }
-  field <- function(f) vapply(plateaus, `[[`, plateaus[[1]][[f]], f)
-  list(value = vapply(names(plateaus), function(m) g[m, plateaus[[m]]$index], 0),
+  field <- function(f) {
+    stats::setNames(vapply(plateaus, `[[`, plateaus[[1]][[f]], f), metrics)
+  }
+  list(value = stats::setNames(g[cbind(seq_len(nrow(g)), field("index"))],
+                               metrics),
        step = field("step"), spread = field("spread"),
        plateau_at = field("plateau_at"))
 }
