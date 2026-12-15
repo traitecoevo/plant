@@ -313,7 +313,7 @@ test_that("A run's steps answer to the soil's tolerance scale", {
   base <- run_with()
   same_run(run_with(ode_tol_scale_soil = 3), base)
 
-  ## The scale reaches each step's decision: tightened to a tenth, the soil's
+  ## The scale reaches each step's decision: tightened to 0.1, the soil's
   ## share of the error decides more steps and they shorten. That the soil
   ## binds at the default is not asserted. The error is an RMS over every
   ## state, so loosening the soil hands the step to the other states, and the
