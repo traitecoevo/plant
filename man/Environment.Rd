@@ -19,3 +19,12 @@ read nothing a run does not reset). Given a recipe, \code{Environment()}
 builds the environment it describes, so \code{Environment(res$scenario$env)}
 gives back the one a result ran in, after \code{readRDS()} as well.
 }
+\examples{
+env <- Environment("FF16")
+# A run keeps its environment as a recipe, from which it can be rebuilt
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 5
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+res <- run(p, env)
+env2 <- Environment(res$scenario$env)
+}

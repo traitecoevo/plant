@@ -131,6 +131,12 @@ tidy_patch <- function(results) {
 #'   such as `"natural"`, which this function used before.
 #'
 #' @return Returns a tibble of similar format to input, but with all outputs interpolated to specified times.
+#' @examples
+#' p <- default_parameters("FF16", quiet = TRUE)
+#' p$max_patch_lifetime <- 20
+#' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+#' sp <- tidy(run(p, record = "steps"))$species
+#' head(interpolate_to_times(sp, c(5, 10, 15)))
 #' @export
 #' @importFrom stats spline
 #' @importFrom rlang .data
@@ -178,6 +184,12 @@ interpolator <- function(method) {
 #'   such as `"natural"`, which this function used before.
 #' @param min_log_density Set minimum possible value of log_density
 #' @return Returns a tibble of similar format to input, but with all outputs interpolated to specified hieghts.
+#' @examples
+#' p <- default_parameters("FF16", quiet = TRUE)
+#' p$max_patch_lifetime <- 20
+#' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+#' sp <- tidy(run(p, record = "steps"))$species
+#' head(interpolate_to_heights(sp, c(1, 2, 5)))
 #' @export
 #' @importFrom stats spline
 #' @importFrom rlang .data
@@ -269,6 +281,13 @@ tidy_individual <- function(results) {
 #'   `min_height` is the lowest height in the integrated range, and is `NA`
 #'   when the range holds no individuals (the totals are then zero).
 
+#' @examples
+#' p <- default_parameters("FF16", quiet = TRUE)
+#' p$max_patch_lifetime <- 20
+#' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+#' out <- expand_state(tidy(run(p, record = "steps")))
+#' stand <- integrate_over_size_distribution(out$species)
+#' tail(stand[, c("time", "species", "density", "area_leaf")])
 #' @export
 #'
 #' @importFrom rlang .data

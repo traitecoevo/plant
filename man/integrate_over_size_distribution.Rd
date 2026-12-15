@@ -31,8 +31,8 @@ function returned before it integrated over birth date.}
 }
 \value{
 a tibble whose columns provide metrics on integrated totals for each variable for each species at each time.
-`min_height` is the lowest height in the integrated range, and is `NA`
-when the range holds no individuals (the totals are then zero).
+  `min_height` is the lowest height in the integrated range, and is `NA`
+  when the range holds no individuals (the totals are then zero).
 }
 \description{
 A run carried in birth date (`control(node_density_coordinate =
@@ -43,4 +43,12 @@ exactly. Across a cohort that has just formed, density per unit height can
 fall several hundredfold, and a trapezium in height overcounts there; in
 birth date the integrand is smooth. A run carried in height is integrated over
 height with the trapezium rule.
+}
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+out <- expand_state(tidy(run(p, record = "steps")))
+stand <- integrate_over_size_distribution(out$species)
+tail(stand[, c("time", "species", "density", "area_leaf")])
 }

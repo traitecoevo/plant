@@ -15,6 +15,11 @@ trait_matrix(x, trait_name)
 Helper function to create trait matrices suitable for
 \code{\link{generate_strategy}} and \code{\link{add_strategies}}.
 }
+\examples{
+trait_matrix(c(0.06, 0.12), "lma")
+# Two species, each with its own lma and wood density
+trait_matrix(c(0.06, 0.12, 600, 700), c("lma", "rho"))
+}
 \author{
 Rich FitzJohn
 }

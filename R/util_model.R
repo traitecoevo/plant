@@ -26,6 +26,11 @@
 ##'   also sets \code{strategy$birth_rate_x} and
 ##'   \code{is_variable_birth_rate = TRUE}).
 ##'
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' s <- generate_strategy(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+##' length(s)
+##' s[[1]]$pars$k_l   # derived from lma by the attached trade-off
 ##' @export
 ##' @rdname generate_strategy
 generate_strategy <- function(p, traits, hyperpar = param_hyperpar(p),
@@ -215,6 +220,10 @@ set_strategy_birth_rate <- function(strategy, br, max_lifetime) {
 ##' @title Create trait matrix
 ##' @param x Values
 ##' @param trait_name Name of a single trait
+##' @examples
+##' trait_matrix(c(0.06, 0.12), "lma")
+##' # Two species, each with its own lma and wood density
+##' trait_matrix(c(0.06, 0.12, 600, 700), c("lma", "rho"))
 ##' @export
 ##' @author Rich FitzJohn
 trait_matrix <- function(x, trait_name) {
@@ -240,6 +249,17 @@ trait_matrix <- function(x, trait_name) {
 ##' @param birth_rate Birth rate(s), one per row of \code{traits}. See
 ##'   \code{\link{generate_strategy}}.
 ##' @param keep_existing Should existing resident strategies be retained?
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' # Two residents, differing in leaf mass per area
+##' p <- add_strategies(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+##' length(p$strategies)
+##' # Several traits at once: one column per trait
+##' tr <- trait_matrix(c(0.0825, 600), c("lma", "rho"))
+##' p2 <- add_strategies(default_parameters("FF16", quiet = TRUE), tr)
+##' # A mutant replaces the residents, for run_mutant()
+##' pm <- add_mutant(p, trait_matrix(0.09, "lma"))
+##' length(pm$strategies)
 ##' @export
 ##' @rdname add_strategies
 add_strategies <- function(p, traits, hyperpar = param_hyperpar(p),

@@ -42,3 +42,7 @@ here through the
 compiled \code{strategy_scientific_version()}; there is no duplicated copy
 in R.
 }
+\examples{
+model_version("FF16")
+model_id("TF24")
+}

@@ -40,6 +40,9 @@ environment_type <- function(type) {
 ##'   \code{"2.1"}). For \code{model_id}, a string of the form \code{"FF16@v1"}
 ##'   (model name and scientific version).
 ##' @rdname model_version
+##' @examples
+##' model_version("FF16")
+##' model_id("TF24")
 ##' @export
 # if you add a new model, add its `scientific_version` constant to the model
 # header and a dispatch arm to strategy_scientific_version() in src/model_exports.cpp
@@ -65,6 +68,14 @@ model_id <- function(type) {
 ##' @param type Any environment name as a string, e.g.: \code{"FF16_Env"}, or
 ##'   a recipe, as a scenario's \code{env} holds one.
 ##' @rdname Environment
+##' @examples
+##' env <- Environment("FF16")
+##' # A run keeps its environment as a recipe, from which it can be rebuilt
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 5
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' res <- run(p, env)
+##' env2 <- Environment(res$scenario$env)
 ##' @export
 Environment <- function(type = NULL) {
   if (inherits(type, "plant_environment_recipe")) {
@@ -162,6 +173,13 @@ print.plant_environment_recipe <- function(x, ...) {
 #'
 #' @param results from `tidy_patch`
 #' @return similar format to input, but with additional columns for additional state variables
+#' @examples
+#' p <- default_parameters("FF16", quiet = TRUE)
+#' p$max_patch_lifetime <- 10
+#' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+#' out <- expand_state(tidy(run(p, record = "steps")))
+#' # Allometric quantities added beside the integrated states
+#' head(out$species[, c("time", "node", "height", "area_leaf", "mass_leaf")])
 #' @export
 #' @importFrom rlang .data
 #' @rdname expand_state

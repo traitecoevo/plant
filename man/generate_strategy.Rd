@@ -38,3 +38,9 @@ Convert a matrix of trait values into a list of strategies (\code{<Name>_Model} 
 one per row, by applying the hyperparameter function and inserting the
 resulting parameters into a copy of the default strategy.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+s <- generate_strategy(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+length(s)
+s[[1]]$pars$k_l   # derived from lma by the attached trade-off
+}

@@ -34,3 +34,11 @@ similar format to input, but with additional columns for additional state variab
 \description{
 Add additional state variables to the species component in output of a model.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 10
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+out <- expand_state(tidy(run(p, record = "steps")))
+# Allometric quantities added beside the integrated states
+head(out$species[, c("time", "node", "height", "area_leaf", "mass_leaf")])
+}

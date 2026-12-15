@@ -38,3 +38,15 @@ the new strategies to any existing residents (controlled by
 strategies via \code{\link{generate_strategy}} and are pipe-friendly
 (the \code{Parameters} object is the first argument).
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+# Two residents, differing in leaf mass per area
+p <- add_strategies(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+length(p$strategies)
+# Several traits at once: one column per trait
+tr <- trait_matrix(c(0.0825, 600), c("lma", "rho"))
+p2 <- add_strategies(default_parameters("FF16", quiet = TRUE), tr)
+# A mutant replaces the residents, for run_mutant()
+pm <- add_mutant(p, trait_matrix(0.09, "lma"))
+length(pm$strategies)
+}

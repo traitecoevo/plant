@@ -50,6 +50,14 @@ the node-introduction schedule. A resume re-derives the two birth weights
 from its own regime (see \code{\link{set_initial_state}}); they are exported
 as a record of the run that made them.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+res <- run(p, until = 10)
+state <- export_patch_state(res)
+state$time
+}
 \seealso{
 \code{\link{set_initial_state}}, \code{\link{run}}
 }

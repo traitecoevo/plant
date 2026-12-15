@@ -173,3 +173,15 @@ take the answer that is stable, or resolve the event by forcing a step at the
 crossing.
 }
 
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 10
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+# Gradients need density carried in birth date
+res <- run(p, control = control(node_density_coordinate = "birth_date"),
+           record = "states")
+# Columns are named by species index and trait
+g <- stand_gradient(res, traits = "1.lma")
+g$value
+g$gradient
+}

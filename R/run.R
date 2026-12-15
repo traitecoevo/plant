@@ -27,6 +27,14 @@
 ##' @return A list of class \code{plant_scenario} with \code{p}, \code{env}
 ##'   (the environment's recipe), \code{control} and \code{events}.
 ##' @seealso \code{\link{run}}
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 20
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' sc <- scenario(p, control = control_accurate(),
+##'                events = events(harvest(10, fraction = 0.5)))
+##' res <- run(sc)
+##' res$offspring_production
 ##' @export
 scenario <- function(p, env = NULL, control = plant::control(), events = NULL) {
   if (!inherits(p, "Parameters")) {
@@ -276,6 +284,18 @@ print.plant_scenario <- function(x, ...) {
 ##'   \code{run_mutant()}.
 ##' @seealso \code{\link{scenario}}, \code{\link{run_mutant}},
 ##'   \code{\link{export_patch_state}}, \code{\link{stand_gradient}}
+##' @examples
+##' # A stand of one FF16 species, run for 20 years
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 20
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' res <- run(p, record = "steps")
+##' res$offspring_production
+##' head(tidy(res)$species)
+##'
+##' # One plant, grown in full light
+##' pl <- run(FF16_Individual(), times = c(1, 5, 10))
+##' pl$state[, "height"]
 ##' @export
 run <- function(x, ...) {
   UseMethod("run")
@@ -573,6 +593,14 @@ generics::tidy
 ##'   \code{env} and \code{control}. For a single plant, a tibble of its state at each
 ##'   reported time, as \code{\link{tidy_individual}} gives it. For a
 ##'   landscape's run, a list of each patch's, by name.
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 20
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' out <- tidy(run(p, record = "steps"))
+##' names(out)
+##' head(out$species)
+##' head(out$env)
 ##' @export
 tidy.plant_run <- function(x, ...) {
   ## A deterministic result is checked as current first: its steps are the
@@ -651,6 +679,14 @@ tidy.plant_individual_run <- function(x, ...) {
 ##'   resident's result is refused from here on (see \code{\link{run}}). For
 ##'   a landscape, a \code{plant_landscape_run} of the invaders, its patches
 ##'   each such a result.
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' res <- run(p)
+##' # Invasion fitness of three invaders in the resident's light environment
+##' pm <- add_mutant(p, trait_matrix(c(0.06, 0.0825, 0.1), "lma"),
+##'                  birth_rate = rep(1, 3))
+##' run_mutant(res, pm)$net_reproduction_ratios
 ##' @export
 run_mutant <- function(resident, p, constant = FALSE) {
   if (inherits(resident, "plant_landscape_run")) {

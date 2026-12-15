@@ -24,3 +24,10 @@ height or a cumulative mortality never falls, and a density never goes
 negative. A natural spline overshoots wherever a node's trajectory bends
 sharply, as when a cohort fails to establish.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+sp <- tidy(run(p, record = "steps"))$species
+head(interpolate_to_times(sp, c(5, 10, 15)))
+}
