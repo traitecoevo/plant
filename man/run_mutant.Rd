@@ -7,8 +7,9 @@
 run_mutant(resident, p, constant = FALSE)
 }
 \arguments{
-\item{resident}{A complete \code{plant_run} of the resident, or a
-landscape's run of independent patches.}
+\item{resident}{A complete \code{plant_run} of the resident, a
+landscape's run of independent patches, finite patches, or an emergent
+trajectory graph.}
 
 \item{p}{The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 them. For a landscape, either one \code{Parameters}, whose strategies
@@ -26,7 +27,14 @@ A \code{plant_run} of the invaders: their outputs, with
   shares the resident's solver, which now holds the invaders, so the
   resident's result is refused from here on (see \code{\link{run}}). For
   a landscape, a \code{plant_landscape_run} of the invaders, its patches
-  each such a result.
+  each such a result. For a trajectory graph, a graph whose
+  \code{offspring_production}, \code{net_reproduction_ratios} and
+  \code{birth_rate} are the invaders'; the residents' graph is left as it
+  was. For finite patches, a result whose \code{offspring_production},
+  \code{net_reproduction_ratios}, \code{birth_rate} and
+  \code{history$offspring} are the invaders', over the residents' window,
+  and whose census and transitions are the residents'; it is not
+  continued.
 }
 \description{
 The invaders in \code{p} run in the field the resident recorded, which they
@@ -40,9 +48,24 @@ nothing that flows. The result's landscape-wide fitness is theirs. Every
 patch's result is used up, as a single resident's is; if a patch refuses
 the invaders after others have run them, the landscape must be run again.
 
-Against a landscape solved as a trajectory graph, or run as finite
-patches, \code{run_mutant()} refuses: invader fitness on those is not
-built.
+Against a landscape solved as an emergent trajectory graph, the invaders
+are carried as residents at a vanishing seed rain along every trajectory
+of the residents' graph, at its seed rain and on its start points, so that
+invaders alive at a transition that does not reset cross it with the
+residents. Their fitness is computed again at half that rain, and the
+relative change is reported as \code{mutants$halved}.
+
+Against finite patches, the invaders follow each patch's history one
+trajectory at a time, in the field the residents recorded on it, at a seed
+rain that is their birth rate. They cross every transition with the
+residents, carrying on from where they stood across one that does not
+reset, and take none of the offspring a reset brings in. The residents'
+result is left as it was, and can still be continued.
+
+On a graph or finite patches, the landscape's offspring must all be
+dispersed (\code{offspring_dispersal(dispersed = 1)}, the default), with
+one value of each setting for every species: invader fitness when
+offspring are held in the patch is not built.
 
 Invaders meet every event of the resident's run: its pulses,
   harvests and climate extremes, and are introduced around a harvest or

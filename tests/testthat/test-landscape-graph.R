@@ -465,7 +465,7 @@ test_that("a transition occurs only at entries bounding intervals where it can",
   }
 })
 
-test_that("a closed graph is at its fixed point, and refuses invaders by name", {
+test_that("invaders at a resident's own strategy have fitness 1 at the fixed point", {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1))),
                     dispersal = offspring_dispersal())
@@ -478,9 +478,28 @@ test_that("a closed graph is at its fixed point, and refuses invaders by name", 
   expect_lt(table$change[[nrow(table)]], tolerance)
   expect_equal(res$birth_rate, table$birth_rate[[nrow(table)]])
 
-  ## Invader fitness on a graph is not built.
+  invaded <- run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma")))
+  expect_s3_class(invaded, "plant_trajectory_graph")
+  expect_false(is.null(invaded$mutants))
+  expect_lt(abs(invaded$net_reproduction_ratios - 1), tolerance)
+  ## Halving the invaders' rain changes nothing that matters.
+  expect_lt(abs(invaded$mutants$halved), tolerance)
+  expect_identical(invaded$residents$birth_rate, res$birth_rate)
+  expect_output(print(invaded), "with invaders")
+  ## A different strategy has a different fitness.
+  other <- run_mutant(res, add_mutant(p, trait_matrix(0.1, "lma")))
+  expect_gt(abs(other$net_reproduction_ratios - 1), 1e-3)
+  expect_error(run_mutant(invaded, add_mutant(p, trait_matrix(0.1, "lma"))),
+               "residents' graph")
+  expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.1, "lma")),
+                          constant = TRUE), "`constant`")
+
+  ## With offspring held in the patch, invader fitness is not built.
+  held <- landscape(land$patches[[1]],
+                    dispersal = offspring_dispersal(dispersed = 0.5))
+  res <- run(held, as = trajectory_graph(n_fork_ages = 4))
   expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma"))),
-               "trajectory graph.*not built")
+               "held in the patch.*not built")
 })
 
 test_that("the graph refuses by name what it does not take", {

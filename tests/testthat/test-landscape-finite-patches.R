@@ -426,12 +426,114 @@ test_that("a trajectory run again from its recipe is the residents' run", {
   }
 })
 
-test_that("run_mutant() refuses finite patches", {
+test_that("invaders follow the residents' run and leave it as it was", {
   sc <- disturbed_scenario(lifetime = 20, rate = 0.1)
+  sc$control$node_density_coordinate <- "birth_date"
+  land <- landscape(sc, n = 2, dispersal = prescribed_arrivals())
+  settings <- finite_patches(census_interval = 4)
   set.seed(7)
+  res <- run(land, as = settings, until = 20)
+  expect_gt(nrow(res$history$transitions), 0)
+  kept <- serialize(res[setdiff(names(res), "patches")], NULL)
+  p <- add_mutant(sc$p, trait_matrix(c(0.0825, 0.12), "lma"),
+                  birth_rate = c(2, 2))
+  inv <- run_mutant(res, p)
+  expect_identical(serialize(res[setdiff(names(res), "patches")], NULL), kept)
+
+  expect_s3_class(inv, "plant_landscape_run")
+  expect_identical(inv$mutants$strategies, p$strategies)
+  expect_output(print(inv), "invaded")
+  ## The residents' environment, the invaders' seed.
+  expect_identical(inv$history$census, res$history$census)
+  expect_identical(inv$history$transitions, res$history$transitions)
+  expect_named(inv$history$offspring, names(res$history$offspring))
+  expect_identical(nrow(inv$history$offspring),
+                   2L * nrow(res$history$offspring))
+  expect_equal(inv$history$offspring$arriving,
+               rep(2, nrow(inv$history$offspring)))
+  expect_equal(inv$birth_rate, c(2, 2))
+  expect_named(tidy(inv), names(finite_columns))
+  ## An invader with the residents' traits has their ratio of seed produced to
+  ## seed arriving, read in the field they made.
+  ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
+  expect_lt(abs(ratio[[1]] - 1), 1e-9)
+  expect_gt(abs(ratio[[2]] - 1), 1e-3)
+  expect_s3_class(inv$patches[[1]], "plant_run")
+  expect_identical(inv$patches[[1]]$time, 20)
+  ## An invader's ratio does not depend on the seed rain it is run at.
+  denser <- run_mutant(res, add_mutant(sc$p, trait_matrix(c(0.0825, 0.12),
+                                                          "lma"),
+                                       birth_rate = c(6, 6)))
+  expect_equal(denser$net_reproduction_ratios, inv$net_reproduction_ratios,
+               tolerance = 1e-9)
+
+  ## The residents' run continues; the invaders' result does not.
+  expect_error(run(inv, until = 24), "invaders' result")
+  expect_identical(run(res, until = 24)$time, 24)
+
+  expect_error(run_mutant(res, p, constant = TRUE), "`constant`")
+  expect_error(run_mutant(inv, p), "residents' run")
+  expect_error(run_mutant(res, testing_parameters("K93")), "residents' model")
+  per_species <- offspring_dispersal(dispersed = c(1, 1),
+                                     arrivals = "prescribed")
+  two <- sc
+  two$p <- add_strategies(sc$p, trait_matrix(0.1, "lma"), birth_rate = 20)
+  set.seed(7)
+  expect_error(run_mutant(run(landscape(two, n = 2, dispersal = per_species),
+                              as = settings, until = 4), p),
+               "values per species")
+})
+
+test_that("invaders cross a disturbance that does not reset with the residents", {
+  sc <- landscape_scenario(landscape_parameters(20), stand_replacing(0.05),
+                           partial(0.4, fraction = 0.9),
+                           coordinate = "birth_date")
+  set.seed(31)
   res <- run(landscape(sc, n = 2, dispersal = prescribed_arrivals()),
+             as = finite_patches(census_interval = 4), until = 16)
+  expect_true("harvest" %in% res$history$transitions$outcome)
+  inv <- run_mutant(res, add_mutant(sc$p, trait_matrix(c(0.0825, 0.07), "lma"),
+                                    birth_rate = c(1, 1)))
+  ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
+  expect_lt(abs(ratio[[1]] - 1), 1e-9)
+  expect_gt(abs(ratio[[2]] - 1), 1e-3)
+})
+
+test_that("invaders take no offspring a reset brings in, in both solvers", {
+  ## A reset brings the second resident's offspring in and none of the
+  ## first's, so an invader with the first's traits, given none either, has
+  ## its ratio.
+  p <- landscape_parameters(20, birth_rate = 1, every = 0.25)
+  p <- add_strategies(p, trait_matrix(0.1, "lma"), birth_rate = 1)
+  sc <- scenario(p, control = control(node_density_coordinate = "birth_date"),
+                 events = events(
+                   transition("arrival", 0.2, patch_reset(offspring = c(0, 2))),
+                   stand_replacing(0.1)))
+  land <- landscape(sc, dispersal = prescribed_arrivals())
+  first <- add_mutant(p, trait_matrix(0.0825, "lma"), birth_rate = 1)
+  graph <- run(land, as = trajectory_graph(n_fork_ages = 2, max_depth = 2,
+                                           prune = 0))
+  invaded <- run_mutant(graph, first)
+  expect_true(is.finite(invaded$net_reproduction_ratios))
+  expect_lt(abs(invaded$net_reproduction_ratios /
+                  graph$net_reproduction_ratios[[1]] - 1), 1e-4)
+  set.seed(8)
+  patches <- run(landscape(sc, n = 2, dispersal = land$dispersal),
+                 as = finite_patches(census_interval = 1), until = 40)
+  expect_true("arrival" %in% patches$history$transitions$transition)
+  invaded <- run_mutant(patches, first)
+  expect_true(is.finite(invaded$net_reproduction_ratios))
+  expect_lt(abs(invaded$net_reproduction_ratios /
+                  patches$net_reproduction_ratios[[1]] - 1), 1e-9)
+})
+
+test_that("invaders are refused where offspring are held in the patch", {
+  sc <- disturbed_scenario(lifetime = 20, rate = 0.15)
+  held <- offspring_dispersal(dispersed = 0.4, store_lifetime = 8,
+                              arrivals = "prescribed")
+  set.seed(12)
+  res <- run(landscape(sc, n = 2, dispersal = held),
              as = finite_patches(census_interval = 4), until = 8)
   p <- add_mutant(sc$p, trait_matrix(0.0825, "lma"), birth_rate = 2)
-  expect_error(run_mutant(res, p), "finite patches.*not built")
-  expect_identical(run(res, until = 12)$time, 12)
+  expect_error(run_mutant(res, p), "held in the patch.*not built")
 })

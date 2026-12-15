@@ -200,6 +200,11 @@ public:
   // made, which is one a run was already integrating, and keeps it for a
   // state written by hand.
   bool check_initial_state = true;
+  // Whether run_mutant() takes invaders that start from a state of their own,
+  // p.initial_state: those carried on across a transition that does not reset
+  // the patch, from where the residents' previous trajectory left them. Off,
+  // such a state is refused as one add_mutant() kept from a resident's export.
+  bool invaders_from_state = false;
   // How many cohort rate evaluations the run's workers made; zero for a run
   // that rated every cohort in the plain loop, whatever it was asked.
   size_t r_cohorts_rated_on_workers() {
@@ -1364,7 +1369,9 @@ void DeterministicPatchRunner<T, E>::run_mutant(parameters_type p) {
                "field a replay reads, so its invaders cannot be replayed; run "
                "them beside the residents instead");
   }
-  require_invader_starts_empty(p, "run_mutant");
+  if (!invaders_from_state) {
+    require_invader_starts_empty(p, "run_mutant");
+  }
   if (!invaded_run) {
     if (solver.steps_taken().size() < 2) {
       util::stop("Run a resident first to generate a competitive landscape");

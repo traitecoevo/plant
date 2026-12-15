@@ -4557,6 +4557,10 @@ LandscapePatchRunner___FF16__FF16_Env__replay <- function(obj_, k, end) {
     .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__replay', PACKAGE = 'plant', obj_, k, end)
 }
 
+LandscapePatchRunner___FF16__FF16_Env__invade <- function(obj_, k, end, p, times) {
+    .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__invade', PACKAGE = 'plant', obj_, k, end, p, times)
+}
+
 LandscapePatchRunner___FF16__FF16_Env__stops__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__stops__get', PACKAGE = 'plant', obj_)
 }
@@ -4625,6 +4629,10 @@ LandscapePatchRunner___FF16__FF16_Env__seed_account__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
+LandscapePatchRunner___FF16__FF16_Env__invaders__get <- function(obj_) {
+    .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__invaders__get', PACKAGE = 'plant', obj_)
+}
+
 LandscapePatchRunner___FF16__FF16_Env__patch__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___FF16__FF16_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4679,6 +4687,10 @@ LandscapePatchRunner___TF24__TF24_Env__runner <- function(obj_, history) {
 
 LandscapePatchRunner___TF24__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
+}
+
+LandscapePatchRunner___TF24__TF24_Env__invade <- function(obj_, k, end, p, times) {
+    .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__invade', PACKAGE = 'plant', obj_, k, end, p, times)
 }
 
 LandscapePatchRunner___TF24__TF24_Env__stops__get <- function(obj_) {
@@ -4749,6 +4761,10 @@ LandscapePatchRunner___TF24__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
+LandscapePatchRunner___TF24__TF24_Env__invaders__get <- function(obj_) {
+    .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__invaders__get', PACKAGE = 'plant', obj_)
+}
+
 LandscapePatchRunner___TF24__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4803,6 +4819,10 @@ LandscapePatchRunner___TF24f__TF24_Env__runner <- function(obj_, history) {
 
 LandscapePatchRunner___TF24f__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
+}
+
+LandscapePatchRunner___TF24f__TF24_Env__invade <- function(obj_, k, end, p, times) {
+    .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__invade', PACKAGE = 'plant', obj_, k, end, p, times)
 }
 
 LandscapePatchRunner___TF24f__TF24_Env__stops__get <- function(obj_) {
@@ -4873,6 +4893,10 @@ LandscapePatchRunner___TF24f__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
+LandscapePatchRunner___TF24f__TF24_Env__invaders__get <- function(obj_) {
+    .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__invaders__get', PACKAGE = 'plant', obj_)
+}
+
 LandscapePatchRunner___TF24f__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24f__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -4927,6 +4951,10 @@ LandscapePatchRunner___TF24t__TF24_Env__runner <- function(obj_, history) {
 
 LandscapePatchRunner___TF24t__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
+}
+
+LandscapePatchRunner___TF24t__TF24_Env__invade <- function(obj_, k, end, p, times) {
+    .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__invade', PACKAGE = 'plant', obj_, k, end, p, times)
 }
 
 LandscapePatchRunner___TF24t__TF24_Env__stops__get <- function(obj_) {
@@ -4997,6 +5025,10 @@ LandscapePatchRunner___TF24t__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
+LandscapePatchRunner___TF24t__TF24_Env__invaders__get <- function(obj_) {
+    .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__invaders__get', PACKAGE = 'plant', obj_)
+}
+
 LandscapePatchRunner___TF24t__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24t__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5051,6 +5083,10 @@ LandscapePatchRunner___TF24w__TF24_Env__runner <- function(obj_, history) {
 
 LandscapePatchRunner___TF24w__TF24_Env__replay <- function(obj_, k, end) {
     .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__replay', PACKAGE = 'plant', obj_, k, end)
+}
+
+LandscapePatchRunner___TF24w__TF24_Env__invade <- function(obj_, k, end, p, times) {
+    .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__invade', PACKAGE = 'plant', obj_, k, end, p, times)
 }
 
 LandscapePatchRunner___TF24w__TF24_Env__stops__get <- function(obj_) {
@@ -5121,6 +5157,10 @@ LandscapePatchRunner___TF24w__TF24_Env__seed_account__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__seed_account__get', PACKAGE = 'plant', obj_)
 }
 
+LandscapePatchRunner___TF24w__TF24_Env__invaders__get <- function(obj_) {
+    .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__invaders__get', PACKAGE = 'plant', obj_)
+}
+
 LandscapePatchRunner___TF24w__TF24_Env__patch__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___TF24w__TF24_Env__patch__get', PACKAGE = 'plant', obj_)
 }
@@ -5175,6 +5215,10 @@ LandscapePatchRunner___K93__K93_Env__runner <- function(obj_, history) {
 
 LandscapePatchRunner___K93__K93_Env__replay <- function(obj_, k, end) {
     .Call('_plant_LandscapePatchRunner___K93__K93_Env__replay', PACKAGE = 'plant', obj_, k, end)
+}
+
+LandscapePatchRunner___K93__K93_Env__invade <- function(obj_, k, end, p, times) {
+    .Call('_plant_LandscapePatchRunner___K93__K93_Env__invade', PACKAGE = 'plant', obj_, k, end, p, times)
 }
 
 LandscapePatchRunner___K93__K93_Env__stops__get <- function(obj_) {
@@ -5243,6 +5287,10 @@ LandscapePatchRunner___K93__K93_Env__census__get <- function(obj_) {
 
 LandscapePatchRunner___K93__K93_Env__seed_account__get <- function(obj_) {
     .Call('_plant_LandscapePatchRunner___K93__K93_Env__seed_account__get', PACKAGE = 'plant', obj_)
+}
+
+LandscapePatchRunner___K93__K93_Env__invaders__get <- function(obj_) {
+    .Call('_plant_LandscapePatchRunner___K93__K93_Env__invaders__get', PACKAGE = 'plant', obj_)
 }
 
 LandscapePatchRunner___K93__K93_Env__patch__get <- function(obj_) {

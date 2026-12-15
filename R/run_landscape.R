@@ -806,21 +806,13 @@ same_species_scored_alike <- function(results) {
   all(vapply(scored[-1L], identical, logical(1), scored[[1L]]))
 }
 
-## What run_mutant() says to a landscape result it cannot run invaders
-## against.
-unbuilt_invaders_message <- function(what) {
-  paste0("run_mutant() does not run invaders against ", what, ": invader ",
-         "fitness on a landscape with transitions, and fitness by arrival ",
-         "when offspring are held in the patch, are not built")
-}
-
 ## Invaders against a resident landscape: in each patch they run in what that
 ## patch's resident recorded, what flowed into it included, and they change
 ## nothing that flows. run_mutant() uses a patch's result up, so every patch is
 ## checked before any is touched.
 run_mutant_landscape <- function(resident, p, constant) {
   if (is_finite_patches_run(resident)) {
-    stop(unbuilt_invaders_message("finite patches"), call. = FALSE)
+    return(run_mutant_finite(resident, p, constant))
   }
   if (!is.null(resident$mutants)) {
     stop("`resident` must be a resident landscape's run, as run() returns",

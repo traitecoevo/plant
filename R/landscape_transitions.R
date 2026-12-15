@@ -597,6 +597,24 @@ dispersal_per_species <- function(dispersal, n) {
 dispersal_per_species_fields <- c("dispersed", "store_lifetime",
                                   "release_period")
 
+## Offspring dispersal that invaders can be run under: one value for every
+## species, since the invaders are none of the residents' species, and all
+## offspring dispersed, since fitness with a store is not built.
+check_invader_dispersal <- function(dispersal) {
+  values <- dispersal[dispersal_per_species_fields]
+  if (any(lengths(values) > 1L)) {
+    stop("offspring_dispersal() gives values per species, and the invaders ",
+         "have none: give one value for every species to run invaders",
+         call. = FALSE)
+  }
+  if (dispersal$dispersed < 1) {
+    stop("Invader fitness when offspring are held in the patch ",
+         "(offspring_dispersal(dispersed = ) below 1) is not built",
+         call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 ## ---- the landscape's solvers ------------------------------------------------
 
 ##' Finite patches: the solver settings

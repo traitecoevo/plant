@@ -1315,9 +1315,10 @@ print.plant_trajectory_graph <- function(x, ...) {
   sc <- x$landscape$patches[[1L]]
   model <- extract_RcppR6_template_types(sc$p, "Parameters")[[1L]]
   n_species <- length(x$birth_rate)
-  cat(sprintf(paste0("<plant_trajectory_graph> %s, %d species: %d start ",
+  cat(sprintf(paste0("<plant_trajectory_graph> %s, %d species%s: %d start ",
                      "point(s), %d arrow(s), %d trajectory run(s)\n"),
               model, n_species,
+              if (is.null(x$mutants)) "" else " with invaders",
               nrow(x$start_points), nrow(x$transitions),
               x$cost$trajectories))
   fp <- x$fixed_point
@@ -1387,4 +1388,91 @@ run.plant_trajectory_graph <- function(x, ...) {
   stop("A trajectory graph is the stationary landscape, which has no time ",
        "to continue to: run its landscape again to change anything",
        call. = FALSE)
+}
+
+## ---- invaders --------------------------------------------------------------------
+
+## The share of the residents' seed rain at which invaders are carried: small
+## enough that they move the residents by a negligible amount, and halved
+## once to check it.
+graph_invader_share <- 1e-6
+
+## Invaders across a trajectory graph. They are carried as residents at a
+## vanishing seed rain in every trajectory of the residents' graph, on its
+## structure and at its seed rain, so that cohorts alive at a transition that
+## does not reset cross it with the residents. Their fitness is their net
+## reproduction ratio, seed produced over seed arriving. It is computed again
+## at half that rain, and `mutants$halved` is the relative change, which
+## should be negligible.
+run_mutant_graph <- function(resident, p, constant = FALSE) {
+  if (!is.null(resident$mutants)) {
+    stop("`resident` must be the residents' graph, as run() returns it",
+         call. = FALSE)
+  }
+  if (isTRUE(constant)) {
+    stop("A graph's invaders are carried with the residents along every ",
+         "trajectory; `constant` has no meaning for it", call. = FALSE)
+  }
+  sc <- resident$landscape$patches[[1L]]
+  if (!inherits(p, "Parameters") || !identical(class(p), class(sc$p))) {
+    stop("The invaders are Parameters of the residents' model, as ",
+         "add_mutant() builds them", call. = FALSE)
+  }
+  dispersal <- resident$landscape[["dispersal"]] %||% offspring_dispersal()
+  check_invader_dispersal(dispersal)
+  n_residents <- length(sc$p$strategies)
+  n_invaders <- length(p$strategies)
+  carried <- sc
+  carried$p$strategies <- c(sc$p$strategies, p$strategies)
+  times <- unique(sort(unlist(sc$p$node_schedule_times)))
+  carried$p$node_schedule_times <- c(sc$p$node_schedule_times,
+                                     rep(list(times), n_invaders))
+  base <- graph_invader_share * mean(resident$birth_rate)
+  invaders <- n_residents + seq_len(n_invaders)
+  ## A reset that brings the residents offspring brings the invaders none.
+  transitions <- scenario_transitions(sc)
+  if (any(vapply(transitions, function(tr) !is.null(tr$outcome$offspring),
+                 logical(1)))) {
+    attr(carried$events, "transitions") <- lapply(transitions, function(tr) {
+      if (!is.null(tr$outcome$offspring)) {
+        tr$outcome$offspring <- c(tr$outcome$offspring, rep(0, n_invaders))
+      }
+      tr
+    })
+  }
+  starts <- if (isTRUE(resident$releasing)) {
+    lapply(resident$structure$starts, function(x) {
+      cbind(x, matrix(NA_real_, nrow(x), n_invaders))
+    })
+  }
+  solve_at <- function(rate) {
+    solve <- function(structure, starts) {
+      graph_solve(carried, dispersal, resident$settings,
+                  c(resident$birth_rate, rep(rate, n_invaders)), structure,
+                  starts = starts)
+    }
+    graph_settle(solve, solve(resident$structure, starts),
+                 resident$settings$tolerance)
+  }
+  started <- proc.time()[["elapsed"]]
+  g <- solve_at(base)
+  half <- solve_at(base / 2)
+  fitness <- graph_ratios(g)[invaders]
+  fitness_half <- graph_ratios(half)[invaders]
+  res <- new_trajectory_graph(
+    resident$landscape, resident$settings, g, resident$fixed_point,
+    list(elapsed = proc.time()[["elapsed"]] - started,
+         trajectories = g$counts[["trajectories"]] +
+           half$counts[["trajectories"]],
+         restarts = g$counts[["restarts"]] + half$counts[["restarts"]]),
+    record = resident$record)
+  res$offspring_production <- g$offspring_production[invaders]
+  res$net_reproduction_ratios <- fitness
+  res$birth_rate <- rep(base, n_invaders)
+  res$mutants <- list(p = p, birth_rate = base,
+                      halved = fitness_half / fitness - 1)
+  res$residents <- list(birth_rate = resident$birth_rate,
+                        offspring_production =
+                          g$offspring_production[seq_len(n_residents)])
+  res
 }
