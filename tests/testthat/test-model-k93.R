@@ -15,7 +15,8 @@ test_that("Defaults", {
 
   # Top-level strategy fields: the pars sub-object plus infrastructure.
   expected_top <- c("pars", "control",
-                    "birth_rate_x", "birth_rate_y", "is_variable_birth_rate")
+                    "birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                    "birth_rate_interpolation")
 
   s <- K93_Model()
   expect_inherits(s, "K93_Model")

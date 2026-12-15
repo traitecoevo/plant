@@ -62,6 +62,7 @@ test_that("Defaults", {
                   c_build = 0.02, c_accl_induct = 0.01, induct_eps = 1e-4)
   expected_top <- c("pars", "control", "collect_all_auxiliary",
                     "birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                    "birth_rate_interpolation",
                     names(thermal))
   expect_identical(sort(names(s)), sort(expected_top))
   expect_identical(unclass(s)[names(thermal)], thermal)

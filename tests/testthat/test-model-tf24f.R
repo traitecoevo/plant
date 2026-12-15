@@ -7,6 +7,7 @@ test_that("Defaults", {
   # TF24f's acclimation gain.
   expected_top <- c("pars", "control", "collect_all_auxiliary",
                     "birth_rate_x", "birth_rate_y", "is_variable_birth_rate",
+                    "birth_rate_interpolation",
                     "k_acclim")
 
   s <- TF24f_Model()
