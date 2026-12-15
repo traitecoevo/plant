@@ -225,11 +225,8 @@ new_finite_patches_run <- function(land, settings, state, until) {
   rownames(offspring) <- NULL
   state$landscape_birth_rate <- offspring$birth_rate
   n_species <- max(vapply(patch_runners, `[[`, integer(1), "n_species"))
-  ## The landscape's values over the run's window.
-  window <- finite_patches_window(settings, until)
-  in_window <- offspring$time > window[[1L]] & offspring$time <= window[[2L]]
-  scores <- finite_patches_scores(offspring[in_window, , drop = FALSE], share,
-                                  land, n_species)
+  scores <- finite_patches_window_scores(offspring, settings, until, share,
+                                         land, n_species)
   transitions <- do.call(rbind, lapply(names(patch_runners), function(patch) {
     log <- patch_transitions(patch_runners[[patch]])
     cbind(data.frame(patch = rep(patch, nrow(log)), stringsAsFactors = FALSE),
@@ -281,6 +278,15 @@ finite_patches_window <- function(settings, until) {
   interval <- settings$census_interval
   c(interval * ceiling(window[[1L]] / interval - 1e-9),
     interval * floor(window[[2L]] / interval + 1e-9))
+}
+
+## The landscape's values over the run's window, from a seed table.
+finite_patches_window_scores <- function(offspring, settings, until, share,
+                                         land, n_species) {
+  window <- finite_patches_window(settings, until)
+  in_window <- offspring$time > window[[1L]] & offspring$time <= window[[2L]]
+  finite_patches_scores(offspring[in_window, , drop = FALSE], share, land,
+                        n_species)
 }
 
 ## The landscape's values over the window, from the seed each patch received
