@@ -19,8 +19,4 @@ TF24w_Parameters(...)
 \description{
 Set up a model system with default or specified parameters.
 }
-\examples{
-p1 <- TF24w_Parameters()
-p2 <- TF24w_Parameters(max_patch_lifetime = 10.0)
-}
 \keyword{internal}

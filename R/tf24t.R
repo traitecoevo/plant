@@ -9,9 +9,6 @@
 ##' @param s A \code{\link{TF24t_Model}} object
 ##' @keywords internal
 ##' @rdname TF24t_Individual
-##' @examples
-##' pl <- TF24t_Individual()
-##' pl$height
 TF24t_Individual <- function(s=TF24t_Model()) {
   Individual("TF24t", "TF24_Env")(s)
 }
@@ -21,9 +18,6 @@ TF24t_Individual <- function(s=TF24t_Model()) {
 ##' @inheritParams FF16_Parameters
 ##' @keywords internal
 ##' @rdname TF24t_Parameters
-##' @examples
-##' p1 <- TF24t_Parameters()
-##' p2 <- TF24t_Parameters(max_patch_lifetime = 10.0)
 TF24t_Parameters <- function(...) {
   Parameters("TF24t","TF24_Env")(...)
 }

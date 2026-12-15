@@ -18,8 +18,4 @@ sit at the top level of \code{\link{TF24t_Model}}, with every rate
 constant per day. The Penman-Monteith energy balance is always on, so the
 \code{leaf_temp} driver is read as air temperature.
 }
-\examples{
-pl <- TF24t_Individual()
-pl$height
-}
 \keyword{internal}

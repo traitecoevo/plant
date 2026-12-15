@@ -14,9 +14,6 @@ TF24_Individual <- function(s=TF24_Model()) {
 ##' @inheritParams FF16_Parameters
 ##' @keywords internal
 ##' @rdname TF24_Parameters
-##' @examples
-##' p1 <- TF24_Parameters()
-##' p2 <- TF24_Parameters(max_patch_lifetime = 10.0)
 TF24_Parameters <- function(...) {
   Parameters("TF24","TF24_Env")(...)
 }

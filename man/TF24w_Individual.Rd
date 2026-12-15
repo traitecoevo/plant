@@ -12,8 +12,4 @@ TF24w_Individual(s = TF24w_Model())
 \description{
 Create a TF24w Plant or Node
 }
-\examples{
-pl <- TF24w_Individual()
-pl$height
-}
 \keyword{internal}
