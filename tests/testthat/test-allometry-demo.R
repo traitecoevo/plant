@@ -320,9 +320,11 @@ test_that("the demo's 'does not buy survival' claims still hold", {
   course <- allometry_drought_course(height = 10, theta_dry = 0.140)
   first_move <- which(course$canopy < 0.999)[1]
   expect_false(is.na(first_move))                       # it does thin
-  # but only once dying: two-thirds are dead (0.33 survive) when the canopy
-  # has moved by a tenth of a per cent, and under a tenth by when it is at 0.9
-  expect_lt(course$survivorship[[first_move]], 0.4)
+  # but only once dying: more than half are dead when the canopy has moved by
+  # a tenth of a per cent (0.45 survive at root_depth_shape_eta = 1, 0.33 at
+  # 0.2, where the guide's "two-thirds" was written), and under a tenth by
+  # when it is at 0.9
+  expect_lt(course$survivorship[[first_move]], 0.5)
 
   ## 2. NO RESCUE. The large ratios sit between two very small numbers, so the
   ##    ratio alone must never be quoted as a survival benefit.

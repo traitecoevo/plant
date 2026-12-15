@@ -237,7 +237,7 @@ struct TF24_Pars {
   // it and a gradient can see it.
   S R_d_25 = 1.44;
   // shape exponent for the Q() root-fraction-with-depth profile
-  S root_depth_shape_eta = 0.2;
+  S root_depth_shape_eta = 1.0;
   // * Root hydraulics
   // Root vulnerability curve, proportion of conductivity =
   // exp(-(psi/root_b)^root_c), with root_b derived from (root_P50, root_c).

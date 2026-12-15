@@ -115,19 +115,28 @@ public:
 
   size_t species_arriving_index;
 
-  // Written only through the two setters below, which also record what they
-  // set in driver_inputs_; a direct write here would leave that record, and so
-  // a saved scenario's copy of these drivers, describing the old ones.
-  ExtrinsicDrivers extrinsic_drivers;
+  // The drivers, read-only. None set reads as an empty set.
+  const ExtrinsicDrivers& extrinsic_drivers() const {
+    static const ExtrinsicDrivers none;
+    return extrinsic_drivers_ ? *extrinsic_drivers_ : none;
+  }
+
+  // Held through a shared pointer to constant data, so that every copy of this
+  // environment reads one set of drivers. An environment is copied with the
+  // patch at every recorded step and for every rebind, and a century of daily
+  // series is about 16 MB of interpolant that no copy changes (#928). The two
+  // setters below replace the pointer with an amended copy rather than write
+  // through it, so an environment copied before a set keeps the drivers it had.
+  // They also record what they set in driver_inputs_, which a saved scenario's
+  // copy of these drivers is rebuilt from.
+  std::shared_ptr<const ExtrinsicDrivers> extrinsic_drivers_;
 
   // Each driver as it was last set: a constant (x empty, y its one value) or a
   // series' control points. A saved scenario keeps its environment as these
   // inputs and sets them again (r_driver_recipe), because odelia's driver does
   // not report whether it is constant, and its knots() leaves out the points
-  // inside a flat stretch. Held through a shared pointer to constant data,
-  // because an environment is copied for every recorded step and every rebind:
-  // the interpolators in extrinsic_drivers are copied each time regardless, and
-  // this keeps the record from adding a second copy of every series.
+  // inside a flat stretch. Shared between copies for the reason the drivers
+  // are.
   struct driver_input {
     std::vector<double> x, y;
   };
@@ -135,12 +144,14 @@ public:
 
   std::vector<std::string> extrinsic_drivers_get_names() const
   {
-    return  extrinsic_drivers.get_names();
+    return extrinsic_drivers().get_names();
   }
 
   void extrinsic_drivers_set_constant(std::string driver_name, double value)
   {
-    extrinsic_drivers.set_constant(driver_name, value);
+    auto amended = std::make_shared<ExtrinsicDrivers>(extrinsic_drivers());
+    amended->set_constant(driver_name, value);
+    extrinsic_drivers_ = std::move(amended);
     driver_inputs_[driver_name] =
       std::make_shared<const driver_input>(driver_input{{}, {value}});
   }
@@ -151,7 +162,9 @@ public:
   // the two values bracketing it. The birth-rate drivers make the same choice.
   void extrinsic_drivers_set_variable(std::string driver_name, std::vector<double> const &x, std::vector<double> const &y)
   {
-    extrinsic_drivers.set_variable(driver_name, x, y, odelia::drivers::Slopes::monotone);
+    auto amended = std::make_shared<ExtrinsicDrivers>(extrinsic_drivers());
+    amended->set_variable(driver_name, x, y, odelia::drivers::Slopes::monotone);
+    extrinsic_drivers_ = std::move(amended);
     driver_inputs_[driver_name] =
       std::make_shared<const driver_input>(driver_input{x, y});
   }
@@ -194,12 +207,12 @@ public:
 
   double extrinsic_drivers_evaluate(std::string driver_name, double x) const
   {
-    return extrinsic_drivers.evaluate(driver_name, x);
+    return extrinsic_drivers().evaluate(driver_name, x);
   }
 
   std::vector<double> extrinsic_drivers_evaluate_range(std::string driver_name, std::vector<double> const &x) const
   {
-    return extrinsic_drivers.evaluate_range(driver_name, x);
+    return extrinsic_drivers().evaluate_range(driver_name, x);
   }
   
 };

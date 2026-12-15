@@ -283,7 +283,10 @@ test_that("the grid check's copy carries a bare runner's environment and control
   ## Not TF24's default rainfall, which the default environment would carry.
   env <- Environment("TF24")
   env$extrinsic_drivers_set_constant("rainfall", 0.4)
-  ctrl <- Control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05)
+  ## At an ODE tolerance of 1e-8, so the two runs' step sequences agree closely
+  ## enough to read every entry on its own scale (below).
+  ctrl <- Control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05,
+                  ode_tol_rel = 1e-8, ode_tol_abs = 1e-8)
   solver <- DeterministicPatchRunner("TF24", "TF24_Env")(p, env, empty_events(), ctrl)
   solver$run_to(5)
   mid <- mid_interval_scenario(solver)
@@ -293,8 +296,12 @@ test_that("the grid check's copy carries a bare runner's environment and control
   p$max_patch_lifetime <- 5.5
   p$node_schedule_times <- list(0:5)
   ref <- run(p, env = env, control = ctrl)$solver$patch$ode_state
-  ## Entry by entry: the copy takes its own steps, so it agrees to the solver's
-  ## tolerance; in the default rain it would be off by tens of times.
+  ## Entry by entry: the copy takes its own steps, so it agrees to what two
+  ## step sequences agree to; in the default rain it would be off by tens of
+  ## times (21 at root_depth_shape_eta = 1, 51 at 0.2). At eta 1 the third
+  ## cohort's reserve is nearly spent (1.9e-3) and is the entry that moves
+  ## most: 1.9e-3 of itself at the default tolerance, 6.2e-5 at 1e-8 (8.3e-7
+  ## at eta 0.2).
   y <- copy$patch$ode_state
   expect_lt(max(abs(y - ref) / pmax(abs(ref), 1e-8)), 1e-3)
 })

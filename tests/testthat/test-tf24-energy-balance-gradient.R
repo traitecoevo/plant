@@ -22,8 +22,11 @@ test_that("with the energy balance on, the light field's column is the pinned-st
 
   pinned <- pin_steps(solver)
   fitness_of <- function(q) stand_fitness(tf24_fitness_stand_run(q, record = FALSE))
+  # Fitness has a kink in k_I about 5.5e-6 (relative) below its value here, a
+  # change of 6e-5 in its slope with no operating-point kind or clamp changing
+  # across it, which the referee's steps of 1e-5 and above straddle.
   for (name in names) {
-    fd <- central_difference(pinned, 1, name, NULL, fitness_of, rel = 1e-5)
+    fd <- referee_difference(pinned, 1, name, fitness_of, tolerance = 1e-5)$value
     for (metric in metrics) {
       expect_lt(abs(g$gradient[metric, paste0("1.", name)] - fd[[metric]]),
                 1e-5 * abs(fd[[metric]]), label = paste(metric, name))

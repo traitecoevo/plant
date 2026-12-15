@@ -50,7 +50,10 @@ Control::Control() {
   ode_a_dydt        = 0.0;
   ode_soil_substep  = false;
   ode_soil_substep_tol = 1e-9;
-  ode_tol_scale_soil = 1.0;
+  // The soil layers' tolerance, three times the rest: at the default root
+  // profile this saves 13-23% of the attempted steps and moves a stand's
+  // offspring by under 1%. control_accurate() sets it back to one.
+  ode_tol_scale_soil = 3.0;
 
   // 0 = adaptive RKCK (default); > 0 selects fixed-step forward Euler with this
   // spacing in years (see control.h).

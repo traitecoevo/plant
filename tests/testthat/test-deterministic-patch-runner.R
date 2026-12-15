@@ -296,7 +296,7 @@ test_that("TF24's soil is substepped where that lets a step grow", {
   expect_lt(error(run_substep(TRUE, 3e-6)), error(substepped))
 })
 
-test_that("A run's steps answer to the soil's tolerance scale, and at one to nothing", {
+test_that("A run's steps answer to the soil's tolerance scale", {
   ## TF24's environment holds the soil, so it is the model the scale reaches.
   ## One year is enough: what is checked is each step's decision.
   p0 <- testing_parameters("TF24")
@@ -309,16 +309,19 @@ test_that("A run's steps answer to the soil's tolerance scale, and at one to not
     expect_identical(a$patch$ode_state, b$patch$ode_state)
   }
 
-  ## A scale of one is the default exactly.
+  ## A scale of three is the default exactly.
   base <- run_with()
-  same_run(run_with(ode_tol_scale_soil = 1), base)
+  same_run(run_with(ode_tol_scale_soil = 3), base)
 
-  ## The soil binds steps, so loosening it lengthens them. By a hundredfold:
-  ## the error is an RMS over every state, and TF24's three flexible-allometry
-  ## states (#516), held at zero error, dilute the soil's share of it, so a
-  ## tenfold loosening no longer removes a step on this stand.
-  soil <- run_with(ode_tol_scale_soil = 100)
-  expect_lt(length(soil$ode_times), length(base$ode_times))
+  ## The scale reaches each step's decision: tightened to a tenth, the soil's
+  ## share of the error decides more steps and they shorten. That the soil
+  ## binds at the default is not asserted. The error is an RMS over every
+  ## state, so loosening the soil hands the step to the other states, and the
+  ## count then wanders: steps at scales 0.01, 0.1, 1, 10, 100 are 138 120 113
+  ## 111 111 at root_depth_shape_eta = 0.2, and 137 118 113 110 113 at 1, a
+  ## tenfold loosening saving two or three steps and a hundredfold none at 1.
+  soil <- run_with(ode_tol_scale_soil = 0.1)
+  expect_gt(length(soil$ode_times), length(base$ode_times))
 
   ## The soil's substeps take their tolerance from the control: at its default
   ## the run is the same, and looser it takes fewer substeps.
@@ -340,6 +343,8 @@ test_that("The stochastic runner warns that it ignores the soil's tolerance scal
     StochasticPatchRunner("FF16", "FF16_Env")(p, Environment("FF16"), ctrl)
   }
   expect_warning(runner(Control(ode_tol_scale_soil = 10)), "ignores")
+  ## At one it does what was asked, and the default asks nothing.
+  expect_no_warning(runner(control_accurate()))
   expect_no_warning(runner(Control()))
 })
 
@@ -352,7 +357,9 @@ test_that("TF24 takes a daily rain record without being stopped at its knots", {
   p0 <- testing_parameters("TF24")
   p0$max_patch_lifetime <- 2
   p0$fitness_weighting <- "none"
-  p <- add_strategies(p0, trait_matrix(0.1978791, "lma"))
+  ## The knots, and the substeps and landings checked on them, come from the
+  ## rain record, so ten cohorts test them as well as the full schedule.
+  p <- thin_node_schedule(add_strategies(p0, trait_matrix(0.1978791, "lma")), 10)
   set.seed(4)
   days <- seq(0, 2 * 365 + 5)
   rain <- ifelse(runif(length(days)) < 0.15, rgamma(length(days), 0.8, 0.2), 0)

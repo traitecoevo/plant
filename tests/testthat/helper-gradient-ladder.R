@@ -69,6 +69,23 @@ ladder_traits <- function() {
     slow = c(lma = 0.1074, hmat = 11.71, k_I = 0.31, a_l1 = 3.61, a_l2 = 0.401))
 }
 
+# ⚠️ THE LADDER'S ROOT PROFILE IS PINNED, as its light is (ladder_environment),
+# at the root_depth_shape_eta its regimes were designed and its reference was
+# captured at. TF24's default is now 1, which spreads the fine roots down the
+# profile, and at 1 the seasonal regime no longer reaches the collar's dry end
+# (boundary-dry), so neither the reference nor test-gradient-parity.R would
+# exercise the pinned branch. The rows these fixtures referee do not read the
+# profile's shape: it has no gradient column, and it moves only which operating
+# points a regime reaches. Every strategy the ladder builds takes it.
+ladder_root_depth_shape_eta <- 0.2
+
+ladder_pin_root_profile <- function(p) {
+  for (i in seq_along(p$strategies)) {
+    p$strategies[[i]]$pars$root_depth_shape_eta <- ladder_root_depth_shape_eta
+  }
+  p
+}
+
 ladder_parameters <- function(species = "fast", birth_rate = NULL,
                               lifetime = 2, k_I = NULL) {
   traits <- ladder_traits()
@@ -90,11 +107,17 @@ ladder_parameters <- function(species = "fast", birth_rate = NULL,
                         hyperpar = default_hyperpar("TF24"),
                         birth_rate = list(unname(birth_rate[[i]])))
   }
-  p
+  ladder_pin_root_profile(p)
 }
 
+# The soil's tolerance scale is pinned for the same reason: the reference's
+# step grid was captured at one, and TF24's default of three moves every step.
+ladder_tol_scale_soil <- 1
+
 ladder_control <- function(...) {
-  Control(node_density_coordinate = "birth_date", ...)
+  do.call(Control, modifyList(list(node_density_coordinate = "birth_date",
+                                   ode_tol_scale_soil = ladder_tol_scale_soil),
+                              list(...)))
 }
 
 # The patch fixtures, whose state is written rather than reached.
@@ -606,13 +629,13 @@ ladder_driver_stand <- function(rain, lifetime, k_I = 0.5, amplitude = 0,
   tr <- c(lma = 0.0825, hmat = 5.13, k_I = k_I, a_l1 = 5.44, a_l2 = 0.306)
   p <- add_strategies(p, trait_matrix(unname(tr), names(tr)),
                       hyperpar = default_hyperpar("TF24"), birth_rate = list(1.10))
+  p <- ladder_pin_root_profile(p)
   if (!is.null(introductions)) {
     full <- p$node_schedule_times[[1]]
     p$node_schedule_times <-
       list(full[round(seq(1, length(full), length.out = introductions))])
   }
-  ctrl <- Control()
-  ctrl$node_density_coordinate <- "birth_date"
+  ctrl <- ladder_control()
   solver <- DeterministicPatchRunner("TF24", "TF24_Env")(p, ladder_environment(rain, amplitude, lifetime),
                                  empty_events(), ctrl)
   # The tallies accumulate, so a stand starts its own count rather than the
@@ -1579,7 +1602,7 @@ ladder_run_difference <- function(traits, name, rel = 1e-5, lifetime = 0.4,
                         hyperpar = default_hyperpar("TF24"),
                         birth_rate = list(birth_rate))
     p$node_schedule_times <- list(times)
-    p
+    ladder_pin_root_profile(p)
   }
   census_at <- function(value) {
     p <- build()
@@ -1689,11 +1712,10 @@ ladder_run_difference_pair <- function(name, species = 2L,
   # steps, so a single reading at 1e-05 is off by a factor of two from the
   # converged one.
   g <- vapply(steps, at, numeric(length(stand_census(base))))
-  # The most-agreeing adjacent pair brackets where truncation crosses round-off;
-  # its coarser member carries the less round-off of the two. One step for the
-  # whole column, so a metric is not read at a different place from its neighbour.
+  # One step for the whole column, so a metric is not read at a different place
+  # from its neighbour.
   gaps <- abs(g[, -1L, drop = FALSE] - g[, -ncol(g), drop = FALSE])
-  best <- which.min(apply(gaps, 2, max))
+  at <- difference_plateau(apply(gaps, 2, max), steps)
   # ⚠️ THE SPREAD IS ABSOLUTE, IN THE METRIC'S OWN UNITS, AND THE ONE CONSUMER
   # DIVIDES IT BY THE SAME SCALE IT DIVIDES ITS RESIDUAL BY. Normalising here too
   # is the second of two divisions and each hides the other: against the column's
@@ -1701,11 +1723,11 @@ ladder_run_difference_pair <- function(name, species = 2L,
   # against the largest of the four readings -- which on a series falling like
   # 1/h is its noisiest -- 79 of drought's 86 columns keep a reading further from
   # its neighbour than from zero and would report 0.03% to 34% for it.
-  list(gradient = g[, best + 1L],
+  list(gradient = g[, at$index],
        column = paste0(species, ".", name),
-       step = steps[[best + 1L]],
+       step = at$step,
        values = g,
-       spread = gaps[, best])
+       spread = gaps[, at$index - 1L])
 }
 
 ladder_shortlist <- function() {
@@ -1804,18 +1826,15 @@ ladder_run_difference_stable_uncached <- function(traits, name, ...,
     vapply(seq_len(n - 1L),
            function(i) max(abs(g[, i] - g[, i + 1L])) / scale, numeric(1))
   } else rep(0, n - 1L)
-  # The most-agreeing adjacent pair brackets the crossing of the two error terms;
-  # take its coarser member, which carries the less round-off of the two.
-  at <- which.min(adjacent)
-  list(gradient = got[[at + 1L]]$gradient,
-       seed_height_slope = got[[at + 1L]]$seed_height_slope,
-       step = steps[[at + 1L]],
+  at <- difference_plateau(adjacent, steps)
+  list(gradient = got[[at$index]]$gradient,
+       seed_height_slope = got[[at$index]]$seed_height_slope,
+       step = at$step,
        steps = steps,
        values = g,
        adjacent = adjacent,
-       plateau_at = if (at == 1L) "the small-step end"
-                    else if (at == n - 1L) "the large-step end" else "the middle",
-       spread = adjacent[[at]],
+       plateau_at = at$plateau_at,
+       spread = at$spread,
        spread_all = if (scale > 0) {
          max(apply(g, 1, function(r) diff(range(r)))) / scale
        } else 0)

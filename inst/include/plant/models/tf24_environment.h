@@ -689,7 +689,7 @@ public:
       drivers_.read.fill(false);
     }
     if (!drivers_.read[d]) {
-      drivers_.value[d] = extrinsic_drivers.evaluate(driver_names_[d], time);
+      drivers_.value[d] = extrinsic_drivers().evaluate(driver_names_[d], time);
       drivers_.read[d] = true;
     }
   }
@@ -929,7 +929,7 @@ public:
   // environment's own column does.
   double rainfall_floored() const { return rainfall_floored(time); }
   double rainfall_floored(double t) const {
-    const double rainfall_raw = extrinsic_drivers.evaluate("rainfall", t);
+    const double rainfall_raw = extrinsic_drivers().evaluate("rainfall", t);
     if (rainfall_raw < 0.0) {
       note_clamp(CLAMP_RAINFALL);
     }
@@ -1113,7 +1113,7 @@ public:
 
   // The times in (from, to) where the rain changes form: the soil's knots.
   std::vector<double> rainfall_knots(double from, double to) const {
-    return extrinsic_drivers.knots("rainfall", from, to);
+    return extrinsic_drivers().knots("rainfall", from, to);
   }
 
   // The layers' rates at `time_` under a given uptake u from each, as
