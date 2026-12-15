@@ -93,6 +93,32 @@ test_that("a finite patch with no transitions produces the seed a plain run does
   expect_equal(seed(1), ref, tolerance = 5e-5)
 })
 
+test_that("invaders in a finite patch with no transitions agree with run_mutant()", {
+  ## The invaders' analogue of the test above: a patch that is never
+  ## disturbed runs one trajectory, so each invader's ratio over the whole
+  ## run, times its length, is run_mutant()'s on the plain run.
+  lifetime <- 30
+  sc <- scenario(landscape_parameters(lifetime))
+  pm <- add_mutant(sc$p, trait_matrix(c(0.0825, 0.12), "lma"),
+                   birth_rate = c(2, 2))
+  ref <- run_mutant(run(sc), pm)$net_reproduction_ratios
+  land <- landscape(sc, dispersal = prescribed_arrivals())
+  ratio_errors <- function(census_interval) {
+    res <- run(land, as = finite_patches(census_interval = census_interval,
+                                         window = c(0, lifetime)),
+               until = lifetime)
+    run_mutant(res, pm)$net_reproduction_ratios * lifetime / ref - 1
+  }
+  ## The ratios differ by five orders of magnitude, so each is compared on
+  ## its own scale. One interval the patch's lifetime long adds no
+  ## introduction, so the two routes run the same schedule.
+  expect_lt(max(abs(ratio_errors(lifetime))), 1e-12)
+  ## Yearly census times enter the schedule, which moves the resident's ratio
+  ## by 2e-5 and the invader's by 7e-4; both are held to the contract's 1%
+  ## for invasion fitness.
+  expect_lt(max(abs(ratio_errors(1))), 1e-2)
+})
+
 test_that("tidy() of finite patches gives its tables", {
   set.seed(910)
   cells <- matrix(c("a", "b", "c", "d"), 2, 2)
