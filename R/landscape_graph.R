@@ -1260,7 +1260,8 @@ stop_seed_rain_unconverged <- function(graph, iterations, change, table) {
   stop(structure(class = c("plant_seed_rain_unconverged", "error", "condition"),
     list(message = paste0(
       "The ", graph, "'s seed rain did not converge in ", iterations,
-      " iterations: each species' dispersed output and its seed rain still ",
+      if (iterations == 1) " iteration: " else " iterations: ",
+      "each species' dispersed output and its seed rain still ",
       "differ by up to ", format(change, digits = 3), " relative. The ",
       "iterates are the condition's `table`"),
       call = NULL, table = table)))
