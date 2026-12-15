@@ -14,9 +14,10 @@ trajectory graph.}
 \item{p}{The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 them. For a landscape, either one \code{Parameters}, whose strategies
 invade every patch under that patch's own \code{Parameters} (its fitness
-weighting, and introductions at every time its residents had one); or a
-list of one for each patch, named as the patches are and used as given,
-each built from its own patch's \code{scenario$p}.}
+weighting, and introductions at every time its residents had one); or,
+for independent patches only, a list of one for each patch, named as
+the patches are and used as given, each built from its own patch's
+\code{scenario$p}.}
 
 \item{constant}{Hold the field the resident stands in now, rather than
 replay the one it recorded.}
@@ -29,7 +30,9 @@ A \code{plant_run} of the invaders: their outputs, with
   a landscape, a \code{plant_landscape_run} of the invaders, its patches
   each such a result. For a trajectory graph, a graph whose
   \code{offspring_production}, \code{net_reproduction_ratios} and
-  \code{birth_rate} are the invaders'; the residents' graph is left as it
+  \code{birth_rate} are the invaders', and whose \code{residents} holds
+  the residents' \code{birth_rate} and \code{offspring_production} as
+  the invaded graph found them; the residents' graph is left as it
   was. For finite patches, a result whose \code{offspring_production},
   \code{net_reproduction_ratios}, \code{birth_rate} and
   \code{history$offspring} are the invaders', over the residents' window,
@@ -52,8 +55,10 @@ Against a landscape solved as an emergent trajectory graph, the invaders
 are carried as residents at a vanishing seed rain along every trajectory
 of the residents' graph, at its seed rain and on its start points, so that
 invaders alive at a transition that does not reset cross it with the
-residents. Their fitness is computed again at half that rain, and the
-relative change is reported as \code{mutants$halved}.
+residents. That rain is a small share of the residents' own, so the
+invaders' birth rates are not read. Their fitness is computed again at
+half that rain, and the relative change is reported as
+\code{mutants$halved}.
 
 Against finite patches, the invaders follow each patch's history one
 trajectory at a time, in the field the residents recorded on it, at a seed
