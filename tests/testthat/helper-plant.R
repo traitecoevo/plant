@@ -85,12 +85,7 @@ thin_node_schedule <- function(p, n) {
 # `metric` NULL, every metric `measure` returns, from the same two runs. The
 # birth rate is the name "birth_rate", the strategy's `birth_rate_y`; a name
 # that is not in `pars` is a field of the strategy itself, as TF24f's k_acclim.
-# With `richardson`, the differences at h and 2h are extrapolated to remove the
-# step's square, for a column whose truncation error sits above its tolerance
-# while a smaller step would reach the noise of a solve inside the run. Four
-# runs instead of two.
-central_difference <- function(p, species, name, metric, measure, rel = 1e-4,
-                               richardson = FALSE) {
+central_difference <- function(p, species, name, metric, measure, rel = 1e-4) {
   field <- if (name == "birth_rate") "birth_rate_y" else name
   in_pars <- name %in% names(p$strategies[[species]]$pars)
   x <- if (in_pars) p$strategies[[species]]$pars[[name]] else
@@ -104,8 +99,68 @@ central_difference <- function(p, species, name, metric, measure, rel = 1e-4,
     out <- measure(q)
     if (is.null(metric)) out else out[[metric]]
   }
-  centred <- function(h) (at(x + h) - at(x - h)) / (2 * h)
-  if (richardson) (4 * centred(h) - centred(2 * h)) / 3 else centred(h)
+  (at(x + h) - at(x - h)) / (2 * h)
+}
+
+# Which of a ladder of differences to take, given `gaps`, the disagreements of
+# adjacent readings, in the order of `steps`, smallest step first. Truncation
+# falls with the step while round-off and the noise of solves inside a run rise
+# as it shrinks, so the two ends fail in opposite directions. The most-agreeing
+# pair brackets where they cross, and its coarser member carries the less noise
+# of the two. `plateau_at` says which end of the range that is, and belongs
+# beside any figure taken from it.
+difference_plateau <- function(gaps, steps) {
+  n <- length(steps)
+  stopifnot(n >= 3L, length(gaps) == n - 1L, !is.unsorted(steps))
+  at <- which.min(gaps)
+  list(index = at + 1L, step = steps[[at + 1L]], spread = gaps[[at]],
+       plateau_at = if (at == 1L) "the small-step end"
+                    else if (at == n - 1L) "the large-step end" else "the middle")
+}
+
+# d(metric)/d(name) for species `species`, refereed: the central difference of
+# `measure` at each relative step in `steps`, as central_difference() takes it,
+# read for each metric where adjacent readings agree. A step chosen by hand goes
+# stale when the stand moves. Truncation grows as the step's square, the forward
+# model has kinks a few parts in 1e6 from a parameter's value that a step can
+# straddle, and solves inside the run put a floor under the difference that
+# rises as 1/h. Each spoils one end of the range, and the plateau between them is
+# the derivative wherever it has moved to.
+#
+# Adjacent readings agree when they differ by less than half of `tolerance`,
+# relative to the larger, so that the referee's own uncertainty takes at most
+# half of the tolerance the gradient is then held to. A metric with no such pair
+# is an error that names the column and lists the readings: a referee that cannot
+# resolve the derivative cannot judge it.
+#
+# Returns `value`, the reading taken for each metric, and for each metric the
+# `step` it was taken at, the `spread` of its pair and `plateau_at`.
+referee_difference <- function(p, species, name, measure, tolerance,
+                               steps = 10^(-7:-4)) {
+  g <- do.call(cbind, lapply(steps, function(r) {
+    central_difference(p, species, name, NULL, measure, rel = r)
+  }))
+  n <- length(steps)
+  fine <- g[, -n, drop = FALSE]
+  coarse <- g[, -1L, drop = FALSE]
+  gaps <- abs(coarse - fine) / pmax(abs(coarse), abs(fine))
+  gaps[coarse == 0 & fine == 0] <- 0
+  plateaus <- lapply(seq_len(nrow(g)), function(i) difference_plateau(gaps[i, ], steps))
+  names(plateaus) <- rownames(g)
+  for (metric in names(plateaus)) {
+    if (plateaus[[metric]]$spread > tolerance / 2) {
+      stop(sprintf(paste("%d.%s: no two adjacent differences of %s agree to",
+                         "%g; at relative steps %s they read %s"),
+                   species, name, metric, tolerance / 2,
+                   paste(format(steps), collapse = ", "),
+                   paste(format(g[metric, ], digits = 8), collapse = ", ")),
+           call. = FALSE)
+    }
+  }
+  field <- function(f) vapply(plateaus, `[[`, plateaus[[1]][[f]], f)
+  list(value = vapply(names(plateaus), function(m) g[m, plateaus[[m]]$index], 0),
+       step = field("step"), spread = field("spread"),
+       plateau_at = field("plateau_at"))
 }
 
 # A run's parameters with the steps it took pinned, so a perturbed run steps
