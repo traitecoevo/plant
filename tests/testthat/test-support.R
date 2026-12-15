@@ -18,6 +18,8 @@ test_that("Control presets", {
   expect_equal(acc$ode_tol_abs, 1e-7)
   expect_equal(acc$ode_step_size_max, 1e-1)
   expect_equal(acc$schedule_eps, 1e-3)
+  ## and holds the soil to the same tolerance as every other state
+  expect_equal(acc$ode_tol_scale_soil, 1)
 })
 
 test_that("control_tf24() sets TF24's step control and keeps the rest", {

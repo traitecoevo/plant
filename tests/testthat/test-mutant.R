@@ -304,11 +304,13 @@ test_that("an invader replays a step too short to move its stages, TF24", {
   expect_equal(solver$patch$net_reproduction_ratios, resident_rr, tolerance = 1e-10)
 })
 
-test_that("invaders from lma x0.7 to x2 run on the run's steps, TF24", {
+test_that("invaders from lma x0.7 to x4 run on the run's steps, TF24", {
   # An invader is integrated on the resident's steps and cannot shrink them, so
   # each stage must keep its pool from overshooting. The storage relaxation
-  # offset holds that out to lma x2 on birth date; at a zero offset the invader
-  # at x2 overflows its density.
+  # offset holds that out to lma x4 on birth date; at a zero offset the invader
+  # at x4 overflows its density. Where the overflow starts moves with the root
+  # profile: from x2 at root_depth_shape_eta = 0.2, and between x2.5 and x3 at
+  # 1.
   stand <- function(lma_factor, offset) {
     p <- testing_parameters("TF24")
     p$max_patch_lifetime <- 6
@@ -329,7 +331,7 @@ test_that("invaders from lma x0.7 to x2 run on the run's steps, TF24", {
 
   offset <- TF24_Model()$pars$storage_relaxation_offset
   solver <- run_offset(offset)
-  for (m in c(0.7, 2)) {
+  for (m in c(0.7, 4)) {
     solver$run_mutant(stand(m, offset))
     expect_true(is.finite(solver$patch$net_reproduction_ratios))
   }
@@ -337,7 +339,7 @@ test_that("invaders from lma x0.7 to x2 run on the run's steps, TF24", {
   solver <- run_offset(0)
   solver$run_mutant(stand(0.7, 0))
   expect_true(is.finite(solver$patch$net_reproduction_ratios))
-  expect_error(solver$run_mutant(stand(2, 0)), "Non-finite cohort density")
+  expect_error(solver$run_mutant(stand(4, 0)), "Non-finite cohort density")
 })
 
 test_that("an invader of a pulsed stand meets its pulses, TF24", {
@@ -345,7 +347,9 @@ test_that("an invader of a pulsed stand meets its pulses, TF24", {
   # wetter field. An invader that stepped through would take the first stage of
   # every step after a pulse in the field before it, and a copy of the resident
   # scored a third below it on this stand. The pulses fall between
-  # introductions, which is where that happened.
+  # introductions, which is where that happened. Storms of 21 mm on average:
+  # at 14 mm, with fine roots spread down the profile (root_depth_shape_eta =
+  # 1), the resident scores 0.02. At 21 mm it scores 6.0 (219 at eta 0.2).
   p <- testing_parameters("TF24")
   p$fitness_weighting <- "none"
   p$max_patch_lifetime <- 12
@@ -353,7 +357,7 @@ test_that("an invader of a pulsed stand meets its pulses, TF24", {
   p$node_schedule_times <- list(node_schedule_times_periodic(0, 12, 1))
   set.seed(1)
   t <- sort(runif(rpois(1, 20 * 12), 0, 12))
-  ev <- events(events_default(p), rainfall_pulse(t, rexp(length(t), 1 / 0.014)))
+  ev <- events(events_default(p), rainfall_pulse(t, rexp(length(t), 1 / 0.021)))
   env <- Environment("TF24")
   env$extrinsic_drivers_set_constant("rainfall", 0)
   ctrl <- Control(node_density_coordinate = "birth_date", ode_step_size_max = 0.05)
