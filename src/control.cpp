@@ -54,6 +54,7 @@ Control::Control() {
   // profile this saves 13-23% of the attempted steps and moves a stand's
   // offspring by under 1%. control_accurate() sets it back to one.
   ode_tol_scale_soil = 3.0;
+  ode_soil_uptake_response = true;
 
   // 0 = adaptive RKCK (default); > 0 selects fixed-step forward Euler with this
   // spacing in years (see control.h).

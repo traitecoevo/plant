@@ -73,6 +73,9 @@ public:
     vars.resize_consumption_rates(i);
   }
   const value_type& consumption_rate(int i) const { return vars.consumption_rate(i); }
+  double consumption_response_entry(size_t k) const {
+    return vars.consumption_response_entry(k);
+  }
 
   // One census metric read at this individual's own slots. Forwarded to the
   // strategy for the reason every rate function is: the strategy knows which
@@ -110,6 +113,7 @@ public:
     for (size_t i = 0; i < vars.resource_size(); ++i) {
       vars.set_consumption_rate(i, value_type(0.0));
     }
+    vars.consumption_response.clear();
   }
 
   // Hold one state where it is: its rate set to zero after compute_rates().
@@ -364,6 +368,7 @@ public:
       out.consumption_rates[i] =
         odelia::util::to_passive(vars.consumption_rates[i]);
     }
+    out.consumption_response = vars.consumption_response;
     return out;
   }
   const Control &control() const { return strategy->control; }

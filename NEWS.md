@@ -1,7 +1,7 @@
 ## plant 3.0.0
 
 The first release since 2.0.0 (February 2021), and the first to build on
-odelia and phylloptim, which it pins by tag: odelia 0.13.0 and phylloptim
+odelia and phylloptim, which it pins by tag: odelia 0.13.1 and phylloptim
 0.42.4. The interface has changed throughout, so code written for 2.0.0 needs
 migrating. Every interface change is listed under "Breaking changes" below as
 an `old -> new` mapping, and the `plant-update-interface` skill in this
@@ -16,6 +16,10 @@ These change the R-facing interface and require updating downstream code. Each
 entry gives the `old -> new` migration; the `plant-update-interface` skill
 (`.claude/skills/plant-update-interface/`) reads this section to migrate
 products using plant.
+
+* **TF24's substepped soil now takes the uptake at each substep's own water (#954).** A new `Control` field, `ode_soil_uptake_response`, on by default, hands the soil's substeps the slope of each layer's uptake in each layer's water, from the leaf's derivative, so the soil's fast response to its own water is integrated inside the substeps and no longer limits the step. Where a run substeps the soil (with `ode_soil_substep = TRUE`, or where the rain is a series), it takes fewer steps and its numbers move within the tolerance: on fieldtrial's alpine ash, 7,921 attempts where it took 18,415, and offspring within 0.1% of a tight reference. A run that never substeps the soil is unchanged bit for bit. TF24f takes no slopes, its collar being held rather than optimised. The stand gradient refuses a run whose substeps took the slopes, because it would hold them fixed while they move with every trait. This is a **semantic** change to an unchanged call. Migration:
+  * a substepped TF24 run, to reproduce the earlier numbers -> add `ode_soil_uptake_response = FALSE` to its `Control`
+  * a substepped TF24 run that is then differentiated (`stand_gradient()`, `census_trait_gradient()`, the tangents) -> run it with `ode_soil_uptake_response = FALSE`
 
 * **Twenty-six internal names are no longer exported (#953).** They are classes and helpers a user does not construct, constructors that `base_parameters()` and `Individual()` already cover, and deprecated entry points; each is still reachable as `plant:::name` while code migrates. Migration:
   * `FF16_Parameters()`, `K93_Parameters()`, `TF24_Parameters()`, `TF24f_Parameters()`, `TF24t_Parameters()`, `TF24w_Parameters()` -> `base_parameters("FF16")` (and so on), then set fields on the result

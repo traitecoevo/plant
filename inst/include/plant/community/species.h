@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <limits>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <plant/util.h>
 #include <plant/models/canopy_shape.h>
@@ -495,6 +496,10 @@ public:
 
   void resize_consumption_rates(int i);
   value_type consumption_rate(int i) const;
+  // How the species' consumption rates change with each resource's potential,
+  // summed over the size distribution as consumption_rate sums: row a column b
+  // at [a * resources + b].
+  std::vector<double> consumption_response(size_t resources) const;
 
   template <typename It> It ode_aux(It it) const;
 
@@ -799,6 +804,9 @@ private:
     }
     return ret;
   }
+  template <class F>
+  auto integral_over_nodes(F&& of) const
+      -> std::invoke_result_t<F&, const node_type&>;
   // The same positions closed by the boundary node, which is the newest and
   // the shortest and so ends the grid on either coordinate: the grid every
   // integral over the size distribution runs on.
@@ -1544,12 +1552,13 @@ void Species<T,E>::resize_consumption_rates(int r) {
   top_.resize_consumption_rates(r);
 }
 
+// The integral over the size distribution of what `of` gives for each node, the
+// boundary node closing the grid; the top layer's share is the caller's to add.
 template <typename T, typename E>
-typename Species<T,E>::value_type
-Species<T,E>::consumption_rate(int i) const {
-  if (size() == 0) {
-    return value_type(0.0);
-  }
+template <class F>
+auto Species<T,E>::integral_over_nodes(F&& of) const
+    -> std::invoke_result_t<F&, const node_type&> {
+  using R = std::invoke_result_t<F&, const node_type&>;
   // The grid is abscissa_of, as the competition walk's is, so a width is a
   // position and not state on either coordinate and no reduction has a route to
   // an active one. Ascending in the abscissa is oldest first in birth date and
@@ -1557,12 +1566,12 @@ Species<T,E>::consumption_rate(int i) const {
   // shortest, so it ends the grid either way.
   const bool birth_date = density_in_birth_date();
   std::vector<double> x = closed_quadrature_abscissae();
-  std::vector<value_type> rates;
+  std::vector<R> rates;
   rates.reserve(size() + 1);
   for (auto& c : nodes) {
-    rates.push_back(c.consumption_rate(i));
+    rates.push_back(of(c));
   }
-  rates.push_back(new_node.consumption_rate(i));
+  rates.push_back(of(new_node));
 
   // Birth dates are strictly increasing by construction, so only the height
   // coordinate can arrive crossed -- and there neighbouring trapezia would cancel
@@ -1576,7 +1585,7 @@ Species<T,E>::consumption_rate(int i) const {
       return x[a] < x[b];
     });
     std::vector<double> x_sorted;
-    std::vector<value_type> r_sorted;
+    std::vector<R> r_sorted;
     x_sorted.reserve(x.size());
     r_sorted.reserve(rates.size());
     for (size_t j : order) {
@@ -1586,9 +1595,38 @@ Species<T,E>::consumption_rate(int i) const {
     x.swap(x_sorted);
     rates.swap(r_sorted);
   }
-  value_type ret = util::trapezium(x, rates);
+  return util::trapezium(x, rates);
+}
+
+template <typename T, typename E>
+typename Species<T,E>::value_type
+Species<T,E>::consumption_rate(int i) const {
+  if (size() == 0) {
+    return value_type(0.0);
+  }
+  value_type ret = integral_over_nodes(
+    [i](const node_type& c) -> value_type { return c.consumption_rate(i); });
   if (top_on() && top_density_ > 0.0) {
     ret += top_density_ * top_.consumption_rate(i);
+  }
+  return ret;
+}
+
+template <typename T, typename E>
+std::vector<double> Species<T,E>::consumption_response(size_t resources) const {
+  std::vector<double> ret(resources * resources, 0.0);
+  if (size() == 0) {
+    return ret;
+  }
+  const double top_density =
+    top_on() ? odelia::util::to_passive(top_density_) : 0.0;
+  for (size_t k = 0; k < ret.size(); ++k) {
+    ret[k] = integral_over_nodes([k](const node_type& c) -> double {
+      return c.consumption_response_entry(k);
+    });
+    if (top_density > 0.0) {
+      ret[k] += top_density * top_.consumption_response_entry(k);
+    }
   }
   return ret;
 }

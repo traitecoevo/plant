@@ -61,6 +61,11 @@ public:
   std::vector<S> rates;
   std::vector<S> auxs;
   std::vector<S> consumption_rates;  // not quite as pithy
+  // How each consumption rate changes with each resource's potential, row a
+  // column b at [a * resource_size() + b], where a model supplies it; empty
+  // where it does not. At double: a slope the solver steps with, which no
+  // reverse pass starts an adjoint on.
+  std::vector<double> consumption_response;
 
   // Read off the vectors rather than stored beside them. Held as fields they were
   // three more numbers a resize had to remember, and a forgotten one describes a
@@ -86,6 +91,10 @@ public:
   void set_aux(int i, const S& v) { auxs[i] = v; }
   void set_aux(int i, S&& v) { auxs[i] = std::move(v); }
   void set_consumption_rate(int i, const S& v) { consumption_rates[i] = v; }
+  // Entry k of consumption_response, zero where the model supplies none.
+  double consumption_response_entry(size_t k) const {
+    return consumption_response.empty() ? 0.0 : consumption_response[k];
+  }
 
   void resize(size_t new_size, size_t new_aux_size) {
     states.resize(new_size, S(0.0));

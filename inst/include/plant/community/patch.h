@@ -364,8 +364,47 @@ public:
     requires SoilSubsystem {
     return environment.rainfall_knots(from, to);
   }
+  // Whether the substeps take the uptake at the layers' own water: with the
+  // uptake from each layer, the layers' water where it was read and its slopes
+  // in that water (Control::ode_soil_uptake_response). Only where a step can
+  // substep the soil: the control has it substepped, or the rain has knots. A
+  // given field takes them as zero, so that a run's recorded substeps replay
+  // in its own field.
+  bool soil_gives_uptake_response() const requires SoilSubsystem {
+    return control.ode_soil_uptake_response &&
+      (control.ode_soil_substep || environment.rainfall_varies());
+  }
+  // The step reads the slopes only at some of its evaluations, and tells the
+  // patch which (odelia's SkipsExtraInputs); the others measure none.
+  void set_extra_inputs_read(bool read) requires SoilSubsystem {
+    extra_inputs_read_ = read;
+  }
+  // The uptake from each layer and, with soil_gives_uptake_response, each
+  // layer's water and the uptake's slope from layer a in layer b's water at
+  // [2 n + a n + b], zero where this evaluation measured none. The slopes are
+  // values: a sweep reads them as constants.
   void subsystem_inputs(std::vector<value_type>& u) const requires SoilSubsystem {
     u = environment.resource_uptake;
+    if (!soil_gives_uptake_response()) {
+      return;
+    }
+    const size_t n = environment.n_resources();
+    u.reserve(n * (n + 2));
+    std::vector<double> potential_slope(n);
+    for (size_t b = 0; b < n; ++b) {
+      const value_type& theta = environment.vars.state(static_cast<int>(b));
+      potential_slope[b] =
+        environment.dpsi_dsoil_moist(odelia::util::to_passive(theta), b);
+      u.push_back(theta);
+    }
+    const bool given = environment.uptake_response.size() == n * n;
+    for (size_t a = 0; a < n; ++a) {
+      for (size_t b = 0; b < n; ++b) {
+        u.push_back(value_type(
+          given ? environment.uptake_response[a * n + b] * potential_slope[b]
+                : 0.0));
+      }
+    }
   }
   // Zero in a given field, whose soil does not move.
   template <class U>
@@ -376,7 +415,34 @@ public:
       rate.assign(theta.size(), U(0.0));
       return;
     }
-    environment.layer_rates(t, theta, uptake, rate);
+    const size_t n = theta.size();
+    if (uptake.size() == n) {
+      environment.layer_rates(t, theta, uptake, rate);
+      return;
+    }
+    util::check_length(uptake.size(), n * (n + 2));
+    std::vector<U> at_theta(uptake.begin(),
+                            uptake.begin() + static_cast<std::ptrdiff_t>(n));
+    for (size_t b = 0; b < n; ++b) {
+      const U moved = theta[b] - uptake[n + b];
+      for (size_t a = 0; a < n; ++a) {
+        at_theta[a] += uptake[2 * n + a * n + b] * moved;
+      }
+    }
+    environment.layer_rates(t, theta, at_theta, rate);
+  }
+  // The soil's inputs as the last rate evaluation left them, for R; empty
+  // where the patch has no soil subsystem.
+  std::vector<double> r_soil_subsystem_inputs() const {
+    std::vector<double> ret;
+    if constexpr (SoilSubsystem) {
+      std::vector<value_type> u;
+      subsystem_inputs(u);
+      for (const value_type& v : u) {
+        ret.push_back(odelia::util::to_passive(v));
+      }
+    }
+    return ret;
   }
 
 
@@ -693,6 +759,8 @@ private:
 
   // See set_cohort_workers().
   int cohort_workers_ = 1;
+  // See set_extra_inputs_read(): true outside a step's stages.
+  bool extra_inputs_read_ = true;
   // Fewer cohorts than this for each worker and they are rated one after
   // another: sharing them out would cost more than it saves.
   static constexpr size_t cohorts_per_worker_min = 4;
@@ -765,6 +833,12 @@ private:
   // returned as {accepted, excess} for the event record.
   std::vector<double> private_water_pulse(size_t layer, double depth);
   void private_water_exchange(const std::vector<value_type>& resource_depletion);
+  // How the uptake from each soil layer changes with each layer's potential,
+  // summed over the species and per unit area as the uptake is. All zero, and
+  // counted, where a plant's leaf gave no slope: the substeps then hold the
+  // uptake on its line, which the step's coupling error bounds, where a
+  // partial sum would be a wrong slope it cannot see.
+  std::vector<double> uptake_response() const requires SoilSubsystem;
   // The coordinate this model's densities are carried in, Control's "auto"
   // resolved against the strategy (see control.h).
   bool density_in_birth_date() const {
@@ -1662,6 +1736,10 @@ void Patch<T,E>::compute_rates() {
   }
   // Where each species' own loop starts: at its first node, unless workers have
   // rated the ones before.
+  if constexpr (SoilSubsystem) {
+    env.takes_uptake_response =
+      extra_inputs_read_ && !field_given() && soil_gives_uptake_response();
+  }
   const std::vector<size_t>* first_node =
     cohort_workers_ != 1 ? rate_cohorts_on_workers(pr_patch_survival) : nullptr;
   for (size_t i = 0; i < size(); ++i) {
@@ -1669,6 +1747,13 @@ void Patch<T,E>::compute_rates() {
 
     species[i].compute_rates(env, pr_patch_survival, birth_rate,
                              first_node != nullptr ? (*first_node)[i] : 0);
+  }
+  if constexpr (SoilSubsystem) {
+    if (env.takes_uptake_response) {
+      env.uptake_response = uptake_response();
+    } else {
+      env.uptake_response.clear();
+    }
   }
 
   // Produced here and drained by the call below, so it lives here. As a member
@@ -1691,6 +1776,24 @@ void Patch<T,E>::compute_rates() {
       env.compute_rates(resource_depletion);
     }
   }
+}
+
+template <typename T, typename E>
+std::vector<double> Patch<T,E>::uptake_response() const requires SoilSubsystem {
+  const size_t n = environment.n_resources();
+  std::vector<double> ret(n * n, 0.0);
+  for (const auto& s : species) {
+    const std::vector<double> of_species = s.consumption_response(n);
+    for (size_t k = 0; k < ret.size(); ++k) {
+      ret[k] += of_species[k] / area;
+    }
+  }
+  if (!std::all_of(ret.begin(), ret.end(),
+                   [](double v) -> bool { return util::is_finite(v); })) {
+    ++environment.uptake_response_refusals;
+    ret.assign(n * n, 0.0);
+  }
+  return ret;
 }
 
 // Cohorts rated on workers.
