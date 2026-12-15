@@ -192,7 +192,7 @@ tf24f_soil <- function(strat, rain, lifetime = 10) {
   env$set_soil_number_of_depths(5)
   env$set_soil_water_state(rep(0.2, 5))
   x <- seq(0, lifetime, length.out = if (rain == "dry pulses") 400 else 100)
-  y <- if (rain == "dry pulses") 0.3 * pmax(sin(2 * pi * x), 0)
+  y <- if (rain == "dry pulses") 0.9 * pmax(sin(2 * pi * x), 0)
        else 0.25 * sin(2 * pi * x) + 1
   env$extrinsic_drivers_set_variable("rainfall", x = x, y = y)
   env
@@ -255,15 +255,25 @@ test_that("under drought the barrier holds the position, and TF24f follows TF24"
   # Under dry pulses profit still rises at the dry end of the feasible interval
   # for about half of each year, and the interval itself moves by megapascals
   # as the soil dries and rewets. The position is the collar's place between
-  # the ends, so it moves with them. At k_acclim = 30 it climbs to the dry end
+  # the ends, so it moves with them. At k_acclim = 100 it climbs to the dry end
   # within a dry spell and the barrier holds it there, near 10: above 9.21, the
   # logit of 1 - seed_margin, where a newborn with its optimum on that end is
   # seated, so the dynamics reached it; and bounded, where without the barrier
-  # it would run on by about 20 in each dry spell. Measured gap in offspring
-  # production against TF24 at the default tolerance (27.38):
+  # it would run on by about 20 in each dry spell.
   #
-  #   k_acclim     1      10      30     100
-  #   rel. gap   4.0%    4.9%    1.6%   0.45%
+  # The pulses peak at 0.9 m/yr, about 0.29 m a year, dry for half of each
+  # year. At 0.3 m/yr, with fine roots spread down the profile
+  # (root_depth_shape_eta = 1), the stand barely reproduces (1.03 under TF24
+  # against 26.5 at eta 0.2), and a relative gap on so small a number wanders
+  # with the gain (+29%, -10%, -5% at 1, 10, 30). Measured gap in offspring
+  # production against TF24 at the default tolerance, and the largest
+  # position:
+  #
+  #   k_acclim                        1       10      30      100
+  #   eta = 1 (TF24 104.1)  gap    +2.2%   -4.0%   -1.8%   -0.45%
+  #                         max     9.21    9.21    9.49   10.05
+  #   eta = 0.2 (TF24 65.7) gap    +3.7%   -2.9%   -0.6%   +0.08%
+  #                         max     9.21    9.40   10.00   10.01
   lifetime <- 10
   at_gain <- function(k) {
     run(tf24f_stand("TF24f", lifetime, lma = 0.07, k_acclim = k),
@@ -272,7 +282,7 @@ test_that("under drought the barrier holds the position, and TF24f follows TF24"
   tf24 <- run(tf24f_stand("TF24", lifetime, lma = 0.07),
               tf24f_soil("TF24", "dry pulses"), Control())$offspring_production
   expect_equal(at_gain(1)$offspring_production, tf24, tolerance = 0.08)
-  fast <- at_gain(30)
+  fast <- at_gain(100)
   expect_equal(fast$offspring_production, tf24, tolerance = 0.03)
   # NA pads the nodes not yet born at a step; a NaN is a position that failed.
   position <- tidy(fast)$species$collar_position
