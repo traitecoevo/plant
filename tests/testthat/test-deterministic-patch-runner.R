@@ -296,7 +296,7 @@ test_that("TF24's soil is substepped where that lets a step grow", {
   expect_lt(error(run_substep(TRUE, 3e-6)), error(substepped))
 })
 
-test_that("A run's steps answer to the soil's tolerance scale, and at one to nothing", {
+test_that("A run's steps answer to the soil's tolerance scale", {
   ## TF24's environment holds the soil, so it is the model the scale reaches.
   ## One year is enough: what is checked is each step's decision.
   p0 <- testing_parameters("TF24")
@@ -309,11 +309,11 @@ test_that("A run's steps answer to the soil's tolerance scale, and at one to not
     expect_identical(a$patch$ode_state, b$patch$ode_state)
   }
 
-  ## A scale of one is the default exactly.
+  ## A scale of three is the default exactly.
   base <- run_with()
-  same_run(run_with(ode_tol_scale_soil = 1), base)
+  same_run(run_with(ode_tol_scale_soil = 3), base)
 
-  ## The scale reaches each step's decision: tightened tenfold, the soil's
+  ## The scale reaches each step's decision: tightened to a tenth, the soil's
   ## share of the error decides more steps and they shorten. That the soil
   ## binds at the default is not asserted. The error is an RMS over every
   ## state, so loosening the soil hands the step to the other states, and the
@@ -343,6 +343,8 @@ test_that("The stochastic runner warns that it ignores the soil's tolerance scal
     StochasticPatchRunner("FF16", "FF16_Env")(p, Environment("FF16"), ctrl)
   }
   expect_warning(runner(Control(ode_tol_scale_soil = 10)), "ignores")
+  ## At one it does what was asked, and the default asks nothing.
+  expect_no_warning(runner(control_accurate()))
   expect_no_warning(runner(Control()))
 })
 
