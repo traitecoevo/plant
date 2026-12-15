@@ -13,6 +13,21 @@ entry gives the `old -> new` migration; the `plant-update-interface` skill
 (`.claude/skills/plant-update-interface/`) reads this section to migrate
 products using plant.
 
+* **Twenty-six internal names are no longer exported (#PRNUM).** They are classes and helpers a user does not construct, constructors that `base_parameters()` and `Individual()` already cover, and deprecated entry points; each is still reachable as `plant:::name` while code migrates. Migration:
+  * `FF16_Parameters()`, `K93_Parameters()`, `TF24_Parameters()`, `TF24f_Parameters()`, `TF24t_Parameters()`, `TF24w_Parameters()` -> `base_parameters("FF16")` (and so on), then set fields on the result
+  * `TF24f_Individual(s)`, `TF24t_Individual(s)`, `TF24w_Individual(s)` -> `Individual("TF24f", "TF24_Env")(s)` (and so on)
+  * `TF24f_expand_state(x)`, `TF24t_expand_state(x)`, `TF24w_expand_state(x)` -> `expand_state(x)`
+  * `FF16_Pars()`, `K93_Pars()`, `TF24_Pars()` -> read or set `s$pars` on a strategy from `FF16_Model()` (and so on)
+  * `environment_type(model)` (removed from exports) -> no equivalent; `base_parameters(model)` and `Environment(model)` take the model's name
+  * `Schedule(n)`, `Disturbance_Regime()`, `No_Disturbance()` (removed from exports) -> no equivalent; a run builds its own, and `Weibull_Disturbance_Regime()` stays exported
+  * `strategy_list(x, parameters)` -> `generate_strategy(parameters, x)`
+  * `expand_parameters(trait_matrix, p)` -> `add_strategies(p, trait_matrix)`
+  * `mutant_parameters(trait_matrix, p)` -> `add_mutant(p, trait_matrix)`
+  * `plant_log_console()` (removed from exports) -> nothing; it had no effect
+  * `run_plant_benchmarks()` -> `plant:::run_plant_benchmarks()`
+  * `registry_values(registry, model)` -> `plant:::registry_values(registry, model)`
+  * `Leaf(...)` -> `phylloptim::Leaf(...)`, the same class with the same argument names; plant's own binding clashed with phylloptim's
+
 * **TF24's results move, and its `scientific_version` goes from 18 to 19.** Four changes were stored up in one batch (#923) and land together: fine roots spread down the profile by default (#924), a looser tolerance on the soil layers by default (#926), odelia's coupling estimate for a substepped soil (#925) and TF24w's bare column while crowns cover the ground (#931), each described below. Each moves output for identical inputs, so TF24f, TF24t and TF24w move with TF24 (to 19.3, 19.6 and 19.2) and every `logpile` cache of the four TF24 models is invalidated. FF16 and K93 are bit-identical. On the default-baseline TF24 stand (5 years) offspring production falls from 2.22e-7 to 2.53e-8, almost all of it from the root profile (the soil's tolerance moves it by 3e-5 of itself), since that stand's rain is constant and it is not TF24w. Migration: rerun TF24-family results before comparing; the entries below say which runs each change moves.
 
 * **TF24's fine roots default to `root_depth_shape_eta = 1`, so root density is finite at the surface (#924).** Fine-root mass over depth follows `(1 - u^eta)^2`, whose density is unbounded at the surface for any `eta` below 1. At the old default of 0.2 about two thirds of fine roots (rooted to 1.5 m) sat in the top 2 cm, and at 1 about 3% do. A run on a thin surface layer was limited by that layer's stability rather than by accuracy, and offspring did not converge as the soil was layered more finely (#905). On fieldtrial's alpine ash set over 105 years, solver attempts fall from about 274,000 to 29,500 at `eta = 1`, and to 21,200 with odelia 0.12.9 as well (#920). The stands change too. On the default-baseline stand the tallest cohort is 6% shorter at five years, which is the onset of reproduction, so offspring production falls ninefold; and stands under small storms or dry pulses reproduce much less than they did, because rain that wets only the surface reaches a smaller share of the roots. Migration:

@@ -1,5 +1,4 @@
-##' @rdname Environment
-##' @export
+##' @noRd
 environment_type <- function(type) {
   switch(type,
          FF16=sprintf("FF16_Env"),

@@ -12,7 +12,7 @@ TF24_Individual <- function(s=TF24_Model()) {
 ##' @title Setup an a TF24 system with  default or specified parameters
 ##' @description Setup an a model system with default or specified parameters.
 ##' @inheritParams FF16_Parameters
-##' @export
+##' @keywords internal
 ##' @rdname TF24_Parameters
 ##' @examples
 ##' p1 <- TF24_Parameters()

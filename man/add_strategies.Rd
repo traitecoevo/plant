@@ -3,8 +3,6 @@
 \name{add_strategies}
 \alias{add_strategies}
 \alias{add_mutant}
-\alias{expand_parameters}
-\alias{mutant_parameters}
 \title{Add strategies (or a mutant) to Parameters}
 \usage{
 add_strategies(
@@ -16,22 +14,6 @@ add_strategies(
 )
 
 add_mutant(p, traits, hyperpar = param_hyperpar(p), birth_rate = 1)
-
-expand_parameters(
-  trait_matrix,
-  p,
-  hyperpar = param_hyperpar(p),
-  birth_rate_list = 1,
-  keep_existing_strategies = TRUE
-)
-
-mutant_parameters(
-  trait_matrix,
-  p,
-  hyperpar = param_hyperpar(p),
-  birth_rate_list = 1,
-  keep_existing_strategies = FALSE
-)
 }
 \arguments{
 \item{p}{A \code{Parameters} object.}
@@ -47,13 +29,6 @@ one \code{p} carries (\code{param_hyperpar(p)}, see
 \code{\link{generate_strategy}}.}
 
 \item{keep_existing}{Should existing resident strategies be retained?}
-
-\item{trait_matrix}{Deprecated (\code{expand_parameters}/\code{mutant_parameters});
-use \code{traits}.}
-
-\item{birth_rate_list}{Deprecated; use \code{birth_rate}.}
-
-\item{keep_existing_strategies}{Deprecated; use \code{keep_existing}.}
 }
 \description{
 Add strategies to a \code{Parameters} object. \code{add_strategies} appends

@@ -22,3 +22,4 @@ For branch-to-branch performance comparisons, run `make` before
 `devtools::load_all(quiet = TRUE)` so compiled code is rebuilt with the
 package's intended optimization flags.
 }
+\keyword{internal}

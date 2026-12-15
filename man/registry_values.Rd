@@ -25,3 +25,4 @@ beside \code{pars}; a \code{literal} gives its own value. Other models'
 parameters, those held on the environment, and any not held as a single
 number, are \code{NA}.
 }
+\keyword{internal}

@@ -9,3 +9,4 @@ Disturbance_Regime()
 \description{
 Base class of representing patch disturbance
 }
+\keyword{internal}

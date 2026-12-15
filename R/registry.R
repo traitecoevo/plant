@@ -134,7 +134,7 @@ registry_equation <- function(id, registry = model_registry()) {
 ##' @param registry A registry from \code{\link{model_registry}}.
 ##' @param model The model whose defaults to read, e.g. \code{"FF16"}.
 ##' @return \code{registry$parameters} with a \code{value} column.
-##' @export
+##' @keywords internal
 registry_values <- function(registry = model_registry(), model = "FF16") {
   pars <- registry$parameters
   p <- base_parameters(model)

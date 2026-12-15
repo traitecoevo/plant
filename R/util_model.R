@@ -25,9 +25,6 @@
 ##'   list with \code{x}, \code{y} control points (a varying birth rate, which
 ##'   also sets \code{strategy$birth_rate_x} and
 ##'   \code{is_variable_birth_rate = TRUE}).
-##' @param x Deprecated (\code{strategy_list}); use \code{traits}.
-##' @param parameters Deprecated (\code{strategy_list}); use \code{p}.
-##' @param birth_rate_list Deprecated; use \code{birth_rate}.
 ##'
 ##' @export
 ##' @rdname generate_strategy
@@ -243,10 +240,6 @@ trait_matrix <- function(x, trait_name) {
 ##' @param birth_rate Birth rate(s), one per row of \code{traits}. See
 ##'   \code{\link{generate_strategy}}.
 ##' @param keep_existing Should existing resident strategies be retained?
-##' @param trait_matrix Deprecated (\code{expand_parameters}/\code{mutant_parameters});
-##'   use \code{traits}.
-##' @param birth_rate_list Deprecated; use \code{birth_rate}.
-##' @param keep_existing_strategies Deprecated; use \code{keep_existing}.
 ##' @export
 ##' @rdname add_strategies
 add_strategies <- function(p, traits, hyperpar = param_hyperpar(p),
@@ -291,8 +284,16 @@ add_mutant <- function(p, traits, hyperpar = param_hyperpar(p),
                  keep_existing = FALSE)
 }
 
-##' @export
-##' @rdname generate_strategy
+##' The strategy constructors \code{generate_strategy}, \code{add_strategies}
+##' and \code{add_mutant} replace, which are no longer exported.
+##' @title Deprecated strategy constructors
+##' @param x,trait_matrix Use \code{traits}.
+##' @param parameters Use \code{p}.
+##' @param p,hyperpar As for \code{\link{add_strategies}}.
+##' @param birth_rate_list Use \code{birth_rate}.
+##' @param keep_existing_strategies Use \code{keep_existing}.
+##' @keywords internal
+##' @rdname plant_deprecated
 strategy_list <- function(x, parameters, hyperpar = param_hyperpar(parameters),
                           birth_rate_list = 1) {
   .Deprecated("generate_strategy")
@@ -300,8 +301,7 @@ strategy_list <- function(x, parameters, hyperpar = param_hyperpar(parameters),
                     birth_rate = birth_rate_list)
 }
 
-##' @export
-##' @rdname add_strategies
+##' @rdname plant_deprecated
 expand_parameters <- function(trait_matrix, p, hyperpar = param_hyperpar(p),
                               birth_rate_list = 1,
                               keep_existing_strategies = TRUE) {
@@ -311,8 +311,7 @@ expand_parameters <- function(trait_matrix, p, hyperpar = param_hyperpar(p),
                  keep_existing = keep_existing_strategies)
 }
 
-##' @export
-##' @rdname add_strategies
+##' @rdname plant_deprecated
 mutant_parameters <- function(trait_matrix, p, hyperpar = param_hyperpar(p),
                               birth_rate_list = 1,
                               keep_existing_strategies = FALSE) {

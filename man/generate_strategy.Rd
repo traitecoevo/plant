@@ -2,17 +2,9 @@
 % Please edit documentation in R/util_model.R
 \name{generate_strategy}
 \alias{generate_strategy}
-\alias{strategy_list}
 \title{Generate strategies from traits}
 \usage{
 generate_strategy(p, traits, hyperpar = param_hyperpar(p), birth_rate = 1)
-
-strategy_list(
-  x,
-  parameters,
-  hyperpar = param_hyperpar(parameters),
-  birth_rate_list = 1
-)
 }
 \arguments{
 \item{p}{A \code{Parameters} object containing a default strategy to
@@ -40,12 +32,6 @@ vector (constant birth rate, set as \code{strategy$birth_rate_y}) or a
 list with \code{x}, \code{y} control points (a varying birth rate, which
 also sets \code{strategy$birth_rate_x} and
 \code{is_variable_birth_rate = TRUE}).}
-
-\item{x}{Deprecated (\code{strategy_list}); use \code{traits}.}
-
-\item{parameters}{Deprecated (\code{strategy_list}); use \code{p}.}
-
-\item{birth_rate_list}{Deprecated; use \code{birth_rate}.}
 }
 \description{
 Convert a matrix of trait values into a list of strategies (\code{<Name>_Model} objects),

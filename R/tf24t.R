@@ -7,7 +7,7 @@
 ##' constant per day. The Penman-Monteith energy balance is always on, so the
 ##' \code{leaf_temp} driver is read as air temperature.
 ##' @param s A \code{\link{TF24t_Model}} object
-##' @export
+##' @keywords internal
 ##' @rdname TF24t_Individual
 ##' @examples
 ##' pl <- TF24t_Individual()
@@ -19,7 +19,7 @@ TF24t_Individual <- function(s=TF24t_Model()) {
 ##' @title Set up a TF24t system with default or specified parameters
 ##' @description Set up a model system with default or specified parameters.
 ##' @inheritParams FF16_Parameters
-##' @export
+##' @keywords internal
 ##' @rdname TF24t_Parameters
 ##' @examples
 ##' p1 <- TF24t_Parameters()
@@ -28,7 +28,6 @@ TF24t_Parameters <- function(...) {
   Parameters("TF24t","TF24_Env")(...)
 }
 
-#' @export
 #' @importFrom rlang .data
 #' @rdname expand_state
 TF24t_expand_state <- function(results) {

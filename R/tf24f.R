@@ -1,6 +1,6 @@
 ##' @title Create a TF24f Plant or Node
 ##' @param s A \code{\link{TF24f_Model}} object
-##' @export
+##' @keywords internal
 ##' @rdname TF24f_Individual
 ##' @examples
 ##' pl <- TF24f_Individual()
@@ -12,7 +12,7 @@ TF24f_Individual <- function(s=TF24f_Model()) {
 ##' @title Set up a TF24f system with default or specified parameters
 ##' @description Set up a model system with default or specified parameters.
 ##' @inheritParams FF16_Parameters
-##' @export
+##' @keywords internal
 ##' @rdname TF24f_Parameters
 ##' @examples
 ##' p1 <- TF24f_Parameters()
@@ -21,7 +21,6 @@ TF24f_Parameters <- function(...) {
   Parameters("TF24f","TF24_Env")(...)
 }
 
-#' @export
 #' @importFrom rlang .data
 #' @rdname expand_state
 TF24f_expand_state <- function(results) {
