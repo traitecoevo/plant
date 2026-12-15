@@ -490,12 +490,17 @@ run_mutant_finite <- function(resident, p, constant) {
   land <- resident$landscape
   check_invader_dispersal(land[["dispersal"]])
   m <- length(rate)
-  p$fitness_weighting <- "none"
+  ## The invaders' strategies under each patch's own Parameters.
+  each <- lapply(patch_runners, function(lpr) {
+    ret <- invaders_in(lpr$scenario$p, p)
+    ret$fitness_weighting <- "none"
+    ret
+  })
   started <- proc.time()[["elapsed"]]
   until <- resident$time
   census_times <- sort(unique(resident$history$offspring$time))
   invaded <- lapply(names(patch_runners), function(patch) {
-    tryCatch(invade_patch(patch_runners[[patch]], p, rate, until,
+    tryCatch(invade_patch(patch_runners[[patch]], each[[patch]], rate, until,
                           census_times),
              error = function(e) {
       refuse("Patch \"", patch, "\": ", conditionMessage(e))
@@ -516,7 +521,7 @@ run_mutant_finite <- function(resident, p, constant) {
   out$history$offspring <- offspring[names(resident$history$offspring)]
   out$cost$elapsed <- proc.time()[["elapsed"]] - started
   out$mutants <- p
-  attr(out, "finite_patches") <- NULL
+  attr(out, "finite_patches") <- list(landscape_birth_rate = offspring$birth_rate)
   out
 }
 

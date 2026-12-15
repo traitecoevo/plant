@@ -901,19 +901,21 @@ private:
   // The last invasion's runner, which the invasion of a trajectory resumed
   // from a state carries on from.
   std::optional<runner_type> invaded_;
+  size_t invaded_index_ = 0;
 };
 
 template <typename T, typename E>
 Rcpp::NumericMatrix LandscapePatchRunner<T, E>::invade(util::index k, double end,
                                                        parameters_type p,
                                                        std::vector<double> times) {
+  const size_t i = k.check_bounds(past.size() + 1);
   const trajectory_recipe& r = recipe_at(k);
   std::optional<fork_state> from;
   if (r.state) {
-    if (!invaded_ ||
+    if (!invaded_ || invaded_index_ + 1 != i ||
         std::abs(invaded_->r_patch().time() - r.t0) > time_tolerance) {
       util::stop("LandscapePatchRunner: trajectory " +
-                 util::to_string(static_cast<int>(k.check_bounds(past.size() + 1) + 1)) +
+                 util::to_string(static_cast<int>(i + 1)) +
                  " resumes from a state, so its invaders resume from the "
                  "invasion of the trajectory before it, run to t = " +
                  util::to_string(r.t0));
@@ -957,6 +959,7 @@ Rcpp::NumericMatrix LandscapePatchRunner<T, E>::invade(util::index k, double end
     }
   }
   invaded_ = std::move(runner);
+  invaded_index_ = i;
   return ret;
 }
 

@@ -212,6 +212,8 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##'   structure's own stands; NULL for the structure's.
 ##' @param record With \code{"steps"}, each trajectory's runner keeps a copy of
 ##'   its patch at every step, for the result's recorded steps.
+##' @param residents The species whose tallest plant is the patch's, where the
+##'   hazards read it; \code{NULL} for every species.
 ##' @return A list: \code{nodes} (one per start point, with its patch runner,
 ##'   census and hazards), \code{arrows}, \code{P}, \code{J}, \code{mass}
 ##'   (the time a patch spends on each trajectory), \code{produced} and
@@ -220,7 +222,8 @@ check_graph_landscape <- function(x, settings, until, from, record,
 ##'   \code{birth_rate}, \code{structure} and \code{counts}.
 ##' @noRd
 graph_solve <- function(sc, dispersal, settings, birth_rate, structure = NULL,
-                        threads = 1L, starts = NULL, record = character(0)) {
+                        threads = 1L, starts = NULL, record = character(0),
+                        residents = NULL) {
   transitions <- scenario_transitions(sc)
   n_species <- length(sc$p$strategies)
   per_species <- dispersal_per_species(dispersal, n_species)
@@ -287,6 +290,10 @@ graph_solve <- function(sc, dispersal, settings, birth_rate, structure = NULL,
     counts[["trajectories"]] <<- counts[["trajectories"]] + length(nodes)
     lapply(nodes, function(node) {
       census <- patch_census(node$lpr)
+      if (!is.null(residents)) {
+        census$height_max <- do.call(pmax, unname(
+          census[species_column("height_max", residents)]))
+      }
       node$rows <- which(!(census$time %in% node$lpr$cpp$stops))
       node$census <- census[node$rows, , drop = FALSE]
       rownames(node$census) <- NULL
@@ -1403,7 +1410,10 @@ graph_invader_share <- 1e-6
 ## does not reset cross it with the residents. Their fitness is their net
 ## reproduction ratio, seed produced over seed arriving. It is computed again
 ## at half that rain, and `mutants$halved` is the relative change, which
-## should be negligible.
+## should be negligible. An invader's tallest plant does not shrink with its
+## density, so the hazards read the residents' tallest plant as the patch's;
+## the light field still spans the invaders' height, which moves the
+## residents' light only within the spline's tolerance.
 run_mutant_graph <- function(resident, p, constant = FALSE) {
   if (!is.null(resident$mutants)) {
     stop("`resident` must be the residents' graph, as run() returns it",
@@ -1449,7 +1459,7 @@ run_mutant_graph <- function(resident, p, constant = FALSE) {
     solve <- function(structure, starts) {
       graph_solve(carried, dispersal, resident$settings,
                   c(resident$birth_rate, rep(rate, n_invaders)), structure,
-                  starts = starts)
+                  starts = starts, residents = seq_len(n_residents))
     }
     graph_settle(solve, solve(resident$structure, starts),
                  resident$settings$tolerance)

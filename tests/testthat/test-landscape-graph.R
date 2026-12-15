@@ -502,6 +502,40 @@ test_that("invaders at a resident's own strategy have fitness 1 at the fixed poi
                "held in the patch.*not built")
 })
 
+test_that("a graph's invaders cross a partial disturbance, and its hazards read the residents' height", {
+  p <- landscape_parameters(20)
+  sc <- landscape_scenario(p, stand_replacing(0.05),
+                           partial(0.4, fraction = 0.9))
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
+             as = trajectory_graph(n_fork_ages = 4))
+  expect_true("partial" %in% res$start_points$transition)
+  inv <- run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma")))
+  ## An invader with the residents' traits has the ratio of the residents it
+  ## was run beside. The extra species moves those from the residents' own
+  ## graph only through the solver's steps (1.4e-5 here).
+  expect_equal(inv$net_reproduction_ratios,
+               inv$residents$offspring_production / res$birth_rate,
+               tolerance = 1e-6)
+  expect_lt(abs(inv$residents$offspring_production /
+                  res$offspring_production - 1), 1e-4)
+
+  ## Slow residents, a reset gated on the tallest plant, and a fast invader
+  ## that outgrows them. The gate reads the residents' height, so the invader
+  ## moves the residents only through the light field spanning its height
+  ## (0.2% here); reading the invader's height moved them by 30%.
+  slow <- landscape_parameters(20, scale = 0.25 / 0.0825)
+  sc <- landscape_scenario(slow, stand_replacing(0.05), transition(
+    "crown", hazard_gated(0.5, "height_max", 4, "above")))
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
+             as = trajectory_graph(n_fork_ages = 4))
+  inv <- run_mutant(res, add_mutant(slow, trait_matrix(0.0825, "lma")))
+  census <- inv$trajectories[[1]]$census
+  expect_gt(max(census$height_max_2), max(census$height_max_1))
+  expect_identical(census$height_max, census$height_max_1)
+  expect_lt(abs(inv$residents$offspring_production /
+                  res$offspring_production - 1), 0.01)
+})
+
 test_that("the graph refuses by name what it does not take", {
   p <- landscape_parameters(5)
   sc <- scenario(p, events = events(stand_replacing(0.1)))

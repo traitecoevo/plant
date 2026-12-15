@@ -453,6 +453,7 @@ test_that("invaders follow the residents' run and leave it as it was", {
                rep(2, nrow(inv$history$offspring)))
   expect_equal(inv$birth_rate, c(2, 2))
   expect_named(tidy(inv), names(finite_columns))
+  expect_equal(unique(tidy(inv)$landscape$birth_rate), 2)
   ## An invader with the residents' traits has their ratio of seed produced to
   ## seed arriving, read in the field they made.
   ratio <- inv$net_reproduction_ratios / res$net_reproduction_ratios
@@ -467,9 +468,15 @@ test_that("invaders follow the residents' run and leave it as it was", {
   expect_equal(denser$net_reproduction_ratios, inv$net_reproduction_ratios,
                tolerance = 1e-9)
 
-  ## The residents' run continues; the invaders' result does not.
+  ## The residents' run continues, and invaders run in the continued run,
+  ## whose reset at t = 20 falls on a census time; the invaders' result does
+  ## not continue.
   expect_error(run(inv, until = 24), "invaders' result")
-  expect_identical(run(res, until = 24)$time, 24)
+  longer <- run(res, until = 24)
+  expect_identical(longer$time, 24)
+  inv <- run_mutant(longer, p)
+  ratio <- inv$net_reproduction_ratios / longer$net_reproduction_ratios
+  expect_lt(abs(ratio[[1]] - 1), 1e-9)
 
   expect_error(run_mutant(res, p, constant = TRUE), "`constant`")
   expect_error(run_mutant(inv, p), "residents' run")
