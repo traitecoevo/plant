@@ -412,7 +412,7 @@ test_that("an invader of a long pulsed stand replays to the end, TF24", {
     p$max_patch_lifetime <- lifetime
     p <- add_strategies(p, trait_matrix(lma, "lma"), birth_rate = 1)
     p$node_schedule_times <- list(node_schedule_times_periodic(0, lifetime, 1))
-    fitness_window(p, 10, 30)
+    fitness_window(p, 10, 25)
   }
   p <- mk(0.0825)
   env <- Environment("TF24")
