@@ -23,7 +23,8 @@
 ##' Checked as the emergent graph is, by \code{check_graph_landscape()}.
 ##' @return A \code{plant_declared_graph}.
 ##' @noRd
-run_declared_graph <- function(x, settings, threads = 1L) {
+run_declared_graph <- function(x, settings, threads = 1L,
+                               max_iterations = 100L) {
   started <- proc.time()[["elapsed"]]
   sc <- x$patches[[1L]]
   n_species <- length(sc$p$strategies)
@@ -59,18 +60,22 @@ run_declared_graph <- function(x, settings, threads = 1L) {
       all(ifelse(out == 0 & birth_rate == 0, TRUE,
                  abs(out - birth_rate) <= settings$tolerance * pmax(out, birth_rate)))
     }
-    for (it in seq_len(100L)) {
+    converged <- FALSE
+    for (it in seq_len(max_iterations)) {
       g <- solve_at(birth_rate)
       out <- g$dispersed_output
       table <- rbind(table, c(iteration = it, birth_rate = birth_rate, output = out))
-      if (settled(out, birth_rate)) break
+      if (settled(out, birth_rate)) {
+        converged <- TRUE
+        break
+      }
+      change <- max(abs(out - birth_rate) / pmax(out, birth_rate), na.rm = TRUE)
       birth_rate <- ifelse(out == 0, 0, ifelse(birth_rate == 0, out,
                      birth_rate * pmin(pmax(out / birth_rate, 0.1), 10)))
     }
-    converged <- settled(out, birth_rate)
     if (!converged) {
-      warning("The declared graph's seed rain did not settle in 100 steps; ",
-              "the result is at the last", call. = FALSE)
+      stop_seed_rain_unconverged("declared graph", max_iterations, change,
+                                 table)
     }
     g$fixed_point <- list(table = table, converged = converged)
   } else {

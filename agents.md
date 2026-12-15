@@ -863,6 +863,16 @@ Create issues with `gh issue create -R traitecoevo/plant --title "[tag] …"
 --label task` (swap in `bug`/`epic` as appropriate).
 
 
+## Naming private R functions
+
+An unexported function is read at its call sites, far from the comment above its definition, so its name has to say what it returns or does. An exported function's name is part of the interface, and changing one follows §3.2.
+
+- **Name what is returned, with its noun.** `seed_brought_into_start_points()` and `transition_cumulative_hazard()` can be read where they are called. A prefix followed by a participle or an adjective cannot, because it leaves out what is brought or what is cumulative.
+- **Start a predicate with `is_`, and a function that acts with a verb.** `is_patch_runner_alive()` returns `TRUE` or `FALSE`. `stop_stores_unsettled()` raises an error, `mark_trajectory_started()` changes the patch it is given and `run_declared_trajectory()` runs a patch to its end; a noun for any of these hides the side effect or the cost from the caller. A `check_*()` function stops with a message, and returns at most the value it checked.
+- **Spell a prefix out, and keep one word for one thing.** `finite_patches_window()` says which solver it belongs to, where `finite_` alone does not. A run of one state class is a spell in the documentation, so it is a spell in the code.
+- **Keep names more than a letter apart, and off base R.** Every file in `R/` shares one namespace, where a later definition replaces an earlier one without a message, and a closure called `solve` or `open` hides the base function inside its parent. After a rename, check that no name is defined twice and that every function called is defined, because both mistakes install and load cleanly and fail only when the path runs.
+- **Add a helper when it has two callers or names a real step.** A few lines with one caller are written where they are used, and arithmetic that two functions repeat moves into one: `survival_and_leaving()` serves both graphs, and `midpoints()` every midpoint.
+
 ## Writing in this guide
 
 This file is read in full at the start of every agent session, as current

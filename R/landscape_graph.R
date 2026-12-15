@@ -1252,13 +1252,25 @@ solve_seed_rain_fixed_point <- function(sc, dispersal, settings, birth_rate,
   if (!converged && g$store_change >= tolerance) {
     stop_stores_unsettled(g, used, max_iterations)
   }
+  table <- do.call(rbind, rows)
   if (!converged) {
-    warning("The graph's seed rain did not converge in ", max_iterations,
-            " iterations: its ratio of output to rain is off by ",
-            format(max(change), digits = 3), call. = FALSE)
+    stop_seed_rain_unconverged("graph", max_iterations, max(change), table)
   }
-  list(graph = g, table = do.call(rbind, rows), converged = converged,
-       counts = counts)
+  list(graph = g, table = table, converged = converged, counts = counts)
+}
+
+## Raises a condition of class "plant_seed_rain_unconverged" when a graph's
+## seed rain has not reached its fixed point: a result at the last iterate
+## would carry an error in every output that the settings do not bound. The
+## iterates are the condition's `table`.
+stop_seed_rain_unconverged <- function(graph, iterations, change, table) {
+  stop(structure(class = c("plant_seed_rain_unconverged", "error", "condition"),
+    list(message = paste0(
+      "The ", graph, "'s seed rain did not converge in ", iterations,
+      " iterations: each species' dispersed output and its seed rain still ",
+      "differ by up to ", format(change, digits = 3), " relative. The ",
+      "iterates are the condition's `table`"),
+      call = NULL, table = table)))
 }
 
 seed_rain_fixed_point_rows <- function(iteration, birth_rate, g, change) {
@@ -1341,8 +1353,7 @@ print.plant_trajectory_graph <- function(x, ...) {
               x$cost$trajectories))
   fp <- x$fixed_point
   arrivals <- if (identical(fp$arrivals, "closed")) {
-    sprintf("closed, %s after %d iteration(s)",
-            if (isTRUE(fp$converged)) "converged" else "not converged",
+    sprintf("closed, converged after %d iteration(s)",
             max(fp$table$iteration))
   } else {
     "prescribed"
