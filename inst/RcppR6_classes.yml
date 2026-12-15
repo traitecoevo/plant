@@ -385,10 +385,20 @@ Schedule:
 Control:
   name_cpp: "plant::Control"
   roxygen: |
-    Control parameters that tune various aspects of the numerical solvers.
+    The numerical settings of a run: the stepper's tolerances, schedule
+    refinement, the leaf solves and the canopy approximation. None of them
+    is biology, and the defaults suit most runs; \code{control()} changes
+    a few fields, and \code{control_accurate()} and \code{control_tf24()}
+    are presets for high accuracy and for TF24.
     @title Control parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
+    @eval control_fields_section()
+    @seealso \code{\link{control}}, \code{\link{control_accurate}}
+    @examples
+    ctrl <- Control()
+    ctrl$ode_tol_rel
+    ctrl <- Control(ode_tol_rel = 1e-6, ode_tol_abs = 1e-6)
     @export
   list:
     - function_integration_rule: size_t
