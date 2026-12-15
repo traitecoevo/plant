@@ -48,7 +48,7 @@ Suggests:
     bench
 Remotes:
     richfitz/RcppR6,
-    traitecoevo/odelia@subsystem-input-response,
+    traitecoevo/odelia@v0.13.1,
     traitecoevo/phylloptim@2a1b7e95
 URL: https://traitecoevo.github.io/plant/, https://github.com/traitecoevo/plant
 BugReports: https://github.com/traitecoevo/plant/issues
