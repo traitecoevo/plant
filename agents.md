@@ -465,7 +465,9 @@ more cores. Parallelism only pays off with an optimised build: run `make`
 (compiles with `-O2`) before timing, not a bare `devtools::load_all()`, which
 builds unoptimised and is much slower.
 
-CI: [.github/workflows/R-CMD-check.yaml](.github/workflows/R-CMD-check.yaml) and `benchmarks.yml`.
+A numeric expectation is one of the three kinds in the family's [accuracy contract](https://github.com/traitecoevo/plant-meta/blob/main/governance/accuracy-contract.md), and its kind sets its tolerance. An identity (a replay against its run, one thread count against another) is held exactly or to rounding. An accuracy test compares against an independent reference and is held to the contract's budget. A regression snapshot of anything a stand run produced is held to a relative 1e-4, on every platform, because two stand results closer than that cannot be told apart. A test that has to be re-blessed is given its kind's tolerance in the same PR.
+
+CI runs three workflows. [R-CMD-check.yaml](.github/workflows/R-CMD-check.yaml) checks every pull request. [real-use-gate.yaml](.github/workflows/real-use-gate.yaml) runs each night, and on a pull request that changes it or `DESCRIPTION`, what a pull request's check is too short for: the robustness sweep (`test-robustness-sweep.R`, switched on by `PLANT_RUN_SWEEP=1`), the accuracy of each supported model at the default `Control` against `control_accurate()` (`test-accuracy-contract.R`, `PLANT_RUN_ACCURACY=1`), and the solver attempts fieldtrial's parameter sets cost, against the records in `scripts/gate-fieldtrial-attempts.tsv`. `benchmarks.yml` times FF16 weekly and gates nothing.
 
 `Config/testthat/start-first` lists the slowest test files, slowest first, so that testthat's file-level workers start them before the short ones. It also sets what a pull request's Windows leg leaves out: CI passes the list, less each model's own file (`model-*`), `deterministic-patch-runner` and `events`, to [tests/testthat.R](tests/testthat.R) as `PLANT_TEST_EXCLUDE`. A push or a manual run checks every file on Windows, and Linux runs every file on every pull request. So a file belongs in the list only if it is slow, and adding one drops it from a pull request's Windows check unless it is one of those kept.
 
@@ -717,7 +719,10 @@ the search returns the bracket's derivative.
 rate is a difference, difference on a grid the model already has.
 
 **A clamp, floor, `min`/`max` or `if` on a computed value is a derivative
-decision.** Record it with the incidence that justifies it.
+decision.** Record it with the incidence that justifies it. `test-clamp-allow-list.R`
+fails on a call of `min`, `max`, `clamp` or `abs` in the model and community
+headers that `tests/testthat/clamp-allow-list.tsv` does not list with its reason,
+so a new one is a choice made in review and not found later in a gradient.
 
 **Never give a deduced return type to anything returning an active value.** The
 AD operators return expression templates holding references to their operands,

@@ -29,7 +29,10 @@ concurrency:
 
 jobs:
   # Chooses the platforms. A push to develop/master or a manual run checks all
-  # three. A PR checks Linux, and adds Windows when it touches compiled code,
+  # four: Linux on x86-64 and on arm64, Windows and macOS. Linux on arm64 is
+  # the one platform whose compiler (GCC) fuses a multiply and an add unless
+  # told not to, which plant/numerics/fp_contract.h does; macOS covers arm64
+  # under clang. A PR checks Linux, and adds Windows when it touches compiled code,
   # DESCRIPTION or CI: Windows is where plant is most platform-fragile, because
   # src/Makevars.win must link odelia.dll at build time (mingw ld forbids
   # undefined symbols in a DLL, traitecoevo/odelia#29), and a dependency bump
@@ -54,8 +57,9 @@ jobs:
           linux='{"os": "ubuntu-latest", "r": "release"}'
           windows='{"os": "windows-latest", "r": "release"}'
           macos='{"os": "macOS-latest", "r": "release"}'
+          linux_arm='{"os": "ubuntu-24.04-arm", "r": "release"}'
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            config="[$linux, $windows, $macos]"
+            config="[$linux, $windows, $macos, $linux_arm]"
           elif git diff --name-only HEAD^1 HEAD |
                grep -qE '^(src/|inst/include/|DESCRIPTION$|\.github/)'; then
             config="[$linux, $windows]"
@@ -212,7 +216,7 @@ jobs:
       # The reference site deploys only from master, so a topic missing from
       # its index would otherwise first fail at release. Reads man/ only.
       - name: Check the pkgdown index
-        if: runner.os == 'Linux'
+        if: matrix.config.os == 'ubuntu-latest'
         run: pkgdown::check_pkgdown()
         shell: Rscript {0}
 
@@ -236,9 +240,23 @@ jobs:
           cat(sprintf("PLANT_TEST_EXCLUDE=%s\n", paste(utils::glob2rx(slow), collapse = "|")),
               file = Sys.getenv("GITHUB_ENV"), append = TRUE)
 
+      # test-default-baseline.R writes the values this platform produced here,
+      # so the spread between platforms can be read off any run.
+      - name: Name the default baseline's output
+        shell: bash
+        run: echo "PLANT_BASELINE_OUT=${{ runner.temp }}/default-baseline-${{ matrix.config.os }}.tsv" >> "$GITHUB_ENV"
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--no-manual", "--as-cran")'
           error-on: '"error"'
           check-dir: '"check"'
           upload-snapshots: true
+
+      - name: Keep the default baseline's values
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: default-baseline-${{ matrix.config.os }}
+          path: ${{ env.PLANT_BASELINE_OUT }}
+          if-no-files-found: ignore
