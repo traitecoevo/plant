@@ -108,6 +108,10 @@ struct Control {
 
   // Multiplies the tolerance on TF24's soil layers, so above 1 loosens it.
   double ode_tol_scale_soil;
+  // Whether a step that substeps TF24's soil takes the uptake from each layer
+  // at the layer's own water through the substeps, to first order, from the
+  // slopes each plant's leaf gives; off, the uptake is held on a line in time.
+  bool ode_soil_uptake_response;
 
   // Fixed-step ODE integration (forward Euler).  Units: years.  When 0 (the
   // default) the deterministic runner integrates residents with the adaptive,

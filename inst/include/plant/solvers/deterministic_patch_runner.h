@@ -407,6 +407,29 @@ public:
         }
       }
     }
+    // A run whose soil substeps take the uptake's slopes in soil water
+    // (Control::ode_soil_uptake_response) integrates them as values, and they
+    // move with every trait: the sweep and the tangent hold them, so their
+    // gradient is of another run, 1 to 4% off a pinned-step difference of this
+    // one on the ladder's seasonal stand, with a sign flipped on some rows.
+    // Asked of the run's settings rather than its steps, because the recording
+    // may run it only after this.
+    if constexpr (requires(const T& s, const decltype(patch)& p) {
+                    { s.measures_uptake_response() } -> std::convertible_to<bool>;
+                    { p.soil_gives_uptake_response() } -> std::convertible_to<bool>;
+                  }) {
+      bool measured = false;
+      for (size_t i = 0; i < patch.size(); ++i) {
+        measured = measured ||
+          patch.at_species(i).strategy_ptr()->measures_uptake_response();
+      }
+      if (measured && patch.soil_gives_uptake_response()) {
+        util::stop(std::string(entry) + ": the run's soil substeps take the "
+                   "uptake's slopes in soil water, which the gradient would hold "
+                   "fixed although they move with every trait. Run it with "
+                   "control$ode_soil_uptake_response = FALSE.");
+      }
+    }
   }
 
   // d(census)/d(ODE state) and d(census)/d(trait) at the current time, one row
@@ -1293,6 +1316,25 @@ void DeterministicPatchRunner<T, E>::integrate_to(double t0, double t_end) {
     // integrated those intervals adaptively.
     const std::vector<odelia::ode::schedule_row> inside =
         schedule.schedule_within(t0, t_end);
+    // A recorded substep carries a slope for each input the soil was given,
+    // which ode_soil_uptake_response decides, so a schedule recorded with it
+    // set one way runs only with it set the same way.
+    if constexpr (requires(const decltype(patch)& p) {
+                    { p.soil_gives_uptake_response() } -> std::convertible_to<bool>;
+                  }) {
+      const size_t n = patch.subsystem().size;
+      const bool slopes = patch.soil_gives_uptake_response();
+      for (const odelia::ode::schedule_row& row : inside) {
+        if (row.subsystem &&
+            row.subsystem->input_slope.size() != (slopes ? n * (n + 2) : n)) {
+          util::stop("The pinned step to t = " + util::format_double(row.time) +
+                     " recorded the soil's substeps with ode_soil_uptake_response " +
+                     (slopes ? "off" : "on") + ", and this run has it " +
+                     (slopes ? "on" : "off") + "; set it as the run that "
+                     "recorded the schedule did.");
+        }
+      }
+    }
     if (!inside.empty()) {
       solver.advance_schedule(inside);
     }

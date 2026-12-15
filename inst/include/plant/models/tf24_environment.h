@@ -613,6 +613,18 @@ public:
   // At the working scalar: a step that substeps the soil reads it as the
   // layers' inputs, and the sweep differentiates through them.
   std::vector<S> resource_uptake;
+  // Whether this rate evaluation measures the uptake's slopes for the soil's
+  // substeps, so each plant's leaf is asked for its own
+  // (TF24_Model::measure_uptake_response). Set by the patch at every rate
+  // evaluation.
+  bool takes_uptake_response = false;
+  // How the uptake from each layer changes with each layer's potential
+  // (m yr^-1 MPa^-1), row a column b at [a * layers + b], as the plants gave it
+  // at this rate evaluation; empty where it measured none, and all zero where
+  // one of them had none to give.
+  std::vector<double> uptake_response;
+  // The rate evaluations at which a plant had none to give.
+  mutable size_t uptake_response_refusals = 0;
 
   std::vector<S> water_flux;
   std::vector<double> z;
@@ -1115,6 +1127,11 @@ public:
   std::vector<double> rainfall_knots(double from, double to) const {
     return extrinsic_drivers().knots("rainfall", from, to);
   }
+  // Whether the rain is a series, whose knots a step can span.
+  bool rainfall_varies() const {
+    const auto* rain = extrinsic_drivers().get_function_ptr("rainfall");
+    return rain != nullptr && !rain->is_constant();
+  }
 
   // The layers' rates at `time_` under a given uptake u from each, as
   // compute_rates finds them.
@@ -1170,6 +1187,20 @@ public:
 
   S psi_from_soil_moist(S soil_moist_) const {
     return psi_from_soil_moist(soil_moist_, 0);
+  }
+
+  // The slope of the potential in the moisture (MPa), zero where
+  // psi_from_soil_moist holds the potential at a bound.
+  double dpsi_dsoil_moist(double soil_moist_, size_t layer) const {
+    if (soil_moist_ < soil_moist_residual) {
+      return 0.0;
+    }
+    const double psi =
+      odelia::util::to_passive(psi_from_soil_moist_unnoted(S(soil_moist_), layer));
+    if (!(psi < soil_psi_max_)) {
+      return 0.0;
+    }
+    return -soil_parameter_value(n_psi_layers, n_psi, layer) * psi / soil_moist_;
   }
 
   // convert soil water potential to soil moisture

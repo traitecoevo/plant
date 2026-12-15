@@ -18,6 +18,8 @@ test_that("Defaults", {
     # Only a step across a knot of the rain substeps the soil.
     ode_soil_substep = FALSE,
     ode_soil_substep_tol = 1e-9,
+    # A substepped soil takes the uptake at each substep's own water.
+    ode_soil_uptake_response = TRUE,
     # The soil's tolerance is three times the other states'.
     ode_tol_scale_soil = 3,
     fixed_time_step = 0.0,

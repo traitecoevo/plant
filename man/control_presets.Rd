@@ -45,6 +45,10 @@ as every other state. The stochastic runner holds the soil to the same
 tolerance as every other state, and warns when given a scale other than 1
 or the default. \code{ode_soil_substep_tol} is the relative
 tolerance that chooses the soil's substeps inside a step (default 1e-9).
+With \code{ode_soil_uptake_response} (default \code{TRUE}) a step that
+substeps the soil hands the substeps the slope of each layer's uptake in
+each layer's water, from each plant's leaf, so the soil's response to its
+own water is integrated inside the substeps rather than limiting the step.
 
 Two fields are read by the stochastic solver alone:
 \code{stochastic_patch_area}, the patch's ground area in m2 (default 100),

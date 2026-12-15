@@ -278,10 +278,12 @@ test_that("TF24's soil is substepped where that lets a step grow", {
   expect_false(any(lengths(coupled$ode_soil_substep_ends) > 0))
   expect_gt(mean(taken), 0.3)
   expect_lt(length(substepped$ode_times), 0.8 * length(coupled$ode_times))
-  ## Each record: an input slope per layer, and substeps ending at the step's
-  ## end.
+  ## Each record: an input slope per layer, for each layer's uptake, its water
+  ## and the uptake's slopes in each layer's water (ode_soil_uptake_response),
+  ## and substeps ending at the step's end.
   n_soil <- Environment("TF24")$get_soil_number_of_depths()
-  expect_true(all(lengths(substepped$ode_soil_input_slopes[taken]) == n_soil))
+  expect_true(all(lengths(substepped$ode_soil_input_slopes[taken]) ==
+                  n_soil * (n_soil + 2)))
   expect_true(all(vapply(substepped$ode_soil_substep_ends[taken],
                          function(e) e[length(e)] == 1, TRUE)))
   ## Its error falls with the tolerance, against a tight run with the soil
@@ -453,6 +455,15 @@ test_that("A run that substepped the soil is rerun, swept and invaded as it ran"
   q$ode_soil_substep_ends <- substepped$ode_soil_substep_ends
   carried <- run(q, env(), ctrl)$solver
   expect_identical(carried$patch$ode_state, substepped$patch$ode_state)
+
+  ## The sweep holds the uptake's slopes in soil water fixed, and they move with
+  ## every trait, so it refuses a run whose substeps took them, and is asked of
+  ## one without them.
+  expect_error(stand_gradient(substepped, traits = "1.lma", hyperpar = NULL),
+               "ode_soil_uptake_response = FALSE")
+  ctrl <- Control(node_density_coordinate = "birth_date", ode_tol_abs = 1e-8,
+                  ode_soil_substep = TRUE, ode_soil_uptake_response = FALSE)
+  substepped <- run(p, env(), ctrl, record = "states")$solver
 
   ## The sweep holds each step's substeps and input slopes, as a tangent of the
   ## pinned schedule does, and both agree with its central differences.

@@ -785,6 +785,9 @@ public:
   // net_mass_production_dt, so it must be virtual to dispatch to the override
   // when net_mass_production_dt is reused unchanged by the subclass.
   virtual void solve_leaf();
+  // Whether measure_uptake_response's slopes are this strategy's: they move
+  // the collar to the optimum, which only a strategy that optimises it does.
+  virtual bool measures_uptake_response() const { return true; }
 
   // Read how the leaf's outputs respond to what it was given, and record each
   // output that re-enters the active chain carrying that response. The leaf is
@@ -1471,6 +1474,14 @@ public:
   }
 
 
+  // How the water the leaf draws from each soil layer changes with each layer's
+  // potential, at the point its solve left, the collar's own movement included:
+  // row a column b at [a * layers + b], per unit leaf area, as
+  // leaf.soil_consumption_ is. NaN throughout where the leaf has no derivative
+  // there. Written by solve_leaf_over_crown where the environment asks for it,
+  // and empty where it does not.
+  void measure_uptake_response();
+  std::vector<double> leaf_uptake_response_;
   // The leaf's two outputs on the active chain, carrying its supplied Jacobian.
   // Written by net_mass_production_dt before compute_rates reads either. The
   // carbon is the leaf's, the objective plus the price it deducted for its water
