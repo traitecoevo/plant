@@ -233,6 +233,7 @@ public:
     census_ = {};
     forks_ = {};
     n_rows = 0;
+    invaded_.reset();
   }
 
   // The times at which the patch runner stops and hands the patch to R.
@@ -317,6 +318,16 @@ public:
     return run_again(recipe_at(k), end);
   }
 
+  // Invaders `p` through trajectory `k` (counted as replay() counts) up to
+  // `end`, in the field its residents make, which they do not move. Each
+  // invader's birth rate is its own. A trajectory that resumes from a state
+  // (its transition did not reset) carries the invaders on from where the
+  // last invasion left them, which must have reached this trajectory's start.
+  // Returns per time of `times` (rows) and invader (columns) the seed the
+  // invaders have produced since the trajectory's start.
+  Rcpp::NumericMatrix invade(util::index k, double end, parameters_type p,
+                             std::vector<double> times);
+
   // * R interface
   double r_time() const { return runner().time(); }
   bool r_complete() const { return runner().complete(); }
@@ -355,6 +366,13 @@ public:
                               Rcpp::_["produced"] = a[0],
                               Rcpp::_["arrived"] = a[1],
                               Rcpp::_["store"] = a[2]);
+  }
+  // The runner of the last invasion, copied, as the invaders' run.
+  runner_type r_invaders() const {
+    if (!invaded_) {
+      util::stop("LandscapePatchRunner: no invaders have been run in this patch");
+    }
+    return *invaded_;
   }
   // The current trajectory's runner, copied; its recorded patches with it
   // only when `history` is set.
@@ -917,7 +935,70 @@ private:
   std::vector<double> census_;
   std::vector<fork_state> forks_;
   size_t n_rows = 0;
+  // The last invasion's runner, which the invasion of a trajectory resumed
+  // from a state carries on from.
+  std::optional<runner_type> invaded_;
+  size_t invaded_index_ = 0;
 };
+
+template <typename T, typename E>
+Rcpp::NumericMatrix LandscapePatchRunner<T, E>::invade(util::index k, double end,
+                                                       parameters_type p,
+                                                       std::vector<double> times) {
+  const size_t i = k.check_bounds(past.size() + 1);
+  const trajectory_recipe& r = recipe_at(k);
+  std::optional<fork_state> from;
+  if (r.state) {
+    if (!invaded_ || invaded_index_ + 1 != i ||
+        std::abs(invaded_->r_patch().time() - r.t0) > time_tolerance) {
+      util::stop("LandscapePatchRunner: trajectory " +
+                 util::to_string(static_cast<int>(i + 1)) +
+                 " resumes from a state, so its invaders resume from the "
+                 "invasion of the trajectory before it, run to t = " +
+                 util::to_string(r.t0));
+    }
+    from = fork_of(invaded_->r_patch());
+  }
+  if (!std::is_sorted(times.begin(), times.end()) ||
+      std::any_of(times.begin(), times.end(),
+                  [&](double t) { return !(t > r.t0 && t <= end); })) {
+    util::stop("LandscapePatchRunner: the invaders' times are increasing, "
+               "after the trajectory's start and at most its end");
+  }
+  runner_type runner = run_again(r, end);
+  if (from) {
+    seat_state(p, *from);
+    runner.invaders_from_state = true;
+    runner.check_initial_state = false;
+  }
+  p.initial_time = r.t0;
+  p.max_patch_lifetime = end;
+  std::vector<double> all;
+  for (const std::vector<double>& t : runner.r_parameters().node_schedule_times) {
+    all.insert(all.end(), t.begin(), t.end());
+  }
+  const size_t m = p.strategies.size();
+  p.node_schedule_times.assign(m, util::sorted_unique(all));
+  runner.run_mutant(p);
+  runner.reset();
+  runner.run_to(r.t0);
+  const std::vector<double> first = offspring_now(runner.r_patch());
+  Rcpp::NumericMatrix ret(static_cast<int>(times.size()), static_cast<int>(m));
+  for (size_t x = 0; x < times.size(); ++x) {
+    runner.run_to(times[x]);
+    if (std::abs(runner.time() - times[x]) > time_tolerance) {
+      util::stop("LandscapePatchRunner: the invaders' run has no entry at t = " +
+                 util::to_string(times[x]));
+    }
+    const std::vector<double> now = offspring_now(runner.r_patch());
+    for (size_t i = 0; i < m; ++i) {
+      ret(static_cast<int>(x), static_cast<int>(i)) = now[i] - first[i];
+    }
+  }
+  invaded_ = std::move(runner);
+  invaded_index_ = i;
+  return ret;
+}
 
 template <typename T, typename E>
 void LandscapePatchRunner<T, E>::start_together(Rcpp::List patch_runners, Rcpp::List from,

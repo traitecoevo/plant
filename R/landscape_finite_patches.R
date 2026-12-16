@@ -121,6 +121,10 @@ run.plant_landscape_run <- function(x, ..., until = NULL) {
   if (...length() > 0L) {
     stop("A landscape's run is continued with `until` alone", call. = FALSE)
   }
+  if (is_finite_patches_run(x) && !is.null(x$mutants)) {
+    stop("This is the invaders' result: continue the residents' run, then ",
+         "run the invaders in it again", call. = FALSE)
+  }
   state <- attr(x, "finite_patches", exact = TRUE)
   if (is.null(state)) {
     stop("A landscape run patch by patch is not continued; run the landscape ",
@@ -414,10 +418,11 @@ tidy_finite_patches <- function(x) {
 print_finite_patches <- function(x) {
   log <- x$history$transitions
   reached <- length(unique(log$patch[log$transition == "max_patch_lifetime"]))
-  cat(sprintf(paste0("<plant_landscape_run> %d patch(es) as finite patches, ",
+  cat(sprintf(paste0("<plant_landscape_run> %d patch(es) as finite patches%s, ",
                      "at t = %g; %d transition(s); %d patch(es) reached ",
                      "max_patch_lifetime\n"),
-              length(x$patches), x$time, nrow(log), reached))
+              length(x$patches), if (is.null(x$mutants)) "" else ", invaded",
+              x$time, nrow(log), reached))
   if (!is.null(x$offspring_production)) {
     window <- finite_patches_window(x$settings, x$time)
     cat(sprintf(paste0("  over t in (%g, %g]: offspring_production %s; ",
@@ -429,4 +434,123 @@ print_finite_patches <- function(x) {
         paste(format(x$net_reproduction_ratios, digits = 4), collapse = " "), "\n")
   }
   invisible(x)
+}
+
+## ---- invaders ------------------------------------------------------------------
+
+## Invaders against finite patches follow each patch's history one trajectory
+## at a time: its residents are run again from the trajectory's recipe, and
+## the invaders run in the field that run records, which they do not move.
+## They cross every transition with the residents, carried on from their own
+## state where it does not reset, and take none of the offspring a reset
+## brings in. Their seed rain is their birth rate, and their fitness is their
+## net reproduction ratio over the residents' window, as the residents' is.
+run_mutant_finite <- function(resident, p, constant) {
+  refuse <- function(...) stop(..., call. = FALSE)
+  state <- attr(resident, "finite_patches", exact = TRUE)
+  if (!is.null(resident$mutants) || is.null(state$patch_runners)) {
+    refuse("`resident` must be the residents' run, as run() returns it")
+  }
+  if (isTRUE(constant)) {
+    refuse("Invaders on finite patches read the field the residents ",
+           "recorded; `constant` has no meaning for them")
+  }
+  patch_runners <- state$patch_runners
+  if (!all(vapply(patch_runners, is_patch_runner_alive, logical(1)))) {
+    refuse("This result's runners are gone (a result read back with ",
+           "readRDS() keeps its tables, not its runners): run the landscape ",
+           "again")
+  }
+  if (!inherits(p, "Parameters") ||
+      !all(vapply(patch_runners, function(lpr) {
+        identical(class(p), class(lpr$scenario$p))
+      }, logical(1)))) {
+    refuse("The invaders are Parameters of the residents' model, as ",
+           "add_mutant() builds them")
+  }
+  rate <- vapply(p$strategies, function(s) {
+    if (isTRUE(s$is_variable_birth_rate)) NA_real_ else s$birth_rate_y[[1L]]
+  }, numeric(1))
+  if (length(rate) == 0L || anyNA(rate) || any(!(rate > 0))) {
+    refuse("Each invader's seed rain is its birth rate, one positive number")
+  }
+  land <- resident$landscape
+  check_invader_dispersal(land[["dispersal"]])
+  m <- length(rate)
+  ## The invaders' strategies under each patch's own Parameters.
+  each <- lapply(patch_runners, function(lpr) {
+    ret <- invaders_in(lpr$scenario$p, p)
+    ret$fitness_weighting <- "none"
+    ret
+  })
+  started <- proc.time()[["elapsed"]]
+  until <- resident$time
+  census_times <- sort(unique(resident$history$offspring$time))
+  invaded <- lapply(names(patch_runners), function(patch) {
+    tryCatch(invade_patch(patch_runners[[patch]], each[[patch]], rate, until,
+                          census_times),
+             error = function(e) {
+      refuse("Patch \"", patch, "\": ", conditionMessage(e))
+    })
+  })
+  names(invaded) <- names(patch_runners)
+  offspring <- do.call(rbind, lapply(names(invaded), function(patch) {
+    offspring_rows(invaded[[patch]]$rows, patch, m)
+  }))
+  rownames(offspring) <- NULL
+  scores <- finite_patches_window_scores(offspring, resident$settings, until,
+                                         patch_area_shares(land), land, m)
+  out <- resident
+  out$patches <- lapply(invaded, `[[`, "run")
+  out$offspring_production <- scores$offspring_production
+  out$net_reproduction_ratios <- scores$net_reproduction_ratios
+  out$birth_rate <- scores$birth_rate
+  out$history$offspring <- offspring[names(resident$history$offspring)]
+  out$cost$elapsed <- proc.time()[["elapsed"]] - started
+  out$mutants <- p
+  attr(out, "finite_patches") <- list(landscape_birth_rate = offspring$birth_rate)
+  out
+}
+
+## The invaders through one patch's history up to `until`: their seed over
+## each census interval, as rows for offspring_rows(), and their run on the
+## last trajectory. The transition log says where each trajectory after the
+## first starts.
+invade_patch <- function(lpr, p, rate, until, census_times) {
+  log <- patch_transitions(lpr)
+  starts <- c(0, log$time)
+  ends <- c(log$time, until)
+  trajectory <- c(1L, log$trajectory)
+  m <- length(rate)
+  produced <- rep(0, m)
+  at <- list(c(0, produced))
+  for (j in seq_along(starts)) {
+    t0 <- starts[[j]]
+    end <- min(ends[[j]], until)
+    if (!(end > t0)) {
+      next
+    }
+    wanted <- c(census_times[census_times > t0 & census_times < end], end)
+    out <- lpr$cpp$invade(trajectory[[j]], end, p, wanted)
+    for (x in seq_along(wanted)) {
+      at[[length(at) + 1L]] <- c(wanted[[x]], produced + out[x, ])
+    }
+    produced <- produced + out[nrow(out), ]
+  }
+  at <- do.call(rbind, at)
+  at <- at[match(c(0, census_times), at[, 1L]), -1L, drop = FALSE]
+  if (anyNA(at)) {
+    stop("the invaders' runs do not reach every census time")
+  }
+  interval <- diff(c(0, census_times))
+  made <- diff(at) / interval
+  rows <- lapply(seq_along(census_times), function(i) {
+    c(census_times[[i]], rate, made[i, ], rep(0, m), rate)
+  })
+  solver <- lpr$cpp$invaders
+  sc <- lpr$scenario
+  sc$p <- solver$parameters
+  sc$events <- solver$events
+  list(rows = rows, run = new_plant_run(solver, sc, character(0),
+                                        mutants = p))
 }

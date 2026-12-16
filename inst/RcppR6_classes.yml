@@ -1072,6 +1072,11 @@ LandscapePatchRunner:
     replay:
       args: [k: "plant::util::index", end: double]
       return_type: "plant::DeterministicPatchRunner<T,E>"
+    # Invaders through trajectory k to `end`: their seed produced since its
+    # start at each of `times`.
+    invade:
+      args: [k: "plant::util::index", end: double, p: "plant::Parameters<T,E>", times: "std::vector<double>"]
+      return_type: "Rcpp::NumericMatrix"
   active:
     stops: {type: "std::vector<double>", access: field}
     keep_states: {type: bool, access: field}
@@ -1087,6 +1092,8 @@ LandscapePatchRunner:
     census: {type: "Rcpp::NumericMatrix", access: member, name_cpp: r_census}
     seed_account: {type: "Rcpp::List", access: member, name_cpp: r_seed_account}
     # What a result reads of the current runner.
+    # The last invasion's runner, copied.
+    invaders: {type: "plant::DeterministicPatchRunner<T,E>", access: member, name_cpp: r_invaders}
     patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
     parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
     event_log: {type: "plant::EventLog", access: member, name_cpp: r_event_log}

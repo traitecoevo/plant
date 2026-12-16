@@ -506,7 +506,7 @@ test_that("a transition occurs only at entries bounding intervals where it can",
   }
 })
 
-test_that("a closed graph is at its fixed point, and refuses invaders by name", {
+test_that("invaders at a resident's own strategy have fitness 1 at the fixed point", {
   p <- landscape_parameters(20)
   land <- landscape(scenario(p, events = events(stand_replacing(0.1))),
                     dispersal = offspring_dispersal())
@@ -519,9 +519,62 @@ test_that("a closed graph is at its fixed point, and refuses invaders by name", 
   expect_lt(table$change[[nrow(table)]], tolerance)
   expect_equal(res$birth_rate, table$birth_rate[[nrow(table)]])
 
-  ## Invader fitness on a graph is not built.
+  invaded <- run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma")))
+  expect_s3_class(invaded, "plant_trajectory_graph")
+  expect_false(is.null(invaded$mutants))
+  expect_lt(abs(invaded$net_reproduction_ratios - 1), tolerance)
+  ## Halving the invaders' rain changes nothing that matters.
+  expect_lt(abs(invaded$mutants$halved), tolerance)
+  expect_identical(invaded$residents$birth_rate, res$birth_rate)
+  expect_output(print(invaded), "with invaders")
+  ## A different strategy has a different fitness.
+  other <- run_mutant(res, add_mutant(p, trait_matrix(0.1, "lma")))
+  expect_gt(abs(other$net_reproduction_ratios - 1), 1e-3)
+  expect_error(run_mutant(invaded, add_mutant(p, trait_matrix(0.1, "lma"))),
+               "residents' graph")
+  expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.1, "lma")),
+                          constant = TRUE), "`constant`")
+
+  ## With offspring held in the patch, invader fitness is not built.
+  held <- landscape(land$patches[[1]],
+                    dispersal = offspring_dispersal(dispersed = 0.5))
+  res <- run(held, as = trajectory_graph(n_fork_ages = 4))
   expect_error(run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma"))),
-               "trajectory graph.*not built")
+               "held in the patch.*not built")
+})
+
+test_that("a graph's invaders cross a partial disturbance, and its hazards read the residents' height", {
+  p <- landscape_parameters(20)
+  sc <- landscape_scenario(p, stand_replacing(0.05),
+                           partial(0.4, fraction = 0.9))
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
+             as = trajectory_graph(n_fork_ages = 4))
+  expect_true("partial" %in% res$start_points$transition)
+  inv <- run_mutant(res, add_mutant(p, trait_matrix(0.0825, "lma")))
+  ## An invader with the residents' traits has the ratio of the residents it
+  ## was run beside. The extra species moves those from the residents' own
+  ## graph only through the solver's steps (1.4e-5 here).
+  expect_equal(inv$net_reproduction_ratios,
+               inv$residents$offspring_production / res$birth_rate,
+               tolerance = 1e-6)
+  expect_lt(abs(inv$residents$offspring_production /
+                  res$offspring_production - 1), 1e-4)
+
+  ## Slow residents, a reset gated on the tallest plant, and a fast invader
+  ## that outgrows them. The gate reads the residents' height, so the invader
+  ## moves the residents only through the light field spanning its height
+  ## (0.2% here); reading the invader's height moved them by 30%.
+  slow <- landscape_parameters(20, scale = 0.25 / 0.0825)
+  sc <- landscape_scenario(slow, stand_replacing(0.05), transition(
+    "crown", hazard_gated(0.5, "height_max", 4, "above")))
+  res <- run(landscape(sc, dispersal = prescribed_arrivals()),
+             as = trajectory_graph(n_fork_ages = 4))
+  inv <- run_mutant(res, add_mutant(slow, trait_matrix(0.0825, "lma")))
+  census <- inv$trajectories[[1]]$census
+  expect_gt(max(census$height_max_2), max(census$height_max_1))
+  expect_identical(census$height_max, census$height_max_1)
+  expect_lt(abs(inv$residents$offspring_production /
+                  res$offspring_production - 1), 0.01)
 })
 
 test_that("the graph refuses by name what it does not take", {

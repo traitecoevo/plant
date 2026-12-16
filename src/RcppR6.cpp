@@ -5263,6 +5263,10 @@ plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environme
   return obj_->replay(k, end);
 }
 // [[Rcpp::export]]
+Rcpp::NumericMatrix LandscapePatchRunner___FF16__FF16_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > p, std::vector<double> times) {
+  return obj_->invade(k, end, p, times);
+}
+// [[Rcpp::export]]
 std::vector<double> LandscapePatchRunner___FF16__FF16_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   return obj_->stops;
 }
@@ -5344,6 +5348,11 @@ Rcpp::List LandscapePatchRunner___FF16__FF16_Env__seed_account__get(plant::RcppR
 }
 
 // [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_invaders();
+}
+
+// [[Rcpp::export]]
 plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__patch__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   return obj_->r_patch();
 }
@@ -5402,6 +5411,10 @@ plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environme
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__replay(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
   return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+Rcpp::NumericMatrix LandscapePatchRunner___TF24__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times) {
+  return obj_->invade(k, end, p, times);
 }
 // [[Rcpp::export]]
 std::vector<double> LandscapePatchRunner___TF24__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5485,6 +5498,11 @@ Rcpp::List LandscapePatchRunner___TF24__TF24_Env__seed_account__get(plant::RcppR
 }
 
 // [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_invaders();
+}
+
+// [[Rcpp::export]]
 plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_patch();
 }
@@ -5543,6 +5561,10 @@ plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environm
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__replay(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
   return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+Rcpp::NumericMatrix LandscapePatchRunner___TF24f__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times) {
+  return obj_->invade(k, end, p, times);
 }
 // [[Rcpp::export]]
 std::vector<double> LandscapePatchRunner___TF24f__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5626,6 +5648,11 @@ Rcpp::List LandscapePatchRunner___TF24f__TF24_Env__seed_account__get(plant::Rcpp
 }
 
 // [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_invaders();
+}
+
+// [[Rcpp::export]]
 plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_patch();
 }
@@ -5684,6 +5711,10 @@ plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environm
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__replay(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
   return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+Rcpp::NumericMatrix LandscapePatchRunner___TF24t__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times) {
+  return obj_->invade(k, end, p, times);
 }
 // [[Rcpp::export]]
 std::vector<double> LandscapePatchRunner___TF24t__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5767,6 +5798,11 @@ Rcpp::List LandscapePatchRunner___TF24t__TF24_Env__seed_account__get(plant::Rcpp
 }
 
 // [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_invaders();
+}
+
+// [[Rcpp::export]]
 plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_patch();
 }
@@ -5825,6 +5861,10 @@ plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environm
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__replay(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end) {
   return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+Rcpp::NumericMatrix LandscapePatchRunner___TF24w__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times) {
+  return obj_->invade(k, end, p, times);
 }
 // [[Rcpp::export]]
 std::vector<double> LandscapePatchRunner___TF24w__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
@@ -5908,6 +5948,11 @@ Rcpp::List LandscapePatchRunner___TF24w__TF24_Env__seed_account__get(plant::Rcpp
 }
 
 // [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_invaders();
+}
+
+// [[Rcpp::export]]
 plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__patch__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->r_patch();
 }
@@ -5966,6 +6011,10 @@ plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> Landsca
 // [[Rcpp::export]]
 plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__replay(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k, double end) {
   return obj_->replay(k, end);
+}
+// [[Rcpp::export]]
+Rcpp::NumericMatrix LandscapePatchRunner___K93__K93_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k, double end, plant::Parameters<plant::K93_Model,plant::K93_Environment> p, std::vector<double> times) {
+  return obj_->invade(k, end, p, times);
 }
 // [[Rcpp::export]]
 std::vector<double> LandscapePatchRunner___K93__K93_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
@@ -6046,6 +6095,11 @@ Rcpp::NumericMatrix LandscapePatchRunner___K93__K93_Env__census__get(plant::Rcpp
 // [[Rcpp::export]]
 Rcpp::List LandscapePatchRunner___K93__K93_Env__seed_account__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
   return obj_->r_seed_account();
+}
+
+// [[Rcpp::export]]
+plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_invaders();
 }
 
 // [[Rcpp::export]]

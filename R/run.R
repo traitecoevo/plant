@@ -722,18 +722,37 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' patch's result is used up, as a single resident's is; if a patch refuses
 ##' the invaders after others have run them, the landscape must be run again.
 ##'
-##' Against a landscape solved as a trajectory graph, or run as finite
-##' patches, \code{run_mutant()} refuses: invader fitness on those is not
-##' built.
+##' Against a landscape solved as an emergent trajectory graph, the invaders
+##' are carried as residents at a vanishing seed rain along every trajectory
+##' of the residents' graph, at its seed rain and on its start points, so that
+##' invaders alive at a transition that does not reset cross it with the
+##' residents. That rain is a small share of the residents' own, so the
+##' invaders' birth rates are not read. Their fitness is computed again at
+##' half that rain, and the relative change is reported as
+##' \code{mutants$halved}.
 ##'
-##' @param resident A complete \code{plant_run} of the resident, or a
-##'   landscape's run of independent patches.
+##' Against finite patches, the invaders follow each patch's history one
+##' trajectory at a time, in the field the residents recorded on it, at a seed
+##' rain that is their birth rate. They cross every transition with the
+##' residents, carrying on from where they stood across one that does not
+##' reset, and take none of the offspring a reset brings in. The residents'
+##' result is left as it was, and can still be continued.
+##'
+##' On a graph or finite patches, the landscape's offspring must all be
+##' dispersed (\code{offspring_dispersal(dispersed = 1)}, the default), with
+##' one value of each setting for every species: invader fitness when
+##' offspring are held in the patch is not built.
+##'
+##' @param resident A complete \code{plant_run} of the resident, a
+##'   landscape's run of independent patches, finite patches, or an emergent
+##'   trajectory graph.
 ##' @param p The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 ##'   them. For a landscape, either one \code{Parameters}, whose strategies
 ##'   invade every patch under that patch's own \code{Parameters} (its fitness
-##'   weighting, and introductions at every time its residents had one); or a
-##'   list of one for each patch, named as the patches are and used as given,
-##'   each built from its own patch's \code{scenario$p}.
+##'   weighting, and introductions at every time its residents had one); or,
+##'   for independent patches only, a list of one for each patch, named as
+##'   the patches are and used as given, each built from its own patch's
+##'   \code{scenario$p}.
 ##' @param constant Hold the field the resident stands in now, rather than
 ##'   replay the one it recorded.
 ##' @details Invaders meet every event of the resident's run: its pulses,
@@ -751,7 +770,16 @@ tidy.plant_individual_run <- function(x, ...) {
 ##'   shares the resident's solver, which now holds the invaders, so the
 ##'   resident's result is refused from here on (see \code{\link{run}}). For
 ##'   a landscape, a \code{plant_landscape_run} of the invaders, its patches
-##'   each such a result.
+##'   each such a result. For a trajectory graph, a graph whose
+##'   \code{offspring_production}, \code{net_reproduction_ratios} and
+##'   \code{birth_rate} are the invaders', and whose \code{residents} holds
+##'   the residents' \code{birth_rate} and \code{offspring_production} as
+##'   the invaded graph found them; the residents' graph is left as it
+##'   was. For finite patches, a result whose \code{offspring_production},
+##'   \code{net_reproduction_ratios}, \code{birth_rate} and
+##'   \code{history$offspring} are the invaders', over the residents' window,
+##'   and whose census and transitions are the residents'; it is not
+##'   continued.
 ##' @examples
 ##' p <- default_parameters("FF16", quiet = TRUE)
 ##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
@@ -763,7 +791,7 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' @export
 run_mutant <- function(resident, p, constant = FALSE) {
   if (inherits(resident, "plant_trajectory_graph")) {
-    stop(unbuilt_invaders_message("a trajectory graph"), call. = FALSE)
+    return(run_mutant_graph(resident, p, constant))
   }
   if (inherits(resident, "plant_landscape_run")) {
     return(run_mutant_landscape(resident, p, constant))

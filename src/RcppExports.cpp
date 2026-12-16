@@ -12899,6 +12899,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LandscapePatchRunner___FF16__FF16_Env__invade
+Rcpp::NumericMatrix LandscapePatchRunner___FF16__FF16_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > p, std::vector<double> times);
+RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__invade(SEXP obj_SEXP, SEXP kSEXP, SEXP endSEXP, SEXP pSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< plant::util::index >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type end(endSEXP);
+    Rcpp::traits::input_parameter< plant::Parameters<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >::type p(pSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___FF16__FF16_Env__invade(obj_, k, end, p, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // LandscapePatchRunner___FF16__FF16_Env__stops__get
 std::vector<double> LandscapePatchRunner___FF16__FF16_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
 RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__stops__get(SEXP obj_SEXP) {
@@ -13083,6 +13098,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___FF16__FF16_Env__seed_account__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LandscapePatchRunner___FF16__FF16_Env__invaders__get
+plant::DeterministicPatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > LandscapePatchRunner___FF16__FF16_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
+RcppExport SEXP _plant_LandscapePatchRunner___FF16__FF16_Env__invaders__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___FF16__FF16_Env__invaders__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -13276,6 +13302,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LandscapePatchRunner___TF24__TF24_Env__invade
+Rcpp::NumericMatrix LandscapePatchRunner___TF24__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__invade(SEXP obj_SEXP, SEXP kSEXP, SEXP endSEXP, SEXP pSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< plant::util::index >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type end(endSEXP);
+    Rcpp::traits::input_parameter< plant::Parameters<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >::type p(pSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24__TF24_Env__invade(obj_, k, end, p, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // LandscapePatchRunner___TF24__TF24_Env__stops__get
 std::vector<double> LandscapePatchRunner___TF24__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__stops__get(SEXP obj_SEXP) {
@@ -13460,6 +13501,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24__TF24_Env__seed_account__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LandscapePatchRunner___TF24__TF24_Env__invaders__get
+plant::DeterministicPatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24__TF24_Env__invaders__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24__TF24_Env__invaders__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -13653,6 +13705,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LandscapePatchRunner___TF24f__TF24_Env__invade
+Rcpp::NumericMatrix LandscapePatchRunner___TF24f__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__invade(SEXP obj_SEXP, SEXP kSEXP, SEXP endSEXP, SEXP pSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< plant::util::index >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type end(endSEXP);
+    Rcpp::traits::input_parameter< plant::Parameters<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >::type p(pSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24f__TF24_Env__invade(obj_, k, end, p, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // LandscapePatchRunner___TF24f__TF24_Env__stops__get
 std::vector<double> LandscapePatchRunner___TF24f__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__stops__get(SEXP obj_SEXP) {
@@ -13837,6 +13904,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24f__TF24_Env__seed_account__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LandscapePatchRunner___TF24f__TF24_Env__invaders__get
+plant::DeterministicPatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24f__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24f__TF24_Env__invaders__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24f__TF24_Env__invaders__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -14030,6 +14108,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LandscapePatchRunner___TF24t__TF24_Env__invade
+Rcpp::NumericMatrix LandscapePatchRunner___TF24t__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__invade(SEXP obj_SEXP, SEXP kSEXP, SEXP endSEXP, SEXP pSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< plant::util::index >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type end(endSEXP);
+    Rcpp::traits::input_parameter< plant::Parameters<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >::type p(pSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24t__TF24_Env__invade(obj_, k, end, p, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // LandscapePatchRunner___TF24t__TF24_Env__stops__get
 std::vector<double> LandscapePatchRunner___TF24t__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__stops__get(SEXP obj_SEXP) {
@@ -14214,6 +14307,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24t__TF24_Env__seed_account__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LandscapePatchRunner___TF24t__TF24_Env__invaders__get
+plant::DeterministicPatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24t__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24t__TF24_Env__invaders__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24t__TF24_Env__invaders__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -14407,6 +14511,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LandscapePatchRunner___TF24w__TF24_Env__invade
+Rcpp::NumericMatrix LandscapePatchRunner___TF24w__TF24_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_, plant::util::index k, double end, plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > p, std::vector<double> times);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__invade(SEXP obj_SEXP, SEXP kSEXP, SEXP endSEXP, SEXP pSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< plant::util::index >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type end(endSEXP);
+    Rcpp::traits::input_parameter< plant::Parameters<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >::type p(pSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24w__TF24_Env__invade(obj_, k, end, p, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // LandscapePatchRunner___TF24w__TF24_Env__stops__get
 std::vector<double> LandscapePatchRunner___TF24w__TF24_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__stops__get(SEXP obj_SEXP) {
@@ -14591,6 +14710,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24w__TF24_Env__seed_account__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LandscapePatchRunner___TF24w__TF24_Env__invaders__get
+plant::DeterministicPatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > LandscapePatchRunner___TF24w__TF24_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_LandscapePatchRunner___TF24w__TF24_Env__invaders__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___TF24w__TF24_Env__invaders__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -14784,6 +14914,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LandscapePatchRunner___K93__K93_Env__invade
+Rcpp::NumericMatrix LandscapePatchRunner___K93__K93_Env__invade(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_, plant::util::index k, double end, plant::Parameters<plant::K93_Model,plant::K93_Environment> p, std::vector<double> times);
+RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__invade(SEXP obj_SEXP, SEXP kSEXP, SEXP endSEXP, SEXP pSEXP, SEXP timesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    Rcpp::traits::input_parameter< plant::util::index >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type end(endSEXP);
+    Rcpp::traits::input_parameter< plant::Parameters<plant::K93_Model,plant::K93_Environment> >::type p(pSEXP);
+    Rcpp::traits::input_parameter< std::vector<double> >::type times(timesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___K93__K93_Env__invade(obj_, k, end, p, times));
+    return rcpp_result_gen;
+END_RCPP
+}
 // LandscapePatchRunner___K93__K93_Env__stops__get
 std::vector<double> LandscapePatchRunner___K93__K93_Env__stops__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_);
 RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__stops__get(SEXP obj_SEXP) {
@@ -14968,6 +15113,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___K93__K93_Env__seed_account__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LandscapePatchRunner___K93__K93_Env__invaders__get
+plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> LandscapePatchRunner___K93__K93_Env__invaders__get(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > obj_);
+RcppExport SEXP _plant_LandscapePatchRunner___K93__K93_Env__invaders__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(LandscapePatchRunner___K93__K93_Env__invaders__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -22255,6 +22411,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__row", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__row, 2},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__runner", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__runner, 2},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__replay", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__replay, 3},
+    {"_plant_LandscapePatchRunner___FF16__FF16_Env__invade", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__invade, 5},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__stops__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__stops__get, 1},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__stops__set", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__stops__set, 2},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__keep_states__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__keep_states__get, 1},
@@ -22272,6 +22429,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__metrics__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__metrics__get, 1},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__census__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__census__get, 1},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__seed_account__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__seed_account__get, 1},
+    {"_plant_LandscapePatchRunner___FF16__FF16_Env__invaders__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__invaders__get, 1},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__patch__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__patch__get, 1},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__parameters__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__parameters__get, 1},
     {"_plant_LandscapePatchRunner___FF16__FF16_Env__event_log__get", (DL_FUNC) &_plant_LandscapePatchRunner___FF16__FF16_Env__event_log__get, 1},
@@ -22286,6 +22444,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__row", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__row, 2},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__runner", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__runner, 2},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__replay", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__replay, 3},
+    {"_plant_LandscapePatchRunner___TF24__TF24_Env__invade", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__invade, 5},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__stops__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__stops__get, 1},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__stops__set", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__stops__set, 2},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__keep_states__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__keep_states__get, 1},
@@ -22303,6 +22462,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__metrics__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__metrics__get, 1},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__census__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__census__get, 1},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__seed_account__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__seed_account__get, 1},
+    {"_plant_LandscapePatchRunner___TF24__TF24_Env__invaders__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__invaders__get, 1},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__patch__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__patch__get, 1},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__parameters__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__parameters__get, 1},
     {"_plant_LandscapePatchRunner___TF24__TF24_Env__event_log__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24__TF24_Env__event_log__get, 1},
@@ -22317,6 +22477,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__row", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__row, 2},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__runner", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__runner, 2},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__replay", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__replay, 3},
+    {"_plant_LandscapePatchRunner___TF24f__TF24_Env__invade", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__invade, 5},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__stops__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__stops__get, 1},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__stops__set", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__stops__set, 2},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__keep_states__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__keep_states__get, 1},
@@ -22334,6 +22495,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__metrics__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__metrics__get, 1},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__census__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__census__get, 1},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__seed_account__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__seed_account__get, 1},
+    {"_plant_LandscapePatchRunner___TF24f__TF24_Env__invaders__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__invaders__get, 1},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__patch__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__patch__get, 1},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__parameters__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__parameters__get, 1},
     {"_plant_LandscapePatchRunner___TF24f__TF24_Env__event_log__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24f__TF24_Env__event_log__get, 1},
@@ -22348,6 +22510,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__row", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__row, 2},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__runner", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__runner, 2},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__replay", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__replay, 3},
+    {"_plant_LandscapePatchRunner___TF24t__TF24_Env__invade", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__invade, 5},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__stops__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__stops__get, 1},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__stops__set", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__stops__set, 2},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__keep_states__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__keep_states__get, 1},
@@ -22365,6 +22528,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__metrics__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__metrics__get, 1},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__census__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__census__get, 1},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__seed_account__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__seed_account__get, 1},
+    {"_plant_LandscapePatchRunner___TF24t__TF24_Env__invaders__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__invaders__get, 1},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__patch__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__patch__get, 1},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__parameters__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__parameters__get, 1},
     {"_plant_LandscapePatchRunner___TF24t__TF24_Env__event_log__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24t__TF24_Env__event_log__get, 1},
@@ -22379,6 +22543,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__row", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__row, 2},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__runner", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__runner, 2},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__replay", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__replay, 3},
+    {"_plant_LandscapePatchRunner___TF24w__TF24_Env__invade", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__invade, 5},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__stops__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__stops__get, 1},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__stops__set", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__stops__set, 2},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__keep_states__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__keep_states__get, 1},
@@ -22396,6 +22561,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__metrics__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__metrics__get, 1},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__census__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__census__get, 1},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__seed_account__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__seed_account__get, 1},
+    {"_plant_LandscapePatchRunner___TF24w__TF24_Env__invaders__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__invaders__get, 1},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__patch__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__patch__get, 1},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__parameters__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__parameters__get, 1},
     {"_plant_LandscapePatchRunner___TF24w__TF24_Env__event_log__get", (DL_FUNC) &_plant_LandscapePatchRunner___TF24w__TF24_Env__event_log__get, 1},
@@ -22410,6 +22576,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___K93__K93_Env__row", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__row, 2},
     {"_plant_LandscapePatchRunner___K93__K93_Env__runner", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__runner, 2},
     {"_plant_LandscapePatchRunner___K93__K93_Env__replay", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__replay, 3},
+    {"_plant_LandscapePatchRunner___K93__K93_Env__invade", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__invade, 5},
     {"_plant_LandscapePatchRunner___K93__K93_Env__stops__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__stops__get, 1},
     {"_plant_LandscapePatchRunner___K93__K93_Env__stops__set", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__stops__set, 2},
     {"_plant_LandscapePatchRunner___K93__K93_Env__keep_states__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__keep_states__get, 1},
@@ -22427,6 +22594,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_LandscapePatchRunner___K93__K93_Env__metrics__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__metrics__get, 1},
     {"_plant_LandscapePatchRunner___K93__K93_Env__census__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__census__get, 1},
     {"_plant_LandscapePatchRunner___K93__K93_Env__seed_account__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__seed_account__get, 1},
+    {"_plant_LandscapePatchRunner___K93__K93_Env__invaders__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__invaders__get, 1},
     {"_plant_LandscapePatchRunner___K93__K93_Env__patch__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__patch__get, 1},
     {"_plant_LandscapePatchRunner___K93__K93_Env__parameters__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__parameters__get, 1},
     {"_plant_LandscapePatchRunner___K93__K93_Env__event_log__get", (DL_FUNC) &_plant_LandscapePatchRunner___K93__K93_Env__event_log__get, 1},
