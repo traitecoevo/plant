@@ -60,20 +60,29 @@ test_that("TF24's fitness and census gradients are the pinned-step central diffe
   expect_gt(kinds[["interior"]], 0)
 
   pinned <- pin_steps(solver)
-  # Held to 1e-4.
+  # Each entry is held to 1e-4 of itself, or to 1e-8 of its metric per unit
+  # relative change in the parameter where that is larger. A run carries the
+  # stopping error of its leaf solves, about 1e-12 of a metric, and the
+  # referee's largest step is 1e-4 of the parameter, so a difference resolves
+  # no finer. Only an entry its metric barely depends on reaches that floor, as
+  # the stand's mass does in a_d0.
   measure <- function(q) {
     s <- tf24_fitness_stand_run(q, record = FALSE)
     c(stand_fitness(s), stand_census(s))[metrics]
   }
   for (name in c(names, "birth_rate")) {
-    fd <- referee_difference(pinned, 1, name, measure, tolerance = 1e-4)$value
+    referee <- referee_difference(pinned, 1, name, measure, tolerance = 1e-4)
+    fd <- referee$value
+    x <- pinned$strategies[[1]][[strategy_parameter_index(pinned, 1, name)]]
     for (metric in metrics) {
       got <- g$gradient[metric, paste0("1.", name)]
       if (metric %in% census && name %in% fecundity_only) {
         expect_identical(got, 0, label = paste(metric, name))
       } else {
-        expect_lt(abs(got - fd[[metric]]), 1e-4 * abs(fd[[metric]]),
-                  label = paste(metric, name))
+        expect_lt(abs(got - fd[[metric]]),
+                  max(1e-4 * abs(fd[[metric]]), 1e-8 * abs(g$value[[metric]] / x)),
+                  label = sprintf("%s %s (differenced at a relative step of %g)",
+                                  metric, name, referee$step[[metric]]))
       }
     }
   }
