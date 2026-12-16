@@ -920,6 +920,11 @@ DeterministicPatchRunner:
       args: [times: "std::vector<std::vector<double>>"]
       return_type: void
       name_cpp: r_set_node_schedule_times
+    # One recorded step of `history`, 1-based, without copying the others.
+    history_at:
+      args: [step: "plant::util::index"]
+      return_type: "plant::Patch<T,E>"
+      name_cpp: r_history_at
   active:
     # Lifecycle / state
     time: {type: double, access: member}
@@ -935,6 +940,8 @@ DeterministicPatchRunner:
       type: "std::vector<plant::Patch<T,E>>"
       access: member
       name_cpp: r_history
+    # How many steps `history` holds, without copying them.
+    history_size: {type: size_t, access: member, name_cpp: r_history_size}
     # The schedule of events
     schedule:
       type: "plant::Schedule"
@@ -984,6 +991,9 @@ DeterministicPatchRunner:
     keep_states: {type: bool, access: field}
     # How many workers rate the patch's cohorts; 1 rates them one after another.
     threads: {type: int, access: field}
+    # Whether a run from an initial state refuses an implausible one; cleared
+    # for a state export_patch_state() made.
+    check_initial_state: {type: bool, access: field}
     cohorts_rated_on_workers: {type: size_t, access: member, name_cpp: r_cohorts_rated_on_workers}
     # Of the last refine_schedule() call, per species: the nodes it flagged
     # but could not bisect below, their interval's ends being adjacent doubles.
@@ -995,6 +1005,91 @@ DeterministicPatchRunner:
     # entry per snapshot, with tidy_snapshots() to flatten it.
     snapshot_interval: {type: double, access: field}
     snapshots: {type: "Rcpp::List", access: member, name_cpp: r_snapshots}
+
+LandscapePatchRunner:
+  name_cpp: "plant::LandscapePatchRunner<T,E>"
+  templates:
+    parameters: [T, E]
+    concrete:
+      - ["FF16": "plant::FF16_Model<double>", "FF16_Env": "plant::FF16_Environment<double>"]
+      - ["TF24": "plant::TF24_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24f": "plant::TF24f_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24t": "plant::TF24t_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["TF24w": "plant::TF24w_Model<double>", "TF24_Env": "plant::TF24_Environment<double>"]
+      - ["K93": "plant::K93_Model", "K93_Env": "plant::K93_Environment"]
+  constructor:
+    args:
+      - parameters: "plant::Parameters<T,E>"
+      - environment: "E"
+      - actions: "plant::Events"
+      - control: "plant::Control"
+      - dispersed: "std::vector<double>"
+      - store_lifetime: "std::vector<double>"
+      - release_period: "std::vector<double>"
+      - ramp_width: double
+      - time_tolerance: double
+  methods:
+    # A trajectory from bare ground.
+    start:
+      args: [t0: double, store: "std::vector<double>", release: "std::vector<double>", birth_rate: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
+      return_type: void
+    # A trajectory from a census row of a patch runner, with an outcome at its start.
+    start_from:
+      args: [from: SEXP, row: "plant::util::index", outcome: "plant::Events", store: "std::vector<double>", release: "std::vector<double>", birth_rate: "std::vector<double>", draws: "std::vector<double>", transition: "std::string"]
+      return_type: void
+    # Steps to `to`, stopping early where R must act: "arrived", "due" or
+    # "complete".
+    advance:
+      args: [to: double, every_entry: bool]
+      return_type: "std::string"
+    # Where a release into a trajectory begun at t0 ramps down, per species.
+    release_ramp_ends:
+      args: [t0: double]
+      return_type: "std::vector<double>"
+    # Trajectories begun on the patch runners listed, together.
+    start_together:
+      args: [patch_runners: "Rcpp::List", from: "Rcpp::List", rows: "std::vector<int>", outcomes: "std::vector<plant::Events>", store: "std::vector<std::vector<double> >", release: "std::vector<std::vector<double> >", birth_rate: "std::vector<std::vector<double> >", draws: "std::vector<std::vector<double> >", transition: "std::vector<std::string>", t0: "std::vector<double>"]
+      return_type: void
+    # Every trajectory and kept state freed, for a patch runner not read again.
+    discard:
+      args: []
+      return_type: void
+    # The patch runners listed, each stepped to its own time, one after another.
+    advance_each:
+      args: [patch_runners: "Rcpp::List", to: "std::vector<double>"]
+      return_type: void
+    # One census row of the current trajectory, 1-based.
+    row:
+      args: [k: "plant::util::index"]
+      return_type: "Rcpp::NumericVector"
+      name_cpp: r_row
+    # A copy of the current runner, with its recorded patches if `history`.
+    runner:
+      args: [history: bool]
+      return_type: "plant::DeterministicPatchRunner<T,E>"
+      name_cpp: r_runner
+    # Trajectory k run again from its recipe to `end`.
+    replay:
+      args: [k: "plant::util::index", end: double]
+      return_type: "plant::DeterministicPatchRunner<T,E>"
+  active:
+    stops: {type: "std::vector<double>", access: field}
+    keep_states: {type: bool, access: field}
+    keep_steps: {type: bool, access: field}
+    threads: {type: int, access: field}
+    time: {type: double, access: member, name_cpp: r_time}
+    complete: {type: bool, access: member, name_cpp: r_complete}
+    t0: {type: double, access: member, name_cpp: r_t0}
+    horizon: {type: double, access: member, name_cpp: r_horizon}
+    entries: {type: "std::vector<double>", access: member, name_cpp: r_entries}
+    rows: {type: size_t, access: member, name_cpp: r_rows}
+    metrics: {type: "std::vector<std::string>", access: member, name_cpp: r_metrics}
+    census: {type: "Rcpp::NumericMatrix", access: member, name_cpp: r_census}
+    seed_account: {type: "Rcpp::List", access: member, name_cpp: r_seed_account}
+    # What a result reads of the current runner.
+    patch: {type: "plant::Patch<T,E>", access: member, name_cpp: r_patch}
+    parameters: {type: "plant::Parameters<T,E>", access: member, name_cpp: r_parameters}
+    event_log: {type: "plant::EventLog", access: member, name_cpp: r_event_log}
 
 StochasticSpecies:
   name_cpp: "plant::StochasticSpecies<T,E>"
@@ -1307,6 +1402,7 @@ FF16_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
 
 FF16_Environment:
   name_cpp: "plant::FF16_Environment<double>"
@@ -1376,6 +1472,7 @@ K93_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
 
 K93_Environment:
   name_cpp: "plant::K93_Environment"
@@ -1530,6 +1627,7 @@ TF24_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
 
 TF24_Environment:
   name_cpp: "plant::TF24_Environment<double>"
@@ -1694,6 +1792,7 @@ TF24f_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
     - k_acclim: double
 
 # TF24t inherits TF24_Model (see inst/include/plant/models/tf24t_model.h)
@@ -1716,6 +1815,7 @@ TF24t_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string
     # Leaf thermal traits, copied into the Leaf in prepare_strategy:
     - topt_offset: double
     - k_i: double
@@ -1763,3 +1863,4 @@ TF24w_Model:
     - birth_rate_x: std::vector<double>
     - birth_rate_y: std::vector<double>
     - is_variable_birth_rate: bool
+    - birth_rate_interpolation: std::string

@@ -19,7 +19,10 @@ A list describing the patch state, suitable for
   \code{\link{set_initial_state}}: \code{time}, \code{n} (nodes per species),
   \code{ode_state} (flat), the per-species lists \code{node_times},
   \code{patch_density} and \code{pr_patch_survival}, the residual
-  \code{node_schedule_times}, and \code{events}, the run's events still to
+  \code{node_schedule_times}, \code{exported} (\code{TRUE}: a state a run
+  was integrating, which a resume does not put through the check on
+  implausible initial densities that a state written by hand meets; see
+  \code{\link{set_initial_state}}), and \code{events}, the run's events still to
   come -- its residual introductions and every action the run had not yet
   applied when the state was taken (an action at the export time itself is
   pending in a collected snapshot and in a run that

@@ -360,6 +360,31 @@ SEXP node_census_seeded_sweep(SEXP x, std::string model,
   });
 }
 
+// The trait gradient of sum(seed[[k]] * the census row's state columns at
+// `times`) for each seed row k, by one reverse sweep of a trajectory the
+// landscape patch runner replayed: LandscapePatchRunner::census_state() at
+// each time, with the offspring produced counted from `offspring0`. Also the
+// columns' values at double, in the seed's layout.
+// [[Rcpp::export]]
+SEXP trajectory_census_seeded_sweep(SEXP x, std::string model,
+                                    std::vector<std::vector<double>> seed,
+                                    std::vector<double> times,
+                                    std::vector<double> offspring0) {
+  return with_census_runner(x, model, [&](auto& runner) {
+    using Runner = std::decay_t<decltype(runner)>;
+    using Lpr = plant::LandscapePatchRunner<typename Runner::strategy_type,
+                                      typename Runner::environment_type>;
+    std::vector<double> values;
+    const plant::census_gradient g = runner.seeded_trait_gradient(
+        seed, times,
+        [&](const auto& p) { return Lpr::census_state(p, offspring0); },
+        "trajectory_census_seeded_sweep", &values);
+    Rcpp::List ret = census_gradient_to_r(g);
+    ret["values"] = Rcpp::wrap(values);
+    return ret;
+  });
+}
+
 // [[Rcpp::export]]
 SEXP census_gradient_control(SEXP x, std::string model) {
   return with_census_runner(x, model,

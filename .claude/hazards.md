@@ -181,3 +181,30 @@ With `run(threads = )` above 1, `Patch::rate_cohorts_on_workers` rates a patch's
 - **Both paths rate a cohort through `Node::compute_rates`, which is never inlined.** Where a compiler contracts a multiply and an add, two inlined copies of the arithmetic could round differently. `plant/numerics/fp_contract.h` turns contraction off under clang and under GCC, and `test-fp-contract.R` checks that it took; the one shared path means the identity does not rest on that alone.
 
 The worker copies are assigned from the live strategy at every evaluation and are not kept, because trait differences write parameters into the live strategy between evaluations. A cohort is rated on workers only at `double`: an active scalar records onto one tape. The threads are RcppParallel's and are named in one file, `src/parallel.cpp`, behind `plant/parallel.h`; a process forked from the one that loaded them rates on one thread, since TBB's threads do not survive a fork.
+
+## Patches on threads, and patches extended
+
+### 20. Resolved: patches on threads
+
+Patch-level threading is not in plant; it is parked, with the five conditions it needs, on the branch `landscape-910-parked-coupled`. Cohort workers (hazard 19) are unaffected.
+
+### 21. Resolved: an appended birth rate
+
+The appended birth rate is not in plant; it is parked, with its three conditions, on `landscape-910-parked-coupled`, so `birth_rate_at()` and `assign_from` are as before and hazard 5 needs no extra line. Both numbers are kept, as hazards keep theirs for life.
+
+## The declared graph
+
+### 22. What the gradient and the march assume of the census and the hazards
+
+The declared graph's gradient (`landscape_gradient()`, `R/landscape_gradient.R`) and its march in time (`declared_march_solve()`) rest on four things that no test fails on at once if they drift.
+
+- **The census the graph reads is the census the sweep differentiates.** `LandscapePatchRunner::record()` writes the columns `LandscapePatchRunner::census_state()` gives, in its order, putting each species' store after the first three columns of that species' block. A column added to `record()` but not to `census_state()` (or the other way round) shifts every later column under the sweep's seeds, and `declared_graph_adjoint_seeds()` reads the column order from the census itself. `test-landscape-gradient.R` checks the sweep's values against the census, identical.
+- **The store's recurrence is mirrored in R.** `store_adjoint_onto_offspring()` is the transpose of `landscape_patch_runner::store_after()`, and carries the sweep's seed on a store back onto the offspring produced at every patch runner row, the release ramp's stops included (`patch_census(lpr)` before the stops are dropped). A change to how the store decays or fills changes both, or a fork gated on a store gets a finite wrong gradient.
+- **The stationary solve and the march share `declared_trajectory_hazards()`.** Its numbers are the stationary solve's: an untimed `hazard_age()` is integrated by `stats::integrate()` interval by interval, and only a timed one (`function(age, time)`) by five-point Gauss on each interval, which the march needs for speed. Routing untimed hazards through the Gauss rule would move every declared graph's numbers in the last digits.
+- **The gradient is of the held structure.** Which entries bracket each gate's crossing is held, and the crossing is placed by linear interpolation of the gated column, so the outputs have a kink wherever a crossing passes a recorded entry. A central difference whose step moves a crossing across an entry disagrees with the gradient by the change of slope (9% on the stage 8 seeder, whose crossing at 25.50057 years sat just above the entry at 25.5); use a one-sided step small enough to stay in the interval, as `test-landscape-gradient.R` does.
+
+## The landscape's birth-rate curve
+
+### 23. The curve's knots are step boundaries
+
+`LandscapePatchRunner::birth_rate_curve()` builds each species' birth rate over a trajectory as constant stretches joined by ramps `ramp_width` wide, as an odelia piecewise-linear driver. The runner hands the same curve to the strategy (`birth_rate_interpolation = "linear"`), so the model's inflow, read at every stage of every step (`Patch::compute_boundary_nodes()`), and the seed the runner counts as `arrived` (the curve's integral) are one reading. A straight line has a kink at every knot, and a step that reads the inflow across a kink loses its order there, which no test sees: `trajectory_parameters()` therefore puts an introduction at both ends of each ramp, for a release's ramp at the `knots` that `birth_rate_curve()` writes, and for the ramp a resumed trajectory starts on at `t0 - ramp_width`, where the trajectory before it placed one `ramp_width` ahead of each drawn time. The run stops at every introduction. A change to where the curve's knots go, or to the ramp, keeps an introduction at each knot.

@@ -8,7 +8,7 @@ run_mutant(resident, p, constant = FALSE)
 }
 \arguments{
 \item{resident}{A complete \code{plant_run} of the resident, or a
-landscape's run.}
+landscape's run of independent patches.}
 
 \item{p}{The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 them. For a landscape, either one \code{Parameters}, whose strategies
@@ -39,6 +39,10 @@ that patch's resident recorded, what flowed into it included. They change
 nothing that flows. The result's landscape-wide fitness is theirs. Every
 patch's result is used up, as a single resident's is; if a patch refuses
 the invaders after others have run them, the landscape must be run again.
+
+Against a landscape solved as a trajectory graph, or run as finite
+patches, \code{run_mutant()} refuses: invader fitness on those is not
+built.
 
 Invaders meet every event of the resident's run: its pulses,
   harvests and climate extremes, and are introduced around a harvest or

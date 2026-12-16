@@ -64,8 +64,11 @@ scenario <- function(p, env = NULL, control = plant::control(), events = NULL) {
 print.plant_scenario <- function(x, ...) {
   model <- extract_RcppR6_template_types(x$p, "Parameters")[[1]]
   n_events <- if (is.null(x$events)) 0L else length(x$events$time)
-  cat(sprintf("<plant_scenario> %s, %d species, %g years, %d event(s)\n",
-              model, length(x$p$strategies), x$p$max_patch_lifetime, n_events))
+  n_transitions <- length(scenario_transitions(x))
+  cat(sprintf("<plant_scenario> %s, %d species, %g years, %d event(s)%s\n",
+              model, length(x$p$strategies), x$p$max_patch_lifetime, n_events,
+              if (n_transitions > 0L) sprintf(", %d transition(s)", n_transitions)
+              else ""))
   invisible(x)
 }
 
@@ -132,7 +135,43 @@ print.plant_scenario <- function(x, ...) {
 ##' scenario would be, after the patches that feed it; what those passed down
 ##' their flows is added to its scenario first. \code{record},
 ##' \code{refine_schedule} and \code{method} apply to every patch, and
-##' \code{until} and \code{from} are refused.
+##' \code{until} and \code{from} are refused. This is how a landscape with no
+##' transitions and no dispersal is solved, under \code{as = "patches"},
+##' and each patch's seed rain is then its birth rate, prescribed.
+##'
+##' Anywhere else, a landscape given no dispersal is run as
+##' \code{offspring_dispersal()}: closed, its seed rain its own dispersed
+##' offspring, with none from outside it, and each species' birth rate only
+##' where the solver starts. Seed rain prescribed from outside, at each patch's
+##' birth rate, is asked for with \code{offspring_dispersal(arrivals =
+##' "prescribed")}.
+##'
+##' A landscape whose patches have transitions, or hold seed in a store, with
+##' each patch's seed rain prescribed (\code{offspring_dispersal(arrivals =
+##' "prescribed")}) and no flows between patches, is run under \code{as =
+##' "patches"} as finite patches: each patch from bare ground at time 0 through
+##' its own history of transitions, stopping at every census time to record its
+##' census and seed, to \code{until}, a census time (by default the patches'
+##' \code{max_patch_lifetime}). \code{run(res, until = )} continues it, giving
+##' the run made in one call. A patch runs on calendar time, so its
+##' environment's drivers are read at the date, whatever the patch's age. Each
+##' trajectory from bare ground, the first and every one after a reset, starts
+##' on the environment its scenario gives, so what the environment holds, such
+##' as TF24's soil water, starts again from its initial state rather than
+##' carrying over from the stand before. A transition whose outcome is not a
+##' reset resumes the patch where it stood, environment included, so soil water
+##' carries over it. The result carries, besides the fields of a landscape's
+##' run, \code{time}, \code{complete}, \code{birth_rate}, \code{history} (the
+##' census of every patch at every census time, every transition, and the
+##' offspring of every patch over every census interval), \code{settings} and
+##' \code{cost}; its landscape-wide values are means over the window, by default
+##' the second half of the run.
+##'
+##' Finite patches are independent: each takes a prescribed seed rain and
+##' passes no offspring to the others, so a landscape given no dispersal,
+##' which is closed, is refused by \code{as = finite_patches()} (give
+##' \code{offspring_dispersal(arrivals = "prescribed")}). Patches that pass
+##' offspring to each other during the run are not built.
 ##'
 ##' @param x What to run: a scenario, a \code{Parameters} object, a
 ##'   \code{plant_run} to continue, an \code{Individual}, or a landscape.
@@ -162,6 +201,13 @@ print.plant_scenario <- function(x, ...) {
 ##'   \code{"states"}, the ODE state at every step, which a gradient sweeps
 ##'   (\code{\link{stand_gradient}}).
 ##' @param method \code{"deterministic"} (the default) or \code{"stochastic"}.
+##' @param as For a landscape, how it is solved: \code{"patches"}, the default,
+##'   its patches side by side, or \code{"graph"}, the stationary landscape of
+##'   many patches on start points and trajectories; or a solver's settings,
+##'   \code{\link{finite_patches}()}, \code{\link{trajectory_graph}()} or
+##'   \code{\link{declared_graph}()}. A landscape with no transitions and no
+##'   dispersal is run under \code{"patches"} as described above. Anything
+##'   else is refused, by name.
 ##' @param threads How many threads rate a patch's cohorts, 1 by default or
 ##'   \code{getOption("plant.threads")} where that is set. A run's result does
 ##'   not depend on it: every count gives the same states, steps and outputs,
@@ -308,6 +354,7 @@ run.plant_scenario <- function(x, ..., until = NULL, from = NULL,
                                method = c("deterministic", "stochastic"),
                                threads = getOption("plant.threads", 1L)) {
   no_more_arguments(...)
+  refuse_transitions(x)
   method <- match.arg(method)
   threads <- check_threads(threads)
   unknown <- setdiff(record, c("steps", "states"))
@@ -334,6 +381,9 @@ run.plant_scenario <- function(x, ..., until = NULL, from = NULL,
   solver$collect <- "steps" %in% record
   solver$keep_states <- "states" %in% record
   solver$threads <- threads
+  exported <- is_exported_initial_state(x$p) ||
+    isTRUE(attr(x, "exported_initial_state"))
+  solver$check_initial_state <- !exported
   if (refine_schedule) {
     solver$refine_schedule()
     warn_unsplittable_nodes(solver$unsplittable_node_times)
@@ -343,12 +393,31 @@ run.plant_scenario <- function(x, ..., until = NULL, from = NULL,
     solver$run_to(until)
   }
   x$p <- solver$parameters
+  ## A result run again from its scenario is the same run, check and all. Kept
+  ## on the scenario, since its `p` is the solver's own and compared with it.
+  if (exported) {
+    attr(x, "exported_initial_state") <- TRUE
+  }
   ## Events that name introductions are where a run takes them from, so a
   ## refined schedule goes there too, or the scenario reruns the old one.
   if (refine_schedule && names_introductions(x$events)) {
     x$events <- events(node_introductions(x$p), event_actions(x$events))
   }
   new_plant_run(solver, x, record)
+}
+
+## A transition starts the patch on a new trajectory, which one run of one
+## scenario cannot do: a scenario with transitions is run as a landscape.
+refuse_transitions <- function(x) {
+  transitions <- scenario_transitions(x)
+  if (length(transitions) > 0L) {
+    stop("This scenario has transitions (",
+         paste0("\"", vapply(transitions, `[[`, character(1), "name"), "\"",
+                collapse = ", "),
+         "), which a single run cannot take: each starts the patch on a new ",
+         "trajectory. Run it as a landscape, as run(landscape(sc, n = ))",
+         call. = FALSE)
+  }
 }
 
 ## Refinement stops bisecting below a node once the interval there is halved
@@ -653,8 +722,12 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' patch's result is used up, as a single resident's is; if a patch refuses
 ##' the invaders after others have run them, the landscape must be run again.
 ##'
+##' Against a landscape solved as a trajectory graph, or run as finite
+##' patches, \code{run_mutant()} refuses: invader fitness on those is not
+##' built.
+##'
 ##' @param resident A complete \code{plant_run} of the resident, or a
-##'   landscape's run.
+##'   landscape's run of independent patches.
 ##' @param p The invaders' \code{Parameters}, as \code{\link{add_mutant}} builds
 ##'   them. For a landscape, either one \code{Parameters}, whose strategies
 ##'   invade every patch under that patch's own \code{Parameters} (its fitness
@@ -689,6 +762,9 @@ tidy.plant_individual_run <- function(x, ...) {
 ##' run_mutant(res, pm)$net_reproduction_ratios
 ##' @export
 run_mutant <- function(resident, p, constant = FALSE) {
+  if (inherits(resident, "plant_trajectory_graph")) {
+    stop(unbuilt_invaders_message("a trajectory graph"), call. = FALSE)
+  }
   if (inherits(resident, "plant_landscape_run")) {
     return(run_mutant_landscape(resident, p, constant))
   }

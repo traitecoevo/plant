@@ -97,7 +97,8 @@ scientific_surface <- function(type) {
   extras <- list(
     birth_rate_x = s$birth_rate_x,
     birth_rate_y = s$birth_rate_y,
-    is_variable_birth_rate = s$is_variable_birth_rate
+    is_variable_birth_rate = s$is_variable_birth_rate,
+    birth_rate_interpolation = s$birth_rate_interpolation
   )
   extras <- c(extras, s[top_level_science[[type]]])
   out <- c(

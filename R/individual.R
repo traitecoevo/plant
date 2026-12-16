@@ -69,10 +69,6 @@ vlapply <- function(X, FUN, ...) {
   vapply(X, FUN, logical(1), ...)
 }
 
-vnapply <- function(X, FUN, ...) {
-  vapply(X, FUN, numeric(1), ...)
-}
-
 ## Grows `individual` and reports it at each of `times`: time, state (the ODE
 ## state at each) and individual (the plant at each), and env. The run lands on
 ## each time in turn.

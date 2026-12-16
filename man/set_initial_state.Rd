@@ -33,6 +33,15 @@ export: a cohort initialised from a burn-in into a \code{\link{fitness_window}}
 run weighs what the window gives it. Under the regime that exported it they
 are the same numbers. The exported \code{patch_density} and
 \code{pr_patch_survival} are checked only for their lengths.
+
+A run refuses an initial state whose cohorts' log densities fall faster
+than 100 per year, as implausible, unless \code{\link{export_patch_state}}
+made it: a state a run was integrating is one the run reached, and after a
+large seed release its youngest cohorts thin that fast. The returned
+\code{Parameters} remember which it is (an R attribute, which
+\code{\link{run}} reads and no result depends on); a \code{Parameters}
+rebuilt from them, as \code{\link{add_strategies}} rebuilds one, forgets
+it, and its state is then checked as one written by hand.
 }
 \seealso{
 \code{\link{export_patch_state}}, \code{\link{run}}

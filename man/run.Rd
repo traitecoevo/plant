@@ -31,6 +31,7 @@ run(x, ...)
 \method{run}{plant_landscape}(
   x,
   ...,
+  as = "patches",
   until = NULL,
   from = NULL,
   record = character(0),
@@ -119,6 +120,14 @@ finite and not before the environment's time, or the sizes to grow it to;
 either increasing. Give one.}
 
 \item{size_name}{The size \code{sizes} are of.}
+
+\item{as}{For a landscape, how it is solved: \code{"patches"}, the default,
+its patches side by side, or \code{"graph"}, the stationary landscape of
+many patches on start points and trajectories; or a solver's settings,
+\code{\link{finite_patches}()}, \code{\link{trajectory_graph}()} or
+\code{\link{declared_graph}()}. A landscape with no transitions and no
+dispersal is run under \code{"patches"} as described above. Anything
+else is refused, by name.}
 }
 \value{
 A \code{plant_run}: a list with \code{scenario} (what was run, its
@@ -264,7 +273,43 @@ A landscape is run patch by patch. Each patch is run whole, as its own
 scenario would be, after the patches that feed it; what those passed down
 their flows is added to its scenario first. \code{record},
 \code{refine_schedule} and \code{method} apply to every patch, and
-\code{until} and \code{from} are refused.
+\code{until} and \code{from} are refused. This is how a landscape with no
+transitions and no dispersal is solved, under \code{as = "patches"},
+and each patch's seed rain is then its birth rate, prescribed.
+
+Anywhere else, a landscape given no dispersal is run as
+\code{offspring_dispersal()}: closed, its seed rain its own dispersed
+offspring, with none from outside it, and each species' birth rate only
+where the solver starts. Seed rain prescribed from outside, at each patch's
+birth rate, is asked for with \code{offspring_dispersal(arrivals =
+"prescribed")}.
+
+A landscape whose patches have transitions, or hold seed in a store, with
+each patch's seed rain prescribed (\code{offspring_dispersal(arrivals =
+"prescribed")}) and no flows between patches, is run under \code{as =
+"patches"} as finite patches: each patch from bare ground at time 0 through
+its own history of transitions, stopping at every census time to record its
+census and seed, to \code{until}, a census time (by default the patches'
+\code{max_patch_lifetime}). \code{run(res, until = )} continues it, giving
+the run made in one call. A patch runs on calendar time, so its
+environment's drivers are read at the date, whatever the patch's age. Each
+trajectory from bare ground, the first and every one after a reset, starts
+on the environment its scenario gives, so what the environment holds, such
+as TF24's soil water, starts again from its initial state rather than
+carrying over from the stand before. A transition whose outcome is not a
+reset resumes the patch where it stood, environment included, so soil water
+carries over it. The result carries, besides the fields of a landscape's
+run, \code{time}, \code{complete}, \code{birth_rate}, \code{history} (the
+census of every patch at every census time, every transition, and the
+offspring of every patch over every census interval), \code{settings} and
+\code{cost}; its landscape-wide values are means over the window, by default
+the second half of the run.
+
+Finite patches are independent: each takes a prescribed seed rain and
+passes no offspring to the others, so a landscape given no dispersal,
+which is closed, is refused by \code{as = finite_patches()} (give
+\code{offspring_dispersal(arrivals = "prescribed")}). Patches that pass
+offspring to each other during the run are not built.
 }
 \examples{
 # A stand of one FF16 species, run for 20 years

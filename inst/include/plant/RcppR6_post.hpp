@@ -179,6 +179,29 @@ template <> inline std::string generator_name<plant::DeterministicPatchRunner<pl
 template <> inline std::string   class_name_r<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "DeterministicPatchRunner<K93,K93_Env>";}
 template <> inline std::string   package_name<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
 template <> inline std::string generator_name<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >() {return ".R6_DeterministicPatchRunner___K93__K93_Env";}
+template <> inline std::string   class_name_r<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "LandscapePatchRunner<FF16,FF16_Env>";}
+template <> inline std::string   package_name<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_LandscapePatchRunner___FF16__FF16_Env";}
+
+template <> inline std::string   class_name_r<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "LandscapePatchRunner<TF24,TF24_Env>";}
+template <> inline std::string   package_name<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_LandscapePatchRunner___TF24__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "LandscapePatchRunner<TF24f,TF24_Env>";}
+template <> inline std::string   package_name<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_LandscapePatchRunner___TF24f__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "LandscapePatchRunner<TF24t,TF24_Env>";}
+template <> inline std::string   package_name<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_LandscapePatchRunner___TF24t__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "LandscapePatchRunner<TF24w,TF24_Env>";}
+template <> inline std::string   package_name<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return "plant";}
+template <> inline std::string generator_name<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >() {return ".R6_LandscapePatchRunner___TF24w__TF24_Env";}
+
+template <> inline std::string   class_name_r<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "LandscapePatchRunner<K93,K93_Env>";}
+template <> inline std::string   package_name<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> >() {return "plant";}
+template <> inline std::string generator_name<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> >() {return ".R6_LandscapePatchRunner___K93__K93_Env";}
 template <> inline std::string   class_name_r<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "StochasticSpecies<FF16,FF16_Env>";}
 template <> inline std::string   package_name<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return "plant";}
 template <> inline std::string generator_name<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >() {return ".R6_StochasticSpecies___FF16__FF16_Env";}
@@ -1460,6 +1483,47 @@ template <> inline SEXP wrap(const plant::DeterministicPatchRunner<plant::K93_Mo
 template <> inline plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
   return *(plant::RcppR6::RcppR6<plant::DeterministicPatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
 }
+template <> inline SEXP wrap(const plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+template <> inline plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> >& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+template <> inline plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > >(x));
+}
+
+template <> inline SEXP wrap(const plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment>& x) {
+  return wrap(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
+template <> inline plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> as(SEXP x) {
+  return *(plant::RcppR6::RcppR6<plant::LandscapePatchRunner<plant::K93_Model,plant::K93_Environment> >(x));
+}
 template <> inline SEXP wrap(const plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> >& x) {
   return wrap(plant::RcppR6::RcppR6<plant::StochasticSpecies<plant::FF16_Model<double> ,plant::FF16_Environment<double> > >(x));
 }
@@ -1736,6 +1800,7 @@ template <> inline SEXP wrap(const plant::FF16_Model<double>& x) {
   ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
   ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
   ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["birth_rate_interpolation"] = Rcpp::wrap(x.birth_rate_interpolation);
   ret.attr("class") = "FF16_Model";
   return ret;
 }
@@ -1760,6 +1825,8 @@ template <> inline plant::FF16_Model<double> as(SEXP x) {
   ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
   // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
   ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.birth_rate_interpolation = Rcpp::as<decltype(retbirth_rate_interpolation) >(xl["birth_rate_interpolation"]);
+  if (xl.containsElementNamed("birth_rate_interpolation")) ret.birth_rate_interpolation = Rcpp::as<std::string >(xl["birth_rate_interpolation"]);
   return ret;
 }
 template <> inline SEXP wrap(const plant::FF16_Environment<double>& x) {
@@ -1824,6 +1891,7 @@ template <> inline SEXP wrap(const plant::K93_Model& x) {
   ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
   ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
   ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["birth_rate_interpolation"] = Rcpp::wrap(x.birth_rate_interpolation);
   ret.attr("class") = "K93_Model";
   return ret;
 }
@@ -1846,6 +1914,8 @@ template <> inline plant::K93_Model as(SEXP x) {
   ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
   // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
   ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.birth_rate_interpolation = Rcpp::as<decltype(retbirth_rate_interpolation) >(xl["birth_rate_interpolation"]);
+  if (xl.containsElementNamed("birth_rate_interpolation")) ret.birth_rate_interpolation = Rcpp::as<std::string >(xl["birth_rate_interpolation"]);
   return ret;
 }
 template <> inline SEXP wrap(const plant::K93_Environment& x) {
@@ -2118,6 +2188,7 @@ template <> inline SEXP wrap(const plant::TF24_Model<double>& x) {
   ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
   ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
   ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["birth_rate_interpolation"] = Rcpp::wrap(x.birth_rate_interpolation);
   ret.attr("class") = "TF24_Model";
   return ret;
 }
@@ -2142,6 +2213,8 @@ template <> inline plant::TF24_Model<double> as(SEXP x) {
   ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
   // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
   ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.birth_rate_interpolation = Rcpp::as<decltype(retbirth_rate_interpolation) >(xl["birth_rate_interpolation"]);
+  if (xl.containsElementNamed("birth_rate_interpolation")) ret.birth_rate_interpolation = Rcpp::as<std::string >(xl["birth_rate_interpolation"]);
   return ret;
 }
 template <> inline SEXP wrap(const plant::TF24_Environment<double>& x) {
@@ -2158,6 +2231,7 @@ template <> inline SEXP wrap(const plant::TF24f_Model<double>& x) {
   ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
   ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
   ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["birth_rate_interpolation"] = Rcpp::wrap(x.birth_rate_interpolation);
   ret["k_acclim"] = Rcpp::wrap(x.k_acclim);
   ret.attr("class") = "TF24f_Model";
   return ret;
@@ -2183,6 +2257,8 @@ template <> inline plant::TF24f_Model<double> as(SEXP x) {
   ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
   // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
   ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.birth_rate_interpolation = Rcpp::as<decltype(retbirth_rate_interpolation) >(xl["birth_rate_interpolation"]);
+  if (xl.containsElementNamed("birth_rate_interpolation")) ret.birth_rate_interpolation = Rcpp::as<std::string >(xl["birth_rate_interpolation"]);
   // ret.k_acclim = Rcpp::as<decltype(retk_acclim) >(xl["k_acclim"]);
   ret.k_acclim = Rcpp::as<double >(xl["k_acclim"]);
   return ret;
@@ -2195,6 +2271,7 @@ template <> inline SEXP wrap(const plant::TF24t_Model<double>& x) {
   ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
   ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
   ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["birth_rate_interpolation"] = Rcpp::wrap(x.birth_rate_interpolation);
   ret["topt_offset"] = Rcpp::wrap(x.topt_offset);
   ret["k_i"] = Rcpp::wrap(x.k_i);
   ret["k_i_Ea"] = Rcpp::wrap(x.k_i_Ea);
@@ -2242,6 +2319,8 @@ template <> inline plant::TF24t_Model<double> as(SEXP x) {
   ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
   // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
   ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.birth_rate_interpolation = Rcpp::as<decltype(retbirth_rate_interpolation) >(xl["birth_rate_interpolation"]);
+  if (xl.containsElementNamed("birth_rate_interpolation")) ret.birth_rate_interpolation = Rcpp::as<std::string >(xl["birth_rate_interpolation"]);
   // ret.topt_offset = Rcpp::as<decltype(rettopt_offset) >(xl["topt_offset"]);
   ret.topt_offset = Rcpp::as<double >(xl["topt_offset"]);
   // ret.k_i = Rcpp::as<decltype(retk_i) >(xl["k_i"]);
@@ -2298,6 +2377,7 @@ template <> inline SEXP wrap(const plant::TF24w_Model<double>& x) {
   ret["birth_rate_x"] = Rcpp::wrap(x.birth_rate_x);
   ret["birth_rate_y"] = Rcpp::wrap(x.birth_rate_y);
   ret["is_variable_birth_rate"] = Rcpp::wrap(x.is_variable_birth_rate);
+  ret["birth_rate_interpolation"] = Rcpp::wrap(x.birth_rate_interpolation);
   ret.attr("class") = "TF24w_Model";
   return ret;
 }
@@ -2322,6 +2402,8 @@ template <> inline plant::TF24w_Model<double> as(SEXP x) {
   ret.birth_rate_y = Rcpp::as<std::vector<double> >(xl["birth_rate_y"]);
   // ret.is_variable_birth_rate = Rcpp::as<decltype(retis_variable_birth_rate) >(xl["is_variable_birth_rate"]);
   ret.is_variable_birth_rate = Rcpp::as<bool >(xl["is_variable_birth_rate"]);
+  // ret.birth_rate_interpolation = Rcpp::as<decltype(retbirth_rate_interpolation) >(xl["birth_rate_interpolation"]);
+  if (xl.containsElementNamed("birth_rate_interpolation")) ret.birth_rate_interpolation = Rcpp::as<std::string >(xl["birth_rate_interpolation"]);
   return ret;
 }
 }

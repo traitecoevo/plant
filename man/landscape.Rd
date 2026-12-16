@@ -5,14 +5,14 @@
 \alias{flow}
 \title{Describe a landscape of linked patches}
 \usage{
-landscape(patches, ..., area = NULL)
+landscape(patches, ..., area = NULL, n = NULL, layout = NULL, dispersal = NULL)
 
 flow(from, to, type, out_of = 1L, into = out_of, weight = 1, ...)
 }
 \arguments{
 \item{patches}{A list of \code{\link{scenario}}s, one per patch. Its names
 are the patches' names; an unnamed list is named \code{"1"}, \code{"2"},
-and so on.}
+and so on. Or one scenario, copied as \code{n} or \code{layout} says.}
 
 \item{...}{For \code{landscape}, the flows between the patches, as
 \code{flow} returns them, or none for patches that run side by side
@@ -22,6 +22,26 @@ resource flow takes none.}
 \item{area}{The patches' areas, or any numbers in proportion to them,
 since only their ratios are read: one per patch, in the patches' order or
 named as they are. By default the patches are equal.}
+
+\item{n}{With \code{patches} one scenario, the number of copies of it the
+landscape holds, named \code{"1"}, ..., \code{"n"}. One scenario given
+alone is one patch.}
+
+\item{layout}{With \code{patches} one scenario, a character matrix of
+patch names: the landscape holds one copy per cell, named by the cells,
+and keeps the matrix, as \code{\link{lattice_flows}} takes it.}
+
+\item{dispersal}{How offspring disperse between patches during the run,
+as \code{\link{offspring_dispersal}()} gives it. \code{NULL}, the default, is
+\code{offspring_dispersal()} wherever the landscape's solvers run it (as
+\code{"graph"}, or as finite patches): the seed rain is closed, the
+landscape's own dispersed offspring, with none from outside, and each
+species' birth rate is only the solver's starting value. A seed rain
+prescribed from outside, at each patch's birth rate, is
+\code{offspring_dispersal(arrivals = "prescribed")}. A landscape with no
+transitions and no dispersal run under \code{as = "patches"} is run
+patch by patch, each whole, and there each patch's birth rate is its seed
+rain, prescribed.}
 
 \item{from, to}{The names of the patch the flow leaves and the patch it
 reaches.}
@@ -47,7 +67,8 @@ Both are between 0 and 1.}
 A list of class \code{plant_landscape} with \code{patches}, the
   named scenarios; \code{flows}, a data frame with one row per flow
   (\code{from}, \code{to}, \code{type}, \code{out_of}, \code{into} and
-  \code{weight}); and \code{area}, one number per patch.
+  \code{weight}); and \code{area}, one number per patch. Given
+  \code{layout} or \code{dispersal}, it keeps each as a field of that name.
 }
 \description{
 A landscape is a set of patches and the flows that link them. Each patch is
@@ -145,13 +166,21 @@ a flow can be changed in place.
   no offspring flow out of it loses all its seed, and \code{landscape}
   warns of one.
 
-  They do not pass seed between patches during a run. Each patch's
-  residents arrive at the birth rates its own \code{Parameters} give, and
-  finding the birth rates that the residents' own seed would supply is
-  left to whatever calls \code{run}. A share is of a patch's whole seed
-  output, so between patches of unequal area the seed arriving per unit
-  area of \code{to} is the share, times the seed produced per unit area of
-  \code{from}, times the area of \code{from} over the area of \code{to}.
+  They pass no seed between patches during a run. A landscape run patch by
+  patch, each whole, and one run as finite patches, which take only a
+  prescribed rain (\code{offspring_dispersal(arrivals = "prescribed")}),
+  both give each patch's residents the birth rates of its own
+  \code{Parameters} as their seed rain. The seed a patch produces
+  therefore arrives nowhere during the run, and the flows are read only
+  when the run is scored. Finding the birth rates that the residents' own
+  seed would supply is left to whatever calls \code{run}. The trajectory
+  graph refuses offspring flows, because it spreads seed evenly over the
+  landscape or holds it in the patch (\code{\link{offspring_dispersal}}).
+
+  A share is of a patch's whole seed output, so between patches of
+  unequal area the seed arriving per unit area of \code{to} is the share,
+  times the seed produced per unit area of \code{from}, times the area of
+  \code{from} over the area of \code{to}.
 }
 
 \examples{
@@ -174,5 +203,6 @@ res$patches$gully$offspring_production
 }
 \seealso{
 \code{\link{run}}, \code{\link{scenario}},
-  \code{\link{resource_pulse}}, \code{\link{lattice_flows}}
+  \code{\link{resource_pulse}}, \code{\link{lattice_flows}},
+  \code{\link{transition}}, \code{\link{offspring_dispersal}}
 }
