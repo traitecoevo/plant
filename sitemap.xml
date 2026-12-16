@@ -1,201 +1,108 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://traitecoevo.github.io/plant//index.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/CohortSchedule.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/Control.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/Disturbance.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16_Environment.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16_Strategy.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16_hyperpar.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16r.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16r_Strategy.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/FF16r_hyperpar.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/Hyperparameter_functions.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/Individual.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/Internals.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/Interpolator.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/K93.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/K93_Environment.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/K93_Strategy.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/K93_hyperpar.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/OdeControl.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/QK.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/assembly_parameters.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/bounds.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/build_schedule.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/carrying_capacity.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/check_inviable.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/clamp_domain.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/cohort_schedule_times_default.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/equilibrium_seed_rain.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/equilibrium_verbose.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/expand_parameters.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/fast_control.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/fitness_landscape.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/grow_plant_to_size.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/grow_plant_to_time.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/lcp_whole_plant.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/make_patch.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/make_reference_plant.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/make_reference_plant_FF16.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/make_scm_integrate.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/make_transparent.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/max_fitness.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/max_growth_rate.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/nlsolve.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/plant_log_console.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/rbind_list.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/run_plant_benchmarks.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/run_scm.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/run_scm_collect.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/run_stochastic_collect.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/scm_base_parameters.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/seq_log.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/splinefun_log.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/strategy_list.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/trait_matrix.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/validate.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//reference/viable_fitness.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/cohort_spacing.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/developer_notes.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/emergent.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/equilibrium.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/fitness.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/individuals.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/patch.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/plant.html</loc>
-  </url>
-  <url>
-    <loc>https://traitecoevo.github.io/plant//articles/strategy.html</loc>
-  </url>
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://traitecoevo.github.io/plant/404.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/CLA.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/LICENSE.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/PULL_REQUEST_TEMPLATE.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/agents.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/authors.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/index.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/news/index.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Control.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Disturbance_Regime.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Environment.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/FF16_Environment.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/FF16_Model.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/FF16_Parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/FF16_Pars.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/FF16_individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Internals.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/K93_Individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/K93_Model.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/K93_Pars.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Leaf.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/No_Disturbance.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/OdeControl.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/QK.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Schedule.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24_Environment.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24_H_ANCHOR.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24_Individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24_Model.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24_Parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24_Pars.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24f_Individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24f_Model.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24f_Parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24t_Individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24t_Model.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24t_Parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24w_Individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24w_Model.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/TF24w_Parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/Weibull_Disturbance_Regime.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/add_strategies.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/base_parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/canopy_profile.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/check_driver_interpolation.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/control_presets.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/default_parameters.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/events.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/expand_state.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/export_patch_state.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/fitness_window.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/fixed_point_fitness.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/frozen_FF16_hyperpar.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/frozen_TF24_hyperpar.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/generate_strategy.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/gradient_control.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/index.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/integrate_over_size_distribution.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/interpolate_to_heights.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/interpolate_to_times.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/landscape.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/lattice_flows.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/make_initial_state.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/model_size.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/model_version.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/node_census.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/node_census_chain_rule.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/node_census_gradient.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/node_census_seeded_gradient.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/node_schedule_times_default.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/node_schedule_times_periodic.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/optimise_individual_rate_at_size_by_trait.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/parameter_table.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/pipe.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/plant_deprecated.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/plant_log_console.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/plant_registry.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/rainfall_pulse.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/reexports.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/registry_equation.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/registry_values.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/resource_compensation_point.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/run.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/run_mutant.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/run_plant_benchmarks.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/run_until_converged.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/sample_size_distribution.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/scenario.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/seq_log.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/set_initial_state.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/set_tf24_soil.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/size_class_counts.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/stand_census.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/stand_census_state_adjoint.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/stand_gradient.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/stand_gradient_compare.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/stand_gradient_refused.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/tidy.plant_run.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/tidy_individual.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/tidy_patch.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/tidy_snapshots.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/trait_matrix.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/util_colour_set_opacity.html</loc></url>
+<url><loc>https://traitecoevo.github.io/plant/reference/validate.html</loc></url>
 </urlset>
+
