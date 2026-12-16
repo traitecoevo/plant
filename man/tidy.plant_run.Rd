@@ -37,3 +37,12 @@ For a deterministic run, a list: the tidied patch at every step,
 \description{
 Tidy a run's recorded steps
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+out <- tidy(run(p, record = "steps"))
+names(out)
+head(out$species)
+head(out$env)
+}

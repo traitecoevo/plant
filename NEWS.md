@@ -1,10 +1,20 @@
-## Plant (development version)
+## plant (development version)
 
-While the reverse-mode gradient work is in progress this file carries **breaking
-changes only**, and they are kept current because the `plant-update-interface`
-skill reads them as its spec. Everything else that was here -- what has been
-measured, what each defect excludes, and what is open -- was a development record
-rather than release notes, and is in the git history rather than the tree.
+### Added
+
+* **A landscape's patches can change state, and `run(land, as = )` solves the landscape they make (#916).** `transition()`, given to `events()`, names what happens to a patch and when: a hazard from `hazard_weibull()`, `hazard_age()`, `hazard_state()` or `hazard_gated()`, and an outcome, which is a harvest, a climate extreme or `patch_reset()`, the return of the patch to bare ground. `offspring_dispersal()`, given to `landscape(dispersal = )`, says how much of each species' offspring is dispersed, how long a patch's store holds what is not, and whether the landscape's offspring arrivals are closed (found at the fixed point) or prescribed (each species' birth rate). Three solvers take the result: `finite_patches()` runs a finite set of patches, each drawing its own transition times; `trajectory_graph()` solves the stationary landscape of infinitely many patches on a graph of start points and trajectories; and `declared_graph()` solves a graph whose start points are given, by a fixed point or forward in time. `landscape_class_shares()`, `landscape_class_residence_times()` and `landscape_class_chain()` read the share of patches in each state class from a solved landscape, and `landscape_gradient()` gives the trait gradient of a declared graph's outputs, as `stand_gradient()` does of a stand's. A strategy's varying birth rate can now be read as straight lines between its points, `birth_rate_interpolation = "linear"`, as a landscape's trajectories read theirs; the default, `"monotone"`, is unchanged. `landscape()` and `run()` only gain arguments, so no existing call changes.
+
+## plant 3.0.0
+
+The first release since 2.0.0 (February 2021), and the first to build on
+odelia and phylloptim, which it pins by tag: odelia 0.13.1 and phylloptim
+0.42.4. The interface has changed throughout, so code written for 2.0.0 needs
+migrating. Every interface change is listed under "Breaking changes" below as
+an `old -> new` mapping, and the `plant-update-interface` skill in this
+repository reads that list to apply it to a downstream repository. Which models
+and runners the family stands behind, and which are experimental, is set out in
+plant-meta's
+[support tiers](https://github.com/traitecoevo/plant-meta/blob/main/governance/support-tiers.md).
 
 ### Breaking changes
 
@@ -12,6 +22,40 @@ These change the R-facing interface and require updating downstream code. Each
 entry gives the `old -> new` migration; the `plant-update-interface` skill
 (`.claude/skills/plant-update-interface/`) reads this section to migrate
 products using plant.
+
+* **TF24's substepped soil now takes the uptake at each substep's own water (#954).** A new `Control` field, `ode_soil_uptake_response`, on by default, hands the soil's substeps the slope of each layer's uptake in each layer's water, from the leaf's derivative, so the soil's fast response to its own water is integrated inside the substeps and no longer limits the step. Where a run substeps the soil (with `ode_soil_substep = TRUE`, or where the rain is a series), it takes fewer steps and its numbers move within the tolerance: on fieldtrial's alpine ash, 7,921 attempts where it took 18,415, and offspring within 0.1% of a tight reference. A run that never substeps the soil is unchanged bit for bit. TF24f takes no slopes, its collar being held rather than optimised. The stand gradient refuses a run whose substeps took the slopes, because it would hold them fixed while they move with every trait. This is a **semantic** change to an unchanged call. Migration:
+  * a substepped TF24 run, to reproduce the earlier numbers -> add `ode_soil_uptake_response = FALSE` to its `Control`
+  * a substepped TF24 run that is then differentiated (`stand_gradient()`, `census_trait_gradient()`, the tangents) -> run it with `ode_soil_uptake_response = FALSE`
+
+* **Twenty-six internal names are no longer exported (#953).** They are classes and helpers a user does not construct, constructors that `base_parameters()` and `Individual()` already cover, and deprecated entry points; each is still reachable as `plant:::name` while code migrates. Migration:
+  * `FF16_Parameters()`, `K93_Parameters()`, `TF24_Parameters()`, `TF24f_Parameters()`, `TF24t_Parameters()`, `TF24w_Parameters()` -> `base_parameters("FF16")` (and so on), then set fields on the result
+  * `TF24f_Individual(s)`, `TF24t_Individual(s)`, `TF24w_Individual(s)` -> `Individual("TF24f", "TF24_Env")(s)` (and so on)
+  * `TF24f_Individual()`, with no strategy -> `Individual("TF24f", "TF24_Env")(TF24f_Model())` (and so on)
+  * `TF24f_expand_state(x)`, `TF24t_expand_state(x)`, `TF24w_expand_state(x)` -> `expand_state(x)`
+  * `FF16_Pars()`, `K93_Pars()`, `TF24_Pars()` -> read or set `s$pars` on a strategy from `FF16_Model()` (and so on)
+  * `environment_type(model)` (removed from exports) -> no equivalent; `base_parameters(model)` and `Environment(model)` take the model's name
+  * `Schedule(n)`, `Disturbance_Regime()`, `No_Disturbance()` (removed from exports) -> no equivalent; a run builds its own, and `Weibull_Disturbance_Regime()` stays exported
+  * `strategy_list(x, parameters)` -> `generate_strategy(parameters, x)`
+  * `expand_parameters(trait_matrix, p)` -> `add_strategies(p, trait_matrix)`
+  * `mutant_parameters(trait_matrix, p)` -> `add_mutant(p, trait_matrix)`
+  * `plant_log_console()` (removed from exports) -> nothing; it had no effect
+  * `run_plant_benchmarks()` -> `plant:::run_plant_benchmarks()`
+  * `registry_values(registry, model)` -> `plant:::registry_values(registry, model)`
+  * `Leaf(...)` -> `plant:::Leaf(...)`, which keeps every member; plant's binding clashed with phylloptim's
+  * `Leaf(...)` -> `phylloptim::Leaf(...)` only where none of plant's own member names below is used. The two bindings take the same constructor arguments and wrap the same C++ class, but name some members differently:
+    * `leaf$set_leaf_states_rates_from_psi_stem(...)` -> `leaf$set_leaf_states_rates_from_psi_leaf(...)`
+    * `leaf$transpiration_to_psi_stem(...)` -> `leaf$transpiration_to_psi_leaf(...)`
+    * `leaf$find_psi_stem_from_psi_root(...)` -> `leaf$find_psi_leaf_from_psi_root(...)`
+    * `leaf$psi_stem_to_ci(...)` -> `leaf$psi_leaf_to_ci(...)`
+    * `leaf$hydraulic_cost_TF(...)` -> `leaf$hydraulic_cost_TF24(...)`
+    * `leaf$profit_psi_stem_TF(...)` -> `leaf$profit_psi_leaf_TF24(...)`
+    * `leaf$profit_psi_stem_Sperry(...)` -> `leaf$profit_psi_leaf_ProfitMax(...)`
+    * `leaf$lambda_` -> `leaf$CF77_lambda_`
+    * `leaf$psi_stem`, `leaf$opt_ci_`, `leaf$f_r`, `leaf$count` -> no equivalent in phylloptim's binding; keep `plant:::Leaf()`
+    * `leaf$transpiration(psi_stem = )`, `leaf$transpiration_full_integration(psi_stem = )`, `leaf$stom_cond_CO2(psi_stem = )`, `leaf$assim_minus_stom_cond_CO2(psi_stem = )` -> the same methods with `psi_leaf = `; positional calls are unaffected
+
+* **`model_registry()` is `plant_registry()`, so it no longer masks phylloptim's (#953).** phylloptim exports `model_registry()` for its own registry, and attaching both packages hid one of them. The object and its class (`plant_model_registry`) are unchanged. Migration:
+  * `plant::model_registry(path)` -> `plant::plant_registry(path)`
 
 * **TF24's results move, and its `scientific_version` goes from 18 to 19.** Four changes were stored up in one batch (#923) and land together: fine roots spread down the profile by default (#924), a looser tolerance on the soil layers by default (#926), odelia's coupling estimate for a substepped soil (#925) and TF24w's bare column while crowns cover the ground (#931), each described below. Each moves output for identical inputs, so TF24f, TF24t and TF24w move with TF24 (to 19.3, 19.6 and 19.2) and every `logpile` cache of the four TF24 models is invalidated. FF16 and K93 are bit-identical. On the default-baseline TF24 stand (5 years) offspring production falls from 2.22e-7 to 2.53e-8, almost all of it from the root profile (the soil's tolerance moves it by 3e-5 of itself), since that stand's rain is constant and it is not TF24w. Migration: rerun TF24-family results before comparing; the entries below say which runs each change moves.
 
@@ -1537,8 +1581,6 @@ were not previously recorded here:
   node below the query height can then be followed by a taller one.
 
 ### Added
-
-* **A landscape's patches can change state, and `run(land, as = )` solves the landscape they make (#916).** `transition()`, given to `events()`, names what happens to a patch and when: a hazard from `hazard_weibull()`, `hazard_age()`, `hazard_state()` or `hazard_gated()`, and an outcome, which is a harvest, a climate extreme or `patch_reset()`, the return of the patch to bare ground. `offspring_dispersal()`, given to `landscape(dispersal = )`, says how much of each species' offspring is dispersed, how long a patch's store holds what is not, and whether the landscape's offspring arrivals are closed (found at the fixed point) or prescribed (each species' birth rate). Three solvers take the result: `finite_patches()` runs a finite set of patches, each drawing its own transition times; `trajectory_graph()` solves the stationary landscape of infinitely many patches on a graph of start points and trajectories; and `declared_graph()` solves a graph whose start points are given, by a fixed point or forward in time. `landscape_class_shares()`, `landscape_class_residence_times()` and `landscape_class_chain()` read the share of patches in each state class from a solved landscape, and `landscape_gradient()` gives the trait gradient of a declared graph's outputs, as `stand_gradient()` does of a stand's. A strategy's varying birth rate can now be read as straight lines between its points, `birth_rate_interpolation = "linear"`, as a landscape's trajectories read theirs; the default, `"monotone"`, is unchanged. `landscape()` and `run()` only gain arguments, so no existing call changes.
 
 * **A deterministic run reports the step attempts its solver rejected, `res$solver$ode_rejections`, beside `ode_times` (#927)** Every attempted step costs a step's rate evaluations whether it is accepted or not, and a TF24 run can reject one attempt for every one or two it accepts, so `length(ode_times)` alone understates a run's work by up to half. A run not pinned to ODE times attempted `length(ode_times) - 1 + ode_rejections` steps. The count is odelia's, taken from the last restart of the solver, so it describes the same run `ode_times` do: with `refine_schedule = TRUE`, the run of the refined schedule and not the passes before it; for a resumed run, the part after the export; after `run_mutant()`, the invaders' run, which rejects nothing when pinned to the residents' steps and is adaptive with `constant = TRUE`. A finished run that kept no states, run again to keep them by a gradient or on its own steps by `run_mutant()`, keeps its count. No result moves.
 

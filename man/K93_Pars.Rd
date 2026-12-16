@@ -15,3 +15,4 @@ Biological trait/parameters for the K93 model. Held as the nested
 \code{pars} element of a \code{\link{K93_Model}} (access as
 \code{s$pars$b_0}).
 }
+\keyword{internal}

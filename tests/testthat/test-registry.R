@@ -38,7 +38,7 @@ symbol_in_headers <- function(symbol, headers) {
 }
 
 test_that("the registry reads, and every reference inside it resolves", {
-  reg <- model_registry()
+  reg <- plant_registry()
   expect_s3_class(reg, "plant_model_registry")
   expect_identical(reg$package, "plant")
   expect_gt(nrow(reg$equations), 0L)
@@ -50,7 +50,7 @@ test_that("the registry reads, and every reference inside it resolves", {
 })
 
 test_that("every C++ symbol the registry names is in plant's headers, on its class", {
-  reg <- model_registry()
+  reg <- plant_registry()
   headers <- plant_headers()
   symbols <- registry_symbols(list(reg$slots$code, reg$parameters$code,
                                    reg$equations$code, reg$equations$also,
@@ -65,7 +65,7 @@ test_that("every C++ symbol the registry names is in plant's headers, on its cla
 })
 
 test_that("every field Parameters binds is a parameter or a listed non-parameter", {
-  reg <- model_registry()
+  reg <- plant_registry()
   bound <- names(base_parameters("FF16"))
   on_parameters <- grepl("^plant::Parameters::", reg$parameters$code)
   field <- ifelse(is.na(reg$parameters$field),
@@ -77,7 +77,7 @@ test_that("every field Parameters binds is a parameter or a listed non-parameter
 })
 
 test_that("every field of each model's pars is a parameter or a listed non-parameter", {
-  reg <- model_registry()
+  reg <- plant_registry()
   for (m in reg$models$id) {
     bound <- names(get(paste0(m, "_Model"))()$pars)
     lineage <- plant:::registry_lineage(reg$models, m)
@@ -100,7 +100,7 @@ test_that("every field a subclass adds beside pars is a parameter or a listed no
   # A subclass's own traits (TF24f's k_acclim, TF24t's thermal set) sit at the
   # strategy's top level, beside the parent's pars, where the pars test cannot
   # see them.
-  reg <- model_registry()
+  reg <- plant_registry()
   sub <- reg$models[!is.na(reg$models$extends), ]
   expect_gt(nrow(sub), 0L)
   for (i in seq_len(nrow(sub))) {
@@ -120,7 +120,7 @@ test_that("every field a subclass adds beside pars is a parameter or a listed no
 })
 
 test_that("every model fills every per-model slot, or says why not", {
-  reg <- model_registry()
+  reg <- plant_registry()
   per_model <- reg$slots$id[!(reg$slots$per_model %in% "FALSE")]
   entries <- rbind(reg$parameters[c("id", "model", "fills")],
                    reg$equations[c("id", "model", "fills")])
@@ -147,7 +147,7 @@ test_that("every link resolves in the phylloptim plant is built against", {
   expect_false(is.na(pinned))
   expect_identical(as.character(utils::packageVersion("phylloptim")), pinned)
 
-  reg <- model_registry()
+  reg <- plant_registry()
   expect_gt(nrow(reg$links), 0L)
   expect_true(all(reg$links$resolved))
   expect_false(anyNA(reg$links$kind))
@@ -172,7 +172,7 @@ test_that("the reader refuses a link it cannot resolve", {
   refuse <- function(edit, pattern) {
     f <- withr::local_tempfile(fileext = ".yml")
     yaml::write_yaml(edit(base), f)
-    expect_error(suppressWarnings(model_registry(f)), pattern)
+    expect_error(suppressWarnings(plant_registry(f)), pattern)
   }
   refuse(function(x) { x$parameters$TF24.stem_P50$link <- "phylloptim:no_such_id"; x },
          "does not hold")
@@ -186,7 +186,7 @@ test_that("the reader refuses a link it cannot resolve", {
 })
 
 test_that("a document takes an equation's LaTeX from the registry", {
-  reg <- model_registry()
+  reg <- plant_registry()
   id <- reg$equations$id[[1]]
   expect_identical(registry_equation(id, reg),
                    trimws(reg$equations$latex[[1]]))
@@ -194,7 +194,7 @@ test_that("a document takes an equation's LaTeX from the registry", {
 })
 
 test_that("the values are read off the live model, not stored", {
-  reg <- model_registry()
+  reg <- plant_registry()
   v <- registry_values(reg, "FF16")
   p <- base_parameters("FF16")
   i <- match("plant::Parameters::max_patch_lifetime", v$code)
@@ -220,7 +220,7 @@ test_that("the reader refuses what the schema forbids", {
     x <- edit(base)
     f <- withr::local_tempfile(fileext = ".yml")
     yaml::write_yaml(x, f)
-    expect_error(model_registry(f), pattern)
+    expect_error(plant_registry(f), pattern)
   }
   first_eq <- names(base$equations)[[1]]
   refuse(function(x) { x$equations[[first_eq]]$reads <- list("nothing_here"); x },
@@ -280,7 +280,7 @@ test_that("every link written in free text resolves too", {
   skip_if_not_installed("phylloptim")
   # Notes and reasons name phylloptim's ids in prose; a rename there would
   # otherwise leave the prose pointing at nothing.
-  reg <- model_registry()
+  reg <- plant_registry()
   target <- yaml::read_yaml(system.file("model-registry.yml", package = "phylloptim"))
   text <- c(unlist(reg$raw$parameters), unlist(reg$raw$equations),
             unlist(reg$raw$not_parameters))
@@ -296,5 +296,5 @@ test_that("every link written in free text resolves too", {
 test_that("a phylloptim other than the pinned one is warned about", {
   skip_if_not_installed("phylloptim")
   local_mocked_bindings(registry_pinned_version = function(package) "0.0.1")
-  expect_warning(model_registry(), "plant is built against phylloptim 0.0.1")
+  expect_warning(plant_registry(), "plant is built against phylloptim 0.0.1")
 })

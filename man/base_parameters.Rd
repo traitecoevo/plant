@@ -22,6 +22,13 @@ plant's testing trade-offs to the same object. The environment named here
 only picks the template; a run takes its \code{Environment} separately (see
 \code{\link{run}}).
 }
+\examples{
+p <- base_parameters("FF16")
+p$max_patch_lifetime
+# With no trade-offs attached, a trait is written straight to `pars`
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+p$strategies[[1]]$pars$lma
+}
 \author{
 Rich FitzJohn
 }

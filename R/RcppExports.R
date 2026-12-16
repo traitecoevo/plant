@@ -2753,6 +2753,10 @@ Patch___FF16__FF16_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___FF16__FF16_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
 }
 
+Patch___FF16__FF16_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___FF16__FF16_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
+}
+
 Patch___FF16__FF16_Env__net_reproduction_ratios__get <- function(obj_) {
     .Call('_plant_Patch___FF16__FF16_Env__net_reproduction_ratios__get', PACKAGE = 'plant', obj_)
 }
@@ -2903,6 +2907,10 @@ Patch___TF24__TF24_Env__state__get <- function(obj_) {
 
 Patch___TF24__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
+}
+
+Patch___TF24__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
 }
 
 Patch___TF24__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
@@ -3057,6 +3065,10 @@ Patch___TF24f__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24f__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
 }
 
+Patch___TF24f__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24f__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
+}
+
 Patch___TF24f__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
     .Call('_plant_Patch___TF24f__TF24_Env__net_reproduction_ratios__get', PACKAGE = 'plant', obj_)
 }
@@ -3207,6 +3219,10 @@ Patch___TF24t__TF24_Env__state__get <- function(obj_) {
 
 Patch___TF24t__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24t__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
+}
+
+Patch___TF24t__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24t__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
 }
 
 Patch___TF24t__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
@@ -3361,6 +3377,10 @@ Patch___TF24w__TF24_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___TF24w__TF24_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
 }
 
+Patch___TF24w__TF24_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___TF24w__TF24_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
+}
+
 Patch___TF24w__TF24_Env__net_reproduction_ratios__get <- function(obj_) {
     .Call('_plant_Patch___TF24w__TF24_Env__net_reproduction_ratios__get', PACKAGE = 'plant', obj_)
 }
@@ -3511,6 +3531,10 @@ Patch___K93__K93_Env__state__get <- function(obj_) {
 
 Patch___K93__K93_Env__has_constant_field__get <- function(obj_) {
     .Call('_plant_Patch___K93__K93_Env__has_constant_field__get', PACKAGE = 'plant', obj_)
+}
+
+Patch___K93__K93_Env__soil_subsystem_inputs__get <- function(obj_) {
+    .Call('_plant_Patch___K93__K93_Env__soil_subsystem_inputs__get', PACKAGE = 'plant', obj_)
 }
 
 Patch___K93__K93_Env__net_reproduction_ratios__get <- function(obj_) {
@@ -6985,6 +7009,10 @@ TF24_Environment__time__set <- function(obj_, value) {
     invisible(.Call('_plant_TF24_Environment__time__set', PACKAGE = 'plant', obj_, value))
 }
 
+TF24_Environment__uptake_response_refusals__get <- function(obj_) {
+    .Call('_plant_TF24_Environment__uptake_response_refusals__get', PACKAGE = 'plant', obj_)
+}
+
 TF24_Environment__soil_moist_sat__get <- function(obj_) {
     .Call('_plant_TF24_Environment__soil_moist_sat__get', PACKAGE = 'plant', obj_)
 }
@@ -7378,6 +7406,10 @@ TF24t_strategy_expand_allometry <- function(s, height, area_heartwood, mass_hear
 
 TF24w_strategy_expand_allometry <- function(s, height, area_heartwood, mass_heartwood) {
     .Call('_plant_TF24w_strategy_expand_allometry', PACKAGE = 'plant', s, height, area_heartwood, mass_heartwood)
+}
+
+test_multiply_add <- function(a, b, c) {
+    .Call('_plant_test_multiply_add', PACKAGE = 'plant', a, b, c)
 }
 
 test_gradient_fd1 <- function(f, x, dx, direction, fx = NA_real_) {

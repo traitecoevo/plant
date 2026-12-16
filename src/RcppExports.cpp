@@ -7765,6 +7765,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// Patch___FF16__FF16_Env__soil_subsystem_inputs__get
+std::vector<double> Patch___FF16__FF16_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
+RcppExport SEXP _plant_Patch___FF16__FF16_Env__soil_subsystem_inputs__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(Patch___FF16__FF16_Env__soil_subsystem_inputs__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // Patch___FF16__FF16_Env__net_reproduction_ratios__get
 std::vector<double> Patch___FF16__FF16_Env__net_reproduction_ratios__get(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_);
 RcppExport SEXP _plant_Patch___FF16__FF16_Env__net_reproduction_ratios__get(SEXP obj_SEXP) {
@@ -8193,6 +8204,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(Patch___TF24__TF24_Env__has_constant_field__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// Patch___TF24__TF24_Env__soil_subsystem_inputs__get
+std::vector<double> Patch___TF24__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_Patch___TF24__TF24_Env__soil_subsystem_inputs__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(Patch___TF24__TF24_Env__soil_subsystem_inputs__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -8627,6 +8649,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// Patch___TF24f__TF24_Env__soil_subsystem_inputs__get
+std::vector<double> Patch___TF24f__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_Patch___TF24f__TF24_Env__soil_subsystem_inputs__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(Patch___TF24f__TF24_Env__soil_subsystem_inputs__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // Patch___TF24f__TF24_Env__net_reproduction_ratios__get
 std::vector<double> Patch___TF24f__TF24_Env__net_reproduction_ratios__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_Patch___TF24f__TF24_Env__net_reproduction_ratios__get(SEXP obj_SEXP) {
@@ -9055,6 +9088,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(Patch___TF24t__TF24_Env__has_constant_field__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// Patch___TF24t__TF24_Env__soil_subsystem_inputs__get
+std::vector<double> Patch___TF24t__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_Patch___TF24t__TF24_Env__soil_subsystem_inputs__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(Patch___TF24t__TF24_Env__soil_subsystem_inputs__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -9489,6 +9533,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// Patch___TF24w__TF24_Env__soil_subsystem_inputs__get
+std::vector<double> Patch___TF24w__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
+RcppExport SEXP _plant_Patch___TF24w__TF24_Env__soil_subsystem_inputs__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(Patch___TF24w__TF24_Env__soil_subsystem_inputs__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // Patch___TF24w__TF24_Env__net_reproduction_ratios__get
 std::vector<double> Patch___TF24w__TF24_Env__net_reproduction_ratios__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_);
 RcppExport SEXP _plant_Patch___TF24w__TF24_Env__net_reproduction_ratios__get(SEXP obj_SEXP) {
@@ -9917,6 +9972,17 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
     rcpp_result_gen = Rcpp::wrap(Patch___K93__K93_Env__has_constant_field__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
+// Patch___K93__K93_Env__soil_subsystem_inputs__get
+std::vector<double> Patch___K93__K93_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> > obj_);
+RcppExport SEXP _plant_Patch___K93__K93_Env__soil_subsystem_inputs__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(Patch___K93__K93_Env__soil_subsystem_inputs__get(obj_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -19750,6 +19816,17 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// TF24_Environment__uptake_response_refusals__get
+size_t TF24_Environment__uptake_response_refusals__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_);
+RcppExport SEXP _plant_TF24_Environment__uptake_response_refusals__get(SEXP obj_SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< plant::RcppR6::RcppR6<plant::TF24_Environment<double> > >::type obj_(obj_SEXP);
+    rcpp_result_gen = Rcpp::wrap(TF24_Environment__uptake_response_refusals__get(obj_));
+    return rcpp_result_gen;
+END_RCPP
+}
 // TF24_Environment__soil_moist_sat__get
 double TF24_Environment__soil_moist_sat__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_);
 RcppExport SEXP _plant_TF24_Environment__soil_moist_sat__get(SEXP obj_SEXP) {
@@ -20845,6 +20922,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// test_multiply_add
+double test_multiply_add(double a, double b, double c);
+RcppExport SEXP _plant_test_multiply_add(SEXP aSEXP, SEXP bSEXP, SEXP cSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type a(aSEXP);
+    Rcpp::traits::input_parameter< double >::type b(bSEXP);
+    Rcpp::traits::input_parameter< double >::type c(cSEXP);
+    rcpp_result_gen = Rcpp::wrap(test_multiply_add(a, b, c));
+    return rcpp_result_gen;
+END_RCPP
+}
 // test_gradient_fd1
 double test_gradient_fd1(Rcpp::Function f, double x, double dx, int direction, double fx);
 RcppExport SEXP _plant_test_gradient_fd1(SEXP fSEXP, SEXP xSEXP, SEXP dxSEXP, SEXP directionSEXP, SEXP fxSEXP) {
@@ -21708,6 +21798,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_Patch___FF16__FF16_Env__node_ode_size__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__node_ode_size__get, 1},
     {"_plant_Patch___FF16__FF16_Env__state__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__state__get, 1},
     {"_plant_Patch___FF16__FF16_Env__has_constant_field__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__has_constant_field__get, 1},
+    {"_plant_Patch___FF16__FF16_Env__soil_subsystem_inputs__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__soil_subsystem_inputs__get, 1},
     {"_plant_Patch___FF16__FF16_Env__net_reproduction_ratios__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__net_reproduction_ratios__get, 1},
     {"_plant_Patch___FF16__FF16_Env__offspring_production__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__offspring_production__get, 1},
     {"_plant_Patch___FF16__FF16_Env__net_reproduction_ratio_errors__get", (DL_FUNC) &_plant_Patch___FF16__FF16_Env__net_reproduction_ratio_errors__get, 1},
@@ -21746,6 +21837,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_Patch___TF24__TF24_Env__node_ode_size__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__node_ode_size__get, 1},
     {"_plant_Patch___TF24__TF24_Env__state__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__state__get, 1},
     {"_plant_Patch___TF24__TF24_Env__has_constant_field__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__has_constant_field__get, 1},
+    {"_plant_Patch___TF24__TF24_Env__soil_subsystem_inputs__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__soil_subsystem_inputs__get, 1},
     {"_plant_Patch___TF24__TF24_Env__net_reproduction_ratios__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__net_reproduction_ratios__get, 1},
     {"_plant_Patch___TF24__TF24_Env__offspring_production__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__offspring_production__get, 1},
     {"_plant_Patch___TF24__TF24_Env__net_reproduction_ratio_errors__get", (DL_FUNC) &_plant_Patch___TF24__TF24_Env__net_reproduction_ratio_errors__get, 1},
@@ -21784,6 +21876,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_Patch___TF24f__TF24_Env__node_ode_size__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__node_ode_size__get, 1},
     {"_plant_Patch___TF24f__TF24_Env__state__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__state__get, 1},
     {"_plant_Patch___TF24f__TF24_Env__has_constant_field__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__has_constant_field__get, 1},
+    {"_plant_Patch___TF24f__TF24_Env__soil_subsystem_inputs__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__soil_subsystem_inputs__get, 1},
     {"_plant_Patch___TF24f__TF24_Env__net_reproduction_ratios__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__net_reproduction_ratios__get, 1},
     {"_plant_Patch___TF24f__TF24_Env__offspring_production__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__offspring_production__get, 1},
     {"_plant_Patch___TF24f__TF24_Env__net_reproduction_ratio_errors__get", (DL_FUNC) &_plant_Patch___TF24f__TF24_Env__net_reproduction_ratio_errors__get, 1},
@@ -21822,6 +21915,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_Patch___TF24t__TF24_Env__node_ode_size__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__node_ode_size__get, 1},
     {"_plant_Patch___TF24t__TF24_Env__state__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__state__get, 1},
     {"_plant_Patch___TF24t__TF24_Env__has_constant_field__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__has_constant_field__get, 1},
+    {"_plant_Patch___TF24t__TF24_Env__soil_subsystem_inputs__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__soil_subsystem_inputs__get, 1},
     {"_plant_Patch___TF24t__TF24_Env__net_reproduction_ratios__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__net_reproduction_ratios__get, 1},
     {"_plant_Patch___TF24t__TF24_Env__offspring_production__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__offspring_production__get, 1},
     {"_plant_Patch___TF24t__TF24_Env__net_reproduction_ratio_errors__get", (DL_FUNC) &_plant_Patch___TF24t__TF24_Env__net_reproduction_ratio_errors__get, 1},
@@ -21860,6 +21954,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_Patch___TF24w__TF24_Env__node_ode_size__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__node_ode_size__get, 1},
     {"_plant_Patch___TF24w__TF24_Env__state__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__state__get, 1},
     {"_plant_Patch___TF24w__TF24_Env__has_constant_field__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__has_constant_field__get, 1},
+    {"_plant_Patch___TF24w__TF24_Env__soil_subsystem_inputs__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__soil_subsystem_inputs__get, 1},
     {"_plant_Patch___TF24w__TF24_Env__net_reproduction_ratios__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__net_reproduction_ratios__get, 1},
     {"_plant_Patch___TF24w__TF24_Env__offspring_production__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__offspring_production__get, 1},
     {"_plant_Patch___TF24w__TF24_Env__net_reproduction_ratio_errors__get", (DL_FUNC) &_plant_Patch___TF24w__TF24_Env__net_reproduction_ratio_errors__get, 1},
@@ -21898,6 +21993,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_Patch___K93__K93_Env__node_ode_size__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__node_ode_size__get, 1},
     {"_plant_Patch___K93__K93_Env__state__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__state__get, 1},
     {"_plant_Patch___K93__K93_Env__has_constant_field__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__has_constant_field__get, 1},
+    {"_plant_Patch___K93__K93_Env__soil_subsystem_inputs__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__soil_subsystem_inputs__get, 1},
     {"_plant_Patch___K93__K93_Env__net_reproduction_ratios__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__net_reproduction_ratios__get, 1},
     {"_plant_Patch___K93__K93_Env__offspring_production__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__offspring_production__get, 1},
     {"_plant_Patch___K93__K93_Env__net_reproduction_ratio_errors__get", (DL_FUNC) &_plant_Patch___K93__K93_Env__net_reproduction_ratio_errors__get, 1},
@@ -22766,6 +22862,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_TF24_Environment__compute_rates", (DL_FUNC) &_plant_TF24_Environment__compute_rates, 2},
     {"_plant_TF24_Environment__time__get", (DL_FUNC) &_plant_TF24_Environment__time__get, 1},
     {"_plant_TF24_Environment__time__set", (DL_FUNC) &_plant_TF24_Environment__time__set, 2},
+    {"_plant_TF24_Environment__uptake_response_refusals__get", (DL_FUNC) &_plant_TF24_Environment__uptake_response_refusals__get, 1},
     {"_plant_TF24_Environment__soil_moist_sat__get", (DL_FUNC) &_plant_TF24_Environment__soil_moist_sat__get, 1},
     {"_plant_TF24_Environment__soil_moist_sat__set", (DL_FUNC) &_plant_TF24_Environment__soil_moist_sat__set, 2},
     {"_plant_TF24_Environment__K_sat__get", (DL_FUNC) &_plant_TF24_Environment__K_sat__get, 1},
@@ -22859,6 +22956,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_plant_TF24f_strategy_expand_allometry", (DL_FUNC) &_plant_TF24f_strategy_expand_allometry, 4},
     {"_plant_TF24t_strategy_expand_allometry", (DL_FUNC) &_plant_TF24t_strategy_expand_allometry, 4},
     {"_plant_TF24w_strategy_expand_allometry", (DL_FUNC) &_plant_TF24w_strategy_expand_allometry, 4},
+    {"_plant_test_multiply_add", (DL_FUNC) &_plant_test_multiply_add, 3},
     {"_plant_test_gradient_fd1", (DL_FUNC) &_plant_test_gradient_fd1, 5},
     {"_plant_test_gradient_richardson", (DL_FUNC) &_plant_test_gradient_richardson, 4},
     {"_plant_test_stem_effective_path_length", (DL_FUNC) &_plant_test_stem_effective_path_length, 3},

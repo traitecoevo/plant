@@ -109,6 +109,12 @@ stand_metric_table <- function(solver) {
 ##' @param x A run \code{DeterministicPatchRunner} object, or a \code{plant_run}, for the FF16, TF24 or TF24f model, on the
 ##'   birth-date coordinate (TF24's default; \code{control(node_density_coordinate = "birth_date")} for FF16).
 ##' @return A named numeric vector, one entry per metric.
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 10
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' res <- run(p, record = "states")
+##' stand_census(res)
 ##' @export
 stand_census <- function(x) {
   x <- as_solver(x)
@@ -335,6 +341,17 @@ trait_without_species <- function(x) sub("^[0-9]+\\.", "", x)
 ##' neighbourhood as a diagnostic: nudge the trait a fraction of a percent and
 ##' take the answer that is stable, or resolve the event by forcing a step at the
 ##' crossing.
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' p$max_patch_lifetime <- 10
+##' p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+##' # Gradients need density carried in birth date
+##' res <- run(p, control = control(node_density_coordinate = "birth_date"),
+##'            record = "states")
+##' # Columns are named by species index and trait
+##' g <- stand_gradient(res, traits = "1.lma")
+##' g$value
+##' g$gradient
 ##' @export
 stand_gradient <- function(x, metrics = NULL, traits = NULL,
                            hyperpar = param_hyperpar(x$parameters),

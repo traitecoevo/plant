@@ -311,6 +311,19 @@ which is closed, is refused by \code{as = finite_patches()} (give
 \code{offspring_dispersal(arrivals = "prescribed")}). Patches that pass
 offspring to each other during the run are not built.
 }
+\examples{
+# A stand of one FF16 species, run for 20 years
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+res <- run(p, record = "steps")
+res$offspring_production
+head(tidy(res)$species)
+
+# One plant, grown in full light
+pl <- run(FF16_Individual(), times = c(1, 5, 10))
+pl$state[, "height"]
+}
 \seealso{
 \code{\link{scenario}}, \code{\link{run_mutant}},
   \code{\link{export_patch_state}}, \code{\link{stand_gradient}}

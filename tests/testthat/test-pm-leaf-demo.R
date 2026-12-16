@@ -4,7 +4,7 @@
 
 test_that("PM leaf demo helpers run end-to-end for Fick and PM", {
   skip_on_cran()
-  source(guide_helpers("pm_demo_helpers.R"), local = TRUE)
+  source_guide_helpers("pm_demo_helpers.R")
 
   # A small environment grid spanning cool -> hot / high-radiation.
   grid <- expand.grid(PAR = c(400, 2000), Tair = c(20, 40), VPD = c(1, 2))
@@ -37,7 +37,7 @@ test_that("PM leaf demo helpers run end-to-end for Fick and PM", {
 
 test_that("PM path fails fast on a non-finite wind speed (review: itowers1)", {
   skip_on_cran()
-  source(guide_helpers("pm_demo_helpers.R"), local = TRUE)
+  source_guide_helpers("pm_demo_helpers.R")
 
   set_phys <- function(l) {
     l$NIR_int_ <- 1000 / 4.57  # daylight NIR for the PPFD below

@@ -44,3 +44,11 @@ fall several hundredfold, and a trapezium in height overcounts there; in
 birth date the integrand is smooth. A run carried in height is integrated over
 height with the trapezium rule.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 20
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+out <- expand_state(tidy(run(p, record = "steps")))
+stand <- integrate_over_size_distribution(out$species)
+tail(stand[, c("time", "species", "density", "area_leaf")])
+}

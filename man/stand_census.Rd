@@ -33,3 +33,10 @@ a run's \code{net_reproduction_ratios} and \code{offspring_production},
 reported under the names \code{\link{stand_gradient}} differentiates them
 by.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p$max_patch_lifetime <- 10
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+res <- run(p, record = "states")
+stand_census(res)
+}

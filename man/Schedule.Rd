@@ -12,3 +12,4 @@ Schedule(n_species)
 \description{
 The queue of scheduled events: node introductions, resource pulses, harvests and climate extremes
 }
+\keyword{internal}

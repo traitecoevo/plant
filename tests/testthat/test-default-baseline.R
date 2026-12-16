@@ -1,24 +1,39 @@
-## The continuous patch's features (#519) are opt-in, so a run that uses none of
-## them must not move. Two checks: in-build invariances that hold on every
-## platform, and a recorded baseline (scripts/capture-default-baseline.R),
-## compared where it was recorded. It is re-blessed only for a deliberate change
-## to the default path, last at TF24's scientific version 19.
+## Runs that use no opt-in feature are held to a recorded baseline on every
+## platform: a regression snapshot under the family's accuracy contract
+## (plant-meta, governance/accuracy-contract.md), which puts two stand results
+## closer than 1e-4 beyond telling apart. The cases are in
+## helper-default-baseline.R and the record is written by
+## scripts/capture-default-baseline.R. A value that moves by more than the
+## tolerance is a real change: the pull request that moves it explains it and
+## records the baseline again. The two tests below it are identities, which
+## hold exactly within a build.
 
 test_that("default runs reproduce the recorded baseline", {
   skip_on_cran()
-  ## Recorded on macOS arm64. Elsewhere the same code rounds differently and an
-  ## adaptive step can land elsewhere, so the comparison would test the platform.
-  skip_if_not(Sys.info()[["sysname"]] == "Darwin" && R.version$arch == "aarch64",
-              "baseline recorded on macOS arm64")
-  baseline <- readRDS(test_path("test_data", "default_baseline.rds"))
-  current <- default_baseline_cases()
-  expect_identical(names(current), names(baseline))
-  for (case in names(baseline)) {
-    for (what in names(baseline[[case]])) {
-      expect_equal(current[[case]][[what]], baseline[[case]][[what]],
-                   tolerance = 1e-12, label = paste(case, what))
-    }
+  baseline <- read_default_baseline(test_path("test_data", "default_baseline.tsv"))
+  current <- default_baseline_table(default_baseline_cases())
+  ## CI keeps each platform's values, so the spread between platforms can be
+  ## read off a run and a new baseline taken from any of them.
+  out <- Sys.getenv("PLANT_BASELINE_OUT")
+  if (nzchar(out)) {
+    write_default_baseline(current, out)
   }
+  key <- c("case", "output", "index")
+  expect_identical(current[key], baseline[key])
+  ## Each number against its own, not pooled over the table. A recorded zero
+  ## has no relative difference, so only a zero matches it; a value that is not
+  ## a number matches nothing.
+  difference <- ifelse(baseline$value == 0,
+                       ifelse(current$value == 0, 0, Inf),
+                       abs(current$value / baseline$value - 1))
+  moved <- which(is.na(difference) | difference > 1e-4)
+  expect_identical(
+    length(moved), 0L,
+    info = paste(sprintf("%s %s[%d]: %.10g, recorded %.10g (%.1e apart)",
+                         current$case[moved], current$output[moved],
+                         current$index[moved], current$value[moved],
+                         baseline$value[moved], difference[moved]),
+                 collapse = "\n"))
 })
 
 test_that("snapshots read the run and do not move it", {

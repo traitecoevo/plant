@@ -61,3 +61,4 @@ Argument names match phylloptim's own `Leaf()` binding exactly (#634): the
 arguments are positional in C++, so a name here that disagrees with the slot
 it lands in is a silent error rather than a compile one.
 }
+\keyword{internal}

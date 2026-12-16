@@ -19,7 +19,7 @@ pm_make_leaf <- function() {
   # itself; the root pair is a literal Weibull scale (root_b) here, so convert
   # (#622). Argument names match phylloptim's since #634.
   root_P50 <- root_b * (log(2))^(1 / root_c)
-  Leaf(vcmax_25 = p$vcmax_25, jmax_25 = p$jmax_25, stem_c = p$stem_c, stem_P50 = p$stem_P50,
+  plant:::Leaf(vcmax_25 = p$vcmax_25, jmax_25 = p$jmax_25, stem_c = p$stem_c, stem_P50 = p$stem_P50,
        root_c = root_c, root_P50 = root_P50, TF24_beta2 = p$TF24_beta2, phi_J = p$phi_J,
        curv_fact_elec_trans = p$curv_fact_elec_trans,
        curv_fact_colim = p$curv_fact_colim,

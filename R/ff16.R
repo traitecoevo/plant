@@ -22,11 +22,8 @@ FF16_Individual <- function(s=FF16_Model()) {
 ##'   *`node_schedule_times_default`: Default vector of times at which to introduce nodes. The default is chosen to have close spacing at the start of the simulation.
 ##'   *`node_schedule_times`: A list with each element containing the vector of times we want to introduce nodes for each strategy. The default is an empty list.
 ##'   *`ode_times`: A vector of patch ages we want the ode solver to stop at
-##' @export
+##' @keywords internal
 ##' @rdname FF16_Parameters
-##' @examples
-##' p1 <- FF16_Parameters()
-##' p2 <- FF16_Parameters(max_patch_lifetime = 10.0, strategies = list(FF16_Model()), strategy_default = FF16_Model(), node_schedule_times_default = node_schedule_times_default(10.0), node_schedule_times = list(node_schedule_times_default(10.0)), ode_times = c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
 FF16_Parameters <- function(...) {
   Parameters("FF16","FF16_Env")(...)
 }

@@ -103,7 +103,7 @@ test_that("every environment member R can set is kept by the recipe or reset by 
       "get_soil_mid_depths", "get_soil_number_of_depths",
       "get_soil_water_state", "get_soil_water_state_cumulative_flux",
       "get_SWdown", "get_atm_vpd", "get_ca", "get_leaf_temp",
-      "get_atm_o2_kpa", "get_atm_kpa", "soil"))
+      "get_atm_o2_kpa", "get_atm_kpa", "soil", "uptake_response_refusals"))
   for (cl in names(kept)) {
     expect_setequal(members(cl), c(kept[[cl]], reset, reset_also[[cl]], read,
                                    read_also[[cl]]))

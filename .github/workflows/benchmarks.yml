@@ -41,5 +41,5 @@ jobs:
         run: R CMD INSTALL .
 
       - name: Benchmark
-        run: plant::run_plant_benchmarks()
+        run: plant:::run_plant_benchmarks()
         shell: Rscript {0}

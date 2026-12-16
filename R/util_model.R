@@ -27,10 +27,12 @@
 ##'   \code{is_variable_birth_rate = TRUE}). A varying birth rate is read as a
 ##'   monotone cubic between its points, or as straight lines where the
 ##'   strategy's \code{birth_rate_interpolation} is \code{"linear"}.
-##' @param x Deprecated (\code{strategy_list}); use \code{traits}.
-##' @param parameters Deprecated (\code{strategy_list}); use \code{p}.
-##' @param birth_rate_list Deprecated; use \code{birth_rate}.
 ##'
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' s <- generate_strategy(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+##' length(s)
+##' s[[1]]$pars$k_l   # derived from lma by the attached trade-off
 ##' @export
 ##' @rdname generate_strategy
 generate_strategy <- function(p, traits, hyperpar = param_hyperpar(p),
@@ -220,6 +222,10 @@ set_strategy_birth_rate <- function(strategy, br, max_lifetime) {
 ##' @title Create trait matrix
 ##' @param x Values
 ##' @param trait_name Name of a single trait
+##' @examples
+##' trait_matrix(c(0.06, 0.12), "lma")
+##' # Two species, each with its own lma and wood density
+##' trait_matrix(c(0.06, 0.12, 600, 700), c("lma", "rho"))
 ##' @export
 ##' @author Rich FitzJohn
 trait_matrix <- function(x, trait_name) {
@@ -245,10 +251,17 @@ trait_matrix <- function(x, trait_name) {
 ##' @param birth_rate Birth rate(s), one per row of \code{traits}. See
 ##'   \code{\link{generate_strategy}}.
 ##' @param keep_existing Should existing resident strategies be retained?
-##' @param trait_matrix Deprecated (\code{expand_parameters}/\code{mutant_parameters});
-##'   use \code{traits}.
-##' @param birth_rate_list Deprecated; use \code{birth_rate}.
-##' @param keep_existing_strategies Deprecated; use \code{keep_existing}.
+##' @examples
+##' p <- default_parameters("FF16", quiet = TRUE)
+##' # Two residents, differing in leaf mass per area
+##' p <- add_strategies(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+##' length(p$strategies)
+##' # Several traits at once: one column per trait
+##' tr <- trait_matrix(c(0.0825, 600), c("lma", "rho"))
+##' p2 <- add_strategies(default_parameters("FF16", quiet = TRUE), tr)
+##' # A mutant replaces the residents, for run_mutant()
+##' pm <- add_mutant(p, trait_matrix(0.09, "lma"))
+##' length(pm$strategies)
 ##' @export
 ##' @rdname add_strategies
 add_strategies <- function(p, traits, hyperpar = param_hyperpar(p),
@@ -293,8 +306,18 @@ add_mutant <- function(p, traits, hyperpar = param_hyperpar(p),
                  keep_existing = FALSE)
 }
 
-##' @export
-##' @rdname generate_strategy
+##' Old names for \code{\link{generate_strategy}}, \code{\link{add_strategies}}
+##' and \code{\link{add_mutant}}. They are no longer exported, warn that they
+##' are deprecated, and call the new names; code that still uses them can reach
+##' them as \code{plant:::strategy_list()} and so on while it migrates.
+##' @title Deprecated strategy constructors
+##' @param x,trait_matrix Use \code{traits}.
+##' @param parameters Use \code{p}.
+##' @param p,hyperpar As for \code{\link{add_strategies}}.
+##' @param birth_rate_list Use \code{birth_rate}.
+##' @param keep_existing_strategies Use \code{keep_existing}.
+##' @keywords internal
+##' @rdname plant_deprecated
 strategy_list <- function(x, parameters, hyperpar = param_hyperpar(parameters),
                           birth_rate_list = 1) {
   .Deprecated("generate_strategy")
@@ -302,8 +325,7 @@ strategy_list <- function(x, parameters, hyperpar = param_hyperpar(parameters),
                     birth_rate = birth_rate_list)
 }
 
-##' @export
-##' @rdname add_strategies
+##' @rdname plant_deprecated
 expand_parameters <- function(trait_matrix, p, hyperpar = param_hyperpar(p),
                               birth_rate_list = 1,
                               keep_existing_strategies = TRUE) {
@@ -313,8 +335,7 @@ expand_parameters <- function(trait_matrix, p, hyperpar = param_hyperpar(p),
                  keep_existing = keep_existing_strategies)
 }
 
-##' @export
-##' @rdname add_strategies
+##' @rdname plant_deprecated
 mutant_parameters <- function(trait_matrix, p, hyperpar = param_hyperpar(p),
                               birth_rate_list = 1,
                               keep_existing_strategies = FALSE) {
