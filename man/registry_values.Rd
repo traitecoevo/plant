@@ -4,10 +4,10 @@
 \alias{registry_values}
 \title{Parameter values, from the live model}
 \usage{
-registry_values(registry = model_registry(), model = "FF16")
+registry_values(registry = plant_registry(), model = "FF16")
 }
 \arguments{
-\item{registry}{A registry from \code{\link{model_registry}}.}
+\item{registry}{A registry from \code{\link{plant_registry}}.}
 
 \item{model}{The model whose defaults to read, e.g. \code{"FF16"}.}
 }
@@ -25,3 +25,4 @@ beside \code{pars}; a \code{literal} gives its own value. Other models'
 parameters, those held on the environment, and any not held as a single
 number, are \code{NA}.
 }
+\keyword{internal}

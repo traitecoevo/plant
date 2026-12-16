@@ -151,7 +151,7 @@ knowing before you go looking for a leaf bug here:
 - **Fix leaf physiology in `phylloptim`, not here.** It has its own golden-file
   regression baseline over 288 operating points and its own hazard list; a change
   made here would be invisible to both.
-- **The two repos move together.** plant pins phylloptim to a commit in
+- **The two repos move together.** plant pins phylloptim to a tag in
   `Remotes:` (and an exact version in `LinkingTo`), so bumping that pin is what
   changes results here. Any coupled change
   lands as a pair of PRs, and the plant half is what re-baselines the stand values.
@@ -177,7 +177,7 @@ arguments, argument order, `Control`/`Parameters` fields, R6 types) breaks
 downstream products (analysis repos, `regnans`, notebooks). Two
 obligations whenever you make such a change:
 
-1. **Record an `old -> new` mapping in [NEWS.md](NEWS.md)** under the development version's **"Breaking changes"** subsection. Write it to be *machine-actionable* — explicit `old(...)` -> `new(...)` lines, one per affected symbol, the way the existing NEWS entries are. This section is the single source of truth for migration; agents.md narrates the *why*, NEWS carries the *exactly what changed*. Pure-internal/perf changes go under "Internals & performance" instead and need no migration line.
+1. **Record an `old -> new` mapping in [NEWS.md](NEWS.md)** under the top block's **"Breaking changes"** subsection: `## plant (development version)`, which the first such change after a release opens above the release's own block. Write it to be *machine-actionable* — explicit `old(...)` -> `new(...)` lines, one per affected symbol, the way the existing NEWS entries are. This section is the single source of truth for migration; agents.md narrates the *why*, NEWS carries the *exactly what changed*. Pure-internal/perf changes go under "Internals & performance" instead and need no migration line.
 2. **Downstream migration is a skill, not a manual chase.** The
    **`plant-update-interface` skill** (`.claude/skills/plant-update-interface/`)
    reads NEWS's "Breaking changes" entries and applies them to a product repo
@@ -388,7 +388,7 @@ The shipped models:
 
 ### The model registry — the equations as data
 
-[inst/model-registry.yml](inst/model-registry.yml) records the equations of the size-structured layer plant's models share and (as each model's entries are added) of each model, the parameters those equations read, and the C++ symbol that evaluates or holds each. Documents render their equations from it (`model_registry()`, `registry_equation()`, `registry_values()`), so a page's LaTeX is the registry's. Its header is the schema; it follows phylloptim's registry (traitecoevo/phylloptim#168). The rules:
+[inst/model-registry.yml](inst/model-registry.yml) records the equations of the size-structured layer plant's models share and (as each model's entries are added) of each model, the parameters those equations read, and the C++ symbol that evaluates or holds each. Documents render their equations from it (`plant_registry()`, `registry_equation()`, `registry_values()`), so a page's LaTeX is the registry's. Its header is the schema; it follows phylloptim's registry (traitecoevo/phylloptim#168). The rules:
 
 - **A change to a model's equations, parameters or defaults updates the registry in the same PR.** Nothing checks the LaTeX against the code, so re-read the entry whenever its function changes.
 - **It is a record, not a check.** No replicas or probes of the equations. `test-registry.R` checks only that named symbols exist on their class, that every `reads` resolves, and that every bound field is accounted for.
@@ -466,7 +466,9 @@ more cores. Parallelism only pays off with an optimised build: run `make`
 (compiles with `-O2`) before timing, not a bare `devtools::load_all()`, which
 builds unoptimised and is much slower.
 
-CI: [.github/workflows/R-CMD-check.yaml](.github/workflows/R-CMD-check.yaml) and `benchmarks.yml`.
+A numeric expectation is one of the three kinds in the family's [accuracy contract](https://github.com/traitecoevo/plant-meta/blob/main/governance/accuracy-contract.md), and its kind sets its tolerance. An identity (a replay against its run, one thread count against another) is held exactly or to rounding. An accuracy test compares against an independent reference and is held to the contract's budget. A regression snapshot of anything a stand run produced is held to a relative 1e-4, on every platform, because two stand results closer than that cannot be told apart. A test that has to be re-blessed is given its kind's tolerance in the same PR.
+
+CI runs three workflows. [R-CMD-check.yaml](.github/workflows/R-CMD-check.yaml) checks every pull request. [real-use-gate.yaml](.github/workflows/real-use-gate.yaml) runs on a night after `develop` has moved, and on a pull request that changes it or `DESCRIPTION`, what a pull request's check is too short for: the robustness sweep (`test-robustness-sweep.R`, switched on by `PLANT_RUN_SWEEP=1`), the accuracy of each supported model at the default `Control` against `control_accurate()` (`test-accuracy-contract.R`, `PLANT_RUN_ACCURACY=1`), and the solver attempts fieldtrial's parameter sets cost, against the records in `scripts/gate-fieldtrial-attempts.tsv`. `benchmarks.yml` times FF16 weekly and gates nothing.
 
 `Config/testthat/start-first` lists the slowest test files, slowest first, so that testthat's file-level workers start them before the short ones. It also sets what a pull request's Windows leg leaves out: CI passes the list, less each model's own file (`model-*`), `deterministic-patch-runner` and `events`, to [tests/testthat.R](tests/testthat.R) as `PLANT_TEST_EXCLUDE`. A push or a manual run checks every file on Windows, and Linux runs every file on every pull request. So a file belongs in the list only if it is slow, and adding one drops it from a pull request's Windows check unless it is one of those kept.
 
@@ -568,7 +570,7 @@ The one-line rules. The invariants behind the solver, the reverse sweep, the soi
   Both are compiled into plant and plant's baselines are bit-exact, so a `>=`
   bound lets a later upstream release change plant's arithmetic with no local
   change to explain the red baseline. Upgrading means bumping the pin *and* the
-  `Remotes:` sha together, rebuilding, and recording the baseline diff.
+  `Remotes:` tag together, rebuilding, and recording the baseline diff.
 - ℹ️ Active bindings ending in `_` generally expose internal C++ fields for
   inspection/testing, not part of the stable user API.
 - ℹ️ Two solvers (deterministic, stochastic) share the same model classes —
@@ -718,7 +720,10 @@ the search returns the bracket's derivative.
 rate is a difference, difference on a grid the model already has.
 
 **A clamp, floor, `min`/`max` or `if` on a computed value is a derivative
-decision.** Record it with the incidence that justifies it.
+decision.** Record it with the incidence that justifies it. `test-clamp-allow-list.R`
+fails on a call of `min`, `max`, `clamp` or `abs` in the model and community
+headers that `tests/testthat/clamp-allow-list.tsv` does not list with its reason,
+so a new one is a choice made in review and not found later in a gradient.
 
 **Never give a deduced return type to anything returning an active value.** The
 AD operators return expression templates holding references to their operands,

@@ -16,3 +16,4 @@ Activate logging (deprecated)
 plant writes nothing to a log, so this has no effect. It is kept so that
 existing scripts still run, and will be removed in a later release.
 }
+\keyword{internal}

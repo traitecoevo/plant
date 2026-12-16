@@ -53,7 +53,7 @@ Leaf:
       @param ci_niter maximum number of iterations for root-solving ci
       @param TF24_cost_scale cost parameter for the TF24 profit model (umol m^-2 s^-1)
 
-      @export
+      @keywords internal
     args:
       - vcmax_25: double
       - stem_c: double
@@ -334,7 +334,7 @@ Schedule:
     roxygen: |
       The queue of scheduled events: node introductions, resource pulses, harvests and climate extremes
       @param n_species number of species
-      @export
+      @keywords internal
     args: [n_species: size_t]
   active:
     size: {type: size_t, access: member}
@@ -385,10 +385,20 @@ Schedule:
 Control:
   name_cpp: "plant::Control"
   roxygen: |
-    Control parameters that tune various aspects of the numerical solvers.
+    The numerical settings of a run: the stepper's tolerances, schedule
+    refinement, the leaf solves and the canopy approximation. None of them
+    is biology, and the defaults suit most runs; \code{control()} changes
+    a few fields, and \code{control_accurate()} and \code{control_tf24()}
+    are presets for high accuracy and for TF24.
     @title Control parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
+    @eval control_fields_section()
+    @seealso \code{\link{control}}, \code{\link{control_accurate}}
+    @examples
+    ctrl <- Control()
+    ctrl$ode_tol_rel
+    ctrl <- Control(ode_tol_rel = 1e-6, ode_tol_abs = 1e-6)
     @export
   list:
     - function_integration_rule: size_t
@@ -412,6 +422,7 @@ Control:
     - ode_soil_substep: bool
     - ode_soil_substep_tol: double
     - ode_tol_scale_soil: double
+    - ode_soil_uptake_response: bool
     - fixed_time_step: double
     - schedule_nsteps: size_t
     - schedule_eps: double
@@ -790,6 +801,10 @@ Patch:
     node_ode_size: {type: size_t, access: member}
     state: {type: "Rcpp::List", access: member, name_cpp: r_get_state}
     has_constant_field: {type: bool, access: member, readonly: true}
+    # The soil's substep inputs at the last rate evaluation: each layer's
+    # uptake, then (with Control's ode_soil_uptake_response) each layer's water
+    # and the uptake's slope from layer a in layer b's water at [2 n + a n + b].
+    soil_subsystem_inputs: {type: "std::vector<double>", access: member, name_cpp: r_soil_subsystem_inputs, readonly: true}
     # Fitness: totals, not per capita
     net_reproduction_ratios: {type: "std::vector<double>", access: member}
     offspring_production: {type: "std::vector<double>", access: member}
@@ -1275,7 +1290,7 @@ Disturbance_Regime:
     roxygen: |
       Base class of representing patch disturbance
       @title Disturbance regime
-      @export
+      @keywords internal
   methods:
     density:
       args: [time: double]
@@ -1292,7 +1307,7 @@ No_Disturbance:
       A disturbance-free regime for running individual patches
       @title No disturbance regime
       No_Disturbance_Regime control object
-      @export
+      @keywords internal
   methods:
     density:
       args: [time: double]
@@ -1339,7 +1354,7 @@ FF16_Pars:
     @title FF16 model parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
-    @export
+    @keywords internal
   list:
     - lma: double
     - rho: double
@@ -1434,7 +1449,7 @@ K93_Pars:
     @title K93 model parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
-    @export
+    @keywords internal
   list:
     - height_0: double
     - b_0: double
@@ -1517,7 +1532,7 @@ TF24_Pars:
     @title TF24 model parameters
     @param ...,values Values to initialise the struct with (either as
     variadic arguments, or as a list, but not both).
-    @export
+    @keywords internal
   list:
     - lma: double
     - rho: double
@@ -1739,6 +1754,9 @@ TF24_Environment:
       return_type: void
   active:
     time: {type: double, access: field}
+    # The rate evaluations at which a plant's leaf gave no uptake slopes, and
+    # the soil's substeps took none from the patch (ode_soil_uptake_response).
+    uptake_response_refusals: {type: size_t, access: field, readonly: true}
     soil_moist_sat: {type: double, access: field}
     K_sat: {type: double, access: field}
     water_mixing_rate: {type: double, access: field}

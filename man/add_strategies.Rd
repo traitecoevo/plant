@@ -3,8 +3,6 @@
 \name{add_strategies}
 \alias{add_strategies}
 \alias{add_mutant}
-\alias{expand_parameters}
-\alias{mutant_parameters}
 \title{Add strategies (or a mutant) to Parameters}
 \usage{
 add_strategies(
@@ -16,22 +14,6 @@ add_strategies(
 )
 
 add_mutant(p, traits, hyperpar = param_hyperpar(p), birth_rate = 1)
-
-expand_parameters(
-  trait_matrix,
-  p,
-  hyperpar = param_hyperpar(p),
-  birth_rate_list = 1,
-  keep_existing_strategies = TRUE
-)
-
-mutant_parameters(
-  trait_matrix,
-  p,
-  hyperpar = param_hyperpar(p),
-  birth_rate_list = 1,
-  keep_existing_strategies = FALSE
-)
 }
 \arguments{
 \item{p}{A \code{Parameters} object.}
@@ -47,13 +29,6 @@ one \code{p} carries (\code{param_hyperpar(p)}, see
 \code{\link{generate_strategy}}.}
 
 \item{keep_existing}{Should existing resident strategies be retained?}
-
-\item{trait_matrix}{Deprecated (\code{expand_parameters}/\code{mutant_parameters});
-use \code{traits}.}
-
-\item{birth_rate_list}{Deprecated; use \code{birth_rate}.}
-
-\item{keep_existing_strategies}{Deprecated; use \code{keep_existing}.}
 }
 \description{
 Add strategies to a \code{Parameters} object. \code{add_strategies} appends
@@ -62,4 +37,16 @@ the new strategies to any existing residents (controlled by
 (i.e. replacing the resident set). Both translate trait values into
 strategies via \code{\link{generate_strategy}} and are pipe-friendly
 (the \code{Parameters} object is the first argument).
+}
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+# Two residents, differing in leaf mass per area
+p <- add_strategies(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+length(p$strategies)
+# Several traits at once: one column per trait
+tr <- trait_matrix(c(0.0825, 600), c("lma", "rho"))
+p2 <- add_strategies(default_parameters("FF16", quiet = TRUE), tr)
+# A mutant replaces the residents, for run_mutant()
+pm <- add_mutant(p, trait_matrix(0.09, "lma"))
+length(pm$strategies)
 }

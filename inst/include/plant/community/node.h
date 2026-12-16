@@ -207,6 +207,10 @@ public:
   value_type consumption_rate(int i) const {
     return individual.consumption_rate(i) * get_density();
   }
+  double consumption_response_entry(size_t k) const {
+    return individual.consumption_response_entry(k) *
+      odelia::util::to_passive(get_density());
+  }
 
   individual_type individual;
 

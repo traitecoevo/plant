@@ -3179,6 +3179,11 @@ bool Patch___FF16__FF16_Env__has_constant_field__get(plant::RcppR6::RcppR6<plant
 }
 
 // [[Rcpp::export]]
+std::vector<double> Patch___FF16__FF16_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
+  return obj_->r_soil_subsystem_inputs();
+}
+
+// [[Rcpp::export]]
 std::vector<double> Patch___FF16__FF16_Env__net_reproduction_ratios__get(plant::RcppR6::RcppR6<plant::Patch<plant::FF16_Model<double> ,plant::FF16_Environment<double> > > obj_) {
   return obj_->net_reproduction_ratios();
 }
@@ -3347,6 +3352,11 @@ Rcpp::List Patch___TF24__TF24_Env__state__get(plant::RcppR6::RcppR6<plant::Patch
 // [[Rcpp::export]]
 bool Patch___TF24__TF24_Env__has_constant_field__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->has_constant_field();
+}
+
+// [[Rcpp::export]]
+std::vector<double> Patch___TF24__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_soil_subsystem_inputs();
 }
 
 // [[Rcpp::export]]
@@ -3521,6 +3531,11 @@ bool Patch___TF24f__TF24_Env__has_constant_field__get(plant::RcppR6::RcppR6<plan
 }
 
 // [[Rcpp::export]]
+std::vector<double> Patch___TF24f__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_soil_subsystem_inputs();
+}
+
+// [[Rcpp::export]]
 std::vector<double> Patch___TF24f__TF24_Env__net_reproduction_ratios__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24f_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->net_reproduction_ratios();
 }
@@ -3689,6 +3704,11 @@ Rcpp::List Patch___TF24t__TF24_Env__state__get(plant::RcppR6::RcppR6<plant::Patc
 // [[Rcpp::export]]
 bool Patch___TF24t__TF24_Env__has_constant_field__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->has_constant_field();
+}
+
+// [[Rcpp::export]]
+std::vector<double> Patch___TF24t__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24t_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_soil_subsystem_inputs();
 }
 
 // [[Rcpp::export]]
@@ -3863,6 +3883,11 @@ bool Patch___TF24w__TF24_Env__has_constant_field__get(plant::RcppR6::RcppR6<plan
 }
 
 // [[Rcpp::export]]
+std::vector<double> Patch___TF24w__TF24_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
+  return obj_->r_soil_subsystem_inputs();
+}
+
+// [[Rcpp::export]]
 std::vector<double> Patch___TF24w__TF24_Env__net_reproduction_ratios__get(plant::RcppR6::RcppR6<plant::Patch<plant::TF24w_Model<double> ,plant::TF24_Environment<double> > > obj_) {
   return obj_->net_reproduction_ratios();
 }
@@ -4031,6 +4056,11 @@ Rcpp::List Patch___K93__K93_Env__state__get(plant::RcppR6::RcppR6<plant::Patch<p
 // [[Rcpp::export]]
 bool Patch___K93__K93_Env__has_constant_field__get(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> > obj_) {
   return obj_->has_constant_field();
+}
+
+// [[Rcpp::export]]
+std::vector<double> Patch___K93__K93_Env__soil_subsystem_inputs__get(plant::RcppR6::RcppR6<plant::Patch<plant::K93_Model,plant::K93_Environment> > obj_) {
+  return obj_->r_soil_subsystem_inputs();
 }
 
 // [[Rcpp::export]]
@@ -8039,6 +8069,11 @@ double TF24_Environment__time__get(plant::RcppR6::RcppR6<plant::TF24_Environment
 // [[Rcpp::export]]
 void TF24_Environment__time__set(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_, double value) {
   obj_->time = value;
+}
+
+// [[Rcpp::export]]
+size_t TF24_Environment__uptake_response_refusals__get(plant::RcppR6::RcppR6<plant::TF24_Environment<double> > obj_) {
+  return obj_->uptake_response_refusals;
 }
 
 // [[Rcpp::export]]

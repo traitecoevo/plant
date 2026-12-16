@@ -2,17 +2,9 @@
 % Please edit documentation in R/util_model.R
 \name{generate_strategy}
 \alias{generate_strategy}
-\alias{strategy_list}
 \title{Generate strategies from traits}
 \usage{
 generate_strategy(p, traits, hyperpar = param_hyperpar(p), birth_rate = 1)
-
-strategy_list(
-  x,
-  parameters,
-  hyperpar = param_hyperpar(parameters),
-  birth_rate_list = 1
-)
 }
 \arguments{
 \item{p}{A \code{Parameters} object containing a default strategy to
@@ -42,15 +34,15 @@ also sets \code{strategy$birth_rate_x} and
 \code{is_variable_birth_rate = TRUE}). A varying birth rate is read as a
 monotone cubic between its points, or as straight lines where the
 strategy's \code{birth_rate_interpolation} is \code{"linear"}.}
-
-\item{x}{Deprecated (\code{strategy_list}); use \code{traits}.}
-
-\item{parameters}{Deprecated (\code{strategy_list}); use \code{p}.}
-
-\item{birth_rate_list}{Deprecated; use \code{birth_rate}.}
 }
 \description{
 Convert a matrix of trait values into a list of strategies (\code{<Name>_Model} objects),
 one per row, by applying the hyperparameter function and inserting the
 resulting parameters into a copy of the default strategy.
+}
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+s <- generate_strategy(p, trait_matrix(c(0.06, 0.12), "lma"), birth_rate = c(1, 1))
+length(s)
+s[[1]]$pars$k_l   # derived from lma by the attached trade-off
 }

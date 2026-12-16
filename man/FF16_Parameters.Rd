@@ -23,7 +23,4 @@ K93_Parameters()
 Setup an a model system with default or specified parameters. 
 This function enables you initialize a model system. Use the model name to start different models.
 }
-\examples{
-p1 <- FF16_Parameters()
-p2 <- FF16_Parameters(max_patch_lifetime = 10.0, strategies = list(FF16_Model()), strategy_default = FF16_Model(), node_schedule_times_default = node_schedule_times_default(10.0), node_schedule_times = list(node_schedule_times_default(10.0)), ode_times = c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
-}
+\keyword{internal}

@@ -20,6 +20,13 @@
 // Test-only entry points, reachable as plant:::test_*() and not
 // roxygen-exported, so the unit tests can exercise these functions directly.
 
+// a * b + c as this build compiles it, for the test that the compiler has not
+// fused the two operations into one (plant/numerics/fp_contract.h).
+// [[Rcpp::export]]
+double test_multiply_add(double a, double b, double c) {
+  return a * b + c;
+}
+
 // [[Rcpp::export]]
 double test_gradient_fd1(Rcpp::Function f, double x, double dx,
                          int direction, double fx=NA_REAL) {

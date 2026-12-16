@@ -91,6 +91,6 @@ res <- run(p, refine_schedule = TRUE, record = "steps")
 ## Verification
 
 - A subclass that overrides nothing yet reproduces its parent's run to the bit. Check this before writing any biology; it proves the wiring.
-- No existing model's number moves: `default_baseline.rds`, `reference-gradient.tsv`, `FF16_reference/` and the model-version snapshot of every other model are unchanged.
+- No existing model's number moves: `reference-gradient.tsv`, `FF16_reference/` and the model-version snapshot of every other model are unchanged, and the default runs' states are identical between a build of the base and of the head (`scripts/capture-default-baseline.R --states`; `default_baseline.tsv` itself is held to 1e-4 and would not show a small movement).
 - `model_id("<Name>")` returns the compound version you intended.
 - The model is refused, with a message, everywhere it is not supported (the gradient sweep, the stochastic patch, the continuous patch); TF24w's refusals are listed in agents.md §7 and TF24t's in `.claude/hazards.md`, hazard 16.

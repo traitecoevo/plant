@@ -7,7 +7,7 @@
 #' package's intended optimization flags.
 #'
 #' @return A dataframe of results
-#' @export
+#' @keywords internal
 
 run_plant_benchmarks <- function(strategy_types = list(FF16 = FF16_Model),
                                  iterations = 1) {

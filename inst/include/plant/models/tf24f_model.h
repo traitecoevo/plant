@@ -136,6 +136,10 @@ public:
   // exact profit gradient there (left in marginal_ for compute_rates to turn
   // into the state's rate).
   void solve_leaf() override;
+  // The collar is held at its tracked position between ends that move with the
+  // soil's potentials, so the optimum's slopes are not this strategy's, and its
+  // soil's substeps take the uptake as read at each stage.
+  bool measures_uptake_response() const override { return false; }
 
   // Initialise the position at the optimum for a newly introduced individual,
   // so tracking starts there (no birth transient, which otherwise lets shaded

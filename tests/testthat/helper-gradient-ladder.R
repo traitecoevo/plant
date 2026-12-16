@@ -114,9 +114,13 @@ ladder_parameters <- function(species = "fast", birth_rate = NULL,
 # step grid was captured at one, and TF24's default of three moves every step.
 ladder_tol_scale_soil <- 1
 
+# And the soil's substeps take no uptake slopes: the gradient holds them fixed
+# though they move with every trait, so it refuses a run whose substeps took
+# them, and the seasonal regime's rain has knots a step can span.
 ladder_control <- function(...) {
   do.call(Control, modifyList(list(node_density_coordinate = "birth_date",
-                                   ode_tol_scale_soil = ladder_tol_scale_soil),
+                                   ode_tol_scale_soil = ladder_tol_scale_soil,
+                                   ode_soil_uptake_response = FALSE),
                               list(...)))
 }
 

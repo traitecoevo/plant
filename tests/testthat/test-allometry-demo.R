@@ -7,11 +7,9 @@
 # drought than the one plotted, and a caption promising arrows that were never
 # drawn -- and both rendered clean.
 
-demo_helpers <- guide_helpers("allometry_demo_helpers.R")
-
 test_that("the flexible-allometry demo's claims still hold", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   history <- demo_soil_history(wet = 0.30, dry = 0.11,
                                years_wet = 2, years_dry = 4)
@@ -50,7 +48,7 @@ test_that("the flexible-allometry demo's claims still hold", {
 
 test_that("the gate responds to soil water, not to the reserve pool", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   gate <- allometry_gate_map(a_pl0 = 1.0, height = 5,
                              theta = c(0.10, 0.13, 0.15, 0.20, 0.30))
@@ -70,7 +68,7 @@ test_that("the gate responds to soil water, not to the reserve pool", {
 
 test_that("suppressed plants in a wet stand thin; dominants do not", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   thin <- allometry_self_thinning(a_pl0 = 1.0, mpl = 15)
   d <- thin$cohorts[thin$cohorts$time == max(thin$cohorts$time), ]
@@ -171,7 +169,7 @@ test_that("the demo's equations reproduce the C++ departure rates", {
 
 test_that("the shedding criterion's carbon decomposition is exact", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   ## P = c*abar*A - g(h)*A - s(h,A_s). This is the model's own budget
   ## rearranged, not an approximation of it, and the demo's criterion is
@@ -186,7 +184,7 @@ test_that("the shedding criterion's carbon decomposition is exact", {
 
 test_that("the elasticity rises with height, and the criterion tracks dP/dA", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   z <- lapply(c(5, 10, 15, 20, 25), allometry_carbon_terms, theta_soil = 0.20)
   eta   <- vapply(z, `[[`, numeric(1), "eta")
@@ -222,7 +220,7 @@ test_that("the elasticity rises with height, and the criterion tracks dP/dA", {
 
 test_that("shedding is measured at fixed sapwood, which is what thinning does", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   ## Letting sapwood follow leaf area down the pipe model measures movement
   ## ALONG the allometry, not thinning, and gets the sign wrong where it
@@ -247,7 +245,7 @@ test_that("shedding is measured at fixed sapwood, which is what thinning does", 
 
 test_that("the demo's sapwood-controller claims hold", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   ## Guards the numbers the demo states in prose. A chunk that runs is not a
   ## chunk that is checked, and the claim here -- that the controller's zero
@@ -296,7 +294,7 @@ test_that("the demo's sapwood-controller claims hold", {
 
 test_that("the demo's 'does not buy survival' claims still hold", {
   skip_on_cran()
-  source(demo_helpers, local = TRUE)
+  source_guide_helpers("allometry_demo_helpers.R")
 
   ## This section rotted once already: it carried pre-#617 numbers describing a
   ## tall-plant cliff that no longer existed, and rendered clean the whole time
@@ -362,8 +360,7 @@ test_that("the demo's 'does not buy survival' claims still hold", {
 test_that("the guide's copy of tf24_seat is the tests' own", {
   # The guide cannot read tests/, so it carries its own copy; this keeps the two
   # from drifting. Source references are dropped, so comments may differ.
-  guide <- new.env()
-  sys.source(demo_helpers, envir = guide)
+  guide <- source_guide_helpers("allometry_demo_helpers.R", new.env())
   expect_identical(deparse(utils::removeSource(guide$tf24_seat)),
                    deparse(utils::removeSource(tf24_seat)))
 })

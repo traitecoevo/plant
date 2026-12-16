@@ -482,6 +482,7 @@ template <> inline SEXP wrap(const plant::Control& x) {
   ret["ode_soil_substep"] = Rcpp::wrap(x.ode_soil_substep);
   ret["ode_soil_substep_tol"] = Rcpp::wrap(x.ode_soil_substep_tol);
   ret["ode_tol_scale_soil"] = Rcpp::wrap(x.ode_tol_scale_soil);
+  ret["ode_soil_uptake_response"] = Rcpp::wrap(x.ode_soil_uptake_response);
   ret["fixed_time_step"] = Rcpp::wrap(x.fixed_time_step);
   ret["schedule_nsteps"] = Rcpp::wrap(x.schedule_nsteps);
   ret["schedule_eps"] = Rcpp::wrap(x.schedule_eps);
@@ -547,6 +548,8 @@ template <> inline plant::Control as(SEXP x) {
   if (xl.containsElementNamed("ode_soil_substep_tol")) ret.ode_soil_substep_tol = Rcpp::as<double >(xl["ode_soil_substep_tol"]);
   // ret.ode_tol_scale_soil = Rcpp::as<decltype(retode_tol_scale_soil) >(xl["ode_tol_scale_soil"]);
   if (xl.containsElementNamed("ode_tol_scale_soil")) ret.ode_tol_scale_soil = Rcpp::as<double >(xl["ode_tol_scale_soil"]);
+  // ret.ode_soil_uptake_response = Rcpp::as<decltype(retode_soil_uptake_response) >(xl["ode_soil_uptake_response"]);
+  if (xl.containsElementNamed("ode_soil_uptake_response")) ret.ode_soil_uptake_response = Rcpp::as<bool >(xl["ode_soil_uptake_response"]);
   // ret.fixed_time_step = Rcpp::as<decltype(retfixed_time_step) >(xl["fixed_time_step"]);
   if (xl.containsElementNamed("fixed_time_step")) ret.fixed_time_step = Rcpp::as<double >(xl["fixed_time_step"]);
   // ret.schedule_nsteps = Rcpp::as<decltype(retschedule_nsteps) >(xl["schedule_nsteps"]);

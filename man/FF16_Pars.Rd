@@ -15,3 +15,4 @@ Biological trait/parameters for the FF16 model. Held as the nested
 \code{pars} element of an \code{\link{FF16_Model}} (access as
 \code{s$pars$lma}).
 }
+\keyword{internal}

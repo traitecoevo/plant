@@ -83,3 +83,12 @@ Invaders meet every event of the resident's run: its pulses,
   TF24w's invaders are refused, because its private water is not in the
   field a replay reads.
 }
+\examples{
+p <- default_parameters("FF16", quiet = TRUE)
+p <- add_strategies(p, trait_matrix(0.0825, "lma"))
+res <- run(p)
+# Invasion fitness of three invaders in the resident's light environment
+pm <- add_mutant(p, trait_matrix(c(0.06, 0.0825, 0.1), "lma"),
+                 birth_rate = rep(1, 3))
+run_mutant(res, pm)$net_reproduction_ratios
+}
