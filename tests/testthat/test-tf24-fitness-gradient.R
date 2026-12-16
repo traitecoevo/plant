@@ -60,19 +60,25 @@ test_that("TF24's fitness and census gradients are the pinned-step central diffe
   expect_gt(kinds[["interior"]], 0)
 
   pinned <- pin_steps(solver)
-  # Held to 1e-4.
+  # Held to 1e-4 of the entry, or to what the difference resolves where that is
+  # coarser: the stand's mass barely depends on a_d0, so that difference is
+  # taken between runs that agree to their last digits.
   measure <- function(q) {
     s <- tf24_fitness_stand_run(q, record = FALSE)
     c(stand_fitness(s), stand_census(s))[metrics]
   }
   for (name in c(names, "birth_rate")) {
-    fd <- referee_difference(pinned, 1, name, measure, tolerance = 1e-4)$value
+    referee <- referee_difference(pinned, 1, name, measure, tolerance = 1e-4)
+    fd <- referee$value
     for (metric in metrics) {
       got <- g$gradient[metric, paste0("1.", name)]
       if (metric %in% census && name %in% fecundity_only) {
         expect_identical(got, 0, label = paste(metric, name))
       } else {
-        expect_lt(abs(got - fd[[metric]]), 1e-4 * abs(fd[[metric]]),
+        resolved_to <- difference_resolution(g$value[[metric]],
+                                             referee$absolute_step[[metric]])
+        expect_lt(abs(got - fd[[metric]]),
+                  max(1e-4 * abs(fd[[metric]]), resolved_to),
                   label = paste(metric, name))
       }
     }
