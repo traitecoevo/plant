@@ -80,33 +80,30 @@ thin_node_schedule <- function(p, n) {
   p
 }
 
+# Where the parameter `name` sits in species `species`'s strategy, as an index
+# for `[[`: a member of its `pars`, a field of the strategy, or its birth rate.
+strategy_parameter_index <- function(p, species, name) {
+  if (name %in% names(p$strategies[[species]]$pars)) c("pars", name)
+  else if (name == "birth_rate") "birth_rate_y"
+  else name
+}
+
 # d(metric)/d(name) for species `species` by a centred difference of two runs at
 # x * (1 +- rel), where `measure(p)` runs p and returns its named metrics. With
 # `metric` NULL, every metric `measure` returns, from the same two runs. The
 # birth rate is the name "birth_rate", the strategy's `birth_rate_y`; a name
 # that is not in `pars` is a field of the strategy itself, as TF24f's k_acclim.
 central_difference <- function(p, species, name, metric, measure, rel = 1e-4) {
-  field <- if (name == "birth_rate") "birth_rate_y" else name
-  in_pars <- name %in% names(p$strategies[[species]]$pars)
-  x <- strategy_parameter(p, species, name)
+  index <- strategy_parameter_index(p, species, name)
+  x <- p$strategies[[species]][[index]]
   h <- rel * abs(x)
   at <- function(v) {
     q <- p
-    s <- q$strategies[[species]]
-    if (in_pars) s$pars[[name]] <- v else s[[field]] <- v
-    q$strategies[[species]] <- s
+    q$strategies[[species]][[index]] <- v
     out <- measure(q)
     if (is.null(metric)) out else out[[metric]]
   }
   (at(x + h) - at(x - h)) / (2 * h)
-}
-
-# The value of species `species`'s parameter `name`: a member of its `pars`, a
-# field of its strategy, or its birth rate.
-strategy_parameter <- function(p, species, name) {
-  s <- p$strategies[[species]]
-  if (name %in% names(s$pars)) s$pars[[name]]
-  else s[[if (name == "birth_rate") "birth_rate_y" else name]]
 }
 
 # Which of a ladder of differences to take, given `gaps`, the disagreements of
@@ -141,15 +138,8 @@ difference_plateau <- function(gaps, steps) {
 # resolve the derivative cannot judge it.
 #
 # Returns `value`, the reading taken for each metric, named as `measure` names
-# them, and for each metric the `step` it was taken at, relative to the
-# parameter, that step in the parameter's units as `absolute_step`, the `spread`
-# of its pair and `plateau_at`.
-#
-# Agreement of a pair does not bound the reading's error where the metric barely
-# depends on the parameter. Two runs each reproduce a metric to rounding, about
-# 1e-12 of its value, so their difference resolves the derivative no finer than
-# difference_resolution(), and a pair of readings below that can agree by
-# chance. A test that holds a gradient to the referee allows it that much.
+# them, and for each metric the `step` it was taken at, the `spread` of its pair
+# and `plateau_at`.
 referee_difference <- function(p, species, name, measure, tolerance,
                                steps = 10^(-7:-4)) {
   g <- do.call(cbind, lapply(steps, function(r) {
@@ -191,16 +181,8 @@ referee_difference <- function(p, species, name, measure, tolerance,
   }
   list(value = stats::setNames(g[cbind(seq_len(nrow(g)), field("index"))],
                                metrics),
-       step = field("step"),
-       absolute_step = field("step") * abs(strategy_parameter(p, species, name)),
-       spread = field("spread"), plateau_at = field("plateau_at"))
-}
-
-# The error rounding leaves in a central difference of two runs, in the units of
-# d(metric)/d(parameter): each run gives a metric of size `value` to about 1e-12
-# of it, and the difference divides that by `absolute_step`.
-difference_resolution <- function(value, absolute_step) {
-  1e-12 * abs(value) / absolute_step
+       step = field("step"), spread = field("spread"),
+       plateau_at = field("plateau_at"))
 }
 
 # A run's parameters with the steps it took pinned, so a perturbed run steps

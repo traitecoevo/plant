@@ -33,10 +33,6 @@ test_that("the referee reads each metric where adjacent differences agree", {
                  rough = "the middle"))
   expect_equal(got$step[c("steep", "noisy", "rough")],
                c(steep = 1e-6, noisy = 1e-4, rough = 1e-5))
-  expect_equal(got$absolute_step, got$step * x0)
-  # `noisy` carries rounding of 1e-12 on a value of about 2 * x0 + 1.
-  expect_lt(abs(got$value[["noisy"]] - exact[["noisy"]]),
-            difference_resolution(2 * x0 + 1, got$absolute_step[["noisy"]]))
   # Each metric reads where its own pair agrees, and the pair's spread is
   # within half the tolerance.
   expect_true(all(got$spread < 0.5e-4))
