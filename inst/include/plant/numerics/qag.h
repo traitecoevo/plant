@@ -26,6 +26,7 @@ class QAG {
 public:
   QAG(); // need a default constructor.
   QAG(size_t rule, size_t max_iterations, double atol, double rtol);
+  static QAG from_r(int rule, int max_iterations, double atol, double rtol);
 
   template <typename Function>
   double integrate(Function f, double a, double b);

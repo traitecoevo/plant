@@ -2702,12 +2702,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // QK__ctor
-plant::quadrature::QK QK__ctor(size_t rule);
+plant::quadrature::QK QK__ctor(int rule);
 RcppExport SEXP _plant_QK__ctor(SEXP ruleSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< size_t >::type rule(ruleSEXP);
+    Rcpp::traits::input_parameter< int >::type rule(ruleSEXP);
     rcpp_result_gen = Rcpp::wrap(QK__ctor(rule));
     return rcpp_result_gen;
 END_RCPP
@@ -2798,13 +2798,13 @@ BEGIN_RCPP
 END_RCPP
 }
 // QAG__ctor
-plant::quadrature::QAG QAG__ctor(size_t rule, size_t max_iterations, double atol, double rtol);
+plant::quadrature::QAG QAG__ctor(int rule, int max_iterations, double atol, double rtol);
 RcppExport SEXP _plant_QAG__ctor(SEXP ruleSEXP, SEXP max_iterationsSEXP, SEXP atolSEXP, SEXP rtolSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< size_t >::type rule(ruleSEXP);
-    Rcpp::traits::input_parameter< size_t >::type max_iterations(max_iterationsSEXP);
+    Rcpp::traits::input_parameter< int >::type rule(ruleSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iterations(max_iterationsSEXP);
     Rcpp::traits::input_parameter< double >::type atol(atolSEXP);
     Rcpp::traits::input_parameter< double >::type rtol(rtolSEXP);
     rcpp_result_gen = Rcpp::wrap(QAG__ctor(rule, max_iterations, atol, rtol));

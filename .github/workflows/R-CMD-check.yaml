@@ -201,14 +201,28 @@ jobs:
       # information, which does not change the generated code. It takes about
       # a quarter off the compile there and shrinks the objects, which held the
       # cache well above max-size. Windows' R compiles without -g already.
+      #
+      # Also enable C++ standard library bounds/precondition hardening in CI
+      # (_LIBCPP_HARDENING_MODE_EXTENSIVE on macOS libc++, _GLIBCXX_ASSERTIONS
+      # on Linux/Windows libstdc++). Kept here rather than src/Makevars so
+      # downstream installs and benchmarks.yml pay zero runtime overhead.
       - name: Compile through ccache
         shell: bash
         run: |
           makevars="$RUNNER_TEMP/Makevars"
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            harden="-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE"
+          else
+            harden="-D_GLIBCXX_ASSERTIONS"
+          fi
           for v in CC CXX CXX17 CXX20; do
             echo "$v = ccache $(R CMD config $v)" >> "$makevars"
             flags=$([ $v = CC ] && echo CFLAGS || echo ${v}FLAGS)
-            echo "$flags = $(R CMD config $flags) -g0" >> "$makevars"
+            extra="-g0"
+            if [ "$v" != "CC" ]; then
+              extra="$extra $harden"
+            fi
+            echo "$flags = $(R CMD config $flags) $extra" >> "$makevars"
           done
           cat "$makevars"
           echo "R_MAKEVARS_USER=$makevars" >> "$GITHUB_ENV"

@@ -1,0 +1,56 @@
+name: sanitizers
+
+# Monthly ASan + UBSan + libstdc++ assertions run inside rocker/r-devel-ubsan-clang
+# (where R itself is built with AddressSanitizer and UndefinedBehaviorSanitizer).
+on:
+  schedule:
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: rocker/r-devel-ubsan-clang
+
+    env:
+      R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      MAKEFLAGS: -j4
+      ASAN_OPTIONS: detect_leaks=0:print_stacktrace=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev
+
+      - name: Configure stdlib hardening
+        run: |
+          mkdir -p ~/.R
+          cat <<'EOF' > ~/.R/Makevars
+          CXXFLAGS += -D_GLIBCXX_ASSERTIONS
+          CXX17FLAGS += -D_GLIBCXX_ASSERTIONS
+          CXX20FLAGS += -D_GLIBCXX_ASSERTIONS
+          EOF
+
+      - name: Install dependencies and build plant
+        run: |
+          RBIN=$(command -v RD || command -v R)
+          "$RBIN" --no-init-file -e 'if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes", repos = "https://cloud.r-project.org"); remotes::install_deps(dependencies = TRUE, upgrade = "never")'
+          "$RBIN" CMD INSTALL --no-multiarch .
+
+      - name: Run testthat suite under ASan + UBSan
+        run: |
+          RBIN=$(command -v RD || command -v R)
+          cd tests
+          TESTTHAT_PARALLEL=false NOT_CRAN=true "$RBIN" --no-init-file -e \
+            'library(testthat); library(plant); cat("plant from:", find.package("plant"), "\n"); test_check("plant", reporter = "summary")'
