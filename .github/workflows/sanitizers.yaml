@@ -1,7 +1,27 @@
 name: sanitizers
 
-# Monthly ASan + UBSan + libstdc++ assertions run inside rocker/r-devel-ubsan-clang
-# (where R itself is built with AddressSanitizer and UndefinedBehaviorSanitizer).
+# Monthly deep C++ memory and undefined-behavior check ("sanitizers").
+#
+# Why this exists:
+#   In C++, bugs like reading past the end of a vector, using freed memory,
+#   overflowing a signed integer, or casting NaN to an unsigned integer rarely
+#   crash cleanly -- they can silently corrupt numerical results or behave
+#   differently across macOS and Linux HPC nodes.
+#
+# What this workflow runs (and what each check catches):
+#   - AddressSanitizer (ASan): catches out-of-bounds memory reads/writes and
+#     use-after-free bugs as tests execute.
+#   - UndefinedBehaviorSanitizer (UBSan): catches signed integer overflow,
+#     invalid type casts (e.g. NaN -> size_t), null/misaligned pointers, etc.
+#   - _GLIBCXX_ASSERTIONS: catches out-of-bounds std::vector / std::array
+#     indexing inside GNU's C++ standard library.
+#
+# Why it uses rocker/r-devel-ubsan-clang and runs monthly:
+#   Standard R binaries cannot load an ASan-instrumented shared library cleanly,
+#   so this job uses rocker/r-devel-ubsan-clang, where R itself is compiled
+#   with ASan + UBSan enabled. Because sanitizer builds run 2-5x slower than
+#   normal builds, this runs monthly (1st of each month) and manually via
+#   "Run workflow", rather than on every PR.
 on:
   schedule:
     - cron: '0 3 1 * *'
@@ -22,7 +42,11 @@ jobs:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       MAKEFLAGS: -j4
+      # detect_leaks=0 avoids false-positive leak reports from R's own
+      # process-lifetime allocations; print_stacktrace=1 shows where a bug hit.
       ASAN_OPTIONS: detect_leaks=0:print_stacktrace=1
+      # halt_on_error=1 makes any undefined-behavior hit fail the job at once
+      # instead of printing a warning and continuing.
       UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
 
     steps:
@@ -33,7 +57,9 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends git libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev
 
-      - name: Configure stdlib hardening
+      # Enable GNU libstdc++ container bounds checks alongside the container's
+      # ASan/UBSan flags so out-of-bounds vector/array indexing aborts cleanly.
+      - name: Enable C++ container bounds checking
         run: |
           mkdir -p ~/.R
           cat <<'EOF' > ~/.R/Makevars
