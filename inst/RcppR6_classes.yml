@@ -454,10 +454,11 @@ OdeControl:
 QK:
   name_cpp: "plant::quadrature::QK"
   constructor:
+    name_cpp: "plant::quadrature::QK::from_r"
     roxygen: |
       Gauss-Kronrod Quadrature
       @param rule Degree of the rule; valid sizes are 15, 21, 31, 41, 51, 61.
-    args: [rule: size_t]
+    args: [rule: int]
   methods:
     integrate:
       name_cpp: r_integrate
@@ -478,7 +479,8 @@ QK:
 QAG:
   name_cpp: "plant::quadrature::QAG"
   constructor:
-    args: [rule: size_t, max_iterations: size_t, atol: double, rtol: double]
+    name_cpp: "plant::quadrature::QAG::from_r"
+    args: [rule: int, max_iterations: int, atol: double, rtol: double]
   methods:
     integrate:
       return_type: double

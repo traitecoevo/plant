@@ -21,6 +21,8 @@ The default baseline is a tolerance, so it does not show that a change moved no 
 
 Run the suite against an installed plant, not the checkout: `R_LIBS=<lib> make test-installed`, and read the "loaded from" line it prints. agents.md §8 explains each setting it makes. Build against odelia and phylloptim at the shas pinned in `DESCRIPTION`'s `Remotes:`, and `rm -f src/*.o` first whenever a `LinkingTo` dependency changed (agents.md §6). Compare the pass count with a control run of the same invocation on a reference build, never with a remembered number.
 
+For C++ memory safety, `R-CMD-check.yaml` enables container bounds checking on every build and `sanitizers.yaml` runs monthly ASan + UBSan inside `rocker/r-devel-ubsan-clang`. See [plant-meta's memory-safety guide](https://github.com/traitecoevo/plant-meta/blob/main/governance/cpp-memory-safety.md) for the family's rules and local macOS `DYLD_INSERT_LIBRARIES` recipe (note `ASAN_OPTIONS=detect_leaks=0:detect_container_overflow=0` across uninstrumented `Rcpp`/`odelia` `.so` boundaries).
+
 ## Measuring speed
 
 Wall-clock on a Mac swings by up to 20% between rounds of the same binary, so a speed claim needs evidence that does not rest on it:

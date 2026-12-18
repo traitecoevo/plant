@@ -311,9 +311,15 @@ void TF24_Model<S>::measure_uptake_response() {
     for (std::size_t i = 0; i < in.size(); ++i) {
       in[i] = T(values[i]);
     }
-    std::vector<T> psi(n), r_R_H_min(n), r_R_V_sum(n);
-    for (std::size_t i = 0; i < n; ++i) {
+    // A root network is sized to its deepest rooted layer, which may lie
+    // above the bottom of the soil profile; copy each vector at its own size.
+    std::vector<T> psi(n);
+    std::vector<T> r_R_H_min(seated.r_R_H_min.size());
+    std::vector<T> r_R_V_sum(seated.r_R_V_sum.size());
+    for (std::size_t i = 0; i < r_R_H_min.size(); ++i) {
       r_R_H_min[i] = T(seated.r_R_H_min[i]);
+    }
+    for (std::size_t i = 0; i < r_R_V_sum.size(); ++i) {
       r_R_V_sum[i] = T(seated.r_R_V_sum[i]);
     }
     for (std::size_t first = 0; first < n; first += lanes) {

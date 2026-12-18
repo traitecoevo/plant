@@ -1074,8 +1074,8 @@ SEXP OdeControl__ctor() {
 
 
 // [[Rcpp::export]]
-plant::quadrature::QK QK__ctor(size_t rule) {
-  return plant::quadrature::QK(rule);
+plant::quadrature::QK QK__ctor(int rule) {
+  return plant::quadrature::QK::from_r(rule);
 }
 // [[Rcpp::export]]
 double QK__integrate(plant::RcppR6::RcppR6<plant::quadrature::QK> obj_, SEXP f, double a, double b) {
@@ -1111,8 +1111,8 @@ double QK__last_area_asc__get(plant::RcppR6::RcppR6<plant::quadrature::QK> obj_)
 
 
 // [[Rcpp::export]]
-plant::quadrature::QAG QAG__ctor(size_t rule, size_t max_iterations, double atol, double rtol) {
-  return plant::quadrature::QAG(rule, max_iterations, atol, rtol);
+plant::quadrature::QAG QAG__ctor(int rule, int max_iterations, double atol, double rtol) {
+  return plant::quadrature::QAG::from_r(rule, max_iterations, atol, rtol);
 }
 // [[Rcpp::export]]
 double QAG__integrate(plant::RcppR6::RcppR6<plant::quadrature::QAG> obj_, SEXP f, double a, double b) {

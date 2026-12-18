@@ -27,6 +27,7 @@ public:
 
   QK();
   QK(size_t rule);
+  static QK from_r(int rule);
   // The limits and the integrand's values carry the scalar the caller evaluates
   // at; the rule's abscissae and weights are fractions of the interval and stay
   // double. A crown integral's upper limit is the cohort's height, so reading

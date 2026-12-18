@@ -4,6 +4,7 @@
 
 #include <plant/util.h> // check_length
 #include <plant/util_post_rcpp.h> // RFunctionWrapper
+#include <Rcpp.h>
 
 namespace plant {
 namespace quadrature {
@@ -23,6 +24,14 @@ QK::QK(size_t rule)
     last_result_asc(NA_REAL),
     last_error(NA_REAL) {
   initialise(rule);
+}
+
+QK QK::from_r(int rule) {
+  if (rule == NA_INTEGER || rule < 0) {
+    Rcpp::stop("Unknown rule " +
+               (rule == NA_INTEGER ? std::string("NA") : util::to_string(rule)));
+  }
+  return QK(static_cast<size_t>(rule));
 }
 
 // X points used by the quadrature routine.

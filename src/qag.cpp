@@ -23,6 +23,20 @@ QAG::QAG(size_t rule, size_t max_iterations, double atol, double rtol)
     roundoff_type2(0) {
 }
 
+QAG QAG::from_r(int rule, int max_iterations, double atol, double rtol) {
+  if (rule == NA_INTEGER || rule < 0) {
+    Rcpp::stop("Unknown rule " +
+               (rule == NA_INTEGER ? std::string("NA") : util::to_string(rule)));
+  }
+  if (max_iterations == NA_INTEGER || max_iterations < 0) {
+    Rcpp::stop("Invalid max_iterations " +
+               (max_iterations == NA_INTEGER ? std::string("NA")
+                                             : util::to_string(max_iterations)));
+  }
+  return QAG(static_cast<size_t>(rule), static_cast<size_t>(max_iterations),
+             atol, rtol);
+}
+
 intervals_type QAG::get_last_intervals() const {
   return w.get_intervals();
 }
