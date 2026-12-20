@@ -25,6 +25,7 @@ test_that("Defaults", {
     a_f2   = 50,
     a_f4   = 0,
     a_f5   = 0,
+    a_f6   = 0,
     a_d0   = 0.1,
     eta    = 12,
     hmat   = 16.5958691,

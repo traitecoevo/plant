@@ -125,6 +125,11 @@ struct FF16_Pars {
   // Shade cap: shading scales the maximum allocation by L^a_f5, so a
   // suppressed plant caps reproductive allocation below a_f1.
   S a_f5   = 0.0; // [dimensionless]
+  // Return concavity: allocation u buys seed at u * (1 - a_f6 * u), so seed
+  // output per unit of production is maximised at u = 1 / (2 a_f6). Defaults
+  // to 0, the linear return of the original model. Meaningful for
+  // 0 <= a_f6 <= 1, where the return is non-negative for every u in [0, 1].
+  S a_f6   = 0.0; // [dimensionless]
 
   // * Mortality parameters
   // Probability of survival during dispersal
@@ -152,8 +157,8 @@ struct FF16_Pars {
   // Each is excluded by name rather than given a silent zero, so asking for one
   // errors in these words. Nothing else is excluded: every other member reaches
   // a rate, the seed's residual or the fitness metrics' own reading -- S_D
-  // multiplies the net reproduction ratio directly, and a_f1, a_f2, a_f3, a_f4
-  // and a_f5 reach fecundity_dt, which the fitness metrics read and the census does not,
+  // multiplies the net reproduction ratio directly, and a_f1 to a_f6 reach
+  // fecundity_dt, which the fitness metrics read and the census does not,
   // so their census columns are zero on any trajectory rather than absent.
   static constexpr std::array undifferentiable{
       no_gradient{"eta",
@@ -199,6 +204,7 @@ struct FF16_Pars {
       PLANT_FF16_AD_PARAMETER(a_f2),
       PLANT_FF16_AD_PARAMETER(a_f4),
       PLANT_FF16_AD_PARAMETER(a_f5),
+      PLANT_FF16_AD_PARAMETER(a_f6),
       PLANT_FF16_AD_PARAMETER(S_D),
       PLANT_FF16_AD_PARAMETER(a_d0),
       PLANT_FF16_AD_PARAMETER(d_I),
@@ -1205,10 +1211,26 @@ S FF16_Model<S>::fraction_allocation_reproduction(
 }
 
 // Rate of offspring production
+//
+//   f = dB/dt * u * (1 - a_f6 * u) / (omega + a_f3)
+//
+// a_f6 is the return concavity: the seed bought by an allocation u is
+// u (1 - a_f6 u), maximised at u = 1 / (2 a_f6). At a_f6 = 0 the double path
+// short-circuits to the linear return; the general expression reduces exactly
+// there too (u * (1 - 0 * u) == u), and the active path always records it, so
+// a_f6's gradient column is not dropped at its default (see
+// fraction_allocation_reproduction for why).
 template <typename S>
 S FF16_Model<S>::fecundity_dt(const S& net_mass_production_dt,
                                  const S& fraction_allocation_reproduction) const {
-  return net_mass_production_dt * fraction_allocation_reproduction /
+  if constexpr (std::is_same_v<S, double>) {
+    if (pars.a_f6 == 0.0) {
+      return net_mass_production_dt * fraction_allocation_reproduction /
+        (pars.omega + pars.a_f3);
+    }
+  }
+  return net_mass_production_dt * fraction_allocation_reproduction *
+    (1.0 - pars.a_f6 * fraction_allocation_reproduction) /
     (pars.omega + pars.a_f3);
 }
 

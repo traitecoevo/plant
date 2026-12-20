@@ -45,7 +45,7 @@ net.production <- function(traits, h, env) {
 fecundity_dt <- function(traits, h, env) {
   r <- ReproductiveAllocation(traits$hmat, h, env(h))
   p <- net.production(traits, h, env)
-  f <- r * p / (p.a_f3 + traits$omega)
+  f <- r * (1 - p.a_f6 * r) * p / (p.a_f3 + traits$omega)
   f[p < 0] <- 0
   f
 }

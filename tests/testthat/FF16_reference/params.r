@@ -49,6 +49,7 @@ p.a_f3=3*3.8e-5;
 # reaction norm of allocation on light; 0 recovers the height-only logistic
 p.a_f4=0;  # shade delay
 p.a_f5=0;  # shade cap
+p.a_f6=0;  # return concavity; 0 is the linear return
 
 # light interception
 p.k_I=0.5;

@@ -628,6 +628,16 @@ parameters:
     source: 'FF16_Pars default; 0 recovers the height-only logistic'
     placeholder: true
     code: plant::FF16_Pars::a_f5
+  FF16.a_f6:
+    model: FF16
+    section: ff16_fecundity
+    symbol: '\alpha_{\rm f6}'
+    units: '–'
+    class: trait
+    meaning: 'return concavity: seed bought by an allocation $u$ is $u (1 - \alpha_{\rm f6} u)$, maximised at $u = 1 / (2 \alpha_{\rm f6})$'
+    source: 'FF16_Pars default; 0 recovers the linear return'
+    placeholder: true
+    code: plant::FF16_Pars::a_f6
   FF16.a_f3:
     model: FF16
     section: ff16_fecundity
@@ -2761,11 +2771,11 @@ equations:
     section: ff16_fecundity
     title: Seed production
     latex: |
-      f(x, H, E_{a}) = \frac{(1 - \frac{{\rm d}M_{\rm a}}{{\rm d}B}) \times \frac{{\rm d}B}{{\rm d}t}}{
-      \omega + \alpha_{{\rm f3}}}
+      f(x, H, E_{a}) = \frac{u \left(1 - \alpha_{{\rm f6}} u\right) \times \frac{{\rm d}B}{{\rm d}t}}{
+      \omega + \alpha_{{\rm f3}}}, \qquad u = 1 - \frac{{\rm d}M_{\rm a}}{{\rm d}B}
     code: plant::FF16_Model::fecundity_dt
     also: [plant::FF16_Model::compute_rates, plant::FF16_Model::fraction_allocation_reproduction]
-    reads: [FF16.omega, FF16.a_f3, FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5]
+    reads: [FF16.omega, FF16.a_f3, FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5, FF16.a_f6]
     writes: []
     kind: closed_form
     fills: f

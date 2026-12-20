@@ -1286,6 +1286,7 @@ FF16_Pars:
     - a_f2: double
     - a_f4: double
     - a_f5: double
+    - a_f6: double
     - S_D: double
     - a_d0: double
     - d_I: double

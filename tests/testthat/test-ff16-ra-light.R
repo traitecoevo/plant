@@ -130,3 +130,42 @@ test_that("the absorbing top layer refuses a light-reactive strategy", {
                       birth_rate = list(20))
   expect_error(run(p, Environment("FF16"), ctrl), "a_f4 = a_f5 = 0")
 })
+
+# ---------------------------------------------------------------------------
+# Return concavity (a_f6): seed bought by allocation u is u (1 - a_f6 u)
+
+test_that("a_f6 = 0 recovers FF16 bit for bit", {
+  p0 <- testing_parameters("FF16")
+  ctrl <- Control(node_density_coordinate = "birth_date")
+  hp <- default_hyperpar("FF16")
+  m <- trait_matrix(0.0825, "lma")
+  a <- run(add_strategies(p0, m, hyperpar = hp, birth_rate = list(20)),
+           Environment("FF16"), ctrl)$solver
+  b <- run(add_strategies(p0, cbind(m, a_f6 = 0), hyperpar = hp,
+                          birth_rate = list(20)), Environment("FF16"), ctrl)$solver
+  expect_identical(b$patch$offspring_production, a$patch$offspring_production)
+  expect_identical(b$ode_times, a$ode_times)
+})
+
+test_that("a_f6 scales seed output by 1 - a_f6 u and leaves growth alone", {
+  height <- 17
+  for (openness in c(1, 0.8)) {
+    for (a_f6 in c(0.25, 0.75)) {
+      s0 <- ff16_strategy_with(a_f4 = 0.3)
+      s <- ff16_strategy_with(a_f4 = 0.3)
+      s$pars$a_f6 <- a_f6
+      u <- ff16_ra_expected(s$pars, height, openness)
+      env <- Environment("FF16")
+      env$set_fixed_environment(openness, 100)
+      rates <- lapply(list(s0, s), function(st) {
+        ind <- FF16_Individual(st)
+        ind$set_state("height", height)
+        ind$compute_rates(env)
+        c(fecundity = ind$rate("fecundity"), height = ind$rate("height"))
+      })
+      expect_equal(rates[[2]][["fecundity"]] / rates[[1]][["fecundity"]],
+                   1 - a_f6 * u, tolerance = 1e-12)
+      expect_identical(rates[[2]][["height"]], rates[[1]][["height"]])
+    }
+  }
+})
