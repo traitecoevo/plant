@@ -93,10 +93,13 @@ strategy_parameter_index <- function(p, species, name) {
 # `metric` NULL, every metric `measure` returns, from the same two runs. The
 # birth rate is the name "birth_rate", the strategy's `birth_rate_y`; a name
 # that is not in `pars` is a field of the strategy itself, as TF24f's k_acclim.
-central_difference <- function(p, species, name, metric, measure, rel = 1e-4) {
+# `h`, where given, is an absolute step: for a parameter whose value is zero,
+# where a relative step is no step at all.
+central_difference <- function(p, species, name, metric, measure, rel = 1e-4,
+                               h = NULL) {
   index <- strategy_parameter_index(p, species, name)
   x <- p$strategies[[species]][[index]]
-  h <- rel * abs(x)
+  if (is.null(h)) h <- rel * abs(x)
   at <- function(v) {
     q <- p
     q$strategies[[species]][[index]] <- v

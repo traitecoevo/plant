@@ -71,6 +71,27 @@ test_that("the fitness gradient is the pinned-step central difference", {
                g$value[["1.net_reproduction_ratio"]] / S_D, tolerance = 1e-12)
 })
 
+test_that("the light reaction norm's columns are the central difference at zero", {
+  # a_f4 and a_f5 default to zero, where the double path short-circuits to the
+  # height-only logistic. The active path must not: a branch taken there would
+  # give both columns as exactly zero at the point where selection on them is
+  # asked about. So the column is refereed at zero, and must not be zero.
+  solver <- fitness_stand()
+  g <- stand_gradient(solver, metrics = c("1.net_reproduction_ratio",
+                                          "1.offspring_production"),
+                      traits = c("1.a_f4", "1.a_f5"), hyperpar = NULL)
+  expect_false(any(stand_gradient_refused(g)))
+  p <- pin_steps(solver)
+  for (name in c("a_f4", "a_f5")) {
+    fd <- central_difference(p, 1, name, NULL, fitness_of, h = 1e-4)
+    for (metric in c("1.net_reproduction_ratio", "1.offspring_production")) {
+      expect_gt(abs(fd[[metric]]), 0)
+      expect_lt(abs(g$gradient[metric, paste0("1.", name)] - fd[[metric]]),
+                1e-5 * abs(fd[[metric]]), label = paste(metric, name))
+    }
+  }
+})
+
 test_that("one species' fitness responds to the other's traits through the canopy", {
   solver <- fitness_stand(lma = c(0.0825, 0.2))
   g <- stand_gradient(solver, metrics = c("1.net_reproduction_ratio",

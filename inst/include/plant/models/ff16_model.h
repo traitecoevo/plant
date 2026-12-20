@@ -113,6 +113,18 @@ struct FF16_Pars {
   S a_f1   = 1.0; //[dimensionless]
   // Size range across which individuals mature
   S a_f2   = 50; // [dimensionless]
+  // Reproductive allocation as a reaction norm on light (see
+  // fraction_allocation_reproduction). Both default to 0, which recovers the
+  // height-only logistic exactly; L = 1 (full sun) likewise recovers it for
+  // any values.
+  // Shade delay: shading raises the effective height at maturation,
+  //   hmat_eff = hmat * (1 + a_f4 * (1 - L)),
+  // so a suppressed plant defers reproduction to a greater height (a_f4 > 0)
+  // or brings it forward (-1 < a_f4 < 0).
+  S a_f4   = 0.0; // [dimensionless]
+  // Shade cap: shading scales the maximum allocation by L^a_f5, so a
+  // suppressed plant caps reproductive allocation below a_f1.
+  S a_f5   = 0.0; // [dimensionless]
 
   // * Mortality parameters
   // Probability of survival during dispersal
@@ -140,8 +152,8 @@ struct FF16_Pars {
   // Each is excluded by name rather than given a silent zero, so asking for one
   // errors in these words. Nothing else is excluded: every other member reaches
   // a rate, the seed's residual or the fitness metrics' own reading -- S_D
-  // multiplies the net reproduction ratio directly, and a_f1, a_f2 and a_f3
-  // reach fecundity_dt, which the fitness metrics read and the census does not,
+  // multiplies the net reproduction ratio directly, and a_f1, a_f2, a_f3, a_f4
+  // and a_f5 reach fecundity_dt, which the fitness metrics read and the census does not,
   // so their census columns are zero on any trajectory rather than absent.
   static constexpr std::array undifferentiable{
       no_gradient{"eta",
@@ -185,6 +197,8 @@ struct FF16_Pars {
       PLANT_FF16_AD_PARAMETER(a_f3),
       PLANT_FF16_AD_PARAMETER(a_f1),
       PLANT_FF16_AD_PARAMETER(a_f2),
+      PLANT_FF16_AD_PARAMETER(a_f4),
+      PLANT_FF16_AD_PARAMETER(a_f5),
       PLANT_FF16_AD_PARAMETER(S_D),
       PLANT_FF16_AD_PARAMETER(a_d0),
       PLANT_FF16_AD_PARAMETER(d_I),
@@ -528,8 +542,16 @@ public:
                                   vars.aux(HEIGHT_INVERSE_AUX_INDEX));
   }
 
-  // Fraction of production allocated to reproduction
+  // Fraction of production allocated to reproduction.
+  //
+  // Two forms. The height-only form is the original FF16 logistic and is
+  // exactly the L = 1 (full sun) case of the environment-aware form; it is
+  // kept for callers with no environment in hand. The environment-aware form
+  // reads canopy openness at the top of the plant's own crown and is what
+  // compute_rates uses.
   S fraction_allocation_reproduction(const S& height) const;
+  S fraction_allocation_reproduction(const S& height,
+                                     const FF16_Environment<S>& environment) const;
 
   // The height above which this strategy allocates at least 1 - epsilon of its
   // maximum, a_f1, to reproduction: where a continuous patch's absorbing top
@@ -539,8 +561,15 @@ public:
   // the logistic does not rise with height (a_f2 <= 0) or hmat is not positive.
   // At the strategy's scalar, because the layer is pinned here and its height
   // moves with hmat and a_f2 under a gradient.
+  // With allocation responding to light (a_f4 or a_f5 non-zero) no single
+  // height has that property: a cohort above it in shade allocates less, so
+  // the answer is NaN and the absorbing layer is refused rather than placed
+  // where the full-sun logistic alone would put it.
   S asymptotic_height(double epsilon) const {
     using odelia::util::to_passive;
+    if (to_passive(pars.a_f4) != 0.0 || to_passive(pars.a_f5) != 0.0) {
+      return S(std::numeric_limits<double>::quiet_NaN());
+    }
     if (!(to_passive(pars.hmat) > 0.0) || !(to_passive(pars.a_f2) > 0.0)) {
       return S(std::numeric_limits<double>::quiet_NaN());
     }
@@ -974,7 +1003,10 @@ void FF16_Model<S>::compute_rates(const FF16_Environment<S>& environment,
 
   if (net_mass_production_dt_ > 0) {
 
-    const S fraction_allocation_reproduction_ = fraction_allocation_reproduction(height);
+    // Reproductive allocation reads the plant's own light environment (see
+    // fraction_allocation_reproduction).
+    const S fraction_allocation_reproduction_ =
+      fraction_allocation_reproduction(height, environment);
     // dheight_darea_leaf and the sapwood/bark terms in darea_leaf_dmass_live all
     // share pow(area_leaf, pars.a_l2); evaluate this libm pow once and reuse it for
     // both rates rather than paying it twice per node per step.
@@ -1132,6 +1164,44 @@ template <typename S>
 S FF16_Model<S>::fraction_allocation_reproduction(const S& height) const {
   using std::exp;
   return pars.a_f1 / (1.0 + exp(pars.a_f2 * (1.0 - height / pars.hmat)));
+}
+
+// Fraction of production allocated to reproduction, as a reaction norm on the
+// plant's own light environment:
+//
+//   RA(H, L) = a_f1 * L^a_f5 / (1 + exp(a_f2 * (1 - H / hmat_eff)))
+//   hmat_eff = hmat * (1 + a_f4 * (1 - L))
+//
+// L is canopy openness at the top of the plant's own crown: one value that
+// does not depend on the shading model in force, and the closest match to what
+// the apical meristem senses.
+//
+// Nesting. At a_f4 = a_f5 = 0 the double path short-circuits to the
+// height-only logistic, so the default model is recovered bit-for-bit and pays
+// neither the environment read nor the pow(). The general expression would
+// reduce exactly as well -- pow(L, 0) == 1 and hmat * (1 + 0 * (1 - L)) ==
+// hmat -- and at L = 1 it reduces exactly for any a_f4, a_f5.
+//
+// The short-circuit is on the double path only. At an active scalar a branch
+// on a parameter's value is a derivative decision: taken at a_f4 = a_f5 = 0 it
+// would drop both parameters from the recorded computation and give their
+// gradient columns as exactly zero at the very point where selection on them
+// is asked about. The active path always records the general expression, whose
+// value at the defaults is the same.
+template <typename S>
+S FF16_Model<S>::fraction_allocation_reproduction(
+    const S& height, const FF16_Environment<S>& environment) const {
+  using std::exp;
+  using std::pow;
+  if constexpr (std::is_same_v<S, double>) {
+    if (pars.a_f4 == 0.0 && pars.a_f5 == 0.0) {
+      return fraction_allocation_reproduction(height);
+    }
+  }
+  const S L = environment.get_environment_at_height(height);
+  const S hmat_eff = pars.hmat * (1.0 + pars.a_f4 * (1.0 - L));
+  return pars.a_f1 * pow(L, pars.a_f5) /
+    (1.0 + exp(pars.a_f2 * (1.0 - height / hmat_eff)));
 }
 
 // Rate of offspring production

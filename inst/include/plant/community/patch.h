@@ -889,7 +889,9 @@ private:
           if (!(h > 0.0) || !util::is_finite(h)) {
             util::stop("The absorbing height is " + util::to_string(h) +
                        " for a strategy, from hmat and a_f2: it needs a "
-                       "positive hmat and a positive a_f2");
+                       "positive hmat and a positive a_f2, and (FF16) "
+                       "allocation that does not respond to light, "
+                       "a_f4 = a_f5 = 0");
           }
         }
       }
