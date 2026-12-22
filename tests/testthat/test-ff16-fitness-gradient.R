@@ -122,6 +122,35 @@ test_that("the sensed-cue rule's columns are the central difference at the defau
   expect_equal(unname(unlist(fd[metrics])), c(0, 0), tolerance = 1e-12)
 })
 
+test_that("the marginal-return threshold's column is the central difference under each rule", {
+  # Under a_f12 = 1 (local return) and 2 (return with light gain) the
+  # threshold a_f11 sets when every cohort matures, so its column is not zero;
+  # hmat is not read, so its column is.
+  for (rule in c(1, 2)) {
+    p0 <- ff16_stand_parameters()
+    index <- strategy_parameter_index(p0, 1, "a_f12")
+    p0$strategies[[1]][[index]] <- rule
+    solver <- ff16_stand_run(p0)
+    metrics <- c("1.net_reproduction_ratio", "1.offspring_production")
+    g <- stand_gradient(solver, metrics = metrics,
+                        traits = c("1.a_f11", "1.a_f13", "1.a_f1", "1.hmat"),
+                        hyperpar = NULL)
+    expect_false(any(stand_gradient_refused(g)))
+    p <- pin_steps(solver)
+    for (name in c("a_f11", "a_f13", "a_f1")) {
+      fd <- central_difference(p, 1, name, NULL, fitness_of)
+      for (metric in metrics) {
+        expect_gt(abs(fd[[metric]]), 0)
+        expect_lt(abs(g$gradient[metric, paste0("1.", name)] - fd[[metric]]),
+                  1e-5 * abs(fd[[metric]]), label = paste(rule, metric, name))
+      }
+    }
+    expect_identical(unname(g$gradient[metrics, "1.hmat"]), c(0, 0))
+    expect_error(stand_gradient(solver, traits = "1.a_f12", hyperpar = NULL),
+                 "No gradient exists")
+  }
+})
+
 test_that("the sensed-cue rule's columns are the central difference where the floor binds", {
   # With a strong shade response and a floor above the shaded threshold, the
   # floor sets when shaded cohorts mature, so its column is not zero; and the

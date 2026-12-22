@@ -23,7 +23,7 @@ test_that("FF16 declares the three census metrics and names its columns", {
   # differentiate, each prefixed by its species.
   pars <- names(FF16_Model()$pars)
   cannot <- names(census_undifferentiable("FF16"))
-  expect_setequal(cannot, "eta")
+  expect_setequal(cannot, c("eta", "a_f12"))
   # ... plus the birth rate, a column of its own for a constant rate.
   expect_setequal(colnames(g$gradient),
                   paste0("1.", c(setdiff(pars, cannot), "birth_rate")))

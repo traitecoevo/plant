@@ -56,7 +56,7 @@ make_reference_plant_FF16 <- function() {
             "a_bio", "k_l", "k_b", "k_s", "k_r", "a_p1", "a_p2",
             "a_f3","d_I", "a_dG1", "a_dG2", "a_d0",
             "a_f1", "a_f2", "a_f4", "a_f5", "a_f6", "a_f7", "a_f8",
-            "a_f9", "a_f10", "k_I")
+            "a_f9", "a_f10", "a_f11", "a_f12", "a_f13", "k_I")
   get.pars <- function() {
     vars.traits <- list(lma=e$traits$lma, rho=e$traits$rho,
                         hmat=e$traits$hmat, omega=e$traits$omega)

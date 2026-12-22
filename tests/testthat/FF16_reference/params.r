@@ -55,6 +55,9 @@ p.a_f7=0;  # headroom response
 p.a_f8=0;  # shade response, in (-1, 1)
 p.a_f9=0;  # floor on the effective maturation height
 p.a_f10=0.164795740984129;  # reference headroom: open-grown, default traits, 15.8 m
+p.a_f11=0.0456816614091784;    # threshold marginal return (/yr) under the marginal-return rules
+p.a_f12=0;      # allocation rule: 0 height with cues, 1 local return, 2 return with light gain
+p.a_f13=0.25;   # scale of return (/yr) over which the marginal-return rules switch
 
 # light interception
 p.k_I=0.5;

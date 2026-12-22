@@ -1644,6 +1644,9 @@ template <> inline SEXP wrap(const plant::FF16_Pars<double>& x) {
   ret["a_f8"] = Rcpp::wrap(x.a_f8);
   ret["a_f9"] = Rcpp::wrap(x.a_f9);
   ret["a_f10"] = Rcpp::wrap(x.a_f10);
+  ret["a_f11"] = Rcpp::wrap(x.a_f11);
+  ret["a_f12"] = Rcpp::wrap(x.a_f12);
+  ret["a_f13"] = Rcpp::wrap(x.a_f13);
   ret["S_D"] = Rcpp::wrap(x.S_D);
   ret["a_d0"] = Rcpp::wrap(x.a_d0);
   ret["d_I"] = Rcpp::wrap(x.d_I);
@@ -1733,6 +1736,12 @@ template <> inline plant::FF16_Pars<double> as(SEXP x) {
   ret.a_f9 = Rcpp::as<double >(xl["a_f9"]);
   // ret.a_f10 = Rcpp::as<decltype(reta_f10) >(xl["a_f10"]);
   ret.a_f10 = Rcpp::as<double >(xl["a_f10"]);
+  // ret.a_f11 = Rcpp::as<decltype(reta_f11) >(xl["a_f11"]);
+  ret.a_f11 = Rcpp::as<double >(xl["a_f11"]);
+  // ret.a_f12 = Rcpp::as<decltype(reta_f12) >(xl["a_f12"]);
+  ret.a_f12 = Rcpp::as<double >(xl["a_f12"]);
+  // ret.a_f13 = Rcpp::as<decltype(reta_f13) >(xl["a_f13"]);
+  ret.a_f13 = Rcpp::as<double >(xl["a_f13"]);
   // ret.S_D = Rcpp::as<decltype(retS_D) >(xl["S_D"]);
   ret.S_D = Rcpp::as<double >(xl["S_D"]);
   // ret.a_d0 = Rcpp::as<decltype(reta_d0) >(xl["a_d0"]);

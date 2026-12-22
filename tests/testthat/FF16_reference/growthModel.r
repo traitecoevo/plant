@@ -93,6 +93,28 @@ ReproductiveAllocation <-function(hmat,h,L=1,eta_h=p.a_f10){
 # carbon headroom for the point-light production functions of this file
 Headroom <- function(traits, h, env){Production(traits, h, env)/Assim(LeafArea(h), env)}
 
+# The marginal-return rules (a_f12 = 1, 2): allocation switches where the
+# marginal return on growth, dP/dM_live, falls to the threshold a_f11,
+#   RA = a_f1 / (1 + exp(a_f2 * (rho - a_f11) / a_f13))
+# with the exponent saturated smoothly at 600. MarginalReturn is the local
+# return for the point-light production functions of this file, taken
+# analytically: the derivative of production with respect to leaf area at a
+# fixed light level, times the leaf area bought by a unit of live mass. The
+# C++ takes the same quantity as a central difference.
+MarginalReturn <- function(traits, h, env){
+  A <- LeafArea(h)
+  dPdA <- p.a_y*p.a_bio*p.a_p1*env/(p.a_p2+env) -
+    p.a_y*p.a_bio*(p.r_l*dMldA(traits$lma,A) + p.r_s*dMsdA(traits$rho,A) +
+                   p.r_b*dMbdA(traits$rho,A) + p.r_r*dMrdA(A)) -
+    (p.k_l*dMldA(traits$lma,A) + p.k_s*dMsdA(traits$rho,A) +
+     p.k_b*dMbdA(traits$rho,A) + p.k_r*dMrdA(A))
+  dPdA*dAdMt(traits, A)
+}
+ReproductiveAllocationReturn <- function(rho){
+  z <- p.a_f2*(rho-p.a_f11)/p.a_f13
+  p.a_f1/(1+exp(z/(1+(z/600)^8)^(1/8)))
+}
+
 #production functions
 dMtdt<-function(traits, h, env){
   Production(traits, h, env)*(1-ReproductiveAllocation(traits$hmat,h,env,Headroom(traits,h,env)))

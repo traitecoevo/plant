@@ -157,6 +157,30 @@ struct FF16_Pars {
   // what hmat means once a_f7 is non-zero (the maturation height in full sun
   // at this headroom).
   S a_f10  = 0.164795740984129; // [dimensionless]
+  // The marginal-return rules (see fraction_allocation_reproduction_return).
+  // Under them allocation switches where the marginal return on growth,
+  // d(net production) / d(live mass), falls to a threshold, and height does
+  // not enter:
+  //   allocation = a_f1 / (1 + exp(a_f2 * (return - a_f11) / a_f13))
+  // Threshold marginal return, of either sign: at zero a plant grows until
+  // its production stops rising, below zero it grows past that. The default
+  // is the local marginal return of the plant that defines a_f10 (open-grown,
+  // default traits, 15.8 m), which is close to that plant's own death rate
+  // under the default disturbance regime. Not read while a_f12 is 0.
+  S a_f11  = 0.0456816614091784; // [/ yr]
+  // Which allocation rule the strategy reads: 0 the height rule with its
+  // cues (a_f4 to a_f10), 1 the local marginal return (the next unit of leaf
+  // is assumed to see the light the crown sees now), 2 the marginal return
+  // with light gain (the next unit of leaf sees the light the taller crown
+  // would reach in the stand as it is). A selector, read through its passive
+  // value only: it carries no derivative.
+  S a_f12  = 0.0; // [dimensionless]
+  // The scale on which the marginal-return rules' switch is as sharp as a_f2
+  // says: a constant of the rule, not a trait. At 0.25 / yr the switch of an
+  // open-grown plant of the default traits is about as sharp in height as the
+  // height rule's at the same a_f2 (there the return falls by about 0.017 / yr
+  // for each metre near 16 m). Not read while a_f12 is 0.
+  S a_f13  = 0.25; // [/ yr]
 
   // * Mortality parameters
   // Probability of survival during dispersal
@@ -184,7 +208,7 @@ struct FF16_Pars {
   // Each is excluded by name rather than given a silent zero, so asking for one
   // errors in these words. Nothing else is excluded: every other member reaches
   // a rate, the seed's residual or the fitness metrics' own reading -- S_D
-  // multiplies the net reproduction ratio directly, and a_f1 to a_f10 reach
+  // multiplies the net reproduction ratio directly, and a_f1 to a_f13 reach
   // fecundity_dt, which the fitness metrics read and the census does not,
   // so their census columns are zero on any trajectory rather than absent.
   static constexpr std::array undifferentiable{
@@ -194,7 +218,12 @@ struct FF16_Pars {
                   "constant zero instead, so a row here would be a silently "
                   "wrong zero rather than a NaN; and at the specialised eta "
                   "values the profile is a multiplication chain eta does not "
-                  "appear in at all"}};
+                  "appear in at all"},
+      no_gradient{"a_f12",
+                  "it selects which allocation rule a strategy reads (0, 1 or "
+                  "2) and is not a quantity: the rules it chooses between are "
+                  "different functions, with nothing between them to "
+                  "differentiate along"}};
 
   // Every member above, in declaration order. field_ptrs() and both
   // ad_parameter_* projections read this, so a member reaches all of them or
@@ -236,6 +265,9 @@ struct FF16_Pars {
       PLANT_FF16_AD_PARAMETER(a_f8),
       PLANT_FF16_AD_PARAMETER(a_f9),
       PLANT_FF16_AD_PARAMETER(a_f10),
+      PLANT_FF16_AD_PARAMETER(a_f11),
+      PLANT_FF16_AD_PARAMETER(a_f12),
+      PLANT_FF16_AD_PARAMETER(a_f13),
       PLANT_FF16_AD_PARAMETER(S_D),
       PLANT_FF16_AD_PARAMETER(a_d0),
       PLANT_FF16_AD_PARAMETER(d_I),
@@ -309,6 +341,7 @@ public:
   static constexpr int NET_MASS_PRODUCTION_DT_AUX_INDEX = 2;
   static constexpr int AREA_SAPWOOD_AUX_INDEX = 3;
   static constexpr int FRACTION_ALLOCATION_REPRODUCTION_AUX_INDEX = 4;
+  static constexpr int MARGINAL_RETURN_AUX_INDEX = 5;
 
   // Overrides ----------------------------------------------
 
@@ -339,6 +372,9 @@ public:
       // The fraction of net production allocated to reproduction, as
       // compute_rates applied it (zero where net production is not positive).
       ret.push_back("fraction_allocation_reproduction");
+      // The marginal return on growth the strategy's allocation rule reads
+      // [1 / yr]: the local one, except under a_f12 = 2 (with light gain).
+      ret.push_back("marginal_return");
     }
     return ret;
   }
@@ -613,13 +649,33 @@ public:
     using std::sqrt;
     return 0.5 * (eta_h + sqrt(eta_h * eta_h + 1e-4));
   }
+  // Which allocation rule this strategy reads (see FF16_Pars::a_f12): 0 the
+  // height rule with its cues, 1 the local marginal return, 2 the marginal
+  // return with light gain. Read from the passive value, so the choice is the
+  // same at every scalar and carries no derivative.
+  int allocation_rule() const {
+    return static_cast<int>(odelia::util::to_passive(pars.a_f12));
+  }
+  // Marginal return on growth, d(net production) / d(live mass) [1 / yr], of
+  // a plant of this height whose gross assimilation is `assimilation`. Taken
+  // as a central difference over height. Without light gain the assimilation
+  // per unit leaf area is held as the plant grows, so only the allometry is
+  // re-evaluated; with it, the crown integral is re-read from the
+  // environment's light profile at the two neighbouring heights.
+  S marginal_return(const FF16_Environment<S>& environment, const S& height,
+                    const S& area_leaf, const S& assimilation,
+                    bool with_light_gain);
+  // Allocation under the marginal-return rules: a_f1 where the return is
+  // below the threshold a_f11, none where it is above, switching over a_f13 /
+  // a_f2 of return.
+  S fraction_allocation_reproduction_return(const S& marginal_return) const;
   // Whether allocation reads a cue (light or headroom) and so is not a
   // function of height alone.
   bool allocation_reads_cues() const {
     using odelia::util::to_passive;
     return to_passive(pars.a_f4) != 0.0 || to_passive(pars.a_f5) != 0.0 ||
       to_passive(pars.a_f7) != 0.0 || to_passive(pars.a_f8) != 0.0 ||
-      to_passive(pars.a_f9) != 0.0;
+      to_passive(pars.a_f9) != 0.0 || allocation_rule() != 0;
   }
 
   // The height above which this strategy allocates at least 1 - epsilon of its
@@ -631,7 +687,8 @@ public:
   // At the strategy's scalar, because the layer is pinned here and its height
   // moves with hmat and a_f2 under a gradient.
   // With allocation responding to light or headroom (a_f4, a_f5, a_f7, a_f8
-  // or a_f9 non-zero) no single height has that property: a cohort above it in
+  // or a_f9 non-zero) or read from the marginal return (a_f12 non-zero) no
+  // single height has that property: a cohort above it in
   // shade allocates less, so the answer is NaN and the absorbing layer is
   // refused rather than placed where the full-sun logistic alone would put it.
   S asymptotic_height(double epsilon) const {
@@ -1074,12 +1131,24 @@ void FF16_Model<S>::compute_rates(const FF16_Environment<S>& environment,
 
     // Reproductive allocation reads the plant's own light environment and
     // carbon headroom (see fraction_allocation_reproduction).
-    const S fraction_allocation_reproduction_ =
+    // Under the marginal-return rules (a_f12 = 1, 2) it reads the return on
+    // growth instead. The choice of rule is structural: it is the same at
+    // every scalar, and the height rule's path is the one it always was.
+    const int allocation_rule_ = allocation_rule();
+    const S marginal_return_ = allocation_rule_ == 0 ? S(0.0) :
+      marginal_return(environment, height, area_leaf_, assimilation_,
+                      allocation_rule_ == 2);
+    const S fraction_allocation_reproduction_ = allocation_rule_ == 0 ?
       fraction_allocation_reproduction(height, environment,
-                                       net_mass_production_dt_, assimilation_);
+                                       net_mass_production_dt_, assimilation_) :
+      fraction_allocation_reproduction_return(marginal_return_);
     if (this->collect_all_auxiliary) {
       vars.set_aux(FRACTION_ALLOCATION_REPRODUCTION_AUX_INDEX,
                    fraction_allocation_reproduction_);
+      // For the record under the height rule, which does not read it.
+      vars.set_aux(MARGINAL_RETURN_AUX_INDEX, allocation_rule_ == 0 ?
+                   marginal_return(environment, height, area_leaf_,
+                                   assimilation_, false) : marginal_return_);
     }
     // dheight_darea_leaf and the sapwood/bark terms in darea_leaf_dmass_live all
     // share pow(area_leaf, pars.a_l2); evaluate this libm pow once and reuse it for
@@ -1104,6 +1173,9 @@ void FF16_Model<S>::compute_rates(const FF16_Environment<S>& environment,
     vars.set_rate(FECUNDITY_INDEX, S(0.0));
     if (this->collect_all_auxiliary) {
       vars.set_aux(FRACTION_ALLOCATION_REPRODUCTION_AUX_INDEX, S(0.0));
+      vars.set_aux(MARGINAL_RETURN_AUX_INDEX,
+                   marginal_return(environment, height, area_leaf_,
+                                   assimilation_, allocation_rule() == 2));
     }
   }
   // Instantaneous mortality rate
@@ -1245,6 +1317,63 @@ S FF16_Model<S>::net_mass_production_dt(const FF16_Environment<S>& environment,
     turnover(mass_leaf_, mass_bark_, mass_sapwood_, mass_root_,
              mass_coarse_root_);
   return net_mass_production_dt_A(assimilation_, respiration_, turnover_);
+}
+
+// Marginal return on growth: the change in net production per unit of live
+// mass added, as a central difference over a relative step of 1e-4 in height
+// (every live mass is a function of height). `with_light_gain` decides what
+// the extra leaf is assumed to see: the light the crown sees now (gross
+// assimilation per unit leaf area held), or the light the taller or shorter
+// crown reaches in the environment's profile (the crown integral re-read).
+// In full sun the two are the same.
+template <typename S>
+S FF16_Model<S>::marginal_return(const FF16_Environment<S>& environment,
+                                    const S& height, const S& area_leaf_,
+                                    const S& assimilation_,
+                                    bool with_light_gain) {
+  const double step = 1e-4;
+  const S assimilation_per_area = assimilation_ / area_leaf_;
+  S production[2];
+  S live[2];
+  for (int i = 0; i < 2; ++i) {
+    const S h = height * (i == 0 ? 1.0 - step : 1.0 + step);
+    const S al = area_leaf(h);
+    const S ml = mass_leaf(al);
+    const S ms = mass_sapwood(area_sapwood(al), h);
+    const S mb = mass_bark(area_bark(al), h);
+    const S mr = mass_root(al);
+    const S mcr = mass_coarse_root(ms);
+    const S a = with_light_gain ?
+      assimilation(environment, h, al, S(1.0 / h)) :
+      S(al * assimilation_per_area);
+    production[i] =
+      net_mass_production_dt_A(a, respiration(ml, ms, mb, mr, mcr),
+                               turnover(ml, mb, ms, mr, mcr));
+    live[i] = mass_live(ml, mb, ms, mr, mcr);
+  }
+  return (production[1] - production[0]) / (live[1] - live[0]);
+}
+
+// Allocation under the marginal-return rules (a_f12 = 1, 2):
+//   a_f1 / (1 + exp(a_f2 * (return - a_f11) / a_f13))
+// none while the return is above the threshold a_f11, a_f1 / 2 at it, a_f1
+// below. The switch is on the difference, scaled by the constant a_f13, and
+// not on the ratio, because the threshold selection favours can be at or
+// below zero. A seedling's return is far above any threshold, so the
+// exponent is saturated smoothly at 600, z / (1 + (z / 600)^8)^(1/8):
+// unchanged to 1e-13 for |z| < 20, and exp and its derivative stay finite
+// everywhere.
+template <typename S>
+S FF16_Model<S>::fraction_allocation_reproduction_return(
+    const S& marginal_return_) const {
+  using std::exp;
+  using std::sqrt;
+  const S z = pars.a_f2 * (marginal_return_ - pars.a_f11) / pars.a_f13;
+  const S q = z / 600.0;
+  const S q2 = q * q;
+  const S q4 = q2 * q2;
+  const S saturated = z / sqrt(sqrt(sqrt(1.0 + q4 * q4)));
+  return pars.a_f1 / (1.0 + exp(saturated));
 }
 
 // Fraction of production allocated to reproduction
@@ -1599,6 +1728,31 @@ void FF16_Model<S>::prepare_strategy() {
     if (!(a_f10 > 0.0)) {
       util::stop("FF16's reference headroom a_f10 must be positive, and is " +
                  util::to_string(a_f10));
+    }
+    // The marginal-return rules: which rule, its threshold, and nothing set
+    // that the chosen rule would silently ignore.
+    const double a_f11 = to_passive(pars.a_f11);
+    const double a_f12 = to_passive(pars.a_f12);
+    if (!(a_f12 == 0.0 || a_f12 == 1.0 || a_f12 == 2.0)) {
+      util::stop("FF16's allocation rule a_f12 must be 0 (height, with its "
+                 "cues), 1 (local marginal return) or 2 (marginal return with "
+                 "light gain), and is " + util::to_string(a_f12));
+    }
+    if (!util::is_finite(a_f11)) {
+      util::stop("FF16's threshold marginal return a_f11 must be finite, and "
+                 "is " + util::to_string(a_f11));
+    }
+    const double a_f13 = to_passive(pars.a_f13);
+    if (!(util::is_finite(a_f13) && a_f13 > 0.0)) {
+      util::stop("FF16's marginal-return scale a_f13 must be positive and "
+                 "finite, and is " + util::to_string(a_f13));
+    }
+    if (a_f12 != 0.0 &&
+        (a_f4 != 0.0 || to_passive(pars.a_f5) != 0.0 ||
+         to_passive(pars.a_f7) != 0.0 || a_f8 != 0.0 || a_f9 != 0.0)) {
+      util::stop("FF16's marginal-return rules (a_f12 = 1 or 2) do not read "
+                 "the height rule's cues, so a_f4, a_f5, a_f7, a_f8 and a_f9 "
+                 "must all be zero under them");
     }
   }
 

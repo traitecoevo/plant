@@ -30,6 +30,9 @@ test_that("Defaults", {
     a_f8   = 0,
     a_f9   = 0,
     a_f10  = 0.164795740984129,
+    a_f11  = 0.0456816614091784,
+    a_f12  = 0,
+    a_f13  = 0.25,
     a_d0   = 0.1,
     eta    = 12,
     hmat   = 16.5958691,
@@ -79,14 +82,15 @@ test_that("FF16 collect_all_auxiliary option", {
   s <- FF16_Model(collect_all_auxiliary=TRUE)
   expect_true(s$collect_all_auxiliary)
   p <- FF16_Individual(s)
-  expect_equal(p$aux_size, 5)
-  expect_equal(length(p$internals$auxs), 5)
+  expect_equal(p$aux_size, 6)
+  expect_equal(length(p$internals$auxs), 6)
   expect_equal(p$aux_names, c(
     "competition_effect",
     "height_inverse",
     "net_mass_production_dt",
     "area_sapwood",
-    "fraction_allocation_reproduction"
+    "fraction_allocation_reproduction",
+    "marginal_return"
   ))
 })
 

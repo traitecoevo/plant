@@ -891,7 +891,8 @@ private:
                        " for a strategy, from hmat and a_f2: it needs a "
                        "positive hmat and a positive a_f2, and (FF16) "
                        "allocation that does not respond to light or "
-                       "headroom, a_f4 = a_f5 = 0 and a_f7 = a_f8 = a_f9 = 0");
+                       "headroom, a_f4 = a_f5 = 0 and a_f7 = a_f8 = a_f9 = 0, "
+                       "under the height rule, a_f12 = 0");
           }
         }
       }
