@@ -130,6 +130,33 @@ struct FF16_Pars {
   // to 0, the linear return of the original model. Meaningful for
   // 0 <= a_f6 <= 1, where the return is non-negative for every u in [0, 1].
   S a_f6   = 0.0; // [dimensionless]
+  // The sensed-cue rule (see fraction_allocation_reproduction). The plant's
+  // effective maturation height responds to two cues, carbon headroom
+  // (eta_h = net production / gross production) and canopy openness L at the
+  // top of its own crown, above a floor:
+  //   hmat_eff = hmat * F(r, a_f9),
+  //   r = (g(eta_h) / g(a_f10))^a_f7 * ((1 + a_f8) / (1 - a_f8))^(1 - L)
+  // with g a smooth positive part and F a smooth maximum. a_f7 = a_f8 = a_f9
+  // = 0 recovers the height-only logistic exactly.
+  // Headroom response: elasticity of the effective maturation height to
+  // carbon headroom. Positive: a plant with little to spare matures smaller.
+  S a_f7   = 0.0; // [dimensionless]
+  // Shade response, in (-1, 1): 0 is none, towards -1 a shaded plant matures
+  // as early as the floor allows, towards 1 it never matures in shade. In deep
+  // shade (L = 0) it matches the shade delay through a_f4 = 2 a_f8 / (1 - a_f8).
+  // An alternative to a_f4: a strategy with both non-zero is refused.
+  S a_f8   = 0.0; // [dimensionless]
+  // Floor on the effective maturation height, as a fraction of hmat. Read
+  // through its eighth power, so a negative value is the floor of its
+  // magnitude.
+  S a_f9   = 0.0; // [dimensionless]
+  // Reference headroom: that of an open-grown plant of the default traits at
+  // 15.8 m, the best fixed maturation height at the default site under the
+  // default disturbance regime (net 11.563 over gross 70.166 kg per year). A
+  // constant of the rule, not a trait: it fixes
+  // what hmat means once a_f7 is non-zero (the maturation height in full sun
+  // at this headroom).
+  S a_f10  = 0.164795740984129; // [dimensionless]
 
   // * Mortality parameters
   // Probability of survival during dispersal
@@ -157,7 +184,7 @@ struct FF16_Pars {
   // Each is excluded by name rather than given a silent zero, so asking for one
   // errors in these words. Nothing else is excluded: every other member reaches
   // a rate, the seed's residual or the fitness metrics' own reading -- S_D
-  // multiplies the net reproduction ratio directly, and a_f1 to a_f6 reach
+  // multiplies the net reproduction ratio directly, and a_f1 to a_f10 reach
   // fecundity_dt, which the fitness metrics read and the census does not,
   // so their census columns are zero on any trajectory rather than absent.
   static constexpr std::array undifferentiable{
@@ -205,6 +232,10 @@ struct FF16_Pars {
       PLANT_FF16_AD_PARAMETER(a_f4),
       PLANT_FF16_AD_PARAMETER(a_f5),
       PLANT_FF16_AD_PARAMETER(a_f6),
+      PLANT_FF16_AD_PARAMETER(a_f7),
+      PLANT_FF16_AD_PARAMETER(a_f8),
+      PLANT_FF16_AD_PARAMETER(a_f9),
+      PLANT_FF16_AD_PARAMETER(a_f10),
       PLANT_FF16_AD_PARAMETER(S_D),
       PLANT_FF16_AD_PARAMETER(a_d0),
       PLANT_FF16_AD_PARAMETER(d_I),
@@ -277,6 +308,7 @@ public:
   static constexpr int HEIGHT_INVERSE_AUX_INDEX = 1;
   static constexpr int NET_MASS_PRODUCTION_DT_AUX_INDEX = 2;
   static constexpr int AREA_SAPWOOD_AUX_INDEX = 3;
+  static constexpr int FRACTION_ALLOCATION_REPRODUCTION_AUX_INDEX = 4;
 
   // Overrides ----------------------------------------------
 
@@ -304,6 +336,9 @@ public:
     // add the associated computation to compute_rates and compute there
     if (this->collect_all_auxiliary) {
       ret.push_back("area_sapwood");
+      // The fraction of net production allocated to reproduction, as
+      // compute_rates applied it (zero where net production is not positive).
+      ret.push_back("fraction_allocation_reproduction");
     }
     return ret;
   }
@@ -538,6 +573,13 @@ public:
                            const S& height, const S& area_leaf_,
                            const S& height_inverse,
                            S& area_sapwood_, S& mass_sapwood_);
+  // The same worker, also reporting gross assimilation, which the sensed-cue
+  // allocation rule reads as the denominator of carbon headroom.
+  S net_mass_production_dt(const FF16_Environment<S>& environment,
+                           const S& height, const S& area_leaf_,
+                           const S& height_inverse,
+                           S& area_sapwood_, S& mass_sapwood_,
+                           S& assimilation_);
   // Model-agnostic entry point used by Individual<FF16>: reads the
   // height state and the cached aux slots itself, so the generic Individual
   // does not need to know FF16's state/aux layout.
@@ -551,13 +593,34 @@ public:
   // Fraction of production allocated to reproduction.
   //
   // Two forms. The height-only form is the original FF16 logistic and is
-  // exactly the L = 1 (full sun) case of the environment-aware form; it is
-  // kept for callers with no environment in hand. The environment-aware form
-  // reads canopy openness at the top of the plant's own crown and is what
-  // compute_rates uses.
+  // exactly the case of the cue-aware form in which the plant is in full sun
+  // with reference headroom; it is kept for callers with no environment in
+  // hand. The cue-aware form reads canopy openness at the top of the plant's
+  // own crown and the plant's carbon headroom (net over gross production), and
+  // is what compute_rates uses.
   S fraction_allocation_reproduction(const S& height) const;
   S fraction_allocation_reproduction(const S& height,
-                                     const FF16_Environment<S>& environment) const;
+                                     const FF16_Environment<S>& environment,
+                                     const S& net_mass_production_dt,
+                                     const S& assimilation) const;
+  // Carbon headroom, net production over the dry-matter yield of gross
+  // assimilation, and the smooth positive part the rule passes it through.
+  S carbon_headroom(const S& net_mass_production_dt,
+                    const S& assimilation) const {
+    return net_mass_production_dt / (pars.a_bio * pars.a_y * assimilation);
+  }
+  static S headroom_guard(const S& eta_h) {
+    using std::sqrt;
+    return 0.5 * (eta_h + sqrt(eta_h * eta_h + 1e-4));
+  }
+  // Whether allocation reads a cue (light or headroom) and so is not a
+  // function of height alone.
+  bool allocation_reads_cues() const {
+    using odelia::util::to_passive;
+    return to_passive(pars.a_f4) != 0.0 || to_passive(pars.a_f5) != 0.0 ||
+      to_passive(pars.a_f7) != 0.0 || to_passive(pars.a_f8) != 0.0 ||
+      to_passive(pars.a_f9) != 0.0;
+  }
 
   // The height above which this strategy allocates at least 1 - epsilon of its
   // maximum, a_f1, to reproduction: where a continuous patch's absorbing top
@@ -567,13 +630,13 @@ public:
   // the logistic does not rise with height (a_f2 <= 0) or hmat is not positive.
   // At the strategy's scalar, because the layer is pinned here and its height
   // moves with hmat and a_f2 under a gradient.
-  // With allocation responding to light (a_f4 or a_f5 non-zero) no single
-  // height has that property: a cohort above it in shade allocates less, so
-  // the answer is NaN and the absorbing layer is refused rather than placed
-  // where the full-sun logistic alone would put it.
+  // With allocation responding to light or headroom (a_f4, a_f5, a_f7, a_f8
+  // or a_f9 non-zero) no single height has that property: a cohort above it in
+  // shade allocates less, so the answer is NaN and the absorbing layer is
+  // refused rather than placed where the full-sun logistic alone would put it.
   S asymptotic_height(double epsilon) const {
     using odelia::util::to_passive;
-    if (to_passive(pars.a_f4) != 0.0 || to_passive(pars.a_f5) != 0.0) {
+    if (allocation_reads_cues()) {
       return S(std::numeric_limits<double>::quiet_NaN());
     }
     if (!(to_passive(pars.hmat) > 0.0) || !(to_passive(pars.a_f2) > 0.0)) {
@@ -987,10 +1050,10 @@ void FF16_Model<S>::compute_rates(const FF16_Environment<S>& environment,
 
   // Reuse the sapwood intermediates the worker already computes (for
   // respiration/turnover) rather than recomputing them below; bit-identical.
-  S area_sapwood_, mass_sapwood_;
+  S area_sapwood_, mass_sapwood_, assimilation_;
   const S net_mass_production_dt_ =
     net_mass_production_dt(environment, height, area_leaf_, height_inverse,
-                           area_sapwood_, mass_sapwood_);
+                           area_sapwood_, mass_sapwood_, assimilation_);
 
   // store the aux sate
   vars.set_aux(NET_MASS_PRODUCTION_DT_AUX_INDEX, net_mass_production_dt_);
@@ -1009,10 +1072,15 @@ void FF16_Model<S>::compute_rates(const FF16_Environment<S>& environment,
 
   if (net_mass_production_dt_ > 0) {
 
-    // Reproductive allocation reads the plant's own light environment (see
-    // fraction_allocation_reproduction).
+    // Reproductive allocation reads the plant's own light environment and
+    // carbon headroom (see fraction_allocation_reproduction).
     const S fraction_allocation_reproduction_ =
-      fraction_allocation_reproduction(height, environment);
+      fraction_allocation_reproduction(height, environment,
+                                       net_mass_production_dt_, assimilation_);
+    if (this->collect_all_auxiliary) {
+      vars.set_aux(FRACTION_ALLOCATION_REPRODUCTION_AUX_INDEX,
+                   fraction_allocation_reproduction_);
+    }
     // dheight_darea_leaf and the sapwood/bark terms in darea_leaf_dmass_live all
     // share pow(area_leaf, pars.a_l2); evaluate this libm pow once and reuse it for
     // both rates rather than paying it twice per node per step.
@@ -1034,6 +1102,9 @@ void FF16_Model<S>::compute_rates(const FF16_Environment<S>& environment,
     note_clamp(CLAMP_PRODUCTION_CUTOFF);
     vars.set_rate(HEIGHT_INDEX, S(0.0));
     vars.set_rate(FECUNDITY_INDEX, S(0.0));
+    if (this->collect_all_auxiliary) {
+      vars.set_aux(FRACTION_ALLOCATION_REPRODUCTION_AUX_INDEX, S(0.0));
+    }
   }
   // Instantaneous mortality rate
   vars.set_rate(MORTALITY_INDEX,
@@ -1147,6 +1218,17 @@ S FF16_Model<S>::net_mass_production_dt(const FF16_Environment<S>& environment,
                                            const S& height, const S& area_leaf_,
                                            const S& height_inverse,
                                            S& area_sapwood_, S& mass_sapwood_) {
+  S assimilation_;
+  return net_mass_production_dt(environment, height, area_leaf_, height_inverse,
+                                area_sapwood_, mass_sapwood_, assimilation_);
+}
+
+template <typename S>
+S FF16_Model<S>::net_mass_production_dt(const FF16_Environment<S>& environment,
+                                           const S& height, const S& area_leaf_,
+                                           const S& height_inverse,
+                                           S& area_sapwood_, S& mass_sapwood_,
+                                           S& assimilation_) {
   const S mass_leaf_    = mass_leaf(area_leaf_);
   area_sapwood_ = area_sapwood(area_leaf_);
   mass_sapwood_ = mass_sapwood(area_sapwood_, height);
@@ -1154,7 +1236,7 @@ S FF16_Model<S>::net_mass_production_dt(const FF16_Environment<S>& environment,
   const S mass_bark_    = mass_bark(area_bark_, height);
   const S mass_root_    = mass_root(area_leaf_);
   const S mass_coarse_root_ = mass_coarse_root(mass_sapwood_);
-  const S assimilation_ =
+  assimilation_ =
     assimilation(environment, height, area_leaf_, height_inverse);
   const S respiration_ =
     respiration(mass_leaf_, mass_sapwood_, mass_bark_, mass_root_,
@@ -1173,39 +1255,74 @@ S FF16_Model<S>::fraction_allocation_reproduction(const S& height) const {
 }
 
 // Fraction of production allocated to reproduction, as a reaction norm on the
-// plant's own light environment:
+// plant's own light environment and carbon headroom.
+//
+// The August form (a_f4, a_f5), kept unchanged:
 //
 //   RA(H, L) = a_f1 * L^a_f5 / (1 + exp(a_f2 * (1 - H / hmat_eff)))
 //   hmat_eff = hmat * (1 + a_f4 * (1 - L))
 //
+// The sensed-cue rule (a_f7 to a_f10) multiplies hmat_eff by F(r, a_f9):
+//
+//   r = (g(eta_h) / g(a_f10))^a_f7 * ((1 + a_f8) / (1 - a_f8))^(1 - L)
+//   g(x) = (x + sqrt(x^2 + 0.01^2)) / 2          a smooth positive part
+//   F(r, phi) = r * (1 + (phi / r)^8)^(1/8)      a smooth max(r, phi)
+//
 // L is canopy openness at the top of the plant's own crown: one value that
 // does not depend on the shading model in force, and the closest match to what
-// the apical meristem senses.
+// the apical meristem senses. eta_h is carbon headroom, net production over
+// the dry-matter yield of gross assimilation. The shade factor is 1 in full
+// sun for any a_f8, the headroom factor is 1 at eta_h = a_f10 for any a_f7,
+// and F(r, 0) = r exactly, so at a_f7 = a_f8 = a_f9 = 0 the rule is the August
+// form and at a_f4 = a_f5 = 0 as well it is the height-only logistic.
 //
-// Nesting. At a_f4 = a_f5 = 0 the double path short-circuits to the
-// height-only logistic, so the default model is recovered bit-for-bit and pays
-// neither the environment read nor the pow(). The general expression would
-// reduce exactly as well -- pow(L, 0) == 1 and hmat * (1 + 0 * (1 - L)) ==
-// hmat -- and at L = 1 it reduces exactly for any a_f4, a_f5.
+// Nesting. On the double path two short-circuits keep earlier output bit for
+// bit: with every cue parameter at zero the height-only logistic is returned
+// (and neither the environment read nor a pow() is paid), and with only the
+// sensed-cue parameters at zero the August expression is evaluated as it was.
 //
-// The short-circuit is on the double path only. At an active scalar a branch
-// on a parameter's value is a derivative decision: taken at a_f4 = a_f5 = 0 it
-// would drop both parameters from the recorded computation and give their
+// The short-circuits are on the double path only. At an active scalar a branch
+// on a parameter's value is a derivative decision: taken at the defaults it
+// would drop the parameters from the recorded computation and give their
 // gradient columns as exactly zero at the very point where selection on them
 // is asked about. The active path always records the general expression, whose
-// value at the defaults is the same.
+// value at the defaults is the same. That expression is written so that it is
+// exact and has finite derivatives there: the floor's eighth power is formed
+// by squaring (no derivative of a power at zero), and the shade term is
+// (1 - L) * (log(1 + a_f8) - log(1 - a_f8)).
+//
+// Called by compute_rates only where net production is positive, so
+// assimilation is positive and headroom lies in (0, 1).
 template <typename S>
 S FF16_Model<S>::fraction_allocation_reproduction(
-    const S& height, const FF16_Environment<S>& environment) const {
+    const S& height, const FF16_Environment<S>& environment,
+    const S& net_mass_production_dt, const S& assimilation) const {
   using std::exp;
+  using std::log;
   using std::pow;
+  using std::sqrt;
   if constexpr (std::is_same_v<S, double>) {
-    if (pars.a_f4 == 0.0 && pars.a_f5 == 0.0) {
-      return fraction_allocation_reproduction(height);
+    if (pars.a_f7 == 0.0 && pars.a_f8 == 0.0 && pars.a_f9 == 0.0) {
+      if (pars.a_f4 == 0.0 && pars.a_f5 == 0.0) {
+        return fraction_allocation_reproduction(height);
+      }
+      const S L = environment.get_environment_at_height(height);
+      const S hmat_eff = pars.hmat * (1.0 + pars.a_f4 * (1.0 - L));
+      return pars.a_f1 * pow(L, pars.a_f5) /
+        (1.0 + exp(pars.a_f2 * (1.0 - height / hmat_eff)));
     }
   }
   const S L = environment.get_environment_at_height(height);
-  const S hmat_eff = pars.hmat * (1.0 + pars.a_f4 * (1.0 - L));
+  const S eta_h = carbon_headroom(net_mass_production_dt, assimilation);
+  const S log_r =
+    pars.a_f7 * (log(headroom_guard(eta_h)) - log(headroom_guard(pars.a_f10))) +
+    (1.0 - L) * (log(1.0 + pars.a_f8) - log(1.0 - pars.a_f8));
+  const S r = exp(log_r);
+  const S q = pars.a_f9 / r;
+  const S q2 = q * q;
+  const S q4 = q2 * q2;
+  const S floored = r * sqrt(sqrt(sqrt(1.0 + q4 * q4)));
+  const S hmat_eff = pars.hmat * (1.0 + pars.a_f4 * (1.0 - L)) * floored;
   return pars.a_f1 * pow(L, pars.a_f5) /
     (1.0 + exp(pars.a_f2 * (1.0 - height / hmat_eff)));
 }
@@ -1453,6 +1570,37 @@ double FF16_Model<S>::height_seed(void) const {
 
 template <typename S>
 void FF16_Model<S>::prepare_strategy() {
+
+  // The sensed-cue allocation rule's parameters, checked on their passive
+  // values so that nothing here is on a differentiated path.
+  {
+    using odelia::util::to_passive;
+    const double a_f4 = to_passive(pars.a_f4);
+    const double a_f8 = to_passive(pars.a_f8);
+    const double a_f9 = to_passive(pars.a_f9);
+    const double a_f10 = to_passive(pars.a_f10);
+    if (!(a_f8 > -1.0 && a_f8 < 1.0)) {
+      util::stop("FF16's shade response a_f8 must lie strictly between -1 and "
+                 "1, and is " + util::to_string(a_f8));
+    }
+    if (a_f4 != 0.0 && a_f8 != 0.0) {
+      util::stop("FF16's a_f4 and a_f8 are two forms of one response of "
+                 "maturation to shade, and a strategy sets at most one of them: "
+                 "a_f4 is " + util::to_string(a_f4) + " and a_f8 is " +
+                 util::to_string(a_f8));
+    }
+    // a_f9 enters the rule through its eighth power alone, so its sign is
+    // immaterial (the floor is its magnitude) and a finite difference centred
+    // on the default of zero is defined; only a non-finite value is refused.
+    if (!util::is_finite(a_f9)) {
+      util::stop("FF16's floor on the effective maturation height, a_f9, must "
+                 "be finite, and is " + util::to_string(a_f9));
+    }
+    if (!(a_f10 > 0.0)) {
+      util::stop("FF16's reference headroom a_f10 must be positive, and is " +
+                 util::to_string(a_f10));
+    }
+  }
 
   // Set up the function_integrator
   function_integrator = quadrature::QK(

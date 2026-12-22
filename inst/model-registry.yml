@@ -638,6 +638,46 @@ parameters:
     source: 'FF16_Pars default; 0 recovers the linear return'
     placeholder: true
     code: plant::FF16_Pars::a_f6
+  FF16.a_f7:
+    model: FF16
+    section: ff16_fecundity
+    symbol: '\alpha_{\rm f7}'
+    units: '–'
+    class: trait
+    meaning: 'headroom response: elasticity of the effective $H_{\rm mat}$ to carbon headroom $\eta_h$, net production over the dry-matter yield of gross assimilation'
+    source: 'FF16_Pars default; 0 recovers the height-only logistic'
+    placeholder: true
+    code: plant::FF16_Pars::a_f7
+  FF16.a_f8:
+    model: FF16
+    section: ff16_fecundity
+    symbol: '\alpha_{\rm f8}'
+    units: '–'
+    class: trait
+    meaning: 'shade response, in $(-1, 1)$: the effective $H_{\rm mat}$ is multiplied by $((1 + \alpha_{\rm f8}) / (1 - \alpha_{\rm f8}))^{1 - E_a}$ at the top of the plant''s own crown; an alternative to $\alpha_{\rm f4}$'
+    source: 'FF16_Pars default; 0 recovers the height-only logistic'
+    placeholder: true
+    code: plant::FF16_Pars::a_f8
+  FF16.a_f9:
+    model: FF16
+    section: ff16_fecundity
+    symbol: '\alpha_{\rm f9}'
+    units: '–'
+    class: trait
+    meaning: 'floor on the effective $H_{\rm mat}$ under the sensed-cue rule, as a fraction of $H_{\rm mat}$'
+    source: 'FF16_Pars default; 0 is no floor'
+    placeholder: true
+    code: plant::FF16_Pars::a_f9
+  FF16.a_f10:
+    model: FF16
+    section: ff16_fecundity
+    symbol: '\alpha_{\rm f10}'
+    units: '–'
+    class: constant
+    meaning: 'reference carbon headroom of the sensed-cue rule: that of an open-grown plant of the default traits at a height of 15.8 m'
+    source: 'computed from the model at its defaults; inert while $\alpha_{\rm f7} = 0$'
+    placeholder: true
+    code: plant::FF16_Pars::a_f10
   FF16.a_f3:
     model: FF16
     section: ff16_fecundity
@@ -2529,15 +2569,16 @@ equations:
     latex: |
       \frac{{\rm d}M_{\rm a}}{{\rm d}B}(H) = 1 -
       \frac{\alpha_{{\rm f1}} \, E_a(H)^{\alpha_{{\rm f5}}}} {1 + \exp\left(\alpha_{{\rm f2}} \left(1 - H / H_{\rm mat}^{\rm eff}\right)\right)},
-      \qquad H_{\rm mat}^{\rm eff} = H_{\rm mat} \left(1 + \alpha_{{\rm f4}} \left(1 - E_a(H)\right)\right)
+      \qquad H_{\rm mat}^{\rm eff} = H_{\rm mat} \left(1 + \alpha_{{\rm f4}} \left(1 - E_a(H)\right)\right) F(r, \alpha_{{\rm f9}}),
+      \qquad r = \left(\frac{g(\eta_h)}{g(\alpha_{{\rm f10}})}\right)^{\alpha_{{\rm f7}}} \left(\frac{1 + \alpha_{{\rm f8}}}{1 - \alpha_{{\rm f8}}}\right)^{1 - E_a(H)}
     code: plant::FF16_Model::fraction_allocation_reproduction
     also: [plant::FF16_Model::compute_rates]
-    reads: [FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5]
+    reads: [FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5, FF16.a_f7, FF16.a_f8, FF16.a_f9, FF16.a_f10, FF16.a_bio, FF16.a_y]
     writes: []
     kind: closed_form
     cite: Falster-2011
     overstorey: theory/models/ff16.qmd
-    note: 'fraction_allocation_reproduction evaluates the subtracted logistic, the fraction allocated to reproduction; compute_rates takes one minus it. $E_a(H)$ is canopy openness at the top of the plant''s own crown; at $\alpha_{\rm f4} = \alpha_{\rm f5} = 0$ or $E_a = 1$ the expression is the height-only logistic of Falster et al. (2011).'
+    note: 'fraction_allocation_reproduction evaluates the subtracted logistic, the fraction allocated to reproduction; compute_rates takes one minus it. $E_a(H)$ is canopy openness at the top of the plant''s own crown; $\eta_h$ is carbon headroom, net production over $\alpha_{\rm bio} \alpha_{\rm y}$ times gross assimilation; $g(x) = (x + \sqrt{x^2 + 0.01^2})/2$ is a smooth positive part and $F(r, \varphi) = r (1 + (\varphi / r)^8)^{1/8}$ a smooth maximum. With $\alpha_{\rm f4}$, $\alpha_{\rm f5}$, $\alpha_{\rm f7}$, $\alpha_{\rm f8}$ and $\alpha_{\rm f9}$ all zero the expression is the height-only logistic of Falster et al. (2011).'
   FF16.leaf_area_cost:
     model: FF16
     section: ff16_growth
@@ -2593,7 +2634,7 @@ equations:
       \times \frac{{\rm d}B}{{\rm d}t}
     code: plant::FF16_Model::compute_rates
     also: [plant::FF16_Model::dheight_darea_leaf, plant::FF16_Model::darea_leaf_dmass_live, plant::FF16_Model::fraction_allocation_reproduction, plant::FF16_Model::net_mass_production_dt]
-    reads: [FF16.a_l1, FF16.a_l2, FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5]
+    reads: [FF16.a_l1, FF16.a_l2, FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5, FF16.a_f7, FF16.a_f8, FF16.a_f9, FF16.a_f10]
     writes: []
     kind: derivative
     fills: g
@@ -2775,7 +2816,7 @@ equations:
       \omega + \alpha_{{\rm f3}}}, \qquad u = 1 - \frac{{\rm d}M_{\rm a}}{{\rm d}B}
     code: plant::FF16_Model::fecundity_dt
     also: [plant::FF16_Model::compute_rates, plant::FF16_Model::fraction_allocation_reproduction]
-    reads: [FF16.omega, FF16.a_f3, FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5, FF16.a_f6]
+    reads: [FF16.omega, FF16.a_f3, FF16.a_f1, FF16.a_f2, FF16.hmat, FF16.a_f4, FF16.a_f5, FF16.a_f6, FF16.a_f7, FF16.a_f8, FF16.a_f9, FF16.a_f10]
     writes: []
     kind: closed_form
     fills: f

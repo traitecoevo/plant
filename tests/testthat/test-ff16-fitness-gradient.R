@@ -94,6 +94,61 @@ test_that("the light reaction norm's and return concavity's columns are the cent
   }
 })
 
+test_that("the sensed-cue rule's columns are the central difference at the defaults", {
+  # a_f7 (headroom response) and a_f8 (shade response) default to zero, where
+  # the double path short-circuits to the height-only logistic. As for a_f4, the
+  # active path must not, so each column is refereed at zero and must not be
+  # zero there.
+  solver <- fitness_stand()
+  metrics <- c("1.net_reproduction_ratio", "1.offspring_production")
+  g <- stand_gradient(solver, metrics = metrics,
+                      traits = c("1.a_f7", "1.a_f8", "1.a_f9"), hyperpar = NULL)
+  expect_false(any(stand_gradient_refused(g)))
+  p <- pin_steps(solver)
+  for (name in c("a_f7", "a_f8")) {
+    fd <- central_difference(p, 1, name, NULL, fitness_of, h = 1e-4)
+    for (metric in metrics) {
+      expect_gt(abs(fd[[metric]]), 0)
+      expect_lt(abs(g$gradient[metric, paste0("1.", name)] - fd[[metric]]),
+                1e-5 * abs(fd[[metric]]), label = paste(metric, name))
+    }
+  }
+  # The floor, a_f9, is different in kind. At the defaults the effective
+  # maturation height is hmat for every plant, and a floor of zero on a
+  # quantity equal to one binds nowhere, to every order: the column is exactly
+  # zero, and so is the central difference.
+  expect_identical(unname(g$gradient[, "1.a_f9"]), c(0, 0))
+  fd <- central_difference(p, 1, "a_f9", NULL, fitness_of, h = 1e-4)
+  expect_equal(unname(unlist(fd[metrics])), c(0, 0), tolerance = 1e-12)
+})
+
+test_that("the sensed-cue rule's columns are the central difference where the floor binds", {
+  # With a strong shade response and a floor above the shaded threshold, the
+  # floor sets when shaded cohorts mature, so its column is not zero; and the
+  # other two are refereed away from their defaults.
+  p0 <- ff16_stand_parameters()
+  for (name in c("a_f7", "a_f8", "a_f9")) {
+    index <- strategy_parameter_index(p0, 1, name)
+    p0$strategies[[1]][[index]] <- c(a_f7 = 0.3, a_f8 = -0.9, a_f9 = 0.3)[[name]]
+  }
+  solver <- ff16_stand_run(p0)
+  metrics <- c("1.net_reproduction_ratio", "1.offspring_production")
+  g <- stand_gradient(solver, metrics = metrics,
+                      traits = c("1.a_f7", "1.a_f8", "1.a_f9", "1.a_f10",
+                                 "1.hmat"),
+                      hyperpar = NULL)
+  expect_false(any(stand_gradient_refused(g)))
+  p <- pin_steps(solver)
+  for (name in c("a_f7", "a_f8", "a_f9", "a_f10", "hmat")) {
+    fd <- central_difference(p, 1, name, NULL, fitness_of)
+    for (metric in metrics) {
+      expect_gt(abs(fd[[metric]]), 0)
+      expect_lt(abs(g$gradient[metric, paste0("1.", name)] - fd[[metric]]),
+                1e-5 * abs(fd[[metric]]), label = paste(metric, name))
+    }
+  }
+})
+
 test_that("one species' fitness responds to the other's traits through the canopy", {
   solver <- fitness_stand(lma = c(0.0825, 0.2))
   g <- stand_gradient(solver, metrics = c("1.net_reproduction_ratio",

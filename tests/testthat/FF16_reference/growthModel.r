@@ -56,7 +56,7 @@ WPLCP<-function(traits, h){
 }
 
 #HEIGHT GROWTH RATE
-dHdt<-function(traits, h, env){dHdA(LeafArea(h))*dAdMt(traits, LeafArea(h))*Production(traits, h, env)*(1-ReproductiveAllocation(traits$hmat,h,env))}
+dHdt<-function(traits, h, env){dHdA(LeafArea(h))*dAdMt(traits, LeafArea(h))*Production(traits, h, env)*(1-ReproductiveAllocation(traits$hmat,h,env,Headroom(traits,h,env)))}
 
 #MARGINAL COST OF LEAF AREA GROWTH
 dMldA<-function(lma,A){A*0+lma}
@@ -78,14 +78,24 @@ dMrdH<-function(h){ A=LeafArea(h); dMrdA(A)/dHdA(A)}
 #   hmat_eff = hmat * (1 + a_f4 * (1 - L))
 # L defaults to 1 (full sun), which -- like a_f4 = a_f5 = 0 -- gives back the
 # height-only logistic exactly.
-ReproductiveAllocation <-function(hmat,h,L=1){
-  hmat_eff <- hmat*(1+p.a_f4*(1-L))
+# The sensed-cue rule multiplies hmat_eff by F(r, a_f9), with
+#   r = (g(eta_h)/g(a_f10))^a_f7 * ((1+a_f8)/(1-a_f8))^(1-L)
+# eta_h the carbon headroom (net over gross production), g a smooth positive
+# part and F a smooth maximum. eta_h defaults to the reference a_f10, where
+# the headroom factor is 1.
+HeadroomGuard <- function(x){(x+sqrt(x^2+1e-4))/2}
+ReproductiveAllocation <-function(hmat,h,L=1,eta_h=p.a_f10){
+  r <- (HeadroomGuard(eta_h)/HeadroomGuard(p.a_f10))^p.a_f7*((1+p.a_f8)/(1-p.a_f8))^(1-L)
+  floored <- r*(1+(p.a_f9/r)^8)^(1/8)
+  hmat_eff <- hmat*(1+p.a_f4*(1-L))*floored
   p.a_f1*L^p.a_f5/(1+exp(p.a_f2*(1-h/hmat_eff)))
 }
+# carbon headroom for the point-light production functions of this file
+Headroom <- function(traits, h, env){Production(traits, h, env)/Assim(LeafArea(h), env)}
 
 #production functions
 dMtdt<-function(traits, h, env){
-  Production(traits, h, env)*(1-ReproductiveAllocation(traits$hmat,h,env))
+  Production(traits, h, env)*(1-ReproductiveAllocation(traits$hmat,h,env,Headroom(traits,h,env)))
 }
 
 Production <-function(traits, h, env, print=0){

@@ -50,6 +50,11 @@ p.a_f3=3*3.8e-5;
 p.a_f4=0;  # shade delay
 p.a_f5=0;  # shade cap
 p.a_f6=0;  # return concavity; 0 is the linear return
+# sensed-cue rule; a_f7 = a_f8 = a_f9 = 0 recovers the height-only logistic
+p.a_f7=0;  # headroom response
+p.a_f8=0;  # shade response, in (-1, 1)
+p.a_f9=0;  # floor on the effective maturation height
+p.a_f10=0.164795740984129;  # reference headroom: open-grown, default traits, 15.8 m
 
 # light interception
 p.k_I=0.5;
